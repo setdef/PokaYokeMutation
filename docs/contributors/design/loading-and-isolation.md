@@ -178,6 +178,12 @@ The calls go through Fiddle, which loads only on Windows and never in a project 
 - **A job for each project process.** Its calls would load Fiddle in a project process.
 - **`taskkill /T` once the orchestrator ends.** It finds a tree by parent process IDs, which miss a process whose parent has ended and can reach one whose recorded parent's ID Windows gave out again.
 
+### The name of the temporary folder
+
+`Cleanup::TemporaryFolders` makes each temporary folder of a verification with `Dir.mktmpdir`, and each parse worker's standard error file is a `Tempfile`. Both go where `Dir.tmpdir` says, which on a Windows CI runner is under an 8.3 short name such as `RUNNER~1`, and `pym` keeps that spelling. [The project's root](architecture.md#the-projects-root) takes the name that `Dir.glob` lists, because a glob lists every file `pym` handles for the project. These paths need no such change: each is a path that `pym` made, and every use of it takes it as made. `pym` joins a file name to it, or hands it to a process as an argument (the cache to each project process, the page to the live log's server, a run's folder to the fork parent), and the process opens the files by it. Nothing lists a temporary folder and compares what the listing returns with the folder's path, which is what failed for the root.
+
+Checked by reading each caller of `TemporaryFolders#make` and of `Tempfile`, and on Windows x64 with Ruby 4.1.0: a verification of the sample project, with `TMPDIR` set to the short name of a long-named folder, gave each red rabbit its status and left no file in the folder. `EndToEndShortTemporaryFolderTest` runs that verification on every system, and where a folder has one name only, it runs as in any other temporary folder. A change that compares a path in the temporary folder with a listed one has to take the name `Dir.glob` lists for the folder first, as the root does.
+
 ## Stopping a verification
 
 A signal stops a verification through the exception that Ruby raises for it, and each frame's `ensure` ends the processes and deletes the files that the frame owns. The cleanup is therefore over before any code that rescues the exception runs, so what the person who pressed Ctrl-C sees has to come from the signal's handler.
