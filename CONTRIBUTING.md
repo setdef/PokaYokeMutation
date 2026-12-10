@@ -24,7 +24,7 @@ It is a Ruby reimagining of [Stryker Mutator](https://stryker-mutator.io), with 
 
 The repository practices trunk-based development.
 
-- **Run the tests** on projects written for the oldest Ruby **Poka-Yoke Mutation** supports, with `BUNDLE_PATH` set to a folder outside the repository: `mise exec ruby@XXX -- bundle exec rake test:ruby` (fill in `XXX`).
+- **Run the tests** with `mise exec -- bundle exec rake test:ruby`, with `BUNDLE_PATH` set to a folder outside the repository. The tests run on the first Ruby that `mise.toml` lists, and the projects they verify run on the last, the oldest Ruby **Poka-Yoke Mutation** supports.
 - **Check code or tests that behave differently on Windows, on Windows.** This covers anything that reads `File::ALT_SEPARATOR` or `Gem.win_platform?`, and anything that depends on paths, line endings, `fork`, or signals.
 - **Check a change to `.github/workflows/*.yml`** by loading the file with `YAML.safe_load_file` and running each changed `run:` string exactly as YAML parsed it.
 - **When the push is refused because `trunk` moved,** read the diff, rebase, run the gate again if risky, and push again. Read the diff every time, even when the incoming commit messages look unrelated: two changes can rebase cleanly and still break each other.
