@@ -76,6 +76,18 @@ class FolderActivityTest < Minitest::Test
     end
   end
 
+  # Dir.mktmpdir leaves brackets and braces out of the name it makes, so the
+  # test makes the folder inside one.
+  def test_a_folder_whose_name_a_glob_reads_as_a_pattern_is_watched_by_that_name
+    Dir.mktmpdir("pym-folder-activity-") do |parent|
+      folder = File.join(parent, "[x]{y}")
+      Dir.mkdir(folder)
+      File.write(File.join(folder, "made"), "")
+
+      assert_equal(2, FolderActivity.new([folder], SECONDS).entry_count)
+    end
+  end
+
   # Windows gives files made within the same few milliseconds the same
   # modification time, so each file gets a time of its own, a second later
   # than the one before.

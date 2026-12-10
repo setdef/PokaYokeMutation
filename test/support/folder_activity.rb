@@ -66,8 +66,8 @@ class FolderActivity
   end
 
   private def entries_in(folder)
-    Dir.glob(File.join(folder, "**", "*"), File::FNM_DOTMATCH).map do |file|
-      Entry.new(File.join(File.basename(folder), file.delete_prefix(folder)), changed_at(file))
+    Dir.glob("**/*", File::FNM_DOTMATCH, base: folder).map do |name|
+      Entry.new(File.join(File.basename(folder), name), changed_at(File.join(folder, name)))
     end
   end
 
