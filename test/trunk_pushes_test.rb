@@ -40,6 +40,36 @@ class TrunkPushesTest < Minitest::Test
     assert_empty(started(a: "{ pull_request: { branches: [trunk] } }"))
   end
 
+  def test_a_push_named_as_a_string_starts_the_workflow
+    assert_equal(%w[a], started(a: "push"))
+  end
+
+  def test_a_list_of_events_with_push_starts_the_workflow
+    assert_equal(%w[a], started(a: "[pull_request, push]"))
+  end
+
+  def test_a_list_of_events_without_push_starts_nothing
+    assert_empty(started(a: "[pull_request, workflow_dispatch]"))
+  end
+
+  def test_a_push_with_no_value_starts_the_workflow
+    assert_equal(%w[a], started(a: "{ push: }"))
+  end
+
+  def test_a_push_with_branches_to_ignore_starts_the_workflow_unless_they_match_trunk
+    assert_equal(%w[a], started(a: "{ push: { branches-ignore: ['release/**'] } }"))
+    assert_empty(started(a: "{ push: { branches-ignore: [trunk] } }"))
+  end
+
+  def test_a_push_with_only_tags_to_ignore_starts_nothing
+    assert_empty(started(a: "{ push: { tags-ignore: ['v*'] } }"))
+  end
+
+  def test_a_branch_that_a_later_pattern_excludes_starts_nothing
+    assert_empty(started(a: "{ push: { branches: ['**', '!trunk'] } }"))
+    assert_equal(%w[a], started(a: "{ push: { branches: ['!trunk', '**'] } }"))
+  end
+
   def test_the_names_keep_the_order_of_the_workflows
     assert_equal(%w[b a], started(b: "{ push: { branches: ['**'] } }", a: "{ push: { branches: [trunk] } }"))
   end
