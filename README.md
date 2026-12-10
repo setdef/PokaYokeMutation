@@ -99,9 +99,9 @@ Run with `--andon 25`, the same verification ends with exit status 1 and the lin
 | Ruby that runs your poka-yokes | 4.0 and 4.1 |
 | Test runners | Minitest 6, and rspec-core 3.13 or a later 3.x release |
 | Rails | Through Minitest or RSpec |
-| Linux | x86_64, with glibc |
+| Linux | x86_64 and ARM64, with glibc 2.28 or later, or with musl |
 | macOS | Apple silicon |
-| Windows | x64 |
+| Windows | x64 and ARM64 |
 
 `pym` runs your poka-yokes on Ruby 3.3 and 3.4 too, but Poka-Yoke Mutation doesn't support them, and `pym` prints a notice at the start of each verification there. RubyGems refuses to install it on a Ruby older than 3.3. [Supported Rubies, test runners, and systems](docs/reference/supported-rubies-and-systems.md) has what `pym` does outside this table, and the problems known on Ruby 3.3 and 3.4.
 
@@ -113,7 +113,7 @@ On Windows, where Ruby has no `fork`, `pym` refuses a Minitest class that includ
 
 `pym` comes as a gem for each platform, which contains the Ruby that runs `pym` itself. It isn't on RubyGems.org, and it doesn't go in your project's `Gemfile`.
 
-1. From the [latest release](https://github.com/setdef/PokaYokeMutation/releases/latest), download the gem for your platform and `SHA256SUMS`, and check the gem against `SHA256SUMS`.
+1. From the [latest release](https://github.com/setdef/PokaYokeMutation/releases/latest), download the gem for the platform of your project's Ruby, which can differ from your computer's, and `SHA256SUMS`, and check the gem against `SHA256SUMS`. In your project's folder, `ruby -e "puts Gem::Platform.local"` prints that platform. A gem for another platform installs, and then `pym` stops with `Gem::GemNotFoundException`.
 2. In your project's folder, so that your Ruby version manager picks the project's Ruby, install the gem from the file. On Linux, for example:
 
    ```console
