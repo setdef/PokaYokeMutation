@@ -43,7 +43,9 @@ class ReleaseGemsWorkflowTest < Minitest::Test
     alpine = matrix.filter_map { |entry| entry["platform"] if entry["alpine"] }
 
     assert_equal(platforms.grep(/-musl\z/).sort, alpine.sort)
-    assert(app_steps.any? { |step| step["if"] == "${{ matrix.alpine }}" && step["run"] == "sh packaging/alpine.sh" })
+    scripts = app_steps.filter_map { |step| step["run"] }
+
+    assert_equal(["sh packaging/alpine.sh", "sh packaging/alpine.sh unchecked"], scripts.grep(/alpine/))
   end
 
   def test_each_app_job_uploads_the_gem_that_gem_rb_packs

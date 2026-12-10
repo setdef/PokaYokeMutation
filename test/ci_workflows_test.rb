@@ -52,10 +52,10 @@ class CiWorkflowsTest < Minitest::Test
     refute(workflow("gates.yml")["env"].key?("MISE_DISABLE_TOOLS"))
   end
 
-  def test_the_jobs_that_run_the_tests_run_on_each_system
-    systems = testing_jobs.transform_values { |job| job.dig("strategy", "matrix", "os") }
+  def test_the_jobs_that_run_the_tests_run_on_ubuntu
+    systems = testing_jobs.transform_values { |job| job.values_at("runs-on", "strategy") }
 
-    assert_equal(testing_jobs.transform_values { %w[ubuntu-latest macos-latest windows-latest] }, systems)
+    assert_equal(testing_jobs.transform_values { ["ubuntu-latest", nil] }, systems)
   end
 
   # The command that a contributor runs for the tests with the projects on

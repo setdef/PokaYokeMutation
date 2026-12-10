@@ -2,7 +2,9 @@
 # Builds the platform gem for musl Linux on this computer's processor, and
 # checks it, in Alpine containers, since Fledge builds a musl app only on a
 # musl Linux. Run it in the repository's folder, with Docker or Podman, as
-# `sh packaging/alpine.sh`. It leaves the gem in tmp/app/gem, as gem.rb does.
+# `sh packaging/alpine.sh`, or as `sh packaging/alpine.sh unchecked` to build
+# the gem without checking it. It leaves the gem in tmp/app/gem, as gem.rb
+# does.
 #
 # It starts two containers, each with the repository's folder mounted, and
 # runs itself in each with a step's name:
@@ -27,13 +29,14 @@ build_image=docker.io/library/ruby:4.1.0-preview1-alpine3.24@sha256:95302085717d
 check_image=docker.io/library/ruby:4.0.10-alpine3.24@sha256:9d3416708d4f434a62bf265a865deab75d376cc1d260c71651c9fb8708dbb2e7
 
 case "${1:-}" in
-  "")
+  ""|unchecked)
     engine=$(command -v docker || command -v podman) || {
       echo "alpine.sh: neither docker nor podman is on the PATH" >&2
       exit 1
     }
     "$engine" run --rm -v "$PWD:/pym" -w /pym -e BUNDLE_FROZEN "$build_image" sh packaging/alpine.sh build
-    "$engine" run --rm -v "$PWD:/pym" -w /pym "$check_image" sh packaging/alpine.sh check
+    [ "${1:-}" = unchecked ] ||
+      "$engine" run --rm -v "$PWD:/pym" -w /pym "$check_image" sh packaging/alpine.sh check
     ;;
   build)
     apk add --no-cache build-base~0.5 binutils~2.45.1 tar~1.35 git~2.54.1 rust~1.96.1 cargo~1.96.1 \

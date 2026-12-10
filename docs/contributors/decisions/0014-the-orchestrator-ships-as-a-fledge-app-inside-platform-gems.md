@@ -62,4 +62,4 @@ Confidence: the platform gems, built by the release and installed with `gem inst
 
 ### Confirmation
 
-The platform gem check that CI runs on each platform before a release.
+The platform gem check that CI runs for the two x86_64 Linux platforms before a release. No test runs the gems of the other platforms.

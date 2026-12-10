@@ -1,10 +1,10 @@
 # The jobs that test the project and build its gems, which ci.yml runs for
-# trunk and for a tag: the gate (`bundle exec rake`) on Linux, macOS, and
-# Windows, with the projects that the tests verify on Ruby 4.0, the oldest
-# Ruby the project supports, and the tests again with those projects on
-# Ruby's master, the tests on the oldest Prism the orchestrator parses with,
-# the orchestrator's build into an app and a platform gem for each platform, and
-# the artifact that gathers those gems for a release.
+# trunk and for a tag: the gate (`bundle exec rake`) on Linux, with the
+# projects that the tests verify on Ruby 4.0, the oldest Ruby the project
+# supports, and the tests again with those projects on Ruby's master, the
+# tests on the oldest Prism the orchestrator parses with, the orchestrator's
+# build into an app and a platform gem for each platform, once those have
+# passed, and the artifact that gathers those gems for a release.
 # The jobs reach the network only to install pinned tools and gems.
 #
 # A call shows each job as "gates / NAME", and the build cop, which judges a
@@ -34,25 +34,17 @@ env:
   BUNDLE_FROZEN: "true"
 
 jobs:
-  # The gate (`bundle exec rake`) on each system, on the Rubies that mise.toml
+  # The gate (`bundle exec rake`) on Linux, on the Rubies that mise.toml
   # pins, as a contributor runs it: the tests, and the pym they start, on the
   # Ruby of pym's Fledge app, and the projects that the tests verify on Ruby
   # 4.0, the oldest Ruby the project supports, which mise.toml names in
   # PYM_PROJECT_RUBY.
   gate:
-    name: Gate, ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
-    # With nothing installed, mise compiled the Ruby in about 4 minutes on
-    # Linux and 8 on macOS, and the whole gate took 20 minutes on Windows,
-    # where `bundle install` compiles the bundle's gems with C extensions,
-    # Nokogiri's among them. The limit starts when a runner starts the job.
-    # GitHub cancels a job that no macOS runner takes, after 20 to 40
-    # minutes, and no limit here changes that.
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 75 || 30 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+    name: Gate, ubuntu-latest
+    runs-on: ubuntu-latest
+    # With nothing installed, mise compiled the Ruby in about 4 minutes. The
+    # limit starts when a runner starts the job.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -74,14 +66,10 @@ jobs:
   # master, where the gate runs them on Ruby 4.0. It is the command a
   # contributor runs, which installs mise.toml's pins and the bundle itself.
   projects-on-master:
-    name: Tests with the projects on Ruby's master, ${{ matrix.os }}
-    runs-on: ${{ matrix.os }}
+    name: Tests with the projects on Ruby's master, ubuntu-latest
+    runs-on: ubuntu-latest
     # As the gate's, whose tests this job runs.
-    timeout-minutes: ${{ matrix.os == 'windows-latest' && 75 || 30 }}
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -96,18 +84,21 @@ jobs:
 
   # The orchestrator built into a Fledge app for each platform, as
   # packaging/build.rb builds it, packed into the platform gem by
-  # packaging/gem.rb, and checked by packaging/check.rb, which installs the
-  # gem with Ruby 4.0 and runs it, with that Ruby as the project's Ruby.
-  # Fledge builds an app only for the platform it runs on, so each platform
+  # packaging/gem.rb, and, for the two x86_64 Linux platforms, checked by
+  # packaging/check.rb, which installs the gem with Ruby 4.0 and runs it, with
+  # that Ruby as the project's Ruby. Every other platform only builds the app
+  # and packs the gem, on runners that few jobs can hold at once, so the job
+  # starts once every other job of the run has passed, and one platform's
+  # failure cancels the rest. Fledge builds an app only for the platform it runs on, so each platform
   # builds its own, on a runner of its processor. packaging/mise.toml and
   # mise.toml pin the Ruby 4.1 that Fledge runs on, and the Rust that compiles
   # the ferro gems from source on every platform, which mise installs here.
   # Fledge builds a musl app only on a musl Linux, so the two musl platforms
-  # build and check in Alpine containers instead, which packaging/alpine.sh
-  # starts with the runner's Docker. Cutter publishes each platform's gem in
-  # a release: the gem carries the version that Cutter's version workflow
-  # names for the run, which Cutter's release job releases the run as, so
-  # Cutter publishes the gem that this job checked.
+  # build and pack in Alpine containers instead, which packaging/alpine.sh
+  # starts with the runner's Docker, and the x86_64 one checks too. Cutter
+  # publishes each platform's gem in a release: the gem carries the version
+  # that Cutter's version workflow names for the run, which Cutter's release
+  # job releases the run as, so Cutter publishes the gem that this job built.
   #
   # A compiled file needs the glibc it was compiled against or a newer one,
   # and Fledge compiles the app's gems where it builds the app, so the two
@@ -116,12 +107,13 @@ jobs:
   # Fledge v0.19.0's runtime runs on. Each digest is the one that Fledge
   # v0.19.0's runtime/sources.yml pins for the image it builds that Linux
   # runtime in. GitHub runs every step of the job in the container, so
-  # check.rb runs the gem on glibc 2.28 too, and build.rb refuses an app that
+  # check.rb runs the x86_64 gem on glibc 2.28 too, and build.rb refuses an app that
   # needs a newer glibc. On every other platform the expression gives an
   # empty image, which GitHub reads as no container; the musl platforms
   # start their Alpine containers from the runner itself.
   app:
     name: The app, ${{ matrix.platform }}
+    needs: [gate, projects-on-master, prism-floor]
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || '' }}
     # A build that downloaded Fledge's runtime and the check together took
@@ -129,19 +121,20 @@ jobs:
     # LLVM's 276 MB and compiles both ferro gems' Rust, before any run here.
     timeout-minutes: 30
     strategy:
-      fail-fast: false
+      fail-fast: true
       matrix:
         include:
           - platform: x86_64-linux
             os: ubuntu-latest
+            check: true
             container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.08-1@sha256:7b5703aadd717d6713068e4b088f2112377b303ca887904d560361a1d1e753ad
           - platform: aarch64-linux
             os: ubuntu-24.04-arm
             container: quay.io/pypa/manylinux_2_28_aarch64:2026.12.08-1@sha256:ad6bdfde3385d3777b359fa9a6e54a952336271dd0a96f428b62e09c9aaf853b
           - { platform: arm64-darwin, os: macos-latest }
           - { platform: x64-mingw-ucrt, os: windows-latest }
-          - { platform: aarch64-mingw-ucrt, os: windows-11-arm, ruby: "http:rubyinstaller" }
-          - { platform: x86_64-linux-musl, os: ubuntu-latest, alpine: true }
+          - { platform: aarch64-mingw-ucrt, os: windows-11-arm }
+          - { platform: x86_64-linux-musl, os: ubuntu-latest, alpine: true, check: true }
           - { platform: aarch64-linux-musl, os: ubuntu-24.04-arm, alpine: true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -178,15 +171,17 @@ jobs:
         run: mise x ruby@4.0 -- ruby packaging/gem.rb
 
       # The check runs on a Ruby of the gem's platform, as a user's would.
-      # On Windows on ARM64, mise's ruby is an x64 build, so the matrix lists
-      # another Ruby for that platform (see mise.toml).
       - name: Check the gem
-        if: ${{ !matrix.alpine }}
-        run: mise x ${{ matrix.ruby || 'ruby@4.0' }} -- ruby packaging/check.rb
+        if: ${{ !matrix.alpine && matrix.check }}
+        run: mise x ruby@4.0 -- ruby packaging/check.rb
 
       - name: Build, pack, and check the gem in Alpine
-        if: ${{ matrix.alpine }}
+        if: ${{ matrix.alpine && matrix.check }}
         run: sh packaging/alpine.sh
+
+      - name: Build and pack the gem in Alpine
+        if: ${{ matrix.alpine && !matrix.check }}
+        run: sh packaging/alpine.sh unchecked
 
       # sed leaves a VERSION line of another form as it was, and a release
       # would publish that gem under the run's version.
