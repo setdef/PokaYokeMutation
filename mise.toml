@@ -42,9 +42,9 @@ usage = "7.5.0"
 # carries Rust's GNU target for the processor, the one rb_sys compiles for
 # the Ruby above, a MinGW build: rustup would otherwise install MSVC's.
 rust = [
-  { version = "1.99.1", profile = "minimal", os = ["linux", "macos"] },
-  { version = "1.99.1-x86_64-pc-windows-gnu", profile = "minimal", os = ["windows/x64"] },
-  { version = "1.99.1-aarch64-pc-windows-gnullvm", profile = "minimal", os = ["windows/arm64"] },
+  { version = "1.100.1", profile = "minimal", os = ["linux", "macos"] },
+  { version = "1.100.1-x86_64-pc-windows-gnu", profile = "minimal", os = ["windows/x64"] },
+  { version = "1.100.1-aarch64-pc-windows-gnullvm", profile = "minimal", os = ["windows/arm64"] },
 ]
 
 # The Nokogiri that Gemfile.lock locks has no precompiled gem for Ruby 4.1, so
