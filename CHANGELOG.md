@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-10
+
 ### Added
 
 - `pym verify` verifies your [poka-yokes](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#poka-yoke), your Minitest or RSpec tests. It makes [red rabbits](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) from the Ruby files in your project's `lib/` and `app/` folders, or the files you choose, each your code with one known [defect](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#defect), runs each red rabbit through your poka-yokes, and reports each one that they [missed](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#miss).
@@ -29,3 +31,6 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` comes as a platform gem, from the release's page, for each of seven platforms: Linux on x86_64 and on ARM64, with glibc 2.28 or later, or with musl, such as Alpine; macOS on Apple silicon; and Windows on x64 and on ARM64. Each gem holds the Ruby that `pym` runs on, a man page, and completion scripts for Bash, Zsh, Fish, Nushell, and PowerShell.
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
+
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.0
