@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative("../../../support/rspec_project")
+require_relative("../../../support/settings_root")
+require_relative("../../../support/short_folder_name")
 
 module PokaYokeMutation
   # How the RSpec adapter lists a project's examples and names them, and which
@@ -45,6 +47,15 @@ module PokaYokeMutation
       )
 
       assert_equal(expected, poka_yoke)
+    end
+
+    def test_a_file_is_listed_by_its_path_from_a_root_that_a_command_takes_in_a_short_named_folder
+      project = minitest_project(NAMED)
+      root = SettingsRoot.from(ShortFolderName.of(project))
+      spec = File.join(File.realpath(project), "spec")
+      runner = ProjectProcess::TestRunners::RSpecRunner.new(root, args: [spec])
+
+      assert_equal(["spec/shop/named_spec.rb"], runner.load_poka_yokes.map(&:file))
     end
 
     def test_a_formatter_that_the_arguments_name_writes_no_file
