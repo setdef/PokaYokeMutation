@@ -44,10 +44,10 @@ jobs:
     name: Gate, ubuntu-latest
     runs-on: ubuntu-latest
     # 1.5 times the longest successful run of this job among the latest 20
-    # completed runs of CI on trunk on 2026-12-10: 978 seconds, in CI run
-    # 48506197004. The limit rounds up to a whole minute, and starts when a
-    # runner starts the job.
-    timeout-minutes: 25
+    # completed runs of CI on trunk on 2026-12-10: 1221 seconds, in CI run
+    # 48522245315, rounded up to a whole minute. GitHub counts the limit from
+    # when a runner starts the job.
+    timeout-minutes: 31
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
