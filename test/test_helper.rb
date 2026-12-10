@@ -75,6 +75,7 @@ module PokaYokeMutation
   Launcher::RubyFiddle.load
 end
 
+require "English"
 require "concurrent/scheduled_task"
 require "concurrent/timer_task"
 require "delegate"
@@ -376,5 +377,69 @@ module HonestTests
 end
 
 Minitest::Runnable.singleton_class.prepend(HonestTests)
+
+# Prints what stopped a run of tests: the exception that left Minitest.run,
+# with its backtrace, and the tests that had started and not finished.
+# Minitest passes SystemExit, signals, and NoMemoryError through a test's
+# capture, and an exception in one of its parallel threads reaches the main
+# thread. Such an exception leaves Minitest.run, and the process exits with
+# status 1 and no summary. Ruby prints nothing for a SystemExit, so the run
+# stops after its last dot with no word of why.
+module StoppedRun
+  # A reporter of a run that keeps the names of the tests that have started
+  # and not yet been recorded.
+  class Running < Minitest::AbstractReporter
+    def initialize
+      super
+      @lock = Mutex.new
+      @names = []
+    end
+
+    def prerecord(klass, name)
+      @lock.synchronize { @names << "#{klass}##{name}" }
+    end
+
+    def record(result)
+      @lock.synchronize { @names.delete("#{result.klass}##{result.name}") }
+    end
+
+    def names
+      @lock.synchronize { @names.dup }
+    end
+  end
+
+  # The tests of this process's run. Minitest.run runs once in each process.
+  RUNNING = Running.new
+  private_constant(:RUNNING)
+
+  # Prepended to Minitest's singleton class. It prints in an ensure clause,
+  # not a rescue, so the exception leaves Minitest.run as it did before, and
+  # the run ends as it would have.
+  module Run
+    def run(...)
+      finished = false
+      super.tap { finished = true }
+    ensure
+      StoppedRun.report($ERROR_INFO, RUNNING.names, $stderr) unless finished
+    end
+  end
+
+  # Minitest calls it as the run starts, before the first test.
+  def self.minitest_plugin_init(_options)
+    Minitest.reporter << RUNNING
+  end
+
+  # Writes +error+, which stopped a run while +names+ were running, to +io+.
+  def self.report(error, names, io)
+    running = names.empty? ? "No test was running." : "The tests that were running: #{names.join(', ')}."
+    io.print(<<~TEXT, error.full_message(highlight: false))
+      The run of the tests stopped at an exception that Minitest doesn't catch.
+      #{running}
+    TEXT
+  end
+end
+
+Minitest.register_plugin(StoppedRun)
+Minitest.singleton_class.prepend(StoppedRun::Run)
 
 require "pym"
