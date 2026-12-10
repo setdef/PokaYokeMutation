@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "support/app_build"
 require_relative "support/trunk_pushes"
 require_relative "support/workflow_files"
 require_relative "support/workflow_runs"
@@ -14,14 +15,8 @@ class CiRunnersTest < Minitest::Test
 
   include WorkflowFiles
 
-  BUILD_ACTIONS = %w[actions/checkout jdx/mise-action actions/upload-artifact].freeze
-  # The scripts that build and pack an app, which a step may start.
-  BUILD_SCRIPTS = /\b(?:build|gem)\.rb\b|alpine\.sh unchecked\z/
-  # The scripts that run the packed gem, which no step on those runners may
-  # start.
-  CHECK_SCRIPTS = /check\.rb|alpine\.sh\z/
   WINDOWS_MINUTES = 5
-  private_constant(:BUILD_ACTIONS, :BUILD_SCRIPTS, :CHECK_SCRIPTS, :WINDOWS_MINUTES)
+  private_constant(:WINDOWS_MINUTES)
 
   def test_a_job_on_a_macos_runner_only_builds_and_packs_an_app
     assert_empty(named(jobs_on(/macos/i).reject { |run| builds?(run) }))
@@ -44,7 +39,7 @@ class CiRunnersTest < Minitest::Test
   # Only the x86_64 Linux platforms run the packed gem, so every other
   # platform's job stops at building and packing it.
   def test_the_gem_is_checked_for_the_two_x86_64_linux_platforms_and_no_other
-    checked = runs_of("gates.yml").select { |run| run.job == "app" && run.steps.any? { |step| checks?(step) } }
+    checked = runs_of("gates.yml").select { |run| run.job == "app" && AppBuild.new(run.steps).checks? }
     platforms = checked.map { |run| run.matrix["platform"] }
 
     assert_equal(%w[x86_64-linux x86_64-linux-musl], platforms.sort)
@@ -89,21 +84,11 @@ class CiRunnersTest < Minitest::Test
     workflow_names.to_h { |name| [name, workflow(name)] }
   end
 
-  private def checks?(step)
-    step["run"].to_s.match?(CHECK_SCRIPTS)
-  end
-
   private def named(runs)
     runs.map { |run| "#{run.job} on #{run.runner}" }
   end
 
   private def builds?(run)
-    run.steps.all? { |step| building?(step) }
-  end
-
-  private def building?(step)
-    return BUILD_ACTIONS.include?(step["uses"].split("@").first) if step["uses"]
-
-    !checks?(step) && (step["run"].match?(BUILD_SCRIPTS) || step.dig("env", "VERSION"))
+    AppBuild.new(run.steps).only?
   end
 end
