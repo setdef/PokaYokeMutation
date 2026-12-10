@@ -2,6 +2,7 @@
 
 require_relative("../../../test_helper")
 require "pym/orchestrator/configure/config"
+require "pym/shared_kernel/generic/processes/pulse"
 require_relative "sample_processes"
 
 module PokaYokeMutation
@@ -13,9 +14,9 @@ module PokaYokeMutation
         Configure = Orchestrator::Configure
         private_constant(:Configure)
 
-        def initialize(host, sample, concurrency)
+        def initialize(host, sample, concurrency, pulse = SharedKernel::Generic::Processes::Pulse.silent)
           @sample = sample
-          @isolation = host.isolation_under_test(sample.cache, sample.root)
+          @isolation = host.isolation_under_test(sample.cache, sample.root, pulse)
           @isolation.start(Configure::Config.new(scope: ["lib/**/*.rb"], test_runner: "minitest", concurrency:))
         end
 

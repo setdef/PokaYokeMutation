@@ -29,10 +29,13 @@ module PokaYokeMutation
 
           @io: singleton(IO)
 
+          @pulse: Pulse
+
           @watches: Array[W]
 
           # - `io`: for tests.
-          def initialize: (?singleton(IO) io) -> void
+          # - `pulse`: made to end a wait when it is due, and called after the wait.
+          def initialize: (?singleton(IO) io, ?Pulse pulse) -> void
 
           def add: (W watch) -> nil
 
@@ -44,7 +47,8 @@ module PokaYokeMutation
           def empty?: () -> bool
 
           # Waits until one of `inputs` or a watch's pipe can be read, or until
-          # the soonest look that a watch needs; has every watch take a look;
+          # the soonest look that a watch needs or the pulse is due; calls the pulse
+          # when it is due; has every watch take a look;
           # and finishes and drops each watch that is done. Returns the inputs
           # that can be read and what each finished watch returned. Doesn't
           # wait when there is neither an input nor a watch that needs a look.

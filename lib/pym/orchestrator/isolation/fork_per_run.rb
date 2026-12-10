@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../shared_kernel/generic/processes/pulse"
 require_relative "../../shared_kernel/generic/project_paths/listed_folder"
 require_relative "../../shared_kernel/protocol/run_messages/error"
 require_relative "../../shared_kernel/protocol/run_messages/green_rabbit_test"
@@ -27,9 +28,11 @@ module PokaYokeMutation
           directory,
           root = SharedKernel::Generic::ProjectPaths::ListedFolder.of,
           launch = ParentLaunch.new(directory, root),
-          advice:
+          advice:,
+          pulse: SharedKernel::Generic::Processes::Pulse.silent
         )
           @advice = advice
+          @pulse = pulse
           @launch = launch
           @flights = nil
         end
@@ -66,7 +69,7 @@ module PokaYokeMutation
         end
 
         private def hold(parent, config)
-          @flights = Flights.new(parent, config.concurrency)
+          @flights = Flights.new(parent, config.concurrency, @pulse)
           parent
         end
 

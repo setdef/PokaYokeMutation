@@ -18,10 +18,11 @@ module PokaYokeMutation
     # Answers the oldest run it was given with how its child ended, and counts
     # the runs that were in it at once.
     class Parent
-      attr_reader :most, :stopped
+      attr_reader :most, :stopped, :pulses
 
       def initialize
         @given = []
+        @pulses = []
         @most = 0
         @stopped = false
       end
@@ -32,7 +33,8 @@ module PokaYokeMutation
         nil
       end
 
-      def receive
+      def receive(pulse)
+        @pulses << pulse
         id = @given.shift or return
         JSON.parse(JSON.generate({ red_rabbit: id, exited: ENDING }))
       end
@@ -52,10 +54,19 @@ module PokaYokeMutation
       assert_equal([2, 5], [parent.most, results.size])
     end
 
+    def test_every_wait_for_the_parent_has_the_pulse
+      parent = Parent.new
+      pulse = SharedKernel::Generic::Processes::Pulse.silent
+      flights = (1..2).map { |id| Orchestrator::Isolation::Flight.judged(sample_run(id)) { nil } }
+      Orchestrator::Isolation::Flights.new(parent, 2, pulse).run(flights)
+
+      assert_equal([pulse, pulse], parent.pulses)
+    end
+
     # Ends at its first read, with a run in flight, as a parent that dies
     # does.
     class DyingParent < Parent
-      def receive
+      def receive(_pulse)
         nil
       end
     end
@@ -83,7 +94,7 @@ module PokaYokeMutation
     # Answers every read with the ending of a red rabbit that it was never
     # given.
     class StrayParent < Parent
-      def receive
+      def receive(_pulse)
         JSON.parse(JSON.generate({ red_rabbit: 99, exited: ENDING }))
       end
     end

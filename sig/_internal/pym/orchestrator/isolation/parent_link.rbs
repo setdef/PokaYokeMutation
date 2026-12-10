@@ -20,12 +20,12 @@ module PokaYokeMutation
 
         # The parent's next whole line, with its line break, or nil once its pipe has
         # ended. Raises `Errno::EPIPE` when nothing reads the pipe and given lines
-        # still wait.
-        def next_line: () -> String?
+        # still wait. Calls `pulse` each time the wait passes the time it is due.
+        def next_line: (?SharedKernel::Generic::Processes::Pulse pulse) -> String?
 
         private
 
-        def exchange: () -> (:more | :idle | :closed)
+        def exchange: (SharedKernel::Generic::Processes::Pulse pulse) -> (:more | :idle | :closed)
       end
     end
   end

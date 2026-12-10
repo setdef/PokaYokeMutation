@@ -13,8 +13,8 @@ module PokaYokeMutation
           SampleProject.open(static: runs_static_red_rabbits?, &)
         end
 
-        private def isolated(sample, *batches, concurrency: 1)
-          Session.new(self, sample, concurrency).results(*batches)
+        private def isolated(sample, *batches, concurrency: 1, pulse: SharedKernel::Generic::Processes::Pulse.silent)
+          Session.new(self, sample, concurrency, pulse).results(*batches)
         end
 
         private def isolated_one(red_rabbit_id, *names, timeout_ms: SampleProject::TIME_LIMIT_MS)

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../cleanup_steps"
+require_relative "pulse"
 
 module PokaYokeMutation
   module SharedKernel
@@ -9,8 +10,9 @@ module PokaYokeMutation
         class Watches
           include Enumerable
 
-          def initialize(io = IO)
+          def initialize(io = IO, pulse = Pulse.silent)
             @io = io
+            @pulse = pulse
             @watches = []
           end
 
@@ -33,6 +35,7 @@ module PokaYokeMutation
 
           def wait(inputs)
             ready = readable(inputs)
+            @pulse.beat_if_due
             @watches.each { |watch| watch.take(ready) }
             [ready & inputs, ended]
           end
@@ -43,11 +46,13 @@ module PokaYokeMutation
 
           private def readable(inputs)
             # One wait for every process's pipe, and for the inputs, until the
-            # soonest look that a watch needs. With neither, nothing to wait for.
+            # soonest look that a watch needs or the pulse is due. With neither, nothing
+            # to wait for.
             looks = @watches.filter_map(&:wake_in)
             return [] if looks.empty? && inputs.empty?
 
-            @io.select([*inputs, *@watches.flat_map(&:outputs)], nil, nil, looks.min)&.first || []
+            wake = [*looks, @pulse.wake_in].compact.min
+            @io.select([*inputs, *@watches.flat_map(&:outputs)], nil, nil, wake)&.first || []
           end
 
           private def ended

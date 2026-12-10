@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../shared_kernel/generic/processes/pulse"
 require_relative "../../shared_kernel/generic/processes/watches"
 require_relative "fresh_window"
 
@@ -7,8 +8,8 @@ module PokaYokeMutation
   module Orchestrator
     module Isolation
       class FreshWatches
-        def initialize(io = IO)
-          @watches = SharedKernel::Generic::Processes::Watches.new(io)
+        def initialize(io = IO, pulse = SharedKernel::Generic::Processes::Pulse.silent)
+          @watches = SharedKernel::Generic::Processes::Watches.new(io, pulse)
         end
 
         def add(watch)

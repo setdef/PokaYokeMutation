@@ -2,6 +2,7 @@
 
 require "io/wait"
 require "json"
+require_relative "../../shared_kernel/generic/processes/pulse"
 require_relative "../../shared_kernel/generic/processes/timer"
 require_relative "../../shared_kernel/protocol/run_messages/error"
 require_relative "../cleanup/temporary_folders"
@@ -39,8 +40,8 @@ module PokaYokeMutation
           raise(@folder.gone)
         end
 
-        def receive
-          line = @link.next_line
+        def receive(pulse = SharedKernel::Generic::Processes::Pulse.silent)
+          line = @link.next_line(pulse)
           ParentRaised.check(JSON.parse(line), @folder) if line
         rescue Errno::EPIPE
           raise(@folder.gone)

@@ -2,17 +2,18 @@
 
 require_relative "isolation_contract/cleanup"
 require_relative "isolation_contract/crashes"
+require_relative "isolation_contract/pulses"
 require_relative "isolation_contract/state"
 require_relative "isolation_contract/statuses"
 
 module PokaYokeMutation
   module Testing
     # The tests that every adapter of the `PokaYokeMutation::_Isolation` port passes. A test
-    # class includes it and defines `isolation_under_test(cache, root)`, a new
-    # adapter, not yet started, for the sample project in `root` whose
-    # instrumented source is in the cache at `cache`, and `runs_static_red_rabbits?`,
-    # which says whether the contract gives the adapter static runs or runtime
-    # runs.
+    # class includes it and defines `isolation_under_test(cache, root, pulse)`, a new
+    # adapter, not yet started, that waits on the pulse, for the sample project in
+    # `root` whose instrumented source is in the cache at `cache`, and
+    # `runs_static_red_rabbits?`, which says whether the contract gives the adapter
+    # static runs or runtime runs.
     #
     # Each test writes a sample Minitest project to a new folder, with the cache of
     # its one instrumented file, and runs real red rabbit tests of it through the
@@ -28,11 +29,14 @@ module PokaYokeMutation
     # that a process that exits before any result is a `RuntimeError`. It checks
     # that a run which changes a global, a constant's contents, a class variable,
     # or an environment variable, or which defines a constant, leaves the next run
-    # unchanged. And it checks that every process the adapter started has ended
-    # when `stop` returns, or when the block given to `run_all` raises.
+    # unchanged. It checks that the adapter calls its pulse while it waits for a
+    # result, and no sooner than the pulse is due. And it checks that every process
+    # the adapter started has ended when `stop` returns, or when the block given to
+    # `run_all` raises.
     module IsolationContract
       include Statuses
       include Crashes
+      include Pulses
       include State
       include Cleanup
     end

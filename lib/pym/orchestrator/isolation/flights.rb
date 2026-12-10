@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../shared_kernel/generic/processes/pulse"
 require_relative "../../shared_kernel/protocol/run_messages/error"
 require_relative "flight"
 
@@ -12,9 +13,10 @@ module PokaYokeMutation
         STRAY = "The fork parent wrote %<key>s, about a child that pym isn't waiting on."
         private_constant(:ENDED, :STRAY)
 
-        def initialize(parent, window)
+        def initialize(parent, window, pulse = SharedKernel::Generic::Processes::Pulse.silent)
           @parent = parent
           @window = window
+          @pulse = pulse
           @flights = {}
         end
 
@@ -43,7 +45,7 @@ module PokaYokeMutation
         end
 
         private def receive
-          object = @parent.receive or
+          object = @parent.receive(@pulse) or
             raise(SharedKernel::Protocol::RunMessages::Error, format(ENDED, count: @flights.size))
           # Whatever isn't a kind of line that a flight takes is the relay key of the flight that the
           # line is about.

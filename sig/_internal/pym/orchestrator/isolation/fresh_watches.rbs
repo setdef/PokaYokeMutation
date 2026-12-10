@@ -5,7 +5,8 @@ module PokaYokeMutation
       class FreshWatches
         @watches: SharedKernel::Generic::Processes::Watches[FreshRun, nil]
 
-        def initialize: (?singleton(IO) io) -> void
+        # - `pulse`: called each time the wait passes the time it is due.
+        def initialize: (?singleton(IO) io, ?SharedKernel::Generic::Processes::Pulse pulse) -> void
 
         def add: (FreshRun watch) -> nil
 

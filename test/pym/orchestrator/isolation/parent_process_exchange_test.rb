@@ -3,6 +3,7 @@
 require_relative("../../../support/isolation_stand_ins")
 require "json"
 require "pym/orchestrator/isolation"
+require "pym/shared_kernel/generic/processes/pulse"
 require "tmpdir"
 
 module PokaYokeMutation
@@ -89,6 +90,25 @@ module PokaYokeMutation
         sent << taken
       end
       [received.uniq, sent]
+    end
+
+    def test_a_pulse_that_is_due_beats_in_the_wait_for_a_line
+      beats = 0
+      now = 0.0
+      pulse = SharedKernel::Generic::Processes::Pulse.new(1, clock: -> { now += 1.0 }) { beats += 1 }
+      @output.write(LINE)
+      @parent.receive(pulse)
+
+      assert_equal(1, beats)
+    end
+
+    def test_a_pulse_that_is_not_due_does_not_beat
+      beats = 0
+      pulse = SharedKernel::Generic::Processes::Pulse.new(60, clock: -> { 0.0 }) { beats += 1 }
+      @output.write(LINE)
+      @parent.receive(pulse)
+
+      assert_equal(0, beats)
     end
 
     def test_a_run_line_longer_than_the_room_in_the_pipe_of_its_runs_goes_on_as_the_parent_takes_it

@@ -38,8 +38,9 @@ module PokaYokeMutation
         # giving the parent lines while it waits. Raises
         # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error when the parent has
         # ended with lines still waiting for it, and when the line says the parent
-        # raised an error.
-        def receive: () -> Hash[String, SharedKernel::Protocol::JsonValue::json_value]?
+        # raised an error. Calls `pulse` each time the wait for a line passes the
+        # time it is due.
+        def receive: (?SharedKernel::Generic::Processes::Pulse pulse) -> Hash[String, SharedKernel::Protocol::JsonValue::json_value]?
 
         # Ends the parent as PokaYokeMutation::Orchestrator::Isolation::ParentEnd#bring_about
         # says, and deletes its folder.

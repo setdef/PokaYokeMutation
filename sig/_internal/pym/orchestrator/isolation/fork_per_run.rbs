@@ -16,11 +16,14 @@ module PokaYokeMutation
 
         @flights: Flights?
 
+        @pulse: SharedKernel::Generic::Processes::Pulse
+
         # - `root`: the project's root, which each process starts in. By default, the
         #   current folder under the name that `Dir.glob` lists it by.
         # - `launch`: what starts the parent.
         # - `advice`: what to check when the parent doesn't load in time.
-        def initialize: (String directory, ?String root, ?ParentLaunch launch, advice: _TestRunnerAdvice) -> void
+        # - `pulse`: called each time a wait for a result passes the time it is due.
+        def initialize: (String directory, ?String root, ?ParentLaunch launch, advice: _TestRunnerAdvice, ?pulse: SharedKernel::Generic::Processes::Pulse) -> void
 
         # Starts the parent and waits up to
         # PokaYokeMutation::Orchestrator::Isolation::ParentProcess::LOAD_SECONDS for it to load

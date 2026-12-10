@@ -21,7 +21,8 @@ module PokaYokeMutation
         #   current folder under the name that `Dir.glob` lists it by.
         # - `launch`: what starts each process.
         # - `folders`: where each fresh process's folder is made.
-        def initialize: (String directory, ?String root, ?_FreshLaunch launch, ?folders: RunFolders) -> void
+        # - `pulse`: called each time a wait for a result passes the time it is due.
+        def initialize: (String directory, ?String root, ?_FreshLaunch launch, ?folders: RunFolders, ?pulse: SharedKernel::Generic::Processes::Pulse) -> void
 
         def start: (Configure::Config config) -> nil
 

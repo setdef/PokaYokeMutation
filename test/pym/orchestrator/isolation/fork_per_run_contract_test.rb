@@ -16,8 +16,8 @@ module PokaYokeMutation
 
     parallelize_me!
 
-    def isolation_under_test(cache, root)
-      UnbundledIsolations.runtime(cache, root)
+    def isolation_under_test(cache, root, pulse)
+      UnbundledIsolations.runtime(cache, root, pulse)
     end
 
     def runs_static_red_rabbits?

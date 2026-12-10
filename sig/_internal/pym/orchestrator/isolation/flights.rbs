@@ -11,11 +11,14 @@ module PokaYokeMutation
 
         @window: Integer
 
+        @pulse: SharedKernel::Generic::Processes::Pulse
+
         @flights: Hash[Hash[String, SharedKernel::Protocol::JsonValue::json_value], Flight]
 
         # - `parent`: ready.
         # - `window`: how many flights the parent may hold at once.
-        def initialize: (ParentProcess parent, Integer window) -> void
+        # - `pulse`: called each time the wait for the parent passes the time it is due.
+        def initialize: (ParentProcess parent, Integer window, ?SharedKernel::Generic::Processes::Pulse pulse) -> void
 
         # Gives the parent the `run` of each of `flights`, within the window, and lands
         # each as the parent says how its child ended. Raises
