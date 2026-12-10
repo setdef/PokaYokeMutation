@@ -84,6 +84,28 @@ require "tempfile"
 require "timeout"
 require "tmpdir"
 
+# The system's temporary folder, under the name that Dir.glob lists it by,
+# for Dir.tmpdir to give, and so Dir.mktmpdir and Tempfile, in the suite's
+# process. On Windows one folder can have two names, the long one and an 8.3
+# short one such as RUNNER~1, which CI's runners give the temporary folder.
+# Dir.glob, which pym, Rails, and RSpec list files with, gives the long name,
+# while File.realpath and File.expand_path keep the short one, so a test whose
+# folder had the short name would compare two names of one file. The name is
+# escaped, so that Dir.glob matches only the folder that it names. A process
+# that a test starts reads the TMPDIR that the test gives it, or else this
+# process's, which RuboCop's ThreadSafety/EnvMutation keeps the suite from
+# changing.
+module ListedTemporaryFolder
+  FOLDER = Dir.glob(Dir.tmpdir.gsub(/[*?\[\]{}\\]/) { |char| "\\#{char}" }).first.freeze
+  private_constant(:FOLDER)
+
+  def tmpdir
+    FOLDER.dup
+  end
+end
+
+Dir.singleton_class.prepend(ListedTemporaryFolder)
+
 # On Windows, Ruby starts a child whose standard streams are redirected by
 # pointing this process's descriptors 1 and 2 at the child's files until the
 # child has started. A write to one of them from another thread, such as the
