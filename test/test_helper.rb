@@ -60,6 +60,7 @@ $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 require "pym/namespace"
 
 require "pym/launcher/ruby_fiddle"
+require "pym/shared_kernel/generic/project_paths/listed_folder"
 
 # Loads the Fiddle from inside the namespace, whose constants the gem keeps
 # private.
@@ -82,26 +83,27 @@ require "tmpdir"
 # short one such as RUNNER~1, which CI's runners give the temporary folder.
 # Dir.glob, which pym, Rails, and RSpec list files with, gives the long name,
 # while File.realpath and File.expand_path keep the short one, so a test whose
-# folder had the short name would compare two names of one file. The name is
-# escaped, so that Dir.glob matches only the folder that it names. A process
-# that a test starts reads the TMPDIR that the test gives it, or else this
-# process's, which RuboCop's ThreadSafety/EnvMutation keeps the suite from
+# folder had the short name would compare two names of one file. pym's own
+# ListedFolder works the name out, so that the suite and pym agree on it. A
+# process that a test starts reads the TMPDIR that the test gives it, or else
+# this process's, which RuboCop's ThreadSafety/EnvMutation keeps the suite from
 # changing.
 #
-# Each module has a +tmpdir+ that gives +folder+ under the name that +glob+
-# lists it by, so that a test can give a stand-in for either.
+# Each module has a +tmpdir+ that gives +folder+ under the name that +listing+
+# gives it, so that a test can give a stand-in for the listing.
 class ListedTemporaryFolder < Module
-  PATTERN_CHARACTERS = /[*?\[\]{}\\]/
-  private_constant(:PATTERN_CHARACTERS)
-
-  def initialize(folder, glob: Dir.method(:glob))
+  def initialize(folder, listing:)
     super()
-    listed = glob.call(folder.gsub(PATTERN_CHARACTERS) { |char| "\\#{char}" }).first.freeze
+    listed = listing.call(folder).freeze
     define_method(:tmpdir) { listed.dup }
   end
 end
 
-Dir.singleton_class.prepend(ListedTemporaryFolder.new(Dir.tmpdir))
+module PokaYokeMutation
+  Dir.singleton_class.prepend(
+    ListedTemporaryFolder.new(Dir.tmpdir, listing: SharedKernel::Generic::ProjectPaths::ListedFolder.method(:of))
+  )
+end
 
 # On Windows, Ruby starts a child whose standard streams are redirected by
 # pointing this process's descriptors 1 and 2 at the child's files until the
