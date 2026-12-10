@@ -8,10 +8,10 @@ require_relative("workflow_expression")
 # workflow's jobs. A job that calls another repository's workflow has no Run
 # here, since its jobs aren't in these files.
 #
-# A Run has its matrix combination and lists the steps that can start on it: each step whose +if+ comes to
-# true, with the matrix of the run and a version for +inputs.version+, or that
-# has no +if+. A matrix is either lists of values or +include+, and a job may
-# not give +exclude+.
+# A Run has its matrix combination and lists the steps that can start on it:
+# each step whose +if+ comes to true, with the matrix of the run and a version
+# for +inputs.version+, or that has no +if+. A matrix is either lists of
+# values or +include+, and a job may not give +exclude+.
 class WorkflowRuns
   # Raised for a matrix that this class has no rule for.
   class Unsupported < StandardError

@@ -3,11 +3,11 @@
 require_relative "support/workflow_expression"
 require_relative "support/workflow_files"
 
-# build-cop.yml calls Cutter's build cop, which judges the runs of ci.yml alone,
-# and none of fast.yml's. It reverts nothing until the repository variable
-# BUILD_COP_REVERT is true. Its job names the release
-# environment, which holds the release App's key, so it can revert and bisect
-# commits that change workflow files.
+# build-cop.yml calls Cutter's build cop, which judges the runs of ci.yml
+# alone, and none of fast.yml's. It reverts nothing until the repository
+# variable BUILD_COP_REVERT is true. Its job names the release environment,
+# which holds the release App's key, so it can revert and bisect commits that
+# change workflow files.
 class BuildCopWorkflowTest < Minitest::Test
   parallelize_me!
 

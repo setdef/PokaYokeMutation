@@ -89,28 +89,29 @@ jobs:
   # that Ruby as the project's Ruby. Every other platform only builds the app
   # and packs the gem, on runners that few jobs can hold at once, so the job
   # starts once every other job of the run has passed, and one platform's
-  # failure cancels the rest. Fledge builds an app only for the platform it runs on, so each platform
-  # builds its own, on a runner of its processor. packaging/mise.toml and
-  # mise.toml pin the Ruby 4.1 that Fledge runs on, and the Rust that compiles
-  # the ferro gems from source on every platform, which mise installs here.
-  # Fledge builds a musl app only on a musl Linux, so the two musl platforms
-  # build and pack in Alpine containers instead, which packaging/alpine.sh
-  # starts with the runner's Docker, and the x86_64 one checks too. Cutter
-  # publishes each platform's gem in a release: the gem carries the version
-  # that Cutter's version workflow names for the run, which Cutter's release
-  # job releases the run as, so Cutter publishes the gem that this job built.
+  # failure cancels the rest. Fledge builds an app only for the platform it
+  # runs on, so each platform builds its own, on a runner of its processor.
+  # packaging/mise.toml and mise.toml pin the Ruby 4.1 that Fledge runs on,
+  # and the Rust that compiles the ferro gems from source on every platform,
+  # which mise installs here. Fledge builds a musl app only on a musl Linux,
+  # so the two musl platforms build and pack in Alpine containers instead,
+  # which packaging/alpine.sh starts with the runner's Docker, and the x86_64
+  # one checks too. Cutter publishes each platform's gem in a release: the gem
+  # carries the version that Cutter's version workflow names for the run,
+  # which Cutter's release job releases the run as, so Cutter publishes the
+  # gem that this job built.
   #
   # A compiled file needs the glibc it was compiled against or a newer one,
   # and Fledge compiles the app's gems where it builds the app, so the two
-  # glibc Linux platforms run the job in PyPA's manylinux_2_28 image for
-  # their processor, AlmaLinux 8 with glibc 2.28, the oldest glibc that
-  # Fledge v0.19.0's runtime runs on. Each digest is the one that Fledge
-  # v0.19.0's runtime/sources.yml pins for the image it builds that Linux
-  # runtime in. GitHub runs every step of the job in the container, so
-  # check.rb runs the x86_64 gem on glibc 2.28 too, and build.rb refuses an app that
-  # needs a newer glibc. On every other platform the expression gives an
-  # empty image, which GitHub reads as no container; the musl platforms
-  # start their Alpine containers from the runner itself.
+  # glibc Linux platforms run the job in PyPA's manylinux_2_28 image for their
+  # processor, AlmaLinux 8 with glibc 2.28, the oldest glibc that Fledge
+  # v0.19.0's runtime runs on. Each digest is the one that Fledge v0.19.0's
+  # runtime/sources.yml pins for the image it builds that Linux runtime in.
+  # GitHub runs every step of the job in the container, so check.rb runs the
+  # x86_64 gem on glibc 2.28 too, and build.rb refuses an app that needs a
+  # newer glibc. On every other platform the expression gives an empty image,
+  # which GitHub reads as no container; the musl platforms start their Alpine
+  # containers from the runner itself.
   app:
     name: The app, ${{ matrix.platform }}
     needs: [gate, projects-on-master, prism-floor]
