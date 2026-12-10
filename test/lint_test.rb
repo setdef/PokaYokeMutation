@@ -106,7 +106,9 @@ class LintTest < Minitest::Test
     path
   end
 
-  private def in_folder(&)
-    Dir.mktmpdir("pym-lint-", &)
+  # Yields the folder under the name a glob gives it. On Windows a temporary folder can arrive under an 8.3 short name,
+  # such as RUNNER~1, while a glob lists its files under the long name, so the short name never matches an allowance.
+  private def in_folder
+    Dir.mktmpdir("pym-lint-") { |folder| yield(Dir.glob(folder).first) }
   end
 end
