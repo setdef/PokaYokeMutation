@@ -1,5 +1,7 @@
 # Statuses, counts, and miss rates
 
+![Pym, the red rabbit, scoops green marbles onto one pan of a balance, opposite a pan of red marbles, beside an abacus and three glass tubes filled green, yellow, and red.](../images/balance-and-tubes.webp)
+
 This page of the **Poka-Yoke Mutation** documentation has the rules by which [`pym`](pym-command.md) gives each [red rabbit](glossary.md#red-rabbit) its status, counts the statuses, computes the two miss rates from the counts, shows each miss rate in a zone, and pulls the [andon](glossary.md#andon) cord. The [Glossary](glossary.md) defines each term.
 
 ## The example on this page

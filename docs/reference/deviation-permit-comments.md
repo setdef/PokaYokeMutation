@@ -1,5 +1,7 @@
 # Deviation permit comments
 
+![Pym, the red rabbit, lifts a wooden stencil frame from a scroll. The lines that the frame covered are clean, and red ink smudges the lines around them.](../images/stencil-frame.webp)
+
 A [deviation permit](glossary.md#deviation-permit) comment is a Ruby comment, in a file of the [scope](glossary.md#scope), with which you exempt [red rabbits](glossary.md#red-rabbit) from the [verification](glossary.md#verification). `pym` reads these comments in each file as it makes the file's red rabbits. It still makes each red rabbit that a permit comment covers, gives it the status [`Ignored`](glossary.md#ignored) with the comment's reason, and doesn't run it through your [poka-yokes](glossary.md#poka-yoke). What an `Ignored` red rabbit counts for is on [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md).
 
 This page has the grammar of the comments. To permit a [language construct](glossary.md#language-construct) in every file, use the [`permit`](pym-config-kdl.md#permit) option instead. [How to grant a deviation permit for red rabbits](../how-to/grant-a-permit.md) has the steps and the choice between the two, and [About deviation permits](../explanation/when-to-permit.md) has when to grant one.

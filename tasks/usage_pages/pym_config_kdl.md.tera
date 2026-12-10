@@ -11,6 +11,8 @@
 
 # The configuration file
 
+![Pym, the red rabbit, turns a dial on a brass control panel of gauges and switches, which is cabled to a locked, iron-bound chest.](../images/control-panel.webp)
+
 {{ file.help_long | escape_md }}
 
 The [`pym` command's page](pym-command.md#pym-verify) has the flags, and the [KDL Schema](../../schemas/pym.config.kdl-schema.kdl) describes the file's nodes.

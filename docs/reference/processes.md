@@ -1,5 +1,7 @@
 # The processes that run your poka-yokes
 
+![Pym, the red rabbit, turns a valve on a riveted tank with a red porthole and gauges on top. Hoses join that tank, and a twin tank with a green porthole, to a console with a green light under a glass dome.](../images/console-and-chambers.webp)
+
 `pym` never runs your [poka-yokes](glossary.md#poka-yoke) in its own process. It starts processes of your project's Ruby for them, each in your project's root folder, and gives each process that runs poka-yokes at the same moment as others a number in `PYM_WORKER` that none of the others has. [How to install Poka-Yoke Mutation](../how-to/install-pym.md) says which Ruby is your project's.
 
 This page lists the processes in the order a [verification](glossary.md#verification) starts them, and what your poka-yokes can rely on in each. [How to give each process its own database, port, or files](../how-to/keep-processes-apart.md) and [How to verify the poka-yokes of a Rails app](../how-to/verify-a-rails-app.md) have the steps for the usual collisions, and [About the steps of a verification](../explanation/inside-a-verification.md) explains why `pym` works this way.

@@ -19,6 +19,8 @@
 intro: |-
   # Language constructs
 
+  ![Pym, the red rabbit, measures a ruby on a stand with calipers, in front of a shield and a gear, beside a stack of books.](../images/calipers.webp)
+
   A [language construct](glossary.md#language-construct) is a part of your code that Ruby's syntax allows, such as an array literal or a `&&`. `pym` [simulates errors](glossary.md#error) in the %<count>d language constructs on this page, and each [red rabbit](glossary.md#red-rabbit)'s change lands in one of them.
 
   Each entry's heading is the language construct's name. Write it in a [deviation permit comment](deviation-permit-comments.md) in any case of letters, or in the [`permit`](pym-config-kdl.md#permit) option in the case of letters that the heading shows. [How to grant a deviation permit for red rabbits](../how-to/grant-a-permit.md) has the steps.

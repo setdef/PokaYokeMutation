@@ -1,5 +1,7 @@
 # Supported Rubies, test runners, and systems
 
+![Pym, the red rabbit, leaps past two cracked stone pedestals marked I and III, each barred with a wooden barricade, to fit a crate marked with a ruby onto the tallest pedestal, marked IV.](../images/pedestals.webp)
+
 This page lists the Rubies, test runners, and systems that **Poka-Yoke Mutation** supports, what `pym` does with the ones it doesn't, and the problems known on Ruby 3.3 and 3.4.
 
 Two Rubies take part in a [verification](glossary.md#verification). Your project's Ruby runs your [poka-yokes](glossary.md#poka-yoke), and the Ruby rows on this page are about that one. `pym` itself runs on a Ruby that its gem carries, which you don't choose. [How to install Poka-Yoke Mutation](../how-to/install-pym.md) says how `pym` finds your project's Ruby.

@@ -1,5 +1,7 @@
 # Poka-Yoke Mutation for those coming from Stryker Mutator
 
+![Pym, the red rabbit, bounds across a wooden footbridge over a stream and plants a signpost, toward a far bank with a compass stone, a stack of books, and a lantern.](../images/footbridge.webp)
+
 This page is for you if you have used [StrykerJS](https://stryker-mutator.io/docs/stryker-js/introduction/), [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/), or [Stryker4s](https://stryker-mutator.io/docs/stryker4s/getting-started/). It lists each Stryker term, status, option, and file beside its counterpart in **Poka-Yoke Mutation**, says where the two count from opposite ends, and lists the Stryker features that `pym` doesn't have. The [Glossary](glossary.md) defines each term of Poka-Yoke Mutation, and [About Poka-Yoke Mutation's use of the Ubiquitous Language of Lean](../explanation/lean-words.md) says why the words differ.
 
 ## Concepts

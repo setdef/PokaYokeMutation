@@ -3,6 +3,8 @@
 
 # The configuration file
 
+![Pym, the red rabbit, turns a dial on a brass control panel of gauges and switches, which is cabled to a locked, iron-bound chest.](../images/control-panel.webp)
+
 `pym verify` reads the configuration file that you give with `--config-file`, which has to exist, and whose name has to end in `.kdl`. Without the flag, `pym` reads `.config/pym/config.kdl` in the current directory, and with no such file, each option has its default. `pym` doesn't read JSON or YAML: it stops with status 2, and says how to write the options in KDL, when the file that you give ends in `.json`, `.yml`, or `.yaml`, and when `.config/pym/config.kdl` doesn't exist and `stryker.config.json` or `stryker.config.yml` does.
 
 The [`pym` command's page](pym-command.md#pym-verify) has the flags, and the [KDL Schema](../../schemas/pym.config.kdl-schema.kdl) describes the file's nodes.

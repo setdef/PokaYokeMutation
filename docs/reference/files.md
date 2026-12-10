@@ -1,5 +1,7 @@
 # The files `pym` reads and writes
 
+![Pym, the red rabbit, holds an oil lamp in a stone cellar and sets clay jars on its shelves, with lidded baskets and a ladder up to a trapdoor behind.](../images/storage-cellar.webp)
+
 This page lists every path that `pym` reads or writes, in the order `pym` reaches them in a [verification](glossary.md#verification). A relative path is relative to the project's root: the folder you run `pym` in.
 
 | Path | `pym` reads it | `pym` writes it |
