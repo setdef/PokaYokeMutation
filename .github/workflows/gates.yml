@@ -42,12 +42,12 @@ jobs:
   gate:
     name: Gate, ${{ matrix.os }}
     runs-on: ${{ matrix.os }}
-    # On a build machine with nothing installed, mise compiled the Ruby in
-    # about 4 minutes on Linux and 8 on macOS, and the whole gate took 20
-    # minutes on Windows, where `bundle install` compiles the bundle's gems
-    # with C extensions, Nokogiri's among them. The limit starts when a
-    # runner starts the job. GitHub cancels a job that no macOS runner takes,
-    # after 20 to 40 minutes, and no limit here changes that.
+    # With nothing installed, mise compiled the Ruby in about 4 minutes on
+    # Linux and 8 on macOS, and the whole gate took 20 minutes on Windows,
+    # where `bundle install` compiles the bundle's gems with C extensions,
+    # Nokogiri's among them. The limit starts when a runner starts the job.
+    # GitHub cancels a job that no macOS runner takes, after 20 to 40
+    # minutes, and no limit here changes that.
     timeout-minutes: ${{ matrix.os == 'windows-latest' && 75 || 30 }}
     strategy:
       fail-fast: false
@@ -125,9 +125,8 @@ jobs:
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || '' }}
     # A build that downloaded Fledge's runtime and the check together took
-    # about 3 minutes on a build machine of macOS, and 10 on one of x64
-    # Windows, which downloads LLVM's 276 MB and compiles both ferro gems'
-    # Rust, before any run here.
+    # about 3 minutes on macOS, and 10 on x64 Windows, which downloads
+    # LLVM's 276 MB and compiles both ferro gems' Rust, before any run here.
     timeout-minutes: 30
     strategy:
       fail-fast: false
