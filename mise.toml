@@ -214,7 +214,7 @@ _.path = { path = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}/usr/
 # that the tests run on, where the gate runs those projects on Ruby 4.0:
 # `mise run test:projects-on-master`. mise installs the tools above first,
 # and the task installs the bundle, so the command needs nothing else of the
-# computer that runs it. gates.yml runs the same command.
+# computer that runs it. projects-on-master.yml runs the same command.
 [tasks."test:projects-on-master"]
 description = "Run the tests with the projects on Ruby's master, where the gate runs them on Ruby 4.0"
 run = ["bundle install", "bundle exec rake test:projects_on_master"]

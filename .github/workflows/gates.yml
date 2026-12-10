@@ -1,10 +1,9 @@
 # The jobs that test the project and build its gems, which ci.yml runs for
 # trunk and for a tag: the gate (`bundle exec rake`) on Linux, with the
 # projects that the tests verify on Ruby 4.0, the oldest Ruby the project
-# supports, and the tests again with those projects on Ruby's master, the
-# tests on the oldest Prism the orchestrator parses with, the orchestrator's
-# build into an app and a platform gem for each platform, once those have
-# passed, and the artifact that gathers those gems for a release.
+# supports, the tests on the oldest Prism the orchestrator parses with, the
+# orchestrator's build into an app and a platform gem for each platform, once
+# those have passed, and the artifact that gathers those gems for a release.
 # The jobs reach the network only to install pinned tools and gems.
 #
 # A call shows each job as "gates / NAME", and the build cop, which judges a
@@ -62,26 +61,6 @@ jobs:
       - name: Run the gate
         run: mise x -- bundle exec rake
 
-  # The tests with the projects on the Ruby that the tests run on, Ruby's
-  # master, where the gate runs them on Ruby 4.0. It is the command a
-  # contributor runs, which installs mise.toml's pins and the bundle itself.
-  projects-on-master:
-    name: Tests with the projects on Ruby's master, ubuntu-latest
-    runs-on: ubuntu-latest
-    # As the gate's, whose tests this job runs.
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
-        with:
-          version: 2026.11.10
-
-      - name: Run the tests
-        run: mise run test:projects-on-master
-
   # The orchestrator built into a Fledge app for each platform, as
   # packaging/build.rb builds it, packed into the platform gem by
   # packaging/gem.rb, and, for the two x86_64 Linux platforms, checked by
@@ -114,7 +93,7 @@ jobs:
   # containers from the runner itself.
   app:
     name: The app, ${{ matrix.platform }}
-    needs: [gate, projects-on-master, prism-floor]
+    needs: [gate, prism-floor]
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || '' }}
     # A build that downloaded Fledge's runtime and the check together took

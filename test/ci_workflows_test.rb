@@ -30,7 +30,7 @@ class CiWorkflowsTest < Minitest::Test
   end
 
   def test_the_gates_are_a_reusable_workflow
-    assert_equal(%w[app gate gems prism-floor projects-on-master], workflow("gates.yml")["jobs"].keys.sort)
+    assert_equal(%w[app gate gems prism-floor], workflow("gates.yml")["jobs"].keys.sort)
     assert(workflow("gates.yml")[true].key?("workflow_call"))
   end
 
@@ -43,8 +43,7 @@ class CiWorkflowsTest < Minitest::Test
     assert_empty(jobs.filter_map { |name, job| name if job.key?("if") })
   end
 
-  # The gate and the tests with the projects on Ruby's master run on the
-  # Rubies that mise.toml pins, as a contributor's do.
+  # The gate runs on the Rubies that mise.toml pins, as a contributor's does.
   def test_the_jobs_that_run_the_tests_take_their_rubies_from_mise
     setups = testing_jobs.transform_values { |job| job["steps"].filter_map { |step| step["uses"]&.split("@")&.first } }
 
@@ -58,19 +57,11 @@ class CiWorkflowsTest < Minitest::Test
     assert_equal(testing_jobs.transform_values { ["ubuntu-latest", nil] }, systems)
   end
 
-  # The command that a contributor runs for the tests with the projects on
-  # Ruby's master, which mise.toml declares.
-  def test_the_job_of_the_projects_on_ruby_master_runs_the_contributors_command
-    runs = workflow("gates.yml").dig("jobs", "projects-on-master", "steps").filter_map { |step| step["run"] }
-
-    assert_equal(["mise run test:projects-on-master"], runs)
-  end
-
   def test_the_gates_job_keeps_the_runs_read_only_permissions
     refute_includes(workflow("ci.yml").dig("jobs", "gates").keys, "permissions")
   end
 
   private def testing_jobs
-    workflow("gates.yml")["jobs"].slice("gate", "projects-on-master")
+    workflow("gates.yml")["jobs"].slice("gate")
   end
 end
