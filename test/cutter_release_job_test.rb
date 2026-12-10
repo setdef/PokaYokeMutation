@@ -116,14 +116,25 @@ class CutterReleaseJobTest < Minitest::Test
     assert_equal([%w[contents read]], ci["permissions"].to_a)
   end
 
-  def test_only_a_pushed_tag_releases
+  # Cutter cuts each release from a passing run on trunk, with no tag pushed.
+  def test_a_passing_run_on_trunk_releases_its_commit
+    assert(settings["release-without-tag"])
+  end
+
+  # The settings file holds the settings whose inputs Cutter deprecates, and
+  # the job gives Cutter only what GitHub reads before any step runs.
+  def test_the_release_job_gives_no_input_that_cutter_reads_from_its_settings_file
     inputs = workflow("ci.yml").dig("jobs", "release", "with")
 
-    assert_equal([false], inputs.values_at("release-without-tag"))
+    assert_equal(%w[app-environment app-id artifact], inputs.keys.sort)
+    assert_equal("Poka-Yoke Mutation", settings["title"])
+  end
+
+  private def settings
+    YAML.safe_load_file(File.join(ROOT, ".config", "cutter.yml"))
   end
 
   private def version_files
-    settings = YAML.safe_load_file(File.join(ROOT, ".config", "cutter.yml"))
     settings["version-files"].map { |file| file.transform_keys(&:to_sym) }
   end
 

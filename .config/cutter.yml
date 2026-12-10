@@ -1,6 +1,13 @@
-# Cutter's settings. The release job of .github/workflows/ci.yml gives the
-# rest as inputs.
-#
+# Cutter's settings, which its release and version workflows read, called
+# from .github/workflows/ci.yml. Each release is titled with this and its
+# version.
+title: Poka-Yoke Mutation
+
+# A passing run of ci.yml on trunk releases its commit when CHANGELOG.md lists
+# something new under Unreleased, at the version Cutter picks from those
+# entries, with no tag pushed.
+release-without-tag: true
+
 # The files that state pym's version. Before Cutter releases a version that
 # they don't state, it writes the version into them in a commit of its own,
 # so that the tree of each tag states the version it is tagged as. Bundler
