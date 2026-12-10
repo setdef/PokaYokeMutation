@@ -6,10 +6,12 @@ require_relative "support/workflow_files"
 require_relative "support/workflow_runs"
 require_relative "test_helper"
 
-# What the project's CI may ask of GitHub's runners: a job on a macOS, Windows,
-# or ARM runner only builds and packs the orchestrator's app, which no other
-# job waits for (see ReleaseGemsWorkflowTest), except for one job on Windows
-# that has a time limit of 5 minutes.
+# What the project's CI may ask of GitHub's runners: a job on a macOS or ARM
+# runner only builds and packs the orchestrator's app, and the runs that a
+# push to trunk starts have at most one Windows job besides such builds, with
+# a time limit of 5 minutes. Only the job that gathers the gems (see
+# ReleaseGemsWorkflowTest) waits for the builds, and they start once every
+# other job of their run has passed.
 class CiRunnersTest < Minitest::Test
   parallelize_me!
 
