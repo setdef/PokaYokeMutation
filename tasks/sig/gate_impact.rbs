@@ -14,6 +14,8 @@ class GateImpact < Data
 
   SIGNATURES_TEST: String
 
+  IMAGES: String
+
   RUBOCOP: String
 
   NAMES: Hash[Symbol, String]
@@ -46,6 +48,16 @@ class GateImpact < Data
   private
 
   def kinds: () -> String
+
+  def markdown?: () -> bool
+
+  def images_alone?: () -> bool
+
+  def images: () -> Array[String]
+
+  def image?: (String path) -> bool
+
+  def sentence: (Array[String] items, String word) -> String
 
   def runners: () -> String
 

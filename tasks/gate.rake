@@ -4,10 +4,10 @@ require_relative("gate_impact")
 
 namespace :gate do
   desc "Run what a change since GREEN, a commit whose tree passed the gate, can reach: the whole gate, or, for " \
-    "Markdown that only RuboCop, the REUSE tool, and the link check read, and for signatures whose comment " \
-    "lines alone differ, the checks that read those files and the test files that check the lists of what " \
-    "reads them. Pass narrow as the second argument to refuse, before any check runs, a change that needs the " \
-    "whole gate"
+    "Markdown that only RuboCop, the REUSE tool, and the link check read, for images under docs/images/, and " \
+    "for signatures whose comment lines alone differ, the checks that read those files and the test files that " \
+    "check the lists of what reads them. Pass narrow as the second argument to refuse, before any check runs, " \
+    "a change that needs the whole gate"
   task :impact, %i[green narrow] do |_task, arguments|
     green = arguments[:green].to_s
     abort(%(Name a commit whose tree passed the gate: rake "gate:impact[COMMIT]")) if green.empty?

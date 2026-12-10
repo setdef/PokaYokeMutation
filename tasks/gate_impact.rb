@@ -10,12 +10,15 @@ require_relative "signature_readers"
 # gives the result that it gave for the commit. Only RuboCop, through
 # rubocop-md, which reads each file by itself, the REUSE tool, and the link
 # check (+docs:links+, which reads every Markdown file) read a Markdown file
-# that MarkdownReaders.read? rejects. Only the checks that
+# that MarkdownReaders.read? rejects. Only the REUSE tool, which reads every
+# file, and the link check, which asks whether the file that a link or an image
+# points to is there, read a file under +docs/images/+ that isn't Markdown
+# (an image): no other check names that folder, or lists its files. Only the checks that
 # SignatureReaders.comment_checks names, RuboCop, the REUSE tool, and
 # rdoc:coverage, read a signature's comment lines, so they alone can tell a
 # signature whose comment lines alone differ (+commented+) from the one at
-# the commit. A change made of such files alone needs only those checks
-# (+checks+), with RuboCop on the changed files that it inspects in the
+# the commit. A change made of such files and images alone needs only those
+# checks (+checks+), with RuboCop on the changed files that it inspects in the
 # whole gate (+linted+). Any other changed file can reach any check, and the
 # whole gate runs: a Markdown file that MarkdownReaders.read? accepts, a
 # file with another of rubocop-md's extensions, such as +.markdown+, a
@@ -55,6 +58,10 @@ class GateImpact < Data.define(:changed, :green, :commented)
   # The test file that checks SignatureReaders against the repository.
   SIGNATURES_TEST = "test/signature_readers_test.rb"
 
+  # The folder of the pages' images, whose files, but Markdown, only the REUSE
+  # tool and the link check read.
+  IMAGES = "docs/images/"
+
   # The check that the narrow run gives the changed files by name, and so
   # never runs as a whole.
   RUBOCOP = "rubocop"
@@ -71,7 +78,9 @@ class GateImpact < Data.define(:changed, :green, :commented)
   # The command that prints the path of each file that RuboCop inspects when
   # no file is named, as the whole gate runs it, one to a line.
   RUBOCOP_TARGETS = %w[bundle exec rubocop --list-target-files].freeze
-  private_constant(:MARKDOWN, :READERS_TEST, :SIGNATURES_TEST, :RUBOCOP, :NAMES, :NARROW, :WORDS, :RUBOCOP_TARGETS)
+  private_constant(
+    :MARKDOWN, :READERS_TEST, :SIGNATURES_TEST, :RUBOCOP, :IMAGES, :NAMES, :NARROW, :WORDS, :RUBOCOP_TARGETS
+  )
 
   # The impact of the change from the commit +green+, whose tree passed the
   # gate, to the folder's files as they are now: tracked files that differ
@@ -173,19 +182,51 @@ class GateImpact < Data.define(:changed, :green, :commented)
 
   # The kinds of file that the change is made of, for the sentence of +to_s+.
   private def kinds
-    markdown = "Markdown that only RuboCop, the REUSE tool, and the link check read"
-    signature = "a signature whose comment lines alone differ"
-    return markdown if commented.empty?
-    return signature if commented.size == changed.size
+    found = [
+      ("Markdown that only RuboCop, the REUSE tool, and the link check read" if markdown?),
+      ("a signature whose comment lines alone differ" unless commented.empty?),
+      ("an image that only the REUSE tool and the link check read" unless images.empty?),
+    ].compact
+    sentence(found, "or")
+  end
 
-    "#{markdown}, or #{signature}"
+  # Whether a changed file is Markdown, or none is changed, which the
+  # sentence of +to_s+ words as Markdown.
+  private def markdown?
+    changed.empty? || changed.size > commented.size + images.size
+  end
+
+  # Whether every changed file is an image.
+  private def images_alone?
+    !changed.empty? && images.size == changed.size
+  end
+
+  # The changed files that are images.
+  private def images
+    changed.select { |path| image?(path) }
+  end
+
+  # Whether the file at +path+ is an image: in the folder of IMAGES and not
+  # Markdown, which the Markdown rules decide.
+  private def image?(path)
+    path.start_with?(IMAGES) && File.extname(path) != MARKDOWN
   end
 
   # The checks that the narrow run runs, as the sentence of +to_s+ names
-  # them.
+  # them. RuboCop inspects no image, so a change of images alone doesn't run
+  # it.
   private def runners
-    names = [RUBOCOP, *checks].map { |check| NAMES.fetch(check.to_sym, check) }
-    "#{names.take(names.size - 1).join(', ')}, and #{names.last}"
+    names = images_alone? ? checks : [RUBOCOP, *checks]
+    sentence(names.map { |check| NAMES.fetch(check.to_sym, check) }, "and")
+  end
+
+  # +items+ in a sentence, joined by +word+, with a comma before it unless
+  # two items are joined by "and".
+  private def sentence(items, word)
+    return items.first if items.one?
+    return items.join(" and ") if items.size == 2 && word == "and"
+
+    "#{items.take(items.size - 1).join(', ')}, #{word} #{items.last}"
   end
 
   # The words that add the test files of +tests+ to the sentence of +to_s+, or
@@ -201,7 +242,7 @@ class GateImpact < Data.define(:changed, :green, :commented)
   # reads, or nil.
   private def reaching
     changed.find do |path|
-      next false if commented.include?(path)
+      next false if commented.include?(path) || image?(path)
 
       File.extname(path) != MARKDOWN || MarkdownReaders.read?(path)
     end
