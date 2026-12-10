@@ -90,10 +90,15 @@ require "tmpdir"
 # changing.
 #
 # Each module has a +tmpdir+ that gives +folder+ under the name that +listing+
-# gives it, so that a test can give a stand-in for the listing.
+# gives it, so that a test can give a stand-in for the listing. The module keeps
+# the +listing+ it was made with, so that a test can call it with a stand-in for
+# the glob.
 class ListedTemporaryFolder < Module
+  attr_reader :listing
+
   def initialize(folder, listing:)
     super()
+    @listing = listing
     listed = listing.call(folder).freeze
     define_method(:tmpdir) { listed.dup }
   end

@@ -8,9 +8,6 @@ require "tmpdir"
 # for the listing gives another spelling than the path's, as Windows does for an
 # 8.3 short name, so that the tests see the difference on every system.
 class ListedTemporaryFolderTest < Minitest::Test
-  ListedFolder = PokaYokeMutation.module_eval("SharedKernel::Generic::ProjectPaths::ListedFolder", __FILE__, __LINE__)
-  private_constant(:ListedFolder)
-
   parallelize_me!
 
   # Something that has the module's +tmpdir+, as Dir does.
@@ -35,8 +32,11 @@ class ListedTemporaryFolderTest < Minitest::Test
     assert_equal(["raw"], asked)
   end
 
-  def test_the_suites_tmpdir_is_already_the_name_that_a_glob_lists
-    assert_equal(ListedFolder.of(Dir.tmpdir), Dir.tmpdir)
+  def test_the_suites_folder_is_named_as_pyms_listed_folder_names_it
+    suites = Dir.singleton_class.ancestors.grep(ListedTemporaryFolder).first
+    long = ["C:/Users/runneradmin/Temp"]
+
+    assert_equal(long.first, suites.listing.call("C:/Users/RUNNER~1/Temp", glob: -> (_) { long }))
   end
 
   def test_each_call_gives_a_string_that_the_caller_may_change
