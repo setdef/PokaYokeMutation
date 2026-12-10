@@ -133,7 +133,7 @@ jobs:
             container: quay.io/pypa/manylinux_2_28_aarch64:2026.12.08-1@sha256:ad6bdfde3385d3777b359fa9a6e54a952336271dd0a96f428b62e09c9aaf853b
           - { platform: arm64-darwin, os: macos-latest }
           - { platform: x64-mingw-ucrt, os: windows-latest }
-          - { platform: aarch64-mingw-ucrt, os: windows-11-arm }
+          - { platform: aarch64-mingw-ucrt, os: windows-11-arm, ruby: "http:rubyinstaller" }
           - { platform: x86_64-linux-musl, os: ubuntu-latest, alpine: true }
           - { platform: aarch64-linux-musl, os: ubuntu-24.04-arm, alpine: true }
     steps:
@@ -168,9 +168,12 @@ jobs:
         if: ${{ !matrix.alpine }}
         run: mise x ruby@4.0 -- ruby packaging/gem.rb
 
+      # The check runs on a Ruby of the gem's platform, as a user's would.
+      # On Windows on ARM64, mise's ruby is an x64 build, so the matrix lists
+      # another Ruby for that platform (see mise.toml).
       - name: Check the gem
         if: ${{ !matrix.alpine }}
-        run: mise x ruby@4.0 -- ruby packaging/check.rb
+        run: mise x ${{ matrix.ruby || 'ruby@4.0' }} -- ruby packaging/check.rb
 
       - name: Build, pack, and check the gem in Alpine
         if: ${{ matrix.alpine }}
