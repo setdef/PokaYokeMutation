@@ -78,8 +78,13 @@ module PokaYokeMutation
     end
 
     def test_a_process_that_writes_far_more_than_the_bound_leaves_only_its_end
-      @writer.write("x" * (8192 * 4))
-      @writer.write("last\n")
+      # The pipe takes a slice at a time, because a pipe holds 64 KiB unless
+      # the system makes it smaller, and a write into a pipe that is full waits
+      # for a read.
+      "#{'x' * (8192 * 4)}last\n".scan(/.{1,4096}/m).each do |slice|
+        @writer.write(slice)
+        @pipe.copy while @reader.wait_readable(0)
+      end
       @writer.close
       @pipe.finish
 
