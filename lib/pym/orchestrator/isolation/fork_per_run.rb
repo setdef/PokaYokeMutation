@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../shared_kernel/generic/project_paths/listed_folder"
 require_relative "../../shared_kernel/protocol/run_messages/error"
 require_relative "../../shared_kernel/protocol/run_messages/green_rabbit_test"
 require_relative "../process_control/deferred"
@@ -22,7 +23,12 @@ module PokaYokeMutation
           "Remove it from the code that the poka-yokes load: don't ignore SIGCHLD, and don't reap child processes."
         private_constant(:UNSTARTED, :LOST_STATUS)
 
-        def initialize(directory, root = Dir.pwd, launch = ParentLaunch.new(directory, root), advice:)
+        def initialize(
+          directory,
+          root = SharedKernel::Generic::ProjectPaths::ListedFolder.of,
+          launch = ParentLaunch.new(directory, root),
+          advice:
+        )
           @advice = advice
           @launch = launch
           @flights = nil

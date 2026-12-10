@@ -16,7 +16,8 @@ module PokaYokeMutation
 
         @flights: Flights?
 
-        # - `root`: the project's root.
+        # - `root`: the project's root, which each process starts in. By default, the
+        #   current folder under the name that `Dir.glob` lists it by.
         # - `launch`: what starts the parent.
         # - `advice`: what to check when the parent doesn't load in time.
         def initialize: (String directory, ?String root, ?ParentLaunch launch, advice: _TestRunnerAdvice) -> void

@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../shared_kernel/generic/project_paths/listed_folder"
 require_relative "../../shared_kernel/protocol/run_messages/error"
 require_relative "../../shared_kernel/protocol/run_messages/green_rabbit_test"
 require_relative "../process_control/deferred"
@@ -17,7 +18,12 @@ module PokaYokeMutation
         UNSTARTED = "The adapter has no options for its runs: call start first."
         private_constant(:UNSTARTED)
 
-        def initialize(directory, root = Dir.pwd, launch = FreshLaunch.new(directory, root), folders: RunFolders.new)
+        def initialize(
+          directory,
+          root = SharedKernel::Generic::ProjectPaths::ListedFolder.of,
+          launch = FreshLaunch.new(directory, root),
+          folders: RunFolders.new
+        )
           @launch = launch
           @folders = folders
           @config = nil

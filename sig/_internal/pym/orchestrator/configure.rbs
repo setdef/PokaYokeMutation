@@ -28,7 +28,8 @@ module PokaYokeMutation
       #   Symbol, such as `"zone.red"`, each with a value of its option's type.
       # - `file`: the configuration file named by the user, from `root` or absolute,
       #   or nil to look for the default files.
-      # - `root`: the project's root. By default, the current folder.
+      # - `root`: the project's root. By default, the current folder under the name
+      #   that `Dir.glob` lists it by.
       def call: (?options: Hash[String | Symbol, Object?], ?file: String?, ?root: String) -> Config
     end
   end

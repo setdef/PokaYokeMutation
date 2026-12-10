@@ -17,7 +17,8 @@ module PokaYokeMutation
 
         @folders: RunFolders
 
-        # - `root`: the project's root.
+        # - `root`: the project's root, which each process starts in. By default, the
+        #   current folder under the name that `Dir.glob` lists it by.
         # - `launch`: what starts each process.
         # - `folders`: where each fresh process's folder is made.
         def initialize: (String directory, ?String root, ?_FreshLaunch launch, ?folders: RunFolders) -> void
