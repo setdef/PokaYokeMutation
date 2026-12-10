@@ -20,11 +20,12 @@ module PokaYokeMutation
     LINE = "#{JSON.generate({ red_rabbit: 7, message: { ended: true } })}\n".freeze
     # The most that one read of the parent's pipe takes.
     PIPE = 65_536
-    # Test IDs for a run whose line is longer than a pipe holds on every system
-    # that CI runs, where a pipe holds 64 KiB at most.
+    # What a read of the pipe of the parent's runs takes off it to leave room.
+    ROOM = 4_096
+    # Test IDs for a run whose line is many times longer than ROOM.
     LONG_IDS = Array.new(1_000) { |n| format("SampleTest#test_value_%04d_of_a_long_run_line", n) }
       .freeze
-    private_constant(:LINE, :PIPE, :LONG_IDS)
+    private_constant(:LINE, :PIPE, :ROOM, :LONG_IDS)
 
     def setup
       super
@@ -54,8 +55,16 @@ module PokaYokeMutation
       end
     end
 
+    # Writes into the pipe of the parent's runs until it takes no more, and
+    # gives the bytes that it took.
     def fill_pipe_of_runs
-      nil until @commands.write_nonblock("x" * 4096, exception: false) == :wait_writable
+      filled = 0
+      loop do
+        written = @commands.write_nonblock("x" * ROOM, exception: false)
+        return filled if written == :wait_writable
+
+        filled += written
+      end
     end
 
     def test_a_line_from_the_parent_arrives_while_the_pipe_of_its_runs_is_full
@@ -69,10 +78,10 @@ module PokaYokeMutation
     end
 
     # Sends the parent's line after each step of the run line, until the pipe
-    # of its runs has carried all of it. Gives the lines that arrived and the
-    # bytes that went through.
-    def pass_on(whole)
-      sent = taken
+    # of its runs has carried all of +whole+, of which +sent+ has gone through.
+    # Gives the lines that arrived and the bytes that went through.
+    def pass_on(whole, sent = +"")
+      sent << taken
       received = []
       while sent.bytesize < whole.bytesize
         @output.write(LINE)
@@ -82,14 +91,17 @@ module PokaYokeMutation
       [received.uniq, sent]
     end
 
-    def test_a_run_line_longer_than_the_pipe_of_its_runs_goes_on_as_the_parent_takes_it
-      # A pipe holds 64 KiB unless the system makes it smaller. Each line that
-      # the parent writes makes pym write on, so the line goes on in as many
-      # steps as the pipe needs.
+    def test_a_run_line_longer_than_the_room_in_the_pipe_of_its_runs_goes_on_as_the_parent_takes_it
+      # The pipe is full until the test takes ROOM bytes off it, so it has room
+      # for a part of the run line, whatever the pipe holds. Each line that the
+      # parent writes makes pym write on, so the line goes on in as many steps
+      # as the room needs.
+      filler = "x" * fill_pipe_of_runs
       run = sample_run(poka_yoke_ids: LONG_IDS)
       @parent.give(run)
+      whole = "#{filler}#{run.to_json}\n"
 
-      assert_equal([[JSON.parse(LINE)], "#{run.to_json}\n"], pass_on("#{run.to_json}\n"))
+      assert_equal([[JSON.parse(LINE)], whole], pass_on(whole, @taken.readpartial(ROOM)))
     end
 
     def test_a_parent_that_ends_before_it_takes_the_rest_of_a_run_line_raises_an_error_that_says_so
