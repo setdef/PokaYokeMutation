@@ -56,8 +56,8 @@ class StoppedRunTest < Minitest::Test
   end
 end
 
-# What StoppedRun writes, and when, with no process of its own. These tests
-# swap $stderr, which every thread shares, so they run one at a time.
+# What StoppedRun writes, and when, with no process of its own. Two of these
+# tests swap $stderr, which every thread shares, so the class isn't parallel.
 class StoppedRunReportTest < Minitest::Test
   def report(names)
     out = StringIO.new
