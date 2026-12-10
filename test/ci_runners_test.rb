@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "support/trunk_pushes"
 require_relative "support/workflow_files"
 require_relative "support/workflow_runs"
 require_relative "test_helper"
@@ -71,13 +72,8 @@ class CiRunnersTest < Minitest::Test
     Dir.children(File.dirname(workflow_path("ci.yml"))).grep(/\.ya?ml\z/).sort
   end
 
-  # The workflows that a push to trunk starts: a push with no filter, or one
-  # whose branches match trunk. A push with only tags starts none.
   private def pushes_to_trunk
-    workflow_names.select do |name|
-      push = workflow(name)[true]["push"]
-      push.is_a?(Hash) && (push["branches"] || (push["tags"] ? [] : ["**"])).any? { |glob| File.fnmatch(glob, "trunk") }
-    end
+    TrunkPushes.new(workflows).names
   end
 
   private def jobs_on(runner, names = workflow_names)
@@ -86,7 +82,11 @@ class CiRunnersTest < Minitest::Test
   end
 
   private def runs_of(name)
-    WorkflowRuns.new(workflow_names.to_h { |each| [each, workflow(each)] }).of(name)
+    WorkflowRuns.new(workflows).of(name)
+  end
+
+  private def workflows
+    workflow_names.to_h { |name| [name, workflow(name)] }
   end
 
   private def checks?(step)
