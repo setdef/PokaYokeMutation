@@ -21,15 +21,6 @@ min_version = "2026.11.10"
 # project supports, which comes last, and so after the tests' Ruby on the
 # PATH (see PYM_PROJECT_RUBY, below).
 ruby = [{ version = "4.1.0-dev-fa7fcd4952", os = ["linux", "macos"] }, "4.0"]
-# For its ruby, mise installs only RubyInstaller's x64 build on Windows, on
-# ARM64 too, where Windows runs it under emulation and RubyGems reports its
-# platform as x64-mingw-ucrt. That Ruby installs the aarch64-mingw-ucrt gem
-# that packaging/gem.rb packs, then can't find the gem to run its executable.
-# So on Windows on ARM64, run the check of the gem (packaging/check.rb) on
-# RubyInstaller's ARM64 build of Ruby 4.0, by the SHA-256 that GitHub records
-# for it. mise puts it after the Rubies above on the PATH, so list it in
-# `mise x`.
-"http:rubyinstaller" = { version = "4.0.10-1", os = ["windows/arm64"], platforms = { windows-arm64 = { url = "https://github.com/oneclick/rubyinstaller2/releases/download/RubyInstaller-4.0.10-1/rubyinstaller-4.0.10-1-arm.7z", checksum = "sha256:ddb276f02e9b5e9c8226ee78b2cd11d8475acd6132347da7ea918fb6c674d5cb", strip_components = 1, bin_path = "bin" } } }
 python = "3.14"
 pre-commit = "4.7.0"
 # mise installs the REUSE tool below with uv, so a computer without pipx can
