@@ -16,7 +16,8 @@ class CutterReleaseJobTest < Minitest::Test
 
   CUTTER = "setdef/Cutter/.github/workflows/release.yml@"
   VERSION = "setdef/Cutter/.github/workflows/version.yml@"
-  private_constant(:CUTTER, :VERSION)
+  ROOT = File.expand_path("..", __dir__)
+  private_constant(:CUTTER, :VERSION, :ROOT)
 
   def test_the_release_job_calls_cutters_release_workflow_pinned_by_commit
     jobs = workflow("ci.yml")["jobs"]
@@ -70,12 +71,31 @@ class CutterReleaseJobTest < Minitest::Test
     )
   end
 
-  # The record command raises the version after a release, so Cutter finds no
-  # version files of its own.
-  def test_cutter_keeps_no_version_files
-    settings = YAML.safe_load_file(File.expand_path("../.config/cutter.yml", __dir__))
+  # Bundler refuses a frozen install when a lockfile and the gemspec disagree
+  # on the version, so Cutter writes the version into each lockfile that
+  # lists pym, as well as into lib/pym/version.rb.
+  def test_cutter_keeps_the_version_file_and_each_lockfile_that_lists_pym
+    lockfiles = Dir.glob("{Gemfile.lock,gemfiles/*.lock}", base: ROOT).select { |path| locked_pym(path).any? }
+    expected = [{ path: "lib/pym/version.rb", kind: "version.rb" }] +
+      lockfiles.map { |path| { path:, kind: "Gemfile.lock", name: "pym" } }
 
-    assert_equal({ "version-files": [] }, settings.transform_keys(&:to_sym))
+    assert_equal(expected, version_files)
+  end
+
+  # Cutter writes one version into every file in each version commit, and
+  # Bundler refuses a frozen install of a lockfile that disagrees with
+  # lib/pym/version.rb.
+  def test_each_version_file_states_pyms_version_on_each_line_cutter_writes
+    stated = version_files.to_h { |file| [file[:path], stated_versions(file)] }
+    version = stated["lib/pym/version.rb"].first
+
+    refute(stated.values.any?(&:empty?))
+    assert_equal(stated.transform_values { |versions| [version] * versions.size }, stated)
+  end
+
+  # Cutter writes the version before the tag, so no command writes it after.
+  def test_the_release_job_runs_no_record_command
+    refute(workflow("ci.yml").dig("jobs", "release", "with").key?("record-command"))
   end
 
   # Cutter starts the workflow of the release job on trunk after it records a
@@ -100,6 +120,23 @@ class CutterReleaseJobTest < Minitest::Test
     inputs = workflow("ci.yml").dig("jobs", "release", "with")
 
     assert_equal([false], inputs.values_at("release-without-tag"))
+  end
+
+  private def version_files
+    settings = YAML.safe_load_file(File.join(ROOT, ".config", "cutter.yml"))
+    settings["version-files"].map { |file| file.transform_keys(&:to_sym) }
+  end
+
+  private def stated_versions(file)
+    return locked_pym(file[:path]) unless file[:kind] == "version.rb"
+
+    File.read(File.join(ROOT, file[:path])).scan(/VERSION = "(.*)"/).flatten
+  end
+
+  # The versions that the lockfile at +path+ states for pym, under PATH and
+  # under CHECKSUMS.
+  private def locked_pym(path)
+    File.read(File.join(ROOT, path)).scan(/^ {2}(?: {2})?pym \((.*)\)$/).flatten
   end
 
   private def release_starts?(context)

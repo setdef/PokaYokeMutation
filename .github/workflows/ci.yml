@@ -67,23 +67,17 @@ jobs:
   # gates built and checked, one for each system, with the version job's
   # version, in the artifact that the gates' gems job gathers them into.
   # A tag run releases the artifact, and then records the release on trunk with
-  # a commit that dates CHANGELOG.md and raises the version, in the version
-  # file and in each lockfile that lists the gem, because Bundler refuses a
-  # frozen install when a lockfile and the gemspec disagree on the version.
-  # Cutter then starts this workflow on trunk by hand, and that run, which has
-  # no tag, publishes nothing and says in its summary what trunk would release
-  # as. When a record stopped, a run on trunk finishes it: it records the
-  # newest published release that trunk's changelog lacks, with the command
-  # below. .config/cutter.yml lists no version files, so that Cutter leaves
-  # the version to that command and writes no version commit of its own.
+  # a commit that dates CHANGELOG.md, after which Cutter starts this workflow
+  # on trunk by hand. Before Cutter releases a version that the version files
+  # in .config/cutter.yml don't state, it writes the version into them in a
+  # commit of its own on trunk.
   #
   # The job starts when a gate failed, so that Cutter's check of the run's
   # jobs stops a tag's release and files an issue that says so, where a
-  # skipped job would leave the tag unreleased with nobody told. It names the
-  # environment release, which holds the key of the release App, and whose
-  # branch rule lets only trunk, release branches, and version tags in, so on
-  # the build cop's bisect branches, where Cutter would publish nothing, the
-  # job is skipped rather than refused.
+  # skipped job would leave the tag unreleased with nobody told. Its if: skips
+  # it on the build cop's bisect branches, where Cutter publishes nothing:
+  # the job names the environment release, which holds the release App's key,
+  # and whose branch rule refuses those branches.
   release:
     needs: [version, gates]
     if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
@@ -97,21 +91,13 @@ jobs:
     with:
       artifact: release
       title: Poka-Yoke Mutation
-      # Only a pushed tag releases. With the default, a run on trunk would
-      # release its own commit once a job of this run called Cutter's version
-      # workflow, and no job does.
+      # Only a pushed tag releases.
       release-without-tag: false
-      # From 1.0.0 on, the App moves stable, and carries fixes onto release
-      # branches, where a commit's workflow files differ from the default
-      # branch's, which GitHub refuses the run's token.
+      # Where a commit's workflow files differ from the default branch's,
+      # GitHub refuses the run's token, and Cutter pushes with the App's: a
+      # version commit, and from pym's 1.0.0 on, stable and the fixes it
+      # carries onto release branches.
       app-id: ${{ vars.RELEASE_APP_ID }}
       app-environment: release
-      # The version goes into sed replacements, where a "/" or an "&" in it
-      # would change what sed does, so only three numbers separated by dots
-      # reach them.
-      record-command: |
-        printf '%s' "$CUTTER_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::The version $CUTTER_VERSION is not three numbers separated by dots"; exit 1; }
-        sed -i "s/VERSION = \".*\"/VERSION = \"$CUTTER_VERSION\"/" lib/pym/version.rb
-        sed -i "s/^\( *\)pym ([^)]*)$/\1pym ($CUTTER_VERSION)/" Gemfile.lock gemfiles/*.lock
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

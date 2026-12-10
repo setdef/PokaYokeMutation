@@ -91,7 +91,7 @@ pym --version
 `pym` prints the version it installed, such as:
 
 ```text
-0.4.6
+0.1.0
 ```
 
 If `gem install` or `pym --version` prints an error instead, [How to install PYM](../how-to/install-pym.md) has the steps for each system, and [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md) lists what `pym` runs on.
