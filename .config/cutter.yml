@@ -22,3 +22,44 @@ version-files:
   - path: gemfiles/prism_1_7.gemfile.lock
     kind: Gemfile.lock
     name: pym
+  # The user pages state the version in gem names and in the output of
+  # `pym --version`. Each declaration gives the text around the version on one
+  # line, which Cutter reads literally, and the first line that holds the text
+  # in order is the line it writes.
+  - path: README.md
+    before: "no-document pym-"
+    after: "-x86_64-linux.gem"
+  - path: README.md
+    before: "Successfully installed pym-"
+    after: "-x86_64-linux"
+  - path: README.md
+    below: "$ pym --version"
+    before: "   "
+    after: ""
+  - path: docs/how-to/install-pym.md
+    before: "`pym-"
+    after: "-arm64-darwin.gem` for"
+  - path: docs/how-to/install-pym.md
+    before: "`pym-"
+    after: "-x64-mingw-ucrt.gem` for"
+  - path: docs/how-to/install-pym.md
+    before: "   pym-"
+    after: "-arm64-darwin.gem: OK"
+  - path: docs/how-to/install-pym.md
+    before: ".\\pym-"
+    after: "-x64-mingw-ucrt.gem"
+  - path: docs/how-to/install-pym.md
+    before: "Downloads/pym-"
+    after: "-arm64-darwin.gem"
+  - path: docs/how-to/install-pym.md
+    before: "Successfully installed pym-"
+    after: "-arm64-darwin"
+  - path: docs/how-to/install-pym.md
+    before: ""
+    after: ""
+  - path: docs/reference/reporters-and-logs.md
+    before: '"version": "'
+    after: '"'
+  - path: docs/tutorials/find-what-your-poka-yokes-miss.md
+    before: ""
+    after: ""

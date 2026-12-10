@@ -135,7 +135,7 @@ class CutterReleaseJobTest < Minitest::Test
   end
 
   private def version_files
-    settings["version-files"].map { |file| file.transform_keys(&:to_sym) }
+    settings["version-files"].filter_map { |file| file.transform_keys(&:to_sym) if file.key?("kind") }
   end
 
   private def stated_versions(file)

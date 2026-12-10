@@ -36,9 +36,10 @@ class MarkdownReaders
   # the link check, with what reads it.
   FILES = {
     "CHANGELOG.md": "RubyGems packs it into the gem, from the gemspec's list, and CI's release job reads it",
-    "README.md": "RubyGems packs it into the gem, from the gemspec's list",
-    "docs/README.md": "no check reads it, but the strings \"README.md\" in pym.gemspec and in two " \
-      "tests resolve to it from docs/, where DocSnippets.of looks",
+    "README.md": "RubyGems packs it into the gem, from the gemspec's list, and test/user_page_versions_test.rb " \
+      "reads it for the lines that state pym's version",
+    "docs/README.md": "test/user_page_versions_test.rb reads it for the lines that state pym's version, and the " \
+      "strings \"README.md\" in pym.gemspec and in two tests resolve to it from docs/, where DocSnippets.of looks",
     "docs/reference/glossary.md": "rake docs:usage_pages reads its headings to link each term on the pages that " \
       "it writes, which test/usage_pages_test.rb compares",
     "docs/reference/language-constructs.md": "test/language_constructs_test.rb compares it with what " \
@@ -74,6 +75,10 @@ class MarkdownReaders
       "takes the steps of docs/tutorials/verify-a-rails-app.md",
     "docs/examples/shop/editor/": "test/tutorials/see_red_rabbits_while_you_write_test.rb copies it into the " \
       "folder where it takes the steps of docs/tutorials/see-red-rabbits-while-you-write.md",
+    "docs/explanation/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
+    "docs/how-to/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
+    "docs/reference/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
+    "docs/tutorials/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
     "test/fixtures/": "the tests copy a sample project's folder into a project they run, and some list its files",
   }.freeze
   public_constant(:FOLDERS)

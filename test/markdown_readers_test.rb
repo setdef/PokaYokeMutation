@@ -16,7 +16,7 @@ class MarkdownReadersTest < Minitest::Test
     docs/guide.md
     notes.md
     test/notes.md
-    docs/how-to/steps.md
+    docs/contributors/steps.md
     test/pym/steps.md
     packaging/steps.md
     docs/pages.md
@@ -87,7 +87,7 @@ class MarkdownReadersTest < Minitest::Test
   end
 
   def test_paths_in_a_heredoc_in_a_command_and_in_an_interpolated_string_are_found
-    source = %(a = <<~TEXT\n  docs/guide.md\nTEXT\nb = "\#{a} notes.md"\n`cat docs/how-to/steps.md`\n)
+    source = %(a = <<~TEXT\n  docs/guide.md\nTEXT\nb = "\#{a} notes.md"\n`cat docs/contributors/steps.md`\n)
 
     assert_equal(4, faults(source).size)
   end
@@ -114,7 +114,7 @@ class MarkdownReadersTest < Minitest::Test
   end
 
   def test_another_file_is_not_read
-    refute(MarkdownReaders.read?("docs/how-to/no-such-page.md"))
+    refute(MarkdownReaders.read?("docs/contributors/no-such-page.md"))
   end
 
   def test_every_listed_folder_is_a_folder_of_the_repository
