@@ -162,22 +162,26 @@ minitest.test-files:
   help: The files of poka-yokes that minitest loads, as file patterns
   long_help: |-
     File patterns, relative to the project's root, that select the files of poka-yokes that the minitest test runner
-    loads, written in quotes or as raw strings.
+    loads, written in quotes or as raw strings. `pym` leaves out the files that a pattern starting with ! selects, as it
+    does for `scope`, and refuses a pattern that reaches outside the project's root. A pattern starting with ! leaves out
+    only the files that the patterns before it selected, so write it after them.
   examples:
   - |-
     minitest {
-        test-files "test/**/*_test.rb"
+        test-files "test/**/*_test.rb" "!test/fixtures/**/*"
     }
 rspec.test-files:
   help: The spec files that rspec loads, as file patterns
   default_note: the spec files that the rspec command loads when you name none
   long_help: |-
     File patterns, relative to the project's root, that select the spec files that the rspec test runner loads, written in
-    quotes or as raw strings.
+    quotes or as raw strings. `pym` leaves out the files that a pattern starting with ! selects, as it does for `scope`,
+    and refuses a pattern that reaches outside the project's root. A pattern starting with ! leaves out only the files that
+    the patterns before it selected, so write it after them.
   examples:
   - |-
     rspec {
-        test-files "spec/models/**/*_spec.rb"
+        test-files "spec/**/*_spec.rb" "!spec/fixtures/**/*"
     }
 log-level:
   help: The lowest level of message that pym logs

@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Added
+
+- `minitest.test-files` and `rspec.test-files` leave out the files that a pattern starting with `!` selects, as `scope` does, so that a project can leave out the files under a folder such as `test/fixtures/` that `test/**/*_test.rb` selects. `pym` refuses a pattern starting with `!` that reaches outside the project's root.
+
 ## [0.1.0] - 2026-12-10
 
 ### Added

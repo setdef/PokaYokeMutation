@@ -16,8 +16,9 @@ module PokaYokeMutation
 
         def expand: (String path) -> String
 
-        # The whole path of each file that one of `patterns`, glob patterns from
-        # the root, matches, in the order of the paths, each once. A `**` that
+        # The whole path of each file that `patterns`, glob patterns from the
+        # root, select, in the order of the paths, each once. A pattern that
+        # starts with `!` leaves out what the patterns before it selected. A `**` that
         # ends a pattern, or an alternative of one, matches every file below its
         # folder at any depth, and no folder. Raises
         # `SharedKernel::Generic::UnsupportedError`, before any file loads, for
@@ -45,8 +46,6 @@ module PokaYokeMutation
         @prefixes: Array[String]?
 
         def prefixes: () -> Array[String]
-
-        def whole: (String path) -> String
       end
     end
   end

@@ -2,7 +2,7 @@
 
 require_relative "../../shared_kernel/generic/project_paths/boundary"
 require_relative "../../shared_kernel/generic/project_paths/file_name"
-require_relative "../../shared_kernel/generic/project_paths/glob_pattern"
+require_relative "../../shared_kernel/generic/project_paths/selected_paths"
 require_relative "../helper_refusal"
 
 module PokaYokeMutation
@@ -18,11 +18,8 @@ module PokaYokeMutation
         end
 
         def files(patterns)
-          # As bytes, because a name that isn't valid UTF-8 and a root with a
-          # letter outside ASCII make File.join raise otherwise.
-          found = patterns.flat_map { |pattern| SharedKernel::Generic::ProjectPaths::GlobPattern.new(pattern).listed(@path) }
-          names = found.map { |path| SharedKernel::Generic::ProjectPaths::FileName.of(whole(path.b)) }
-          keep_inside(names.sort!.uniq)
+          found = SharedKernel::Generic::ProjectPaths::SelectedPaths.new(@path, patterns).to_a
+          keep_inside(found.map { |path| SharedKernel::Generic::ProjectPaths::FileName.of(path) })
         end
 
         def keep_inside(paths)
@@ -37,10 +34,6 @@ module PokaYokeMutation
           SharedKernel::Generic::ProjectPaths::FileName.of(
             prefixes.reduce(path.b) { |acc, elem| acc.delete_prefix(elem) }
           )
-        end
-
-        private def whole(path)
-          File.absolute_path?(path) ? path : File.join(@path.b, path)
         end
 
         private def prefixes

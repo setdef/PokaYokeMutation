@@ -8,7 +8,7 @@ module PokaYokeMutation
     class Configure
       module Checks
         class OutsidePatterns
-          LEAVE_OUT = { scope: "!" }.freeze
+          LEAVE_OUT = "!"
           NUL = "\0"
           private_constant(:LEAVE_OUT, :NUL)
 
@@ -34,7 +34,7 @@ module PokaYokeMutation
           end
 
           private def outside?(pattern)
-            @boundary.outside_pattern?(pattern.b.delete_prefix(LEAVE_OUT.fetch(@setting.name.to_sym, "")))
+            @boundary.outside_pattern?(pattern.b.delete_prefix(LEAVE_OUT))
           end
         end
       end

@@ -39,6 +39,12 @@ class RSpecFilesTest < Minitest::Test
     assert_equal(EVERY_PLUGIN_EXAMPLE, listed_names(minitest_project(PROJECT), PLUGINS))
   end
 
+  def test_a_pattern_that_starts_with_a_bang_leaves_out_the_files_that_the_patterns_before_it_match
+    patterns = [*PLUGINS, "!plugins/cart/spec/d_spec.rb"]
+
+    assert_equal(["C rates"], listed_names(minitest_project(PROJECT), patterns))
+  end
+
   def test_with_no_patterns_the_files_are_those_that_rspec_chooses
     program = "module PokaYokeMutation; " \
       "puts(ProjectProcess::TestRunners::RSpecRunner.new(Dir.pwd).load_poka_yokes.map(&:name)); end"

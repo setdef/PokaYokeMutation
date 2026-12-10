@@ -389,11 +389,13 @@ verification ends.
     default "test/**/test_*.rb" "test/**/*_test.rb"
     long_help #"""
 File patterns, relative to the project's root, that select the files of poka-yokes that the minitest test runner
-loads, written in quotes or as raw strings.
+loads, written in quotes or as raw strings. `pym` leaves out the files that a pattern starting with ! selects, as it
+does for `scope`, and refuses a pattern that reaches outside the project's root. A pattern starting with ! leaves out
+only the files that the patterns before it selected, so write it after them.
 """#
     example #"""
 minitest {
-    test-files "test/**/*_test.rb"
+    test-files "test/**/*_test.rb" "!test/fixtures/**/*"
 }
 """#
   }
@@ -402,11 +404,13 @@ minitest {
     source "kdl" "rspec.test-files"
     long_help #"""
 File patterns, relative to the project's root, that select the spec files that the rspec test runner loads, written in
-quotes or as raw strings.
+quotes or as raw strings. `pym` leaves out the files that a pattern starting with ! selects, as it does for `scope`,
+and refuses a pattern that reaches outside the project's root. A pattern starting with ! leaves out only the files that
+the patterns before it selected, so write it after them.
 """#
     example #"""
 rspec {
-    test-files "spec/models/**/*_spec.rb"
+    test-files "spec/**/*_spec.rb" "!spec/fixtures/**/*"
 }
 """#
   }

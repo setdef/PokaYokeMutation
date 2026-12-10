@@ -339,14 +339,16 @@ stores the results of this verification in reports/pym-incremental.json for the 
     }
     prop minitest.test-files type=list<string> help="The files of poka-yokes that minitest loads, as file patterns" long_help=#"""
 File patterns, relative to the project's root, that select the files of poka-yokes that the minitest test runner
-loads, written in quotes or as raw strings.
+loads, written in quotes or as raw strings. `pym` leaves out the files that a pattern starting with ! selects, as it
+does for `scope`, and refuses a pattern that reaches outside the project's root. A pattern starting with ! leaves out
+only the files that the patterns before it selected, so write it after them.
 """# {
         cli "--minitest.test-files"
         default "test/**/test_*.rb" "test/**/*_test.rb"
         source kdl minitest.test-files
         example #"""
 minitest {
-    test-files "test/**/*_test.rb"
+    test-files "test/**/*_test.rb" "!test/fixtures/**/*"
 }
 """#
     }
@@ -386,13 +388,15 @@ values, or with none as the only value, no reporter writes the log. pym refuses 
     }
     prop rspec.test-files type=list<string> default_note="the spec files that the rspec command loads when you name none" help="The spec files that rspec loads, as file patterns" long_help=#"""
 File patterns, relative to the project's root, that select the spec files that the rspec test runner loads, written in
-quotes or as raw strings.
+quotes or as raw strings. `pym` leaves out the files that a pattern starting with ! selects, as it does for `scope`,
+and refuses a pattern that reaches outside the project's root. A pattern starting with ! leaves out only the files that
+the patterns before it selected, so write it after them.
 """# {
         cli "--rspec.test-files"
         source kdl rspec.test-files
         example #"""
 rspec {
-    test-files "spec/models/**/*_spec.rb"
+    test-files "spec/**/*_spec.rb" "!spec/fixtures/**/*"
 }
 """#
     }

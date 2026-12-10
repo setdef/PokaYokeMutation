@@ -61,8 +61,14 @@ module PokaYokeMutation
       )
     end
 
-    def test_a_bang_is_an_ordinary_character_so_a_pattern_that_starts_with_one_stays_inside_the_root
-      patterns = ["!../x/*_spec.rb"]
+    def test_a_pattern_that_starts_with_a_bang_and_goes_above_the_root_is_an_error_that_names_it
+      message = refusal({}, options: { "rspec.testFiles": ["!../x/*_spec.rb"] })
+
+      assert_equal(%("--rspec.test-files" on the command line has the pattern "!../x/*_spec.rb", #{OUTSIDE}), message)
+    end
+
+    def test_a_pattern_that_starts_with_a_bang_and_stays_inside_the_root_is_accepted
+      patterns = ["spec/**/*_spec.rb", "!spec/fixtures/**/*"]
 
       assert_equal(patterns, configure({}, options: { "rspec.testFiles": patterns }).rspec_test_files)
     end

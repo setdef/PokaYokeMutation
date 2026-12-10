@@ -273,7 +273,9 @@ open-report #true
 ## `minitest.test-files`
 
 File patterns, relative to the project's root, that select the files of poka-yokes that the minitest test runner
-loads, written in quotes or as raw strings.
+loads, written in quotes or as raw strings. `pym` leaves out the files that a pattern starting with ! selects, as it
+does for `scope`, and refuses a pattern that reaches outside the project's root. A pattern starting with ! leaves out
+only the files that the patterns before it selected, so write it after them.
 
 - Type: a list of strings
 - Default: `test/**/test_*.rb, test/**/*_test.rb`
@@ -281,14 +283,16 @@ loads, written in quotes or as raw strings.
 
 ```kdl
 minitest {
-    test-files "test/**/*_test.rb"
+    test-files "test/**/*_test.rb" "!test/fixtures/**/*"
 }
 ```
 
 ## `rspec.test-files`
 
 File patterns, relative to the project's root, that select the spec files that the rspec test runner loads, written in
-quotes or as raw strings.
+quotes or as raw strings. `pym` leaves out the files that a pattern starting with ! selects, as it does for `scope`,
+and refuses a pattern that reaches outside the project's root. A pattern starting with ! leaves out only the files that
+the patterns before it selected, so write it after them.
 
 - Type: a list of strings
 - Default: the spec files that the rspec command loads when you name none
@@ -296,7 +300,7 @@ quotes or as raw strings.
 
 ```kdl
 rspec {
-    test-files "spec/models/**/*_spec.rb"
+    test-files "spec/**/*_spec.rb" "!spec/fixtures/**/*"
 }
 ```
 
