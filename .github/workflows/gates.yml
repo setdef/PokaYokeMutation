@@ -16,7 +16,9 @@ on:
     inputs:
       # The version that Cutter's version workflow names for the run: the
       # tag's in a run for a tag, and on trunk the version the commit would
-      # release as, or empty when it would release nothing.
+      # release as, when its changelog lists something new. It is empty when
+      # the workflow names none, and the gems then have the version that
+      # lib/pym/version.rb states.
       version:
         type: string
         default: ""
