@@ -1,5 +1,7 @@
 # About the zones and the andon cord
 
+![Pym, the red rabbit, looks through a telescope at a lighthouse whose beam fans out in green, yellow, and red, while a rope strung along posts leads to a brass bell.](../images/lighthouse-and-bell.webp)
+
 A [verification](../reference/glossary.md#verification) of your [poka-yokes](../reference/glossary.md#poka-yoke) can end with its miss rate in the red zone and `pym` exiting with status 0, so that your CI build passes. That is by design. `pym` shows every miss rate in a [zone](../reference/glossary.md#zone), and pulls the [andon](../reference/glossary.md#andon) cord only when the whole verification's [miss rate](../reference/glossary.md#miss-rate) is over [`andon`](../reference/pym-config-kdl.md), a value that you set and that has no default. This page is about why **Poka-Yoke Mutation** has zones and a cord that do different jobs, what a pull of the cord asks of your team, and how to think about the values you choose.
 
 The exact comparisons, such as what happens when a miss rate equals `zone.yellow` or `andon`, are in [Statuses, counts, and miss rates](../reference/statuses-counts-and-miss-rates.md). The values each option takes are in [the configuration file](../reference/pym-config-kdl.md).

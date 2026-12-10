@@ -1,5 +1,7 @@
 # About verifying poka-yokes with red rabbits
 
+![Pym, the red rabbit, stands on a stool and swaps one gear of a clockwork for a glowing red one with tweezers, beside a twin clockwork left as it was.](../images/swapped-gear.webp)
+
 When your automated tests pass, you know that your code gives the results they check for, on the inputs they try. You don't yet know whether they would fail if the code were wrong. **Poka-Yoke Mutation** answers that second question: `pym` puts one known defect at a time into your code, and for each one, finds out whether one of your automated tests fails. Here is why that is worth doing for tests that already pass, and why the miss rate that `pym` reports shows more than code coverage can.
 
 If you know mutation testing, this is the same method, written in the words of Lean manufacturing. [About Poka-Yoke Mutation's use of the Ubiquitous Language of Lean](lean-words.md) says why, and [Poka-Yoke Mutation for those coming from Stryker Mutator](../reference/coming-from-stryker-mutator.md) pairs each term with its counterpart.

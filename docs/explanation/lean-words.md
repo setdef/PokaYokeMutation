@@ -1,5 +1,7 @@
 # About Poka-Yoke Mutation's use of the Ubiquitous Language of Lean
 
+![Pym, the red rabbit, kneels at the edge of a raked gravel garden and sets down a red stone, with a torii gate in the distance and a tea bowl and whisk on a tray beside it.](../images/zen-garden.webp)
+
 In **Poka-Yoke Mutation**, the words are [poka-yokes](../reference/glossary.md#poka-yoke), [red rabbits](../reference/glossary.md#red-rabbit), [misses](../reference/glossary.md#miss), and the [andon](../reference/glossary.md#andon) cord. In mutation testing, the field Poka-Yoke Mutation works in, the words are "tests", "mutants" that are killed or survive, and "thresholds" on a score. The reasons for Lean's words are in what `pym` does: factories already do the same work, and have words for it.
 
 [Poka-Yoke Mutation for those coming from Stryker Mutator](../reference/coming-from-stryker-mutator.md) lists each term beside its counterpart, and the [Glossary](../reference/glossary.md) has each term's definition.

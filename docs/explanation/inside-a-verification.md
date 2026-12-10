@@ -1,5 +1,7 @@
 # About the steps of a verification
 
+![Pym, the red rabbit, heaves the lever of a railway switch where the track divides, one way marked by a ruby on a post and the other by a shield.](../images/railway-switch.webp)
+
 **Poka-Yoke Mutation** could verify your poka-yokes by the shortest path: change your code, run every poka-yoke, put the code back, and repeat. `pym` takes a longer one. It runs a [green rabbit test](../reference/glossary.md#green-rabbit-test) first. It builds every [red rabbit](../reference/glossary.md#red-rabbit) into your code once, each behind a switch, and turns them on one at a time. It runs each red rabbit only through its [controls](../reference/glossary.md#controls), in a process of its own, with a time limit. Each of those steps in a [verification](../reference/glossary.md#verification) has a reason, and each has a cost.
 
 The reasons come back to one rule: a red rabbit counts as [rejected](../reference/glossary.md#rejected) only when your [poka-yokes](../reference/glossary.md#poka-yoke) really ran with it in your code and one of them failed. When `pym` can't tell, it says so. Speed matters too, because `pym` runs your poka-yokes hundreds or thousands of times in one verification, but an answer that comes quickly and isn't true is no use to you.

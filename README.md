@@ -5,6 +5,8 @@
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 [![Forum: Discussion](https://img.shields.io/badge/forum-discussion-5865F2.svg?logo=discourse)](https://forum.setdef.com/tags/c/pym/16/discussion) [![Forum: Bug Reports](https://img.shields.io/badge/forum-bug_reports-4954d5.svg?logo=discourse)](https://forum.setdef.com/tags/c/pym/16/bug) [![Forum: Announcements](https://img.shields.io/badge/forum-announcements-3b44ac.svg?logo=discourse)](https://forum.setdef.com/tags/c/pym/16/announcement)
 
+![Pym, the red rabbit, feeds a punched paper tape into a machine of gears and gauges, whose arms sort green balls into a basket and red balls into a crate.](docs/images/sorting-machine.webp)
+
 Find the defects that your Ruby tests let through.
 
 **Poka-Yoke Mutation** verifies your [poka-yokes](docs/reference/glossary.md#poka-yoke), your Minitest or RSpec tests. Its command, `pym`, puts one known defect at a time into your code, runs your poka-yokes with each defect in place, and reports each defect that none of them failed on. From that report you learn which poka-yoke to strengthen, which code no poka-yoke runs, and which code nothing needs.
