@@ -23,6 +23,20 @@ class UserPageVersionsTest < Minitest::Test
     assert_empty(stating - declared)
   end
 
+  # Cutter writes one version into a line, so a line that states two leaves one
+  # of them behind.
+  def test_no_line_of_a_user_page_states_the_version_twice
+    assert_empty(repeated(user_pages.flat_map { |path| stating_lines(path) }))
+  end
+
+  # Cutter writes one version into a line, so the second declaration that
+  # finds a line leaves the version it describes behind.
+  def test_no_two_declarations_find_the_same_line
+    found = declarations.map { |declaration| [declaration[:path], found_line(declaration)] }
+
+    assert_empty(repeated(found.select(&:last)))
+  end
+
   # Cutter releases nothing from a commit where a declared file has no line its
   # declaration describes.
   def test_each_declaration_finds_a_line_that_states_the_version
@@ -35,6 +49,10 @@ class UserPageVersionsTest < Minitest::Test
     File.read(File.join(ROOT, "lib", "pym", "version.rb"))[/VERSION = "(.*)"/, 1]
   end
 
+  private def repeated(items)
+    items.tally.filter_map { |item, count| item if count > 1 }
+  end
+
   private def user_pages
     Dir.glob("{README.md,docs/README.md,docs/{explanation,how-to,reference,tutorials}/*.md}", base: ROOT)
   end
@@ -42,7 +60,7 @@ class UserPageVersionsTest < Minitest::Test
   private def stating_lines(path)
     stated = /(?<![\d.])#{Regexp.escape(version)}(?!\d|\.\d)/
     all = lines(path)
-    all.each_index.filter_map { |index| [path, index] if all[index].match?(stated) }
+    all.each_index.flat_map { |index| [[path, index]] * all[index].scan(stated).size }
   end
 
   private def declarations
