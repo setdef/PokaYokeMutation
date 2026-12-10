@@ -71,8 +71,9 @@ jobs:
   # packaging/check.rb, which installs the gem with Ruby 4.0 and runs it, with
   # that Ruby as the project's Ruby. Every other platform only builds the app
   # and packs the gem. The job starts once every other job of the run has
-  # passed, and one platform's failure cancels the rest. Fledge builds an app only for the platform it
-  # runs on, so each platform builds its own, on a runner of its processor.
+  # passed, and one platform's failure cancels the rest. Fledge builds an app
+  # only for the platform it runs on, so each platform builds its app, on a
+  # runner of its processor.
   # packaging/mise.toml and mise.toml pin the Ruby 4.1 that Fledge runs on,
   # and the Rust that compiles the ferro gems from source on every platform,
   # which mise installs here. Fledge builds a musl app only on a musl Linux,
@@ -99,10 +100,11 @@ jobs:
     needs: [gate, prism-floor]
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || '' }}
-    # The limit is 1.5 times the longest successful run of this job, on x64
+    # At least 1.5 times the longest successful run of this job, on x64
     # Windows, among the latest 20 completed runs of CI on trunk on
-    # 2026-12-10: 626 seconds, in CI run 48494243442. The limit rounds up to a
-    # whole minute.
+    # 2026-12-10: 537 seconds, in CI run 48522245315, so 14 minutes rounded
+    # up. The limit is 16 because an earlier run, 48494243442, took 626
+    # seconds.
     timeout-minutes: 16
     strategy:
       fail-fast: true
@@ -195,9 +197,9 @@ jobs:
     needs: [app]
     runs-on: ubuntu-latest
     # The merge copies the seven gems between GitHub's artifact storage and
-    # the runner. The limit is 1.5 times the longest successful run of this
-    # job among the latest 20 completed runs of CI on trunk on 2026-12-10: 41
-    # seconds, in CI run 48510526858. The limit rounds up to a whole minute.
+    # the runner. 1.5 times the longest successful run of this job among the
+    # latest 20 completed runs of CI on trunk on 2026-12-10: 41 seconds, in CI
+    # run 48510526858, rounded up to a whole minute.
     timeout-minutes: 2
     steps:
       - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -219,7 +221,7 @@ jobs:
     runs-on: ubuntu-latest
     # 1.5 times the longest successful run of this job among the latest 20
     # completed runs of CI on trunk on 2026-12-10: 738 seconds, in CI run
-    # 48506197004. The limit rounds up to a whole minute.
+    # 48506197004, rounded up to a whole minute.
     timeout-minutes: 19
     env:
       BUNDLE_GEMFILE: gemfiles/prism_1_7.gemfile

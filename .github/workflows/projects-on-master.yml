@@ -21,8 +21,8 @@ jobs:
     runs-on: ubuntu-latest
     # 1.5 times the longest successful run of this job, then a job of CI, among
     # the latest 20 completed runs of CI on trunk on 2026-12-10: 740 seconds,
-    # in CI run 48506197004. The limit rounds up to a whole minute, and starts
-    # when a runner starts the job.
+    # in CI run 48506197004, rounded up to a whole minute. GitHub counts the
+    # limit from when a runner starts the job.
     timeout-minutes: 19
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
