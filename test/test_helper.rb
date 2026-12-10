@@ -87,16 +87,21 @@ require "tmpdir"
 # that a test starts reads the TMPDIR that the test gives it, or else this
 # process's, which RuboCop's ThreadSafety/EnvMutation keeps the suite from
 # changing.
-module ListedTemporaryFolder
-  FOLDER = Dir.glob(Dir.tmpdir.gsub(/[*?\[\]{}\\]/) { |char| "\\#{char}" }).first.freeze
-  private_constant(:FOLDER)
+#
+# Each module has a +tmpdir+ that gives +folder+ under the name that +glob+
+# lists it by, so that a test can give a stand-in for either.
+class ListedTemporaryFolder < Module
+  PATTERN_CHARACTERS = /[*?\[\]{}\\]/
+  private_constant(:PATTERN_CHARACTERS)
 
-  def tmpdir
-    FOLDER.dup
+  def initialize(folder, glob: Dir.method(:glob))
+    super()
+    listed = glob.call(folder.gsub(PATTERN_CHARACTERS) { |char| "\\#{char}" }).first.freeze
+    define_method(:tmpdir) { listed.dup }
   end
 end
 
-Dir.singleton_class.prepend(ListedTemporaryFolder)
+Dir.singleton_class.prepend(ListedTemporaryFolder.new(Dir.tmpdir))
 
 # On Windows, Ruby starts a child whose standard streams are redirected by
 # pointing this process's descriptors 1 and 2 at the child's files until the
