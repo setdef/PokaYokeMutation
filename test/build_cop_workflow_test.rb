@@ -68,14 +68,14 @@ class BuildCopWorkflowTest < Minitest::Test
     assert_equal(%w[write write], permissions.values)
   end
 
-  # The App's secrets belong to the environment build-cop, which only runs of
-  # trunk may use.
+  # The App's key belongs to the environment release, which only runs of trunk,
+  # a release branch, or a release tag may use.
   def test_it_names_the_environment_that_holds_the_apps_secrets
     with = push_token_step["with"]
 
-    assert_equal("build-cop", cop_job["environment"])
+    assert_equal("release", cop_job["environment"])
     assert_equal(
-      ["${{ secrets.BUILD_COP_APP_ID }}", "${{ secrets.BUILD_COP_APP_PRIVATE_KEY }}"],
+      ["${{ vars.RELEASE_APP_ID }}", "${{ secrets.RELEASE_APP_PRIVATE_KEY }}"],
       with.values_at("app-id", "private-key")
     )
   end

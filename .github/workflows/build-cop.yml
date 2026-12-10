@@ -124,12 +124,14 @@
 # Its push token. The run's own token has no workflows permission, so GitHub
 # refuses to push a branch whose tree holds a workflow file that no branch
 # holds, and a push made with it starts no workflow. The job therefore names
-# the environment build-cop, which only trunk may use. The environment holds
-# the secrets BUILD_COP_APP_ID and BUILD_COP_APP_PRIVATE_KEY of a GitHub App
-# that is installed on this repository only, with the repository permissions
-# Contents and Workflows, both read and write. The job mints an installation
-# token with actions/create-github-app-token, which asks for those two
-# permissions and no more. The script pushes bisect branches, the revert, and
+# the environment release, whose key only runs of trunk, a release branch, or a
+# release tag may read, and uses the GitHub App that Cutter's release job
+# already uses: its ID is the repository variable RELEASE_APP_ID, and its
+# private key is the secret RELEASE_APP_PRIVATE_KEY of that environment. One
+# App means one key to keep, and the App is installed on this repository only,
+# with the repository permissions Contents and Workflows, both read and write.
+# The job mints an installation token with actions/create-github-app-token,
+# which asks for those two permissions and no more. The script pushes bisect branches, the revert, and
 # the branches' deletion with that token, and the checkout keeps no
 # credentials. The run's own token only reads runs, starts ci.yml on a bisect
 # branch whose commit's ci.yml does not run on pushes, and runs failed jobs
@@ -235,7 +237,7 @@ jobs:
       || github.event.workflow_run.head_branch == 'trunk'))
     runs-on: ubuntu-24.04
     timeout-minutes: 15
-    environment: build-cop
+    environment: release
     permissions:
       contents: read
       # Reading runs and jobs, starting ci.yml, and running jobs again.
@@ -259,8 +261,8 @@ jobs:
         id: push-token
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
-          app-id: ${{ secrets.BUILD_COP_APP_ID }}
-          private-key: ${{ secrets.BUILD_COP_APP_PRIVATE_KEY }}
+          app-id: ${{ vars.RELEASE_APP_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
           permission-contents: write
           permission-workflows: write
 
