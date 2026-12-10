@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-10
+
 ### Added
 
 - `minitest.test-files` and `rspec.test-files` leave out the files that a pattern starting with `!` selects, as `scope` does, so that a project can leave out the files under a folder such as `test/fixtures/` that `test/**/*_test.rb` selects. `pym` refuses a pattern starting with `!` that reaches outside the project's root.
@@ -36,5 +38,6 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.1
 [0.1.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.0
