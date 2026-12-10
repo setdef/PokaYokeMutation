@@ -2,13 +2,16 @@
 
 require_relative("../test_helper")
 require "strscan"
+require_relative("workflow_functions")
 
 # The part of GitHub's expression language that the workflows of this
 # repository use: contexts such as `github.ref`, the literals `true`, `false`,
 # `null`, and strings in single quotes, `!`, `==`, `!=`, `&&`, `||`,
-# parentheses, and `format`. A test gives a context and reads what an
-# expression, or a value with `${{ }}` in it, comes to when GitHub evaluates
-# it, so that the test checks what a workflow does and not how it is spelled.
+# parentheses, `format`, `startsWith`, and `cancelled`, which reads the
+# context's +cancelled+, true when someone canceled the run. A test gives a
+# context and reads what an expression, or a value with `${{ }}` in it, comes
+# to when GitHub evaluates it, so that the test checks what a workflow does
+# and not how it is spelled.
 #
 # GitHub compares strings without regard to case, calls null, false, 0, and
 # the empty string false, and gives `&&` and `||` one of their operands.
@@ -126,12 +129,12 @@ class WorkflowExpression
   end
 
   private def call(name)
-    raise(Unsupported, "No function #{name}") unless name == "format"
+    return @context.fetch(:cancelled, false) if name == "cancelled" && take_operator(")")
+    raise(Unsupported, "No function #{name}") unless WorkflowFunctions.known?(name)
 
     arguments = [disjunction]
     arguments << disjunction while take.first == "comma"
-    format = arguments.shift
-    format.gsub(/\{(\d+)\}/) { self.class.text_of(arguments[Integer(Regexp.last_match(1), 10)]) }
+    WorkflowFunctions.call(name, arguments)
   end
 
   private def same?(left, right)

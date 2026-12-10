@@ -1,0 +1,9 @@
+# Cutter's settings. The release job of .github/workflows/ci.yml gives the
+# rest as inputs.
+#
+# The empty list keeps Cutter from finding the files that state pym's
+# version. Found, they would have Cutter write a version commit on trunk, and
+# stop the release of a tag whose tree states the version before it. The
+# record command in ci.yml raises the version after each release instead, in
+# lib/pym/version.rb and in each lockfile that lists the gem.
+version-files: []

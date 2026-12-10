@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "support/workflow_expression"
 require_relative "support/workflow_files"
 require_relative "test_helper"
 
@@ -7,13 +8,10 @@ require_relative "test_helper"
 require_relative "../tasks/build_cop"
 
 # How ci.yml and gates.yml share the jobs that test the project, and how
-# Cutter's release job follows them. The build cop reads the runs of ci.yml and
-# counts a run on trunk green only when every one of its jobs succeeded, a
-# skipped job included, so every job runs on trunk, where Cutter publishes
-# nothing: it says what trunk would release as, and records a published release
-# that trunk's changelog lacks. On the bisect branches that the build cop's
-# trials run on, Cutter's job passes with a notice. On a tag run Cutter releases, and
-# checks that every other job of that run passed.
+# Cutter's release job follows them. On trunk Cutter publishes nothing: it says
+# what trunk would release as, and records a published release that trunk's
+# changelog lacks. On a tag run Cutter releases, and checks that every other
+# job of that run passed.
 class CiWorkflowsTest < Minitest::Test
   parallelize_me!
 
@@ -42,12 +40,47 @@ class CiWorkflowsTest < Minitest::Test
     assert_match(/uses: #{Regexp.escape(CUTTER)}\h{40} # v\d+\.\d+\.\d+$/o, File.read(workflow_path("ci.yml")))
   end
 
-  # A skipped job is not green to the build cop, so no job of a run on trunk
-  # has a condition that skips it there.
-  def test_no_job_of_ci_has_a_condition
-    jobs = workflow("ci.yml")["jobs"]
+  # Cutter's check of the run's jobs stops a tag's release and files an issue
+  # only when the release job starts after a gate failed. The release
+  # environment's branch rule refuses the bisect branches, where Cutter
+  # publishes nothing.
+  def test_the_release_job_starts_whatever_the_gates_did_unless_the_run_was_canceled_or_is_on_a_bisect_branch
+    runs = {
+      trunk: ["refs/heads/trunk", false],
+      tag: ["refs/tags/v0.4.0", false],
+      "canceled run": ["refs/heads/trunk", true],
+      "bisect branch": ["refs/heads/bisect/#{'a' * 40}", false],
+    }
+    started = runs.transform_values { |ref, cancelled| release_starts?(github: { ref: }, cancelled:) }
 
-    assert_empty(jobs.filter_map { |name, job| name if job.key?("if") })
+    assert_equal(runs.keys.zip([true, true, false, false]).to_h, started)
+  end
+
+  def test_the_gates_job_has_no_condition
+    refute(workflow("ci.yml").dig("jobs", "gates").key?("if"))
+  end
+
+  # The key is a secret of the release environment alone, which the release
+  # job names, so the job passes the secret by its name there.
+  def test_the_release_job_gets_the_release_app
+    release = workflow("ci.yml").dig("jobs", "release")
+
+    assert_equal(
+      [
+        { "app-id": "${{ vars.RELEASE_APP_ID }}", "app-environment": "release" },
+        { "app-private-key": "${{ secrets.RELEASE_APP_PRIVATE_KEY }}" },
+      ],
+      [release["with"].slice("app-id", "app-environment"), release["secrets"]]
+        .map { |values| values.transform_keys(&:to_sym) }
+    )
+  end
+
+  # The record command raises the version after a release, so Cutter finds no
+  # version files of its own.
+  def test_cutter_keeps_no_version_files
+    settings = YAML.safe_load_file(File.expand_path("../.config/cutter.yml", __dir__))
+
+    assert_equal({ "version-files": [] }, settings.transform_keys(&:to_sym))
   end
 
   # The build cop's trial of a commit is a push of its bisect branch, which
@@ -122,6 +155,11 @@ class CiWorkflowsTest < Minitest::Test
 
   def test_the_gates_job_keeps_the_runs_read_only_permissions
     refute_includes(workflow("ci.yml").dig("jobs", "gates").keys, "permissions")
+  end
+
+  private def release_starts?(context)
+    condition = workflow("ci.yml").dig("jobs", "release", "if")[/\A\$\{\{(.*)\}\}\z/m, 1]
+    WorkflowExpression.evaluate(condition, context)
   end
 
   private def testing_jobs

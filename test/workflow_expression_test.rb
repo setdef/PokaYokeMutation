@@ -44,6 +44,20 @@ class WorkflowExpressionTest < Minitest::Test
     assert_equal("-abc and abc", evaluate("format('-{0} and {0}', github.sha)"))
   end
 
+  def test_starts_with_compares_without_regard_to_case
+    assert_equal(
+      [true, false],
+      [evaluate("startsWith(github.ref, 'REFS/heads/')"), evaluate("startsWith(github.ref, 'refs/tags/')")]
+    )
+  end
+
+  def test_cancelled_says_whether_someone_canceled_the_run
+    assert_equal(
+      [false, true],
+      [evaluate("cancelled()"), WorkflowExpression.evaluate("cancelled()", { cancelled: true })]
+    )
+  end
+
   def test_a_value_has_each_expression_in_it_evaluated_and_shown
     text = "${{ github.sha }}-${{ inputs.dry-run }}${{ github.missing }}${{\n github.ref == 'x' || 'else' }}"
 
