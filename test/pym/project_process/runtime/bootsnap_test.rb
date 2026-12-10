@@ -25,6 +25,17 @@ class BootsnapTest < Minitest::Test
     require "bootsnap"
     Bootsnap.setup(cache_dir: %<cache_dir>s, load_path_cache: false, compile_cache_yaml: false)
   RUBY
+  # Records each file of the project that Bootsnap's compile cache serves, as
+  # Bootsnap's instrumentation reports it on a miss, a stale entry, or a hit.
+  # Bootsnap serves a file even when it can't write the cache's file, so the
+  # cache's folder says nothing about it. Set after Bootsnap.setup, which
+  # turns the instrumentation on.
+  OBSERVE = <<~RUBY
+    served = []
+    Bootsnap.instrumentation = lambda do |event, path|
+      served << [event, File.basename(path)] if path.end_with?("invoice.rb", "receipt.rb")
+    end
+  RUBY
   # Loads both files. A file that Bootsnap compiles has the top-level label
   # <main>, and one that Ruby compiles has <top (required)>.
   LOADS = <<~RUBY
@@ -32,6 +43,7 @@ class BootsnapTest < Minitest::Test
     require "receipt"
     p [TOTAL, RECEIPT]
   RUBY
+  SERVED = "p served\n"
   # Prints whether the two modules in front are copies of the hook, and the
   # name of the third.
   FRONT = <<~RUBY
@@ -61,7 +73,7 @@ class BootsnapTest < Minitest::Test
       end
     end
   RUBY
-  private_constant(:AHEAD, :FILES, :FRONT, :INSTRUMENTED, :LOADS, :SETUP)
+  private_constant(:AHEAD, :FILES, :FRONT, :INSTRUMENTED, :LOADS, :OBSERVE, :SERVED, :SETUP)
 
   def run_installed(program)
     lib, cache = project(FILES, INSTRUMENTED)
@@ -70,10 +82,9 @@ class BootsnapTest < Minitest::Test
 
   def test_the_hook_stays_ahead_of_bootsnap_set_up_with_a_cache
     cache_dir = folder
-    output = run_installed("#{format(SETUP, cache_dir: cache_dir.inspect)}#{LOADS}#{CHECK}")
+    output = run_installed("#{format(SETUP, cache_dir: cache_dir.inspect)}#{OBSERVE}#{LOADS}#{CHECK}#{SERVED}")
 
-    assert_equal("[:instrumented, \"<main>\"]\nchecked\n", output)
-    refute_empty(Dir.glob("**/*", base: cache_dir))
+    assert_equal("[:instrumented, \"<main>\"]\nchecked\n[[:miss, \"receipt.rb\"]]\n", output)
   end
 
   def test_two_copies_of_the_hook_stack_in_front_of_bootsnap
