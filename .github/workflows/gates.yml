@@ -42,9 +42,10 @@ jobs:
     name: Gate, ubuntu-latest
     runs-on: ubuntu-latest
     # 1.5 times the longest successful run of this job among the latest 20
-    # completed runs of CI on trunk on 2026-12-10, 15.1 minutes, rounded up.
-    # The limit starts when a runner starts the job.
-    timeout-minutes: 23
+    # completed runs of CI on trunk on 2026-12-10: 978 seconds, in CI run
+    # 48506197004. The limit rounds up to a whole minute, and starts when a
+    # runner starts the job.
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -98,7 +99,8 @@ jobs:
     container: ${{ matrix.container || '' }}
     # The limit is 1.5 times the longest successful run of this job, on x64
     # Windows, among the latest 20 completed runs of CI on trunk on
-    # 2026-12-10, 10.4 minutes, rounded up.
+    # 2026-12-10: 626 seconds, in CI run 48494243442. The limit rounds up to a
+    # whole minute.
     timeout-minutes: 16
     strategy:
       fail-fast: true
@@ -192,9 +194,9 @@ jobs:
     runs-on: ubuntu-latest
     # The merge copies the seven gems between GitHub's artifact storage and
     # the runner. The limit is 1.5 times the longest successful run of this
-    # job among the latest 20 completed runs of CI on trunk on 2026-12-10,
-    # 0.3 minutes, rounded up.
-    timeout-minutes: 1
+    # job among the latest 20 completed runs of CI on trunk on 2026-12-10: 41
+    # seconds, in CI run 48510526858. The limit rounds up to a whole minute.
+    timeout-minutes: 2
     steps:
       - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -214,8 +216,9 @@ jobs:
     name: Tests on Prism 1.7.0
     runs-on: ubuntu-latest
     # 1.5 times the longest successful run of this job among the latest 20
-    # completed runs of CI on trunk on 2026-12-10, 7.8 minutes, rounded up.
-    timeout-minutes: 12
+    # completed runs of CI on trunk on 2026-12-10: 738 seconds, in CI run
+    # 48506197004. The limit rounds up to a whole minute.
+    timeout-minutes: 19
     env:
       BUNDLE_GEMFILE: gemfiles/prism_1_7.gemfile
       # Bundler looks for the gems that RubyGems.org lacks in vendor/cache
