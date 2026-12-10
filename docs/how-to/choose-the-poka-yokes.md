@@ -1,5 +1,7 @@
 # How to choose the poka-yokes `pym` runs
 
+![Pym, the red rabbit, throws a lever that sets a railway switch where the track divides three ways: toward a sign with a check mark, toward a sign with a star, and into a wooden buffer stop.](../images/three-way-switch.webp)
+
 This guide shows you what to do when `pym` can't choose a test runner, chooses the wrong one, or doesn't find your [poka-yokes](../reference/glossary.md#poka-yoke). It ends with [`test-runner`](../reference/pym-config-kdl.md#test-runner) set in `.config/pym/config.kdl`, with [`minitest.test-files`](../reference/pym-config-kdl.md#minitesttest-files) or [`rspec.test-files`](../reference/pym-config-kdl.md#rspectest-files) beside it where you need them, and with the poka-yokes you meant accepting your unchanged code in the [green rabbit test](../reference/glossary.md#green-rabbit-test).
 
 `pym` runs [red rabbits](../reference/glossary.md#red-rabbit) only through the poka-yokes that one test runner finds: `minitest` or `rspec`. The examples use Acme's shop, a Ruby library whose `lib/invoice.rb` defines `Invoice`. Its poka-yokes are in `test/invoice_test.rb` for Minitest and in `spec/invoice_spec.rb` for RSpec. The releases of Minitest and rspec-core that `pym` runs are on [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md).

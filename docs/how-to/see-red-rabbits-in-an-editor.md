@@ -1,5 +1,7 @@
 # How to see red rabbits in your editor
 
+![Pym, the red rabbit, taps a brass telegraph key, sending pulses along a wire to a bench of instruments whose lamps light up.](../images/telegraph-key.webp)
+
 This guide shows how to set up Stryker Mutator's extension for Visual Studio Code to start `pym serve stdio`, so that the editor lists the [red rabbits](../reference/glossary.md#red-rabbit) of your Ruby files, and `pym` runs them through your [poka-yokes](../reference/glossary.md#poka-yoke) when you ask, while you work. To learn the loop of writing a poka-yoke while the editor shows its red rabbits, follow [See red rabbits while you write poka-yokes](../tutorials/see-red-rabbits-while-you-write.md) instead.
 
 You start with:

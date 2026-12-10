@@ -1,5 +1,7 @@
 # How to send the log to the Stryker Dashboard
 
+![Pym, the red rabbit, pulls a lever on a machine with dials. The machine prints a checklist on a scroll and sends a signal through the air to a dish on a distant rooftop.](../images/transmitter.webp)
+
 This guide shows how to set up the `dashboard` reporter, so that `pym` sends the [error-proofing verification log](../reference/glossary.md#error-proofing-verification-log) of each CI build's [verification](../reference/glossary.md#verification) to the [Stryker Dashboard](https://dashboard.stryker-mutator.io). The dashboard keeps a log for each branch and gives the project a badge for its README. The guide starts from a project on GitHub whose CI job runs `pym verify`, as [How to fail your CI build when `pym` pulls the andon cord](fail-the-ci-build.md) shows, and from a GitHub account. The examples use Acme's shop, `github.com/acme/shop`, on GitHub Actions.
 
 ## Get an API key

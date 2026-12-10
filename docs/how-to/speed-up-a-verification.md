@@ -1,5 +1,7 @@
 # How to make a verification take less time
 
+![Pym, the red rabbit, wearing goggles, holds a stopwatch in one paw and cranks a large clockwork with the other, while sheets of plans blow around.](../images/stopwatch.webp)
+
 This guide is for a [verification](../reference/glossary.md#verification) that takes too long for your work at the keyboard, or for your CI build. Four changes cut its time. In the order of how much they usually cut, they are: fewer files in [scope](../reference/glossary.md#scope), more processes at once, stored results, and fewer or faster [poka-yokes](../reference/glossary.md#poka-yoke) for each [red rabbit](../reference/glossary.md#red-rabbit) to run through. Start by reading where the time goes, then take the first change that fits.
 
 [About the steps of a verification](../explanation/inside-a-verification.md) explains why `pym` spends its time where it does.

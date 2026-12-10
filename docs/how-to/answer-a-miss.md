@@ -1,5 +1,7 @@
 # How to choose a countermeasure for a miss
 
+![Pym, the red rabbit, crouches on a stone pedestal and points between two unrolled scrolls, one marked with a red X and the other with a shield, with a balance standing between them.](../images/two-scrolls.webp)
+
 This guide starts from one [miss](../reference/glossary.md#miss) in the clear-text log of a [verification](../reference/glossary.md#verification): a [red rabbit](../reference/glossary.md#red-rabbit) listed as `[FalselyAccepted]` or `[NoControls]`. It ends with a [countermeasure](../reference/glossary.md#countermeasure): the code removed, a [poka-yoke](../reference/glossary.md#poka-yoke) implemented, or a poka-yoke strengthened. The examples use Acme's shop, whose `Invoice` class is in `lib/invoice.rb` and whose Minitest poka-yokes are in `test/invoice_test.rb`.
 
 ## Choose by what you find

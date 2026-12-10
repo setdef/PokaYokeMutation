@@ -1,5 +1,7 @@
 # How to fail your CI build when `pym` pulls the andon cord
 
+![Pym, the red rabbit, dashes across a factory floor, past a conveyor and a machine, and pulls a cord that sets off a flashing red beacon.](../images/andon-cord.webp)
+
 This guide shows how to add a CI job that runs a [verification](../reference/glossary.md#verification) of your [poka-yokes](../reference/glossary.md#poka-yoke) on every push, fails the build when `pym` pulls the [andon](../reference/glossary.md#andon) cord, and keeps the [error-proofing verification log](../reference/glossary.md#error-proofing-verification-log) for whoever answers the failed build. It starts from a project whose CI already runs its poka-yokes, with `pym` installed where you work and a configuration file in `.config/pym/config.kdl`. The example job is for GitHub Actions; the last section says what changes for another CI service.
 
 `pym` ends with an exit status, and the job acts on three of them:

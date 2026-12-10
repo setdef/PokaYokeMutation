@@ -1,5 +1,7 @@
 # How to choose the files `pym` makes red rabbits from
 
+![Pym, the red rabbit, looks through a brass telescope at a scroll on a table. The light from the telescope falls on part of the writing, framed in dashed boxes, and one line of it glows green.](../images/telescope-and-scroll.webp)
+
 This guide shows how to set a [verification](../reference/glossary.md#verification)'s [scope](../reference/glossary.md#scope) when it covers files you don't want verified, or leaves out files you do. You end with [`scope`](../reference/pym-config-kdl.md#scope) patterns in the configuration file, and with `-s` on the command line, that match the files you mean. The patterns' rules and their default are in `scope`'s entry, and the flag is on [the `pym` command's page](../reference/pym-command.md#pym-verify).
 
 The examples start from Acme's shop in [`docs/examples/shop/coupons/`](../examples/shop/coupons/), with two more files. `lib/rates/table.rb` is code that a script generates from Acme's rate sheet, and nobody edits it by hand:

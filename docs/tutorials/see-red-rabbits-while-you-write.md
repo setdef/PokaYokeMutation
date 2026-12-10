@@ -1,6 +1,6 @@
 # See red rabbits while you write poka-yokes
 
-![Pym, the red rabbit, perches on a writing desk and marks a scroll with a red pen, while tiny red rabbits run along its lines of writing under green check marks.](../images/writing-desk.webp)
+![Pym, the red rabbit, perches on a writing desk and marks a scroll with a red pen, while red rabbits no bigger than its letters run along the lines of writing under green check marks.](../images/writing-desk.webp)
 
 In this tutorial, we write a [poka-yoke](../reference/glossary.md#poka-yoke) for a new method of Acme's shop, `Invoice#late_fee`, while Visual Studio Code shows the method's [red rabbits](../reference/glossary.md#red-rabbit) at their lines. Along the way, we meet Stryker Mutator's editor extension and `pym serve stdio`, which the extension starts.
 

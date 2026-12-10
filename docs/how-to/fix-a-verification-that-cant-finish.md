@@ -1,5 +1,7 @@
 # How to fix a verification that ends with status 2
 
+![Pym, the red rabbit, holds up a lantern and a wrench in a dark room of pipes and gauges, and lights up a broken valve that leaks black smoke.](../images/lantern-and-valve.webp)
+
 This guide shows you how to get from a `pym verify` that ends with [exit status 2](../reference/pym-command.md#exit-statuses-of-pym-verify) to a [verification](../reference/glossary.md#verification) that finishes, or, when the cause is a bug in `pym`, to a bug report on the forum.
 
 Status 2 means that `pym` couldn't finish the verification, so it has no [miss rate](../reference/glossary.md#miss-rate) to give you. It isn't a [miss](../reference/glossary.md#miss), and it isn't a pull of the [andon](../reference/glossary.md#andon) cord, which ends with status 1. For a verification that ends with status 2, `pym` doesn't write a log, so `reports/mutation/` holds nothing from it.

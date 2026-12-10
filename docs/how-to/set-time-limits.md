@@ -1,5 +1,7 @@
 # How to set the time limits for red rabbits and the green rabbit test
 
+![Pym, the red rabbit, turns a winding key on the frame of an hourglass while its sand runs down.](../images/hourglass-key.webp)
+
 This guide starts from one of two problems on a machine slower or busier than yours, such as a CI runner. In the first, `pym verify` ends with [exit status 2](../reference/pym-command.md#exit-statuses-of-pym-verify) because the [green rabbit test](../reference/glossary.md#green-rabbit-test) took longer than its time limit. In the second, the log lists [red rabbits](../reference/glossary.md#red-rabbit) with [`Timeout`](../reference/glossary.md#timeout) that you suspect come from the machine and not from a [defect](../reference/glossary.md#defect). The guide ends with [`green-rabbit-test-timeout-minutes`](../reference/pym-config-kdl.md#green-rabbit-test-timeout-minutes), [`timeout-factor`](../reference/pym-config-kdl.md#timeout-factor), or [`timeout-ms`](../reference/pym-config-kdl.md#timeout-ms) set for that machine.
 
 ## Know what each limit is measured against

@@ -1,5 +1,7 @@
 # How to grant a deviation permit for red rabbits
 
+![Pym, the red rabbit, presses a stamp into green wax on a scroll, leaving a seal that reads PERMIT, beside a stack of tied scrolls and books with check-marked tags.](../images/permit-seal.webp)
+
 This guide shows how to accept a [red rabbit](../reference/glossary.md#red-rabbit) that your [poka-yokes](../reference/glossary.md#poka-yoke) miss, with a [deviation permit](../reference/glossary.md#deviation-permit): a `# pym permit` comment with your reason, or the `permit` option for a [language construct](../reference/glossary.md#language-construct) in every file. Either way, `pym` still makes the red rabbit, gives it the status [`Ignored`](../reference/glossary.md#ignored), and doesn't run it through your poka-yokes, and the [miss rate](../reference/glossary.md#miss-rate) doesn't count it.
 
 A permit isn't a [countermeasure](../reference/glossary.md#countermeasure): it accepts the miss instead of answering it. Grant one only once you've decided that no poka-yoke should reject the red rabbit. To weigh the countermeasures first, read [How to choose a countermeasure for a miss](answer-a-miss.md), and for when a permit is the right answer, [About deviation permits](../explanation/when-to-permit.md).

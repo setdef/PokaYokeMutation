@@ -1,5 +1,7 @@
 # How to give each process its own database, port, or files
 
+![Pym, the red rabbit, sets two wooden planks between two bowls, one catching a green drop and the other a yellow drop, to keep them apart.](../images/divider-planks.webp)
+
 `pym` runs [red rabbits](../reference/glossary.md#red-rabbit) through your [poka-yokes](../reference/glossary.md#poka-yoke) in several processes at once. This guide is for poka-yokes that pass when your test runner runs them, one process at a time, but that share something only one process can use at once: a folder, a port, a database, or a service. It ends with each process using one of its own, or with `pym` running one process at a time.
 
 For a Rails app's database, follow [How to verify the poka-yokes of a Rails app](verify-a-rails-app.md), which has the Rails steps.

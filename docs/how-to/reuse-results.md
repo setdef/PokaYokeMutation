@@ -1,5 +1,7 @@
 # How to verify only what changed since the last verification
 
+![Pym, the red rabbit, pulls a chain over a pulley to lower a glowing green crystal into a stone vault that already holds two green crystals. At the far end of the gears, a lever cracks a red crystal.](../images/crystal-vault.webp)
+
 When a [verification](../reference/glossary.md#verification) takes too long for your loop or your CI build, turn on [`incremental`](../reference/pym-config-kdl.md#incremental). `pym` then stores the results of each verification in `reports/pym-incremental.json`, and in the next one it reuses the results that still hold, so it runs fewer [red rabbits](../reference/glossary.md#red-rabbit) through your [poka-yokes](../reference/glossary.md#poka-yoke). This guide starts from a project that `pym verify` already verifies, and ends with the stored results kept between CI runs, and thrown away when you no longer trust them.
 
 The examples come from Acme's shop with coupons, the project in [`docs/examples/shop/coupons/`](../examples/shop/coupons/).
