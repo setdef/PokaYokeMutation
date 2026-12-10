@@ -79,6 +79,31 @@ class AppBuildTest < Minitest::Test
     YAML
   end
 
+  def test_a_message_that_starts_a_command_is_not_building
+    steps = build(<<~YAML)
+      - run: |
+          [ -f "${built[0]}" ] || { echo "::error::$(bundle exec rake)"; exit 1; }
+    YAML
+
+    refute_predicate(steps, :only?)
+  end
+
+  def test_a_message_that_runs_a_command_in_backticks_is_not_building
+    steps = build(<<~YAML)
+      - run: |
+          [ -f "${built[0]}" ] || { echo "::error::`bundle exec rake`"; exit 1; }
+    YAML
+
+    refute_predicate(steps, :only?)
+  end
+
+  def test_a_message_that_names_the_version_is_building
+    assert_predicate(build(<<~YAML), :only?)
+      - run: |
+          [ -f "${built[0]}" ] || { echo "::error::No pym-$VERSION gem"; exit 1; }
+    YAML
+  end
+
   def test_a_line_that_follows_a_version_check_is_not_building
     steps = build(<<~'YAML')
       - run: |

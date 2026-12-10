@@ -8,9 +8,8 @@ require_relative("../test_helper")
 # mapping that YAML.safe_load read.
 #
 # A step that runs a script builds only when each line of the script is
-# one of the commands below, whole. A line that merely names a script, or
-# that has another command beside one, runs what a job on these runners may
-# not.
+# one of the commands below, whole. A job on these runners may not run a
+# line that merely names a script, or that has another command beside one.
 class AppBuild
   BUILD_ACTIONS = %w[actions/checkout jdx/mise-action actions/upload-artifact].freeze
   BUILD_COMMANDS = [
@@ -26,15 +25,17 @@ class AppBuild
     built=(tmp/app/gem/"pym-$VERSION"-*.gem)
   LINES
   # The lines of those steps that stop the run with an error message: the
-  # start of each, then a message of any words, then the end they share.
-  VERSION_GUARDS = <<~'LINES'.lines(chomp: true).map { |start| /\A#{Regexp.escape(start)}[^"]*"; exit 1; \}\z/ }.freeze
+  # start of each, then a message of words that may name the version but
+  # start no command, then the end they share.
+  GUARD_END = /(?:[^"$`\\]|\$VERSION\b)*"; exit 1; \}\z/
+  VERSION_GUARDS = <<~'LINES'.lines(chomp: true).map { |start| /\A#{Regexp.escape(start)}#{GUARD_END}/ }.freeze
     printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::
     [ -f "${built[0]}" ] || { echo "::error::
   LINES
   # The scripts that run the packed gem, which no step on those runners may
   # start.
   CHECK_SCRIPTS = /check\.rb|alpine\.sh\z/
-  private_constant(:BUILD_ACTIONS, :BUILD_COMMANDS, :VERSION_LINES, :VERSION_GUARDS, :CHECK_SCRIPTS)
+  private_constant(:BUILD_ACTIONS, :BUILD_COMMANDS, :VERSION_LINES, :GUARD_END, :VERSION_GUARDS, :CHECK_SCRIPTS)
 
   def initialize(steps)
     @steps = steps
