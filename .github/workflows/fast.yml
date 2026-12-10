@@ -10,9 +10,7 @@ on:
   push:
     branches: ["**"]
   pull_request:
-  # The build cop starts it on trunk after it reverts a commit with the run's
-  # token, whose push starts no workflow, so that the next push's run has a
-  # run of its parent to be judged by.
+  # A person can start it by hand, on trunk too.
   workflow_dispatch:
 
 permissions:

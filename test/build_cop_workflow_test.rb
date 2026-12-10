@@ -3,9 +3,9 @@
 require_relative "support/workflow_expression"
 require_relative "support/workflow_files"
 
-# build-cop.yml calls Cutter's build cop, which follows ci.yml and judges a red
-# run of fast.yml by the run of its commit's parent. It reverts nothing until
-# the repository variable BUILD_COP_REVERT is true. Its job names the release
+# build-cop.yml calls Cutter's build cop, which judges the runs of ci.yml alone,
+# and none of fast.yml's. It reverts nothing until the repository variable
+# BUILD_COP_REVERT is true. Its job names the release
 # environment, which holds the release App's key, so it can revert and bisect
 # commits that change workflow files.
 class BuildCopWorkflowTest < Minitest::Test
@@ -24,11 +24,11 @@ class BuildCopWorkflowTest < Minitest::Test
 
   # GitHub's documentation says that a workflow_run that names several
   # workflows runs when any one of them completes.
-  def test_it_runs_when_a_run_of_ci_or_fast_ends_on_trunk
+  def test_it_runs_when_a_run_of_ci_ends_on_trunk
     trigger = workflow("build-cop.yml")[true]["workflow_run"]
 
     assert_equal(
-      [%w[ci.yml fast.yml].map { |name| workflow(name)["name"] }, ["completed"], ["trunk"]],
+      [[workflow("ci.yml")["name"]], ["completed"], ["trunk"]],
       trigger.values_at("workflows", "types", "branches")
     )
   end
@@ -42,8 +42,10 @@ class BuildCopWorkflowTest < Minitest::Test
     assert(trigger.key?("workflow_dispatch"))
   end
 
-  def test_it_guards_trunk_and_judges_fast_first
-    assert_equal(%w[trunk fast.yml], cop_job["with"].values_at("branches", "per-push-workflow"))
+  # A run of fast.yml on trunk may cover several pushes, and a newer push may
+  # replace a run that waits, so no run of it is a verdict on one commit.
+  def test_it_guards_trunk_and_follows_no_per_push_workflow
+    assert_equal(["trunk", nil], cop_job["with"].values_at("branches", "per-push-workflow"))
   end
 
   def test_it_reverts_only_once_build_cop_revert_is_true
@@ -86,8 +88,7 @@ class BuildCopWorkflowTest < Minitest::Test
     assert(trigger.key?("workflow_dispatch"))
   end
 
-  # Cutter starts fast.yml on trunk after a revert it pushes with the run's
-  # token, whose push starts no workflow.
+  # A person can start the gate by hand on trunk.
   def test_fast_runs_on_a_dispatch
     assert(workflow("fast.yml")[true].key?("workflow_dispatch"))
   end
