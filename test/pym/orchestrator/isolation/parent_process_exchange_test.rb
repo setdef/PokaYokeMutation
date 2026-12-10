@@ -54,10 +54,14 @@ module PokaYokeMutation
       end
     end
 
+    def fill_pipe_of_runs
+      nil until @commands.write_nonblock("x" * 4096, exception: false) == :wait_writable
+    end
+
     def test_a_line_from_the_parent_arrives_while_the_pipe_of_its_runs_is_full
       # The parent has taken nothing of what fills the pipe of its runs, and
       # wrote a line before it stopped reading.
-      nil until @commands.write_nonblock("x" * 4096, exception: false) == :wait_writable
+      fill_pipe_of_runs
       @output.write(LINE)
       @parent.give(sample_run)
 
@@ -89,7 +93,9 @@ module PokaYokeMutation
     end
 
     def test_a_parent_that_ends_before_it_takes_the_rest_of_a_run_line_raises_an_error_that_says_so
-      @parent.give(sample_run(poka_yoke_ids: LONG_IDS))
+      # A full pipe leaves the run line unwritten whatever a pipe holds.
+      fill_pipe_of_runs
+      @parent.give(sample_run)
       @taken.close
       error = assert_raises(SharedKernel::Protocol::RunMessages::Error) { @parent.receive }
 
