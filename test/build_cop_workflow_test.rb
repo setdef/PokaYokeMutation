@@ -32,8 +32,9 @@ class BuildCopWorkflowTest < Minitest::Test
     )
   end
 
-  # The schedule learns the end of a run that the cop started, which sends no
-  # workflow_run, and the watch starts the workflow by dispatch.
+  # A run that the cop started sends no workflow_run when it ends, so a run of
+  # the cop that the schedule starts, or that the watch starts by dispatch,
+  # finds out that it ended.
   def test_it_runs_on_a_schedule_and_on_a_dispatch
     trigger = workflow("build-cop.yml")[true]
 

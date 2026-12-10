@@ -6,9 +6,9 @@ require_relative "test_helper"
 require "yaml"
 
 # ci.yml's release job, which calls Cutter's release workflow after the gates.
-# On trunk Cutter publishes nothing: it says what trunk would release as, and
-# records a published release that trunk's changelog lacks. On a tag run
-# Cutter releases, and checks that every other job of that run passed.
+# Cutter's release workflow releases a passing run on trunk whose changelog
+# lists something new, and the run of a pushed tag. It checks that every
+# other job of the run passed, and on a bisect branch it publishes nothing.
 class CutterReleaseJobTest < Minitest::Test
   parallelize_me!
 

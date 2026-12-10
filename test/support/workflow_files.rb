@@ -3,9 +3,10 @@
 require_relative "../test_helper"
 require "yaml"
 
-# The workflow files of the repository, for the tests of the workflows. A workflow loads with YAML.safe_load_file, as CONTRIBUTING.md
-# says every YAML file does, with the aliases that GitHub's syntax allows.
-# Psych reads the key +on+ as true.
+# The workflow files of the repository, for the tests of the workflows. A
+# workflow loads with YAML.safe_load_file, as CONTRIBUTING.md says every YAML
+# file does, with the aliases that GitHub's syntax allows. Psych reads the key
+# +on+ as true.
 module WorkflowFiles
   ROOT = File.expand_path("../..", __dir__)
   private_constant(:ROOT)
