@@ -1,8 +1,6 @@
 # The build cop: Cutter's, which runs the failed jobs of a red run on trunk
 # again, bisects the batch of commits a red run of ci.yml covers, and reverts
-# the commit that broke trunk. It judges the runs of ci.yml alone: a run of
-# fast.yml may cover several pushes, or be replaced by a newer push while it
-# waits, so it isn't a verdict on one commit.
+# the commit that broke trunk. It judges the runs of ci.yml alone.
 #
 # Reverting is off until the repository variable BUILD_COP_REVERT is true.
 # Cutter has one switch, its revert input, for every step that acts on
