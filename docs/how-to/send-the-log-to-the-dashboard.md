@@ -2,7 +2,7 @@
 
 ![Pym, the red rabbit, pulls a lever on a machine with dials. The machine prints a checklist on a scroll and sends a signal through the air to a dish on a distant rooftop.](../images/transmitter.webp)
 
-This guide shows how to set up the `dashboard` reporter, so that `pym` sends the [error-proofing verification log](../reference/glossary.md#error-proofing-verification-log) of each CI build's [verification](../reference/glossary.md#verification) to the [Stryker Dashboard](https://dashboard.stryker-mutator.io). The dashboard keeps a log for each branch and gives the project a badge for its README. The guide starts from a project on GitHub whose CI job runs `pym verify`, as [How to fail your CI build when `pym` pulls the andon cord](fail-the-ci-build.md) shows, and from a GitHub account. The examples use Acme's shop, `github.com/acme/shop`, on GitHub Actions.
+This guide shows how to set up the `dashboard` reporter, so that `pym` sends the [error-proofing verification log](../reference/glossary.md#error-proofing-verification-log) of each CI build's [verification](../reference/glossary.md#verification) to the [Stryker Dashboard](https://dashboard.stryker-mutator.io). The dashboard keeps a log for each branch and gives the project a badge for its README, which [Add the badge to your README](#add-the-badge-to-your-readme) shows how to add. The guide starts from a project on GitHub whose CI job runs `pym verify`, as [How to fail your CI build when `pym` pulls the andon cord](fail-the-ci-build.md) shows, and from a GitHub account. The examples use Acme's shop, `github.com/acme/shop`, on GitHub Actions.
 
 ## Get an API key
 
@@ -105,6 +105,20 @@ dashboard {
 }
 ```
 <!-- SPDX-SnippetEnd -->
+
+## Add the badge to your README
+
+The dashboard's settings page for the repository has the badge's Markdown in five styles: `flat`, `flat-square`, `plastic`, `for-the-badge`, and `social`. Copy the Markdown of the style you want into your project's `README.md`. For Acme's shop and the version `main`, the `flat` style is:
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```markdown
+[![Mutation testing badge](https://img.shields.io/endpoint?style=flat&url=https%3A%2F%2Fbadge-api.stryker-mutator.io%2Fgithub.com%2Facme%2Fshop%2Fmain)](https://dashboard.stryker-mutator.io/reports/github.com/acme/shop/main)
+```
+<!-- SPDX-SnippetEnd -->
+
+The badge shows the mutation score, which is 100 minus the [miss rate](../reference/glossary.md#miss-rate), of the log that the dashboard keeps under the project and the version at the end of its address. To show a log from your builds, give the badge a version that `pym` sends logs under. On GitHub Actions, that is the name of a branch or a tag. A verification of a push to `main` sends its log under `main`, so the badge for `main` shows the log that the push's build sent last. A verification of a pull request sends its log under `PR-12`, so it leaves the badge for `main` as it was. On any other CI provider, the version is the value that you give `--dashboard.version`, and the badge's address ends with that value.
 
 ## Check the build's output
 
