@@ -40,6 +40,10 @@ class WorkflowExpressionTest < Minitest::Test
     assert_equal([false, true], [evaluate("!true == true"), evaluate("!(true == false)")])
   end
 
+  def test_a_whole_number_is_a_number_that_is_false_only_as_zero
+    assert_equal([75, 30, "ok"], [evaluate("75"), evaluate("0 || 30"), evaluate("1 && 'ok'")])
+  end
+
   def test_format_fills_each_placeholder
     assert_equal("-abc and abc", evaluate("format('-{0} and {0}', github.sha)"))
   end

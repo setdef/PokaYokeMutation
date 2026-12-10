@@ -6,7 +6,7 @@ require_relative("workflow_functions")
 
 # The part of GitHub's expression language that the workflows of this
 # repository use: contexts such as `github.ref`, the literals `true`, `false`,
-# `null`, and strings in single quotes, `!`, `==`, `!=`, `&&`, `||`,
+# `null`, whole numbers, and strings in single quotes, `!`, `==`, `!=`, `&&`, `||`,
 # parentheses, `format`, `startsWith`, and `cancelled`, which reads the
 # context's +cancelled+, true when someone canceled the run. A test gives a
 # context and reads what an expression, or a value with `${{ }}` in it, comes
@@ -124,6 +124,7 @@ class WorkflowExpression
     when "true" then true
     when "false" then false
     when "null" then nil
+    when /\A\d+\z/ then Integer(text, 10)
     else take_operator("(") ? call(text) : @context.dig(*text.split(".").map(&:to_sym))
     end
   end
