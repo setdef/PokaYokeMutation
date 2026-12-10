@@ -8,7 +8,7 @@ require "yaml"
 # ci.yml's release job, which calls Cutter's release workflow after the gates.
 # Cutter's release workflow releases a passing run on trunk whose changelog
 # lists something new, and the run of a pushed tag. It checks that every
-# other job of the run passed, and on a bisect branch it publishes nothing.
+# other job of the run passed. The job's `if:` skips it on a bisect branch.
 class CutterReleaseJobTest < Minitest::Test
   parallelize_me!
 

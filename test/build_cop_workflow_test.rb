@@ -32,9 +32,9 @@ class BuildCopWorkflowTest < Minitest::Test
     )
   end
 
-  # A run that the cop started sends no workflow_run when it ends, so a run of
-  # the cop that the schedule starts, or that the watch starts by dispatch,
-  # finds out that it ended.
+  # GitHub sends no workflow_run event when a run of ci.yml that the cop started
+  # ends, so the cop learns that it ended in a run that the schedule starts, or
+  # in one that Cutter's watch job starts with workflow_dispatch.
   def test_it_runs_on_a_schedule_and_on_a_dispatch
     trigger = workflow("build-cop.yml")[true]
 
@@ -56,6 +56,8 @@ class BuildCopWorkflowTest < Minitest::Test
     assert_equal([false, false, false, false, true, true], reverts)
   end
 
+  # With watch true, Cutter's watch job starts the cop again with
+  # workflow_dispatch when a run of ci.yml that the cop started ends.
   def test_its_watch_starts_it_again_when_a_run_it_started_ends
     assert(cop_job.dig("with", "watch"))
   end

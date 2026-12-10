@@ -25,8 +25,8 @@ class AppBuild
     built=(tmp/app/gem/"pym-$VERSION"-*.gem)
   LINES
   # The lines of those steps that stop the run with an error message: the
-  # start of each, then a message of words that may name the version but
-  # start no command, then the end they share.
+  # start of each, then a message in which the shell expands nothing but
+  # $VERSION, then the end they share.
   GUARD_END = /(?:[^"$`\\]|\$VERSION\b)*"; exit 1; \}\z/
   VERSION_GUARDS = <<~'LINES'.lines(chomp: true).map { |start| /\A#{Regexp.escape(start)}#{GUARD_END}/ }.freeze
     printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::
