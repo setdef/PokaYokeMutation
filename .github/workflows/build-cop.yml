@@ -1,287 +1,50 @@
-# The build cop. It follows two workflows, ci.yml and fast.yml.
-#
-# A full run of ci.yml on trunk covers a batch of pushes (see the comment on
-# ci.yml's concurrency), so when one goes red after a green one, any commit of
-# the batch may be at fault. fast.yml gives each push to trunk a run of its
-# own, never canceled (see the comment on its concurrency), but only on one
-# system and one Ruby. A red run of it names exactly one commit, and the full
-# run finds what fast.yml alone doesn't.
-#
-# What it does for ci.yml. It bisects the batch with full runs of single
-# commits, started on branches bisect/SHA, which only it writes. It runs the
-# failed jobs of the first bad commit's run again, so that a flaky job blames
-# nobody. When they fail again and the commit's parent, run on a bisect branch
-# of its own since trunk went red, passed them, it reverts that commit on
-# trunk, whose push starts a full run there to judge the revert. When the
-# parent fails them too, the cause is outside the batch, and it reverts
-# nothing.
-#
-# What it does for fast.yml. It bisects nothing, since the run names the
-# commit. It runs the failed jobs of the red run again, as for ci.yml. When
-# they fail again and the run of the commit's parent on trunk passed, it
-# reverts that commit on trunk. The revert's push starts fast.yml on it. When
-# the parent's run failed or has not finished, it does nothing for this run
-# yet: the parent is judged first, and a later call comes back to this run. A
-# red run of fast.yml is judged before a red run of ci.yml, since it names its
-# commit.
-#
-# How it is built. This file starts .github/scripts/build-cop.sh, which asks
-# tasks/build_cop.rb for the next step and takes it. The task keeps no state:
-# it reads the runs of ci.yml and fast.yml of the last three days from
-# GitHub's API (those of fast.yml on trunk only) and trunk's first-parent
-# commits from git. For each workflow, it works on the oldest red run on trunk
-# after its newest green one, a run that passed every job, that is not
-# settled. A red run is settled once a commit that it covers has been reverted
-# on trunk by a newer commit, which a commit is when it says "This reverts
-# commit" and a hash and git shows that its tree undoes that commit's change
-# (git merge-tree --merge-base, which needs git 2.40 or later; the
-# ubuntu-24.04 image has it), or a newer run on trunk passed. A job that
-# failed or timed out failed. For ci.yml, the jobs that failed in that run are
-# the failure.
-# A job that a trial can't judge is not one of them: the release job, which
-# calls Cutter's workflow, passes on a bisect branch whatever the commit did,
-# so no trial can show that a commit broke it. A run whose failed jobs include
-# the release job is judged by its other failed jobs alone, and a run that only
-# the release job turned red is run again like any failed job, and left to a
-# person when the job fails again.
-# Each commit between the green run's head and the red run's head is judged by
-# its newest run that was not canceled, on any branch, by those jobs alone:
-# bad when one of them failed, good when all passed, and not known otherwise.
-# A run is judged by its latest attempt that passed or failed, since a newer
-# push can cancel a rerun that waits, and a run gets three attempts at most.
-# Each step is one of:
-#
-#   bisect  The commit halfway between the last good commit and the first bad
-#           one, which has no run yet, is pushed to bisect/SHA. That push
-#           starts ci.yml there when the commit's own ci.yml runs on pushes
-#           to bisect/**. An older commit's does not, so the script starts
-#           ci.yml there with workflow_dispatch instead. The branch says the
-#           run was asked for: GitHub may list the run only minutes later,
-#           so the script starts none while the branch exists and no run is
-#           listed on it. A commit whose own ci.yml has neither can't be run
-#           on a branch; the script warns and leaves it to a person.
-#   wait    A run it needs has not finished: a run on trunk that is on a
-#           rerun, which may clear the failure, or, for fast.yml, the run of
-#           the commit's parent, which failed or has not finished.
-#   rerun   The first bad commit's parent is good, and the jobs that failed in
-#           the bad commit's run have not failed twice, so they run again. A
-#           run that finished without passing or failing those jobs has them
-#           run again too, as has a run whose failed jobs are all ones that no
-#           runner took, and a run whose rerun was canceled, since a canceled
-#           attempt is neither a pass nor a failure. The jobs that failed in
-#           a red run of fast.yml run again in the same way. A run gets three
-#           attempts at most; past them it is a person's.
-#   revert  Described above. The revert is made by github-actions[bot], with a
-#           message that says why. When the revert conflicts on trunk's tip,
-#           because later commits changed the commit's files, it reverts
-#           those later commits too, and no others: while the reverts
-#           conflict, it adds the newest later commit that changed a file of
-#           the conflict. It makes one revert commit for each, newest first,
-#           each with git's "This reverts commit" line, pushes them as one
-#           push, and says which commits it reverted and why. It fails the
-#           cop's run when that would mean reverting a revert, or when git
-#           cannot revert a commit. A failed run's notice goes to the account
-#           that started it, which reaches nobody, so it also opens an issue
-#           labeled bug that names the red run, the commit, and why, and
-#           assigns and mentions nobody; when an open issue that it opened
-#           already names that red run, it comments there instead. It never
-#           reverts a revert or a merge commit; it names a blamed one in a
-#           warning, since git reverts a merge commit only when told which
-#           parent to keep, which the cop can't know. The push
-#           is tried up to three times, since trunk may move meanwhile, and
-#           before each
-#           try the script looks for a revert of the commit that landed in
-#           the meantime, a person's or another call's, and stops with
-#           nothing to do when it finds one.
-#   none    No run of either workflow on trunk is red and unsettled after its
-#           newest green run: the bisect/* branches are deleted.
-#   stuck   It says why, for a person. A red run of fast.yml ends here when
-#           it has no job that failed, or when its parent has no run that
-#           passed or failed.
-#   unjudgeable
-#           A red run of ci.yml whose failed jobs are all ones that a trial
-#           can't judge, and that have failed again on a rerun. It reverts
-#           nothing, and opens an issue labeled bug that names the red run,
-#           says why, and tells where to read the job's log, or comments on
-#           the one it opened for that run, as for a revert that applies
-#           cleanly nowhere. Its own run stays green.
-#
-# When it runs. It runs when a run of CI or Fast ends on trunk, when a run of
-# CI ends on a bisect branch, whether the push of the branch or a dispatch
-# started it, and every half hour, since GitHub does not say whether the end
-# of a run that this workflow's token started, or ran again, starts a
-# workflow_run. The trial of a commit whose ci.yml runs on bisect pushes is
-# started by the App's push, whose runs of Fast do send one, so it needs no
-# dispatch; a commit older than that is started by dispatch, and the schedule
-# is how the cop learns its result. GitHub's documentation says that a
-# workflow_run that names several workflows runs when any one of them
-# completes. A run of Fast on a bisect branch, which each bisect push starts,
-# or for a pull request, starts nothing. Its runs wait for one another, a waiting one is replaced by the next, and every call
-# reads the same runs, so a call more or fewer changes nothing. Because a
-# rerun on trunk has a concurrency group of its own (ci.yml), the pushes that
-# come meanwhile don't replace the bad commit's rerun.
-#
-# Its push token. The run's own token has no workflows permission, so GitHub
-# refuses to push a branch whose tree holds a workflow file that no branch
-# holds, and a push made with it starts no workflow. The job therefore names
-# the environment release, whose key only runs of trunk, a release branch, or a
-# release tag may read, and uses the GitHub App that Cutter's release job
-# already uses: its ID is the repository variable RELEASE_APP_ID, and its
-# private key is the secret RELEASE_APP_PRIVATE_KEY of that environment. One
-# App means one key to keep, and the App is installed on this repository only,
-# with the repository permissions Contents and Workflows, both read and write.
-# The job mints an installation token with actions/create-github-app-token,
-# which asks for those two permissions and no more. The script pushes bisect branches, the revert, and
-# the branches' deletion with that token, and the checkout keeps no
-# credentials. The run's own token only reads runs, starts ci.yml on a bisect
-# branch whose commit's ci.yml does not run on pushes, and runs failed jobs
-# again. Both tokens reach the script on its standard input, so no process it
-# starts has one in its environment or arguments. A push made with the App's
-# token starts the workflows a push starts: fast.yml and ci.yml on each bisect
-# branch, and ci.yml on trunk after a revert, which judges the revert.
+# The build cop: Cutter's, which runs the failed jobs of a red run on trunk
+# again, bisects the batch of commits a red run of ci.yml covers, and reverts
+# the commit that broke trunk. It follows fast.yml too, whose run on trunk
+# names one commit, so a red run of it needs no bisecting.
 #
 # Reverting is off until the repository variable BUILD_COP_REVERT is true.
-# While it isn't, the cop bisects, runs failed jobs again, and reports each
-# revert it would make, and pushes no revert.
+# Cutter has one switch, its revert input, for every step that acts on
+# GitHub, so while it is off each run only says in its summary what it would
+# do: it runs no job again, pushes no bisect branch, and reverts nothing.
 #
-# Run it by hand to see what it would do: it is a dry run by default, which
-# mints no token, pushes nothing, and starts and reruns nothing.
+# The job names the environment release, whose key of the release App lets
+# the cop revert a commit that changes a workflow file and bisect a batch
+# that holds one, which GitHub refuses the run's token. GitHub runs this
+# workflow from trunk for workflow_run and schedule, and the watch starts it
+# on trunk, so the environment's branch rule lets every run in.
 #
-#   gh workflow run build-cop.yml --ref trunk
-#
-# and -f dry-run=false takes the step.
-#
-# Its limits.
-#
-#   - It reads the runs of the last three days and trunk's newest 300
-#     first-parent commits. A red batch or a red run of fast.yml whose green
-#     run on trunk is older than that is a person's, and the cop says none.
-#   - A green run is one whose every job succeeded. A run with a job skipped
-#     is not green, and a trunk whose runs all skip one never has a green run.
-#   - It judges one red run at a time, the oldest of fast.yml's that is not
-#     settled, or of ci.yml's when fast.yml's has no step to take, and one
-#     commit at a time, so a later break waits until the earlier one is
-#     settled. A red run with no job that failed or timed out, because its
-#     jobs were canceled, skipped, or neutral, has no commit to blame, and
-#     stays the oldest until a revert or a newer green run settles it. A job
-#     that no runner took, which GitHub cancels and which has no runner's name
-#     and no steps, runs again, and a run with only such jobs is a person's
-#     after its third attempt.
-#   - A red run of fast.yml is reverted only once its parent's run passed. A
-#     parent whose run failed, though a revert has settled it, leaves its
-#     child's red run waiting for a newer run on trunk to pass, since the
-#     parent's failure may have failed the child. A parent whose run was
-#     skipped, or never ran, leaves the child's to a person.
-#   - It keeps no record of which commit it blamed for a red run, so a revert
-#     of any commit the run covers settles it, a person's revert included. A
-#     revert that a later commit reverted settles nothing, and neither does a
-#     commit that says it reverts one but doesn't undo it, such as a revert
-#     whose conflicts a person resolved by changing other lines.
-#   - A job that passes when run again blames nobody, so a failure that passes
-#     on every second attempt reverts nothing. A job that waits for a
-#     person's approval has not failed: the cop waits.
-#   - A run that finished without passing or failing the jobs that turned
-#     trunk red is run again until it has three attempts, and is then a
-#     person's.
-#   - It never reverts a revert or a merge commit. A commit that does not
-#     revert cleanly without reverting a revert or a merge commit fails the
-#     cop's run and opens an issue.
-#   - A commit whose ci.yml has no workflow_dispatch can't be run on a
-#     branch. The bisect step warns about it every half hour, as long as that
-#     commit is the next to run, and leaves it to a person.
-#   - A commit whose run ci.yml's concurrency replaced while it waited has no
-#     run of its own, and the cop judges it by a run on a bisect branch.
-#   - A run of ci.yml names each job "gates / NAME", since ci.yml calls the
-#     jobs of gates.yml. The cop finds a failed job in another commit's run by
-#     that name, so a batch that holds the commit that began calling gates.yml
-#     has older commits whose runs name the jobs without "gates / ", and the
-#     cop judges them unknown rather than good or bad, leaving that batch to a
-#     person.
+# A CI run that the cop starts with workflow_dispatch, as on a bisect branch,
+# sends no workflow_run when it ends. The watch, with reverting on, starts
+# this workflow again then, and the schedule covers what the watch misses.
 name: Build cop
 
 on:
   workflow_run:
-    # One cop for both: the job reads workflow_run.name to tell them apart. A
-    # second workflow that reverted for Fast would give two paths that each
-    # settle runs, and a cop that followed CI alone would leave a red run of
-    # Fast for a person to find.
     workflows: [CI, Fast]
     types: [completed]
-    branches: [trunk, "bisect/**"]
+    branches: [trunk]
   schedule:
     - cron: "11,41 * * * *"
   workflow_dispatch:
-    inputs:
-      dry-run:
-        description: Say what it would do, and do nothing
-        type: boolean
-        default: true
 
 permissions: {}
 
-concurrency:
-  group: build-cop
-  cancel-in-progress: false
-
-defaults:
-  run:
-    shell: bash
-
 jobs:
-  cop:
-    name: Find and revert the commit that turned trunk red
-    if: >-
-      github.event_name != 'workflow_run'
-      || (github.event.workflow_run.event != 'pull_request'
-      && (github.event.workflow_run.name != 'Fast'
-      || github.event.workflow_run.head_branch == 'trunk'))
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    environment: release
+  build-cop:
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@d18468e4de9540fa0c3c67c99206486e75879760 # v0.10.4
+    # Write for when reverting is on. While it is off, Cutter writes nothing
+    # with them.
     permissions:
-      contents: read
-      # Reading runs and jobs, starting ci.yml, and running jobs again.
+      contents: write
       actions: write
-      # Opening an issue, or commenting on one, when no revert applies.
       issues: write
-    steps:
-      # Every commit, for the revert. No credentials kept: the pushes name
-      # their own token, and the repository is public to fetch from.
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: trunk
-          fetch-depth: 0
-          persist-credentials: false
-
-      # A dry run pushes nothing. The App's ID is a number, which this
-      # release of the action still takes as app-id and calls deprecated in
-      # favor of client-id.
-      - name: Mint a token for the pushes
-        if: github.event_name != 'workflow_dispatch' || !inputs.dry-run
-        id: push-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
-        with:
-          app-id: ${{ vars.RELEASE_APP_ID }}
-          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
-          permission-contents: write
-          permission-workflows: write
-
-      # The runner's own Ruby, which every GitHub-hosted Ubuntu image has: the
-      # task needs only Ruby's standard library.
-      #
-      # The script takes the run's token and the App's token, one to a
-      # line, from its standard input. An env entry would give every process
-      # the step starts a token in its environment. GitHub fills the
-      # expressions in before it writes the step's text to the file that bash
-      # runs, so a token is in no process's environment or arguments, and the
-      # quoted delimiter has bash expand nothing in the lines. A dry run mints
-      # no token, which leaves the second line empty.
-      - name: Take the next step
-        env:
-          BUILD_COP_REVERT: ${{ vars.BUILD_COP_REVERT }}
-          BUILD_COP_DRY_RUN: ${{ github.event_name == 'workflow_dispatch' && inputs.dry-run }}
-        run: |
-          .github/scripts/build-cop.sh <<'TOKENS'
-          ${{ github.token }}
-          ${{ steps.push-token.outputs.token }}
-          TOKENS
+    with:
+      revert: ${{ vars.BUILD_COP_REVERT == 'true' }}
+      watch: true
+      per-push-workflow: fast.yml
+      branches: trunk
+      app-id: ${{ vars.RELEASE_APP_ID }}
+      app-environment: release
+    secrets:
+      app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}

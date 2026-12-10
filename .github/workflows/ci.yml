@@ -7,21 +7,20 @@
 # another job but the release job, which needs the gates. In the run that a
 # pushed tag `vX.Y.Z` starts, Cutter releases the platform gems.
 #
-# It runs on a push to a branch bisect/SHA too, which only the build cop
-# writes: each push is one trial of a commit, and a push made with the build
-# cop's App token sends a workflow_run to the cop when the run ends. The
-# gates upload only gems that built and passed their check, which no job on a
-# branch publishes.
+# The build cop (build-cop.yml) starts it on a branch bisect/SHA to try one
+# commit, with workflow_dispatch. It doesn't run on a push to such a branch,
+# which the cop may make with the release App's token, so a trial is one run.
+# The gates upload only gems that built and passed their check, which no job
+# on a branch publishes.
 name: CI
 
 on:
   push:
-    branches: [trunk, "bisect/**"]
+    branches: [trunk]
     tags: ["v*"]
   # Cutter starts this workflow on trunk by hand after it records a release
-  # there, since a push made with its token starts none. The build cop starts
-  # it on a bisect branch the same way, for a commit whose copy of this file
-  # doesn't run on a push to one.
+  # there, and after the build cop reverts a commit, since a push made with
+  # the run's token starts none, and on a bisect branch for each trial.
   workflow_dispatch:
 
 permissions:

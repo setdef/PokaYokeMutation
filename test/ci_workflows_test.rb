@@ -4,9 +4,6 @@ require_relative "support/workflow_expression"
 require_relative "support/workflow_files"
 require_relative "test_helper"
 
-# SimpleCov starts in test_helper, so it must load before the code it measures.
-require_relative "../tasks/build_cop"
-
 # How ci.yml and gates.yml share the jobs that test the project, and how
 # Cutter's release job follows them. On trunk Cutter publishes nothing: it says
 # what trunk would release as, and records a published release that trunk's
@@ -83,14 +80,8 @@ class CiWorkflowsTest < Minitest::Test
     assert_equal({ "version-files": [] }, settings.transform_keys(&:to_sym))
   end
 
-  # The build cop's trial of a commit is a push of its bisect branch, which
-  # the App's token makes, so that the end of the run reaches the cop.
-  def test_ci_runs_on_trunk_and_on_the_bisect_branches_and_for_a_tag_and_on_a_dispatch
-    trigger = workflow("ci.yml")[true]
-
-    assert_equal(["trunk", "#{BuildCop::BISECT}**"], trigger.dig("push", "branches"))
-    assert_equal(["v*"], trigger.dig("push", "tags"))
-    assert(trigger.key?("workflow_dispatch"))
+  def test_ci_runs_for_a_tag_too
+    assert_equal(["v*"], workflow("ci.yml")[true].dig("push", "tags"))
   end
 
   # Cutter starts the workflow of the release job on trunk after it records a

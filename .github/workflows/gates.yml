@@ -7,8 +7,9 @@
 # the artifact that gathers those gems for a release.
 # The jobs reach the network only to install pinned tools and gems.
 #
-# A call shows each job as "gates / NAME", and the build cop, which reads the
-# names of the jobs that failed in a run of ci.yml, finds them by that name.
+# A call shows each job as "gates / NAME", and the build cop, which judges a
+# commit by the names of the jobs that failed in a run of ci.yml, finds them
+# by that name, so a job keeps its name.
 name: Gates
 
 on:

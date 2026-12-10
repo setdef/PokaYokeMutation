@@ -9,10 +9,6 @@ class JSONReader
 
   def string: (String key) -> String
 
-  def string_or_nil: (String key) -> String?
-
-  def optional_string: (String key) -> String?
-
   def integer: (String key) -> Integer
 
   def objects: (String key) -> Array[Hash[String, json]]
