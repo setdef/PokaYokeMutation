@@ -41,9 +41,10 @@ jobs:
   gate:
     name: Gate, ubuntu-latest
     runs-on: ubuntu-latest
-    # With nothing installed, mise compiled the Ruby in about 4 minutes. The
-    # limit starts when a runner starts the job.
-    timeout-minutes: 30
+    # 1.5 times the longest successful run of this job among the latest 20
+    # completed runs of CI on trunk on 2026-12-10, 15.1 minutes, rounded up.
+    # The limit starts when a runner starts the job.
+    timeout-minutes: 23
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -99,7 +100,10 @@ jobs:
     # A build that downloaded Fledge's runtime and the check together took
     # about 3 minutes on macOS, and 10 on x64 Windows, which downloads
     # LLVM's 276 MB and compiles both ferro gems' Rust, before any run here.
-    timeout-minutes: 30
+    # The limit is 1.5 times the longest successful run of this job, on x64
+    # Windows, among the latest 20 completed runs of CI on trunk on
+    # 2026-12-10, 10.4 minutes, rounded up.
+    timeout-minutes: 16
     strategy:
       fail-fast: true
       matrix:
@@ -192,8 +196,10 @@ jobs:
     runs-on: ubuntu-latest
     # The merge copies the seven gems between GitHub's artifact storage and
     # the runner. The gems for x86_64 Linux, macOS, and x64 Windows are 40 to
-    # 58 MB each.
-    timeout-minutes: 10
+    # 58 MB each. The limit is 1.5 times the longest successful run of this
+    # job among the latest 20 completed runs of CI on trunk on 2026-12-10,
+    # 0.3 minutes, rounded up.
+    timeout-minutes: 1
     steps:
       - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -212,8 +218,9 @@ jobs:
   prism-floor:
     name: Tests on Prism 1.7.0
     runs-on: ubuntu-latest
-    # As the gate's on Linux, whose tests this job runs.
-    timeout-minutes: 30
+    # 1.5 times the longest successful run of this job among the latest 20
+    # completed runs of CI on trunk on 2026-12-10, 7.8 minutes, rounded up.
+    timeout-minutes: 12
     env:
       BUNDLE_GEMFILE: gemfiles/prism_1_7.gemfile
       # Bundler looks for the gems that RubyGems.org lacks in vendor/cache

@@ -19,9 +19,10 @@ jobs:
   projects-on-master:
     name: Tests with the projects on Ruby's master, ubuntu-latest
     runs-on: ubuntu-latest
-    # With nothing installed, mise compiled the Ruby in about 4 minutes. The
-    # limit starts when a runner starts the job.
-    timeout-minutes: 30
+    # 1.5 times the longest successful run of this job, then a job of CI, among
+    # the latest 20 completed runs of CI on trunk on 2026-12-10, 7.5 minutes,
+    # rounded up. The limit starts when a runner starts the job.
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
