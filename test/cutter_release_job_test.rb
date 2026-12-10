@@ -15,12 +15,23 @@ class CutterReleaseJobTest < Minitest::Test
   include WorkflowFiles
 
   CUTTER = "setdef/Cutter/.github/workflows/release.yml@"
-  private_constant(:CUTTER)
+  VERSION = "setdef/Cutter/.github/workflows/version.yml@"
+  private_constant(:CUTTER, :VERSION)
 
   def test_the_release_job_calls_cutters_release_workflow_pinned_by_commit
     jobs = workflow("ci.yml")["jobs"]
 
     assert_match(/\A#{Regexp.escape(CUTTER)}\h{40}\z/o, jobs.dig("release", "uses"))
+  end
+
+  # Cutter's release job releases a commit with no tag pushed only when the
+  # version job ran Cutter at the same commit.
+  def test_the_version_job_calls_cutter_at_the_commit_the_release_job_calls
+    jobs = workflow("ci.yml")["jobs"]
+    commit = jobs.dig("release", "uses")[/@(\h{40})\z/, 1]
+
+    assert_equal("#{VERSION}#{commit}", jobs.dig("version", "uses"))
+    assert_equal([%w[contents read]], jobs.dig("version", "permissions").to_a)
   end
 
   # The comment gives the release's version, which a SHA doesn't show.

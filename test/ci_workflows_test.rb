@@ -13,12 +13,12 @@ class CiWorkflowsTest < Minitest::Test
   GATES = "./.github/workflows/gates.yml"
   private_constant(:GATES)
 
-  def test_a_run_of_ci_has_the_gates_and_then_cutters_release_job_after_them
+  def test_a_run_of_ci_has_cutters_version_job_the_gates_and_then_cutters_release_job_after_them
     jobs = workflow("ci.yml")["jobs"]
 
-    assert_equal(%w[gates release], jobs.keys)
+    assert_equal(%w[version gates release], jobs.keys)
     assert_equal(GATES, jobs.dig("gates", "uses"))
-    assert_equal(["gates"], jobs.dig("release", "needs"))
+    assert_equal(%w[version gates], jobs.dig("release", "needs"))
   end
 
   def test_the_gates_job_has_no_condition

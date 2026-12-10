@@ -14,6 +14,13 @@ name: Gates
 
 on:
   workflow_call:
+    inputs:
+      # The version that Cutter's version workflow names for the run: the
+      # tag's in a run for a tag, and on trunk the version the commit would
+      # release as, or empty when it would release nothing.
+      version:
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -98,9 +105,9 @@ jobs:
   # Fledge builds a musl app only on a musl Linux, so the two musl platforms
   # build and check in Alpine containers instead, which packaging/alpine.sh
   # starts with the runner's Docker. Cutter publishes each platform's gem in
-  # a release: on a tag run the gem carries the tag's version, which Cutter's
-  # release job checks against CHANGELOG.md, so Cutter publishes the gem that
-  # this job checked.
+  # a release: the gem carries the version that Cutter's version workflow
+  # names for the run, which Cutter's release job releases the run as, so
+  # Cutter publishes the gem that this job checked.
   #
   # A compiled file needs the glibc it was compiled against or a newer one,
   # and Fledge compiles the app's gems where it builds the app, so the two
@@ -148,16 +155,18 @@ jobs:
           version: 2026.11.10
           working_directory: packaging
 
-      # build.rb gives the app this version, and gem.rb the gem. The tag's
-      # name goes into a sed replacement, where a "/" or an "&" in it would
-      # change what sed does, so only the form of a release's tag reaches it.
+      # build.rb gives the app this version, and gem.rb the gem. The version
+      # goes into a sed replacement, where a "/" or an "&" in it would change
+      # what sed does, so only three numbers separated by dots reach it.
       # macOS's sed edits a file in place only with a suffix for a backup,
       # which GNU sed takes too.
-      - name: Write the tag's version into the gem
-        if: github.ref_type == 'tag'
+      - name: Write the run's version into the gem
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          printf '%s' "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::The tag $GITHUB_REF_NAME is not v and three numbers separated by dots"; exit 1; }
-          sed -i.orig "s/VERSION = \".*\"/VERSION = \"${GITHUB_REF_NAME#v}\"/" lib/pym/version.rb
+          printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::The version $VERSION is not three numbers separated by dots"; exit 1; }
+          sed -i.orig "s/VERSION = \".*\"/VERSION = \"$VERSION\"/" lib/pym/version.rb
           rm lib/pym/version.rb.orig
 
       - name: Build the app
@@ -181,12 +190,14 @@ jobs:
         run: sh packaging/alpine.sh
 
       # sed leaves a VERSION line of another form as it was, and a release
-      # would publish that gem under the tag's version.
+      # would publish that gem under the run's version.
       - name: Check the gem's version
-        if: github.ref_type == 'tag'
+        if: inputs.version != ''
+        env:
+          VERSION: ${{ inputs.version }}
         run: |
-          built=(tmp/app/gem/"pym-${GITHUB_REF_NAME#v}"-*.gem)
-          [ -f "${built[0]}" ] || { echo "::error::gem.rb packed no pym-${GITHUB_REF_NAME#v} gem: the tag's version didn't reach lib/pym/version.rb"; exit 1; }
+          built=(tmp/app/gem/"pym-$VERSION"-*.gem)
+          [ -f "${built[0]}" ] || { echo "::error::gem.rb packed no pym-$VERSION gem: the run's version didn't reach lib/pym/version.rb"; exit 1; }
 
       # The gems job gathers each platform's gem into the artifact that Cutter
       # publishes, so this one is kept only for that.

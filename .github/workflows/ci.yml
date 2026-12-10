@@ -46,14 +46,26 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  # Cutter's version workflow names the version the run would release as,
+  # which the gates build the gems with. Cutter's release job releases a
+  # commit with no tag pushed only when this job, at the same commit of
+  # Cutter, named that version.
+  version:
+    uses: setdef/Cutter/.github/workflows/version.yml@d18468e4de9540fa0c3c67c99206486e75879760 # v0.10.4
+    permissions:
+      contents: read
+
   gates:
+    needs: [version]
     uses: ./.github/workflows/gates.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
 
   # Cutter's release workflow, pinned to the commit of its v0.10.4 tag. The
-  # gates job is every other job of this run, which Cutter requires in needs,
-  # and the gems it releases are the platform gems that the gates built and
-  # checked, one for each system, with the tag's version, in the artifact that
-  # the gates' gems job gathers them into.
+  # version and gates jobs are every other job of this run, which Cutter
+  # requires in needs, and the gems it releases are the platform gems that the
+  # gates built and checked, one for each system, with the version job's
+  # version, in the artifact that the gates' gems job gathers them into.
   # A tag run releases the artifact, and then records the release on trunk with
   # a commit that dates CHANGELOG.md and raises the version, in the version
   # file and in each lockfile that lists the gem, because Bundler refuses a
@@ -73,7 +85,7 @@ jobs:
   # the build cop's bisect branches, where Cutter would publish nothing, the
   # job is skipped rather than refused.
   release:
-    needs: [gates]
+    needs: [version, gates]
     if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
     uses: setdef/Cutter/.github/workflows/release.yml@d18468e4de9540fa0c3c67c99206486e75879760 # v0.10.4
     permissions:

@@ -12,9 +12,9 @@ class ReleaseGemsWorkflowTest < Minitest::Test
 
   include WorkflowFiles
 
-  TAG_RUN = "github.ref_type == 'tag'"
+  VERSIONED_RUN = "inputs.version != ''"
   APP_LOCKFILE = File.expand_path("../packaging/app/Gemfile.lock", __dir__)
-  private_constant(:TAG_RUN, :APP_LOCKFILE)
+  private_constant(:VERSIONED_RUN, :APP_LOCKFILE)
 
   def test_the_release_job_takes_the_artifact_the_gems_job_gathers
     assert_equal([workflow("ci.yml").dig("jobs", "release", "with", "artifact")], merge.values_at("name"))
@@ -60,9 +60,9 @@ class ReleaseGemsWorkflowTest < Minitest::Test
   end
 
   # build.rb gives the app the version in lib/pym/version.rb, and gem.rb the
-  # gem, so the tag's version has to be there first.
-  def test_a_tag_run_writes_the_tags_version_before_build_rb
-    writes = app_steps.index { |step| step["if"] == TAG_RUN && step["run"].include?("lib/pym/version.rb") }
+  # gem, so the run's version has to be there first.
+  def test_a_run_with_a_version_writes_it_before_build_rb
+    writes = app_steps.index { |step| step["if"] == VERSIONED_RUN && step["run"].include?("lib/pym/version.rb") }
 
     assert_operator(writes, :<, step_running("build.rb"))
   end
@@ -81,10 +81,27 @@ class ReleaseGemsWorkflowTest < Minitest::Test
     end
   end
 
-  def test_a_tag_run_checks_the_gems_version_after_gem_rb
-    checks = app_steps.rindex { |step| step["if"] == TAG_RUN }
+  def test_a_run_with_a_version_checks_the_gems_version_after_gem_rb
+    checks = app_steps.rindex { |step| step["if"] == VERSIONED_RUN }
 
     assert_operator(checks, :>, step_running("gem.rb"))
+  end
+
+  # The version reaches the scripts through the environment, so nothing of it
+  # is pasted into a script's text.
+  def test_the_version_reaches_each_step_that_reads_it_through_the_environment
+    steps = app_steps.select { |step| step["if"] == VERSIONED_RUN }
+
+    assert_equal([{ VERSION: "${{ inputs.version }}" }] * 2, steps.map { |step| step["env"].transform_keys(&:to_sym) })
+    refute(steps.any? { |step| step["run"].include?("${{") })
+  end
+
+  def test_the_gates_take_the_version_from_the_version_job_of_ci
+    assert_equal(
+      ["${{ needs.version.outputs.version }}", ["version"]],
+      [workflow("ci.yml").dig("jobs", "gates", "with", "version"), workflow("ci.yml").dig("jobs", "gates", "needs")]
+    )
+    assert(workflow("gates.yml")[true].dig("workflow_call", "inputs").key?("version"))
   end
 
   private def job(name)
