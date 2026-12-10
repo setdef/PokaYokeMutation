@@ -1,11 +1,12 @@
 # The gates (see gates.yml) for every push to trunk and every pushed tag:
-# the gate on Linux, the tests with the projects they verify on Ruby's
-# master, the tests on the oldest Prism the orchestrator parses with, and the
-# platform gem's build for each platform. Cutter's release job (see its
-# comment below) comes after them. A run ends when the last job of it does.
-# In a run on trunk, the platform gems' build waits for the other gates, and
-# the release job for all of them. In the run that a
-# pushed tag `vX.Y.Z` starts, Cutter releases the platform gems.
+# the gate on Linux, the tests on the oldest Prism the orchestrator parses
+# with, and the platform gem's build for each platform. Cutter's release job
+# (see its comment below) comes after them. The tests with the projects on
+# Ruby's master are not part of it: projects-on-master.yml runs them once a
+# day. A run ends when the last job of it does. In a run on trunk, the
+# platform gems' build waits for the other gates, and the release job for all
+# of them. In the run that a pushed tag `vX.Y.Z` starts, Cutter releases the
+# platform gems.
 #
 # The build cop (build-cop.yml) starts it on a branch bisect/SHA to try one
 # commit, with workflow_dispatch. It doesn't run on a push to such a branch,
