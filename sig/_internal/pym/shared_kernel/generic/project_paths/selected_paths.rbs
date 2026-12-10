@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        # The paths that a list of patterns selects in a root.
+        #
+        # The patterns apply in order: a pattern selects the paths it matches, and one
+        # that starts with `!` leaves out what the patterns before it selected. A
+        # pattern is a glob from the root, read as `Dir.glob` reads it, except that a
+        # `**` that ends it, or an alternative of it, matches every path below its
+        # folder.
+        class SelectedPaths
+          LEAVE_OUT: String
+
+          @root: String
+
+          @bytes: String
+
+          @patterns: Array[String]
+
+          # Reads nothing from the disk.
+          #
+          # - `root`: the root, whole.
+          # - `patterns`: the patterns, in order.
+          def initialize: (String root, Array[String] patterns) -> void
+
+          # The whole path of each path selected, as bytes, with its dots resolved,
+          # each once, sorted. A folder is selected when a pattern matches it.
+          def to_a: () -> Array[String]
+
+          private
+
+          def applied: (String pattern, Array[String] selected) -> Array[String]
+
+          def listed: (String pattern) -> Array[String]
+
+          def glob_base: (String pattern) -> String
+        end
+      end
+    end
+  end
+end

@@ -9,11 +9,7 @@ module PokaYokeMutation
       # `**` that ends it, or an alternative of it, matches every file below its
       # folder. A folder is never selected.
       class Files
-        LEAVE_OUT: String
-
         @root: String
-
-        @names: Names
 
         @patterns: Array[String]
 
@@ -28,11 +24,9 @@ module PokaYokeMutation
 
         private
 
-        def apply: (String pattern, Array[String] selected) -> void
+        def selected: () -> Array[String]
 
-        def matches: (String pattern) -> Array[String]
-
-        def listed: (String pattern) -> Array[String]
+        def relative: (String whole) -> String
       end
     end
   end
