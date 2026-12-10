@@ -1,7 +1,6 @@
 # The fast tier: on every push and pull request, the gate on Ubuntu and the
-# tests on Windows, on the Rubies that mise.toml pins. Each push to trunk gets
-# a verdict of its own, while ci.yml's run, which covers every system, may
-# cover several pushes.
+# tests on Windows, on the Rubies that mise.toml pins. Its run on trunk may
+# cover several pushes, as ci.yml's run, which covers every system, does.
 #
 # It is a workflow of its own because GitHub ends a run only when its slowest
 # job ends, and ci.yml's slowest jobs end long after this tier's.
@@ -19,16 +18,24 @@ on:
 permissions:
   contents: read
 
-# On trunk every run has a group named for its commit, so a push never cancels
-# or replaces another push's run, and every commit at the tip of a push gets a
-# verdict of its own. When a run is red, the commit it judged is the one to
-# look at. On any other branch there is one group for the branch, and a newer
-# push cancels the older run, since only the newest commit of a branch needs a
-# verdict.
+# A push to trunk never cancels a run in progress. GitHub keeps one run going
+# and one waiting in the group, and a newer push replaces only the waiting
+# one, so every run that starts finishes, and it covers every commit pushed
+# since the run before it started. A run of every push at once, each holding a
+# Windows runner and a Linux runner for about 30 minutes, would take setdef's
+# concurrent runners from its other repositories. On any other branch there is
+# one group for the branch, and a newer push cancels the older run, since only
+# the newest commit of a branch needs a verdict.
+#
+# A rerun and a run started by hand are the exception: on trunk each gets a
+# group named for its commit. Both join a group anew, and in the shared group
+# the next push would replace them while they waited.
 concurrency:
   group: >-
     ${{ github.workflow }}-${{ github.ref }}${{
-    github.ref == 'refs/heads/trunk' && format('-{0}', github.sha) || '' }}
+    (github.ref == 'refs/heads/trunk'
+    && (github.event_name == 'workflow_dispatch' || github.run_attempt != '1'))
+    && format('-{0}', github.sha) || '' }}
   cancel-in-progress: ${{ github.ref != 'refs/heads/trunk' }}
 
 defaults:

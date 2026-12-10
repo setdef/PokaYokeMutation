@@ -92,7 +92,7 @@ class BuildCopWorkflowTest < Minitest::Test
     assert(workflow("fast.yml")[true].key?("workflow_dispatch"))
   end
 
-  def test_fast_gives_each_push_to_trunk_a_run_of_its_own_and_each_push_to_a_branch_the_branchs
+  def test_fast_puts_every_push_to_trunk_in_one_group_and_every_push_to_a_branch_in_the_branchs
     groups = [
       ["refs/heads/trunk", "a"],
       ["refs/heads/trunk", "b"],
@@ -100,7 +100,18 @@ class BuildCopWorkflowTest < Minitest::Test
       ["refs/heads/topic", "b"],
     ].map { |ref, sha| fast_value("group", ref, sha) }
 
-    assert_equal([3, groups[2]], [groups.uniq.size, groups[3]])
+    assert_equal(%w[Fast-refs/heads/trunk Fast-refs/heads/trunk Fast-refs/heads/topic Fast-refs/heads/topic], groups)
+  end
+
+  # A rerun and a run started by hand join a group anew, and in the shared
+  # group the next push would replace them while they waited.
+  def test_fast_gives_a_dispatch_and_a_rerun_on_trunk_a_group_named_for_the_commit
+    groups = [%w[push 1 a], %w[workflow_dispatch 1 a], %w[workflow_dispatch 1 b], %w[push 2 a]]
+      .map { |event, attempt, sha| fast_value("group", "refs/heads/trunk", sha, event:, attempt:) }
+
+    shared = "Fast-refs/heads/trunk"
+
+    assert_equal([shared, "#{shared}-a", "#{shared}-b", "#{shared}-a"], groups)
   end
 
   def test_fast_cancels_no_run_on_trunk_and_the_older_run_of_a_branch
@@ -117,8 +128,10 @@ class BuildCopWorkflowTest < Minitest::Test
     value[/\A\$\{\{(.*)\}\}\z/m, 1]
   end
 
-  private def fast_value(key, ref, sha)
-    context = { github: { workflow: workflow("fast.yml")["name"], ref:, sha: } }
+  private def fast_value(key, ref, sha, event: "push", attempt: "1")
+    context = {
+      github: { workflow: workflow("fast.yml")["name"], ref:, sha:, event_name: event, run_attempt: attempt },
+    }
     WorkflowExpression.render(workflow("fast.yml").dig("concurrency", key), context)
   end
 end
