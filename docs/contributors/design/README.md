@@ -4,7 +4,7 @@ These pages explain how **Poka-Yoke Mutation** works inside, for whoever changes
 
 Start with the architecture page, which lists the programs and the stages of a verification and links to the page for each.
 
-- [Architecture](architecture.md): the programs and the lines between them, the pipeline, the ports, and the rules for text that reaches a terminal and for the lines on standard error.
+- [Architecture](architecture.md): the programs and the lines between them, the pipeline, the project's root, the ports, and the rules for text that reaches a terminal and for the lines on standard error.
 - [Loading and isolation](loading-and-isolation.md): the kinds of process, the parse workers, the loader's hook, the isolation adapters, how processes end, and how a signal stops a verification.
 - [Language constructs and their errors](mutators.md): how the error simulator chooses its errors and leaves out sites and equivalent red rabbits.
 - [Red rabbit placement](mutant-placement.md): where the instrumenter puts each switch, and why.

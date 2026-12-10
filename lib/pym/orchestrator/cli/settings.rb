@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative("../../shared_kernel/generic/project_paths/listed_folder")
 require_relative("terminal/signals")
 require_relative("usage/command_flags")
 
@@ -13,7 +14,7 @@ module PokaYokeMutation
             stdout: $stdout,
             stderr: $stderr,
             env: ENV,
-            root: Dir.pwd,
+            root: SharedKernel::Generic::ProjectPaths::ListedFolder.of,
             pipeline: nil,
             signals: Terminal::Signals.system,
             flags: Usage::CommandFlags,

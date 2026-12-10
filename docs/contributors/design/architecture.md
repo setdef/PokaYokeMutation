@@ -53,6 +53,20 @@ flowchart TB
 
 The verification, not an isolation adapter, judges a green rabbit test that didn't find a poka-yoke, because that is a fact about the project and not about a system or a framework. With `allow-empty`, the verification also writes the line that says that no red rabbit ran, because a reporter can't tell an empty scope from an empty suite without knowing the option.
 
+## The project's root
+
+The root is the working folder where `pym` starts, and every path that `pym` shows, selects, or compares counts from it. `Orchestrator::CLI::Settings` takes it once, from `SharedKernel::Generic::ProjectPaths::ListedFolder`, and each stage after it receives it as an argument. A project process starts in it, so it reads the same name from `Dir.pwd` and needs no call of its own.
+
+On Windows one folder can have two names, its long name and an 8.3 short one such as `RUNNER~1`, which CI's runners give the user's temporary folder. Checked on Windows x64, with Ruby 4.0.10 and with the Ruby of the app, 4.1.0, in a folder reached by its short name: `Dir.pwd` and `File.realpath` keep the short name, `File.expand_path` keeps the short names of the folders above the last one and spells the last one long, and `Dir.glob` of the escaped path gives the long name throughout. `Scope::Files` lists with `Dir.glob`, so its paths carry the long name, while `Boundary` compares each with the real path of the root, which keeps the short one. The root's own spelling is what made the comparison fail: a `scope` pattern inside the root was refused as outside it, and the files of a test runner came with their whole paths.
+
+The root therefore goes by the name that `Dir.glob` lists, because `Dir.glob` lists every file that `pym` handles, whether `pym` lists it or Rails and RSpec do, and a root under another name differs from every file listed inside it. The folder's path is escaped first, so that a `[` or a `{` in a folder's name matches only that folder. The test suite takes its temporary folder the same way, in `test/test_helper.rb`. Where the system has one name for a folder, the glob gives back what it was given, and a folder that is gone is kept as named. Options that lost:
+
+- **`File.realpath` or `File.expand_path` of the working folder.** Both keep a short name on Windows, so the root would have stayed one.
+- **Making each comparison indifferent to the spelling,** in `Boundary` and in every other place that compares paths, by asking the system for each path's long form. Every place that compares would need it, and the next one would meet the same trap. The root is one value that every stage shares, so the one place that makes it is where the fix goes.
+- **A walk from the drive with `Dir.children` and `File.identical?`.** It chose `C:/Documents and Settings`, a junction to `C:\Users`, over `C:/Users`.
+
+What this leaves out on purpose: an absolute `scope` pattern that spells the root with its short name is still refused, as outside the root, by the check of the patterns in `Configure`, because `pym` doesn't rewrite a pattern that a user wrote. Such a pattern was refused before as well.
+
 ## The ports
 
 The core, every stage after Configure and the values they pass, has no code for a particular test framework, operating system, file format, or log format. Where it needs one, it declares a port, an interface named for what the core needs, and adapters implement it. Dependencies point inward: an adapter depends on the core, never the other way.

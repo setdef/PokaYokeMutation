@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        # A folder under the one name that `Dir.glob` lists it by, which is the
+        # name that `pym` lists the project's files under.
+        #
+        # On Windows one folder can have two names, its long name and an 8.3
+        # short one such as `RUNNER~1`, and `Dir.pwd` and `File.realpath` can
+        # keep the short one while `Dir.glob` gives the long one. A project's
+        # root under its short name then reads as a different place from the
+        # files that `pym` lists inside it.
+        module ListedFolder
+          PATTERN_CHARACTERS: Regexp
+
+          # The name that `Dir.glob` lists `folder` by, which is `folder` itself
+          # where the system has only one name for it, or where the folder is
+          # gone. The folder is read as a name, so that no character of it
+          # reads as a pattern. Reads the disk.
+          #
+          # - `folder`: any folder's path, the working folder's by default.
+          def self.of: (?String folder) -> String
+        end
+      end
+    end
+  end
+end
