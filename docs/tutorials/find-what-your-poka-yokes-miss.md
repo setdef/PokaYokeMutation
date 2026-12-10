@@ -1,5 +1,7 @@
 # Find the defects your poka-yokes miss
 
+![Pym, the red rabbit, peers through a magnifying glass at a trail of glinting rubies, curly braces, and angle brackets.](../images/magnifying-glass.webp)
+
 In this tutorial we verify the poka-yokes of Acme's shop, find the red rabbits they miss, and strengthen them until the miss rate is in the green zone. Along the way we install `pym`, write its configuration file, read its log in a terminal and in a browser, and see `pym` pull the andon cord.
 
 You need Ruby 4.0 or later, with Bundler, and Git. The commands are for a shell such as bash or zsh. If you get stuck at any step, ask on the [Poka-Yoke Mutation forum](https://forum.setdef.com/c/pym/16), and say which step you were on and what your terminal printed.

@@ -14,6 +14,14 @@ precedence = "aggregate"
 SPDX-FileCopyrightText = "Stryker Mutator contributors"
 SPDX-License-Identifier = "Apache-2.0"
 
+# The illustrations that head the pages of the user documentation are under
+# CC0-1.0, in place of the Apache-2.0 of the table for "**".
+[[annotations]]
+path = "docs/images/*.webp"
+precedence = "override"
+SPDX-FileCopyrightText = "2026 setdef"
+SPDX-License-Identifier = "CC0-1.0"
+
 # .rubocop_baseline.yml is a copy of a file from Kerrick/ruby_quality, under MIT,
 # and keeps its own SPDX header. The last table that matches a file is the only
 # one REUSE uses for it, so this table, with no license or copyright of its own,

@@ -1,5 +1,7 @@
 # See red rabbits while you write poka-yokes
 
+![Pym, the red rabbit, perches on a writing desk and marks a scroll with a red pen, while tiny red rabbits run along its lines of writing under green check marks.](../images/writing-desk.webp)
+
 In this tutorial, we write a [poka-yoke](../reference/glossary.md#poka-yoke) for a new method of Acme's shop, `Invoice#late_fee`, while Visual Studio Code shows the method's [red rabbits](../reference/glossary.md#red-rabbit) at their lines. Along the way, we meet Stryker Mutator's editor extension and `pym serve stdio`, which the extension starts.
 
 The tutorial builds on [Find the defects your poka-yokes miss](find-what-your-poka-yokes-miss.md), in which you install `pym` and meet a [falsely accepted](../reference/glossary.md#falselyaccepted) red rabbit. You also need Visual Studio Code 1.110 or later. If you get stuck, ask on the [Poka-Yoke Mutation forum](https://forum.setdef.com/c/pym/16).
