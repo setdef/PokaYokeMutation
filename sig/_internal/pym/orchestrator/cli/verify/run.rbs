@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # One verification of `pym verify`, whose exit status is 1 when it pulls the
+        # andon cord and 0 otherwise. Anything else that ends it is raised.
+        class Run
+          @pipeline: _Pipeline
+          @streams: Terminal::Streams
+          @env: SharedKernel::Generic::_Environment
+          @root: String
+
+          def initialize: (pipeline: _Pipeline, streams: Terminal::Streams, env: SharedKernel::Generic::_Environment, root: String) -> void
+
+          # Configures, verifies, and gives the exit status.
+          #
+          # - `options`: the options of the flags, as Configure takes them.
+          # - `file`: the configuration file that the user named, or nil. A name with a
+          #   NUL byte is a configuration error.
+          def call: (options: Hash[String, Object?], file: String?, no_color: bool) -> Integer
+
+          private
+
+          def execute: (Hash[String, Object?] options, String? file, bool no_color) -> Integer
+        end
+      end
+    end
+  end
+end

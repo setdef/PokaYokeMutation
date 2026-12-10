@@ -1,0 +1,109 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # Every option of a verification, once the file and the command line are
+      # merged, and which of them a file or a flag gave. Configure builds one; the
+      # config doesn't check a member's name or type. A config built without `scope` or
+      # `test_runner` raises ArgumentError, and so does a keyword that is no field.
+      # Each field has the meaning and the default that the user documentation of
+      # its option gives.
+      class Config < Data
+        # The default of `permit`.
+        NO_PERMITS: Array[String]
+
+        # The keywords of each test runner's constructor that a config gives, by the
+        # test runner's name, each with the field that holds its value.
+        RUNNER_KEYWORDS: Hash[String, Hash[Symbol, Symbol]]
+
+        # The default of each field that has one, but `concurrency`, which depends on
+        # the machine. `scope` and `test_runner` have none. Each array is frozen.
+        DEFAULTS: Hash[Symbol, Array[String] | String | Integer | Float | bool | nil]
+
+        # Each option's name in a file and on the command line, with its field. A
+        # nested option's name has its parents' before it, joined with `.`.
+        OPTIONS: Hash[String, Symbol]
+
+        # The default of `given`.
+        NONE_GIVEN: Array[Symbol]
+
+        # The patterns that select the files to make red rabbits from, from the
+        # project's root. A pattern that starts with `!` leaves files out.
+        attr_reader scope: Array[String]
+
+        attr_reader test_runner: String
+
+        attr_reader reporters: Array[String]
+
+        attr_reader concurrency: Integer
+
+        # The miss rate over which a miss rate is in the yellow zone.
+        attr_reader zone_yellow: Integer
+
+        # The miss rate over which a miss rate is in the red zone.
+        attr_reader zone_red: Integer
+
+        # The miss rate over which `pym` pulls the andon cord, or nil for never.
+        attr_reader andon: Numeric?
+
+        # Milliseconds added to a red rabbit test's time limit.
+        attr_reader timeout_ms: Numeric
+
+        # How many times the green rabbit test's time for its poka-yokes a red rabbit
+        # test may take.
+        attr_reader timeout_factor: Float
+
+        # How long the green rabbit test's poka-yokes may take.
+        attr_reader green_rabbit_test_timeout_minutes: Numeric
+
+        # The names of the language constructs whose red rabbits are `Ignored`.
+        attr_reader permit: Array[String]
+
+        attr_reader allow_empty: bool
+
+        attr_reader incremental: bool
+
+        attr_reader force: bool
+
+        attr_reader open_report: bool
+
+        # The patterns of the Minitest test runner's test files, or nil for its
+        # default.
+        attr_reader minitest_test_files: Array[String]?
+
+        # The patterns of the RSpec test runner's spec files, or nil for those that
+        # the `rspec` command chooses.
+        attr_reader rspec_test_files: Array[String]?
+
+        # One of PokaYokeMutation::Orchestrator::Log::LEVELS.
+        attr_reader log_level: String
+
+        attr_reader dashboard_project: String?
+
+        attr_reader dashboard_version: String?
+
+        attr_reader dashboard_module: String?
+
+        attr_reader dashboard_base_url: String
+
+        attr_reader dashboard_report_type: String
+
+        # The fields that a file or a flag gave, even with their default's value.
+        attr_reader given: Array[Symbol]
+
+        # How a project process builds this config's test runner: its name, and the
+        # keywords that `RUNNER_KEYWORDS` has for it, each whose field holds a value.
+        def test_runner_recipe: () -> SharedKernel::Protocol::TestRunnerRecipe
+
+        # The number of logical processors, less one above four. By default, this
+        # machine's.
+        def self.default_concurrency: (?Integer processors) -> Integer
+
+        # Raises ArgumentError when `scope` or `test_runner` is missing, or a keyword
+        # is no field.
+        def self.new: (scope: Array[String], test_runner: String, ?reporters: Array[String], ?concurrency: Integer, ?zone_yellow: Integer, ?zone_red: Integer, ?andon: Numeric?, ?timeout_ms: Numeric, ?timeout_factor: Float, ?green_rabbit_test_timeout_minutes: Numeric, ?permit: Array[String], ?allow_empty: bool, ?incremental: bool, ?force: bool, ?open_report: bool, ?minitest_test_files: Array[String]?, ?rspec_test_files: Array[String]?, ?log_level: String, ?dashboard_project: String?, ?dashboard_version: String?, ?dashboard_module: String?, ?dashboard_base_url: String, ?dashboard_report_type: String, ?given: Array[Symbol]) -> instance
+
+        def initialize: (**Object options) -> void
+      end
+    end
+  end
+end

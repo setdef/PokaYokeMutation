@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # A red rabbit left without a switch, and why:
+        #
+        # - `:no_switch_site`: no node around the red rabbit's site can hold a
+        #   switch, as inside `BEGIN { }`, at a class or module name, or at a
+        #   statement that `Holder` doesn't list, such as `@count = 0`, at the
+        #   top level or directly in a class or module body.
+        # - `:no_one_line_form`: the red rabbit's text spans several lines and
+        #   has no form on one line, as a regexp with a line break inside, or
+        #   its plain red rabbit holds more or less than one node in its
+        #   parentheses.
+        # - `:closes_tag`: the red rabbit's text holds `%>`, which would end the
+        #   tag of an ERB template that the switch sits in.
+        # - `:does_not_parse`: the plain red rabbit doesn't parse, so the red
+        #   rabbit isn't valid Ruby.
+        #
+        # A red rabbit with no switch site has no plain red rabbit, so its
+        # reason is `:no_switch_site` whether or not it is valid Ruby.
+        # `Orchestrator::Instrumentation::InstrumentedFile` gives
+        # `:does_not_parse` the status `CompileError`, and the others `Ignored`.
+        class Skip < Data
+          type reason = :no_switch_site | :no_one_line_form | :closes_tag | :does_not_parse
+
+          attr_reader red_rabbit: SharedKernel::Verification::RedRabbit
+
+          attr_reader reason: reason
+
+          def self.new: (red_rabbit: SharedKernel::Verification::RedRabbit, reason: reason) -> instance
+                      | (SharedKernel::Verification::RedRabbit red_rabbit, reason reason) -> instance
+        end
+      end
+    end
+  end
+end

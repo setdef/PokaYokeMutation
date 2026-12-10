@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The message for a green rabbit test that didn't pass. The first row that
+      # holds gives it:
+      #
+      # | What happened | Message |
+      # | - | - |
+      # | A poka-yoke failed | A false alarm, with the poka-yoke and its failure |
+      # | The poka-yokes ran past their limit | That they did, and how to raise `green-rabbit-test-timeout-minutes` |
+      # | Ruby lost the process's status, and `lost_status` is given | `lost_status` |
+      # | Anything else | PokaYokeMutation::Orchestrator::Isolation::ProcessEnding |
+      class GreenRabbitTestReason < Data
+        FAILED: String
+
+        TIMEOUT: String
+
+        attr_reader green_rabbit_test: SharedKernel::Protocol::RunMessages::GreenRabbitTest
+
+        attr_reader messages: Messages
+
+        attr_reader ending: SharedKernel::Generic::Processes::Ending
+
+        # The words for a process whose status Ruby lost, or nil.
+        attr_reader lost_status: String?
+
+        def self.new: (green_rabbit_test: SharedKernel::Protocol::RunMessages::GreenRabbitTest, messages: Messages, ending: SharedKernel::Generic::Processes::Ending, ?lost_status: String?) -> instance
+                    | (SharedKernel::Protocol::RunMessages::GreenRabbitTest green_rabbit_test, Messages messages, SharedKernel::Generic::Processes::Ending ending, ?String? lost_status) -> instance
+
+        def initialize: (green_rabbit_test: SharedKernel::Protocol::RunMessages::GreenRabbitTest, messages: Messages, ending: SharedKernel::Generic::Processes::Ending, ?lost_status: String?) -> void
+
+        def to_s: () -> String
+
+        private
+
+        def failed: () -> String?
+
+        def past_limit: () -> String?
+
+        def lost: () -> String?
+      end
+    end
+  end
+end

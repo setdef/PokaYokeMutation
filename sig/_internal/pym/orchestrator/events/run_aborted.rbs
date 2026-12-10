@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Events
+      # Published when a verification stops before it ends: a stage raised, a signal
+      # ended it, or a reporter raised on hearing
+      # PokaYokeMutation::Orchestrator::Events::RunCompleted. Every process has ended
+      # by then, and the exception hasn't left yet, so a reporter can end a line it
+      # drew. A reporter can hear it after RunCompleted.
+      class RunAborted < Data
+        # What stopped the verification.
+        attr_reader error: Exception
+
+        def self.new: (error: Exception) -> instance
+                    | (Exception error) -> instance
+      end
+    end
+  end
+end

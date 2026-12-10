@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # Reads a KDL 2 configuration file with ferro-kdl. Each option is a node named
+        # in kebab-case. An option that takes a list takes its node's arguments, and
+        # any other takes one. A group's options are the children of a node named for
+        # it, or nodes with a dotted name.
+        class KdlFile
+          attr_reader path: String
+
+          # The file's name in errors: `path`, unless the adapter is given another.
+          attr_reader label: String
+
+          def initialize: (String path, ?label: String) -> void
+
+          # The file's entries, one for each node that holds a value, in order, or nil
+          # when no file is at the path. Raises
+          # PokaYokeMutation::Orchestrator::Configure::Error when the file can't be
+          # read, holds bytes that aren't valid UTF-8, isn't KDL 2, or has a node of a
+          # shape that no option takes.
+          def read: () -> Array[Entry]?
+
+          # Spells names in kebab-case and null as `#null`.
+          def origin: () -> Origin
+
+          private
+
+          def text: () -> String
+
+          def document: (String text) -> Ferro::Kdl::KdlDocument
+
+          # The error for `problem`, after the file's label.
+          def invalid: (String problem) -> Error
+        end
+      end
+    end
+  end
+end

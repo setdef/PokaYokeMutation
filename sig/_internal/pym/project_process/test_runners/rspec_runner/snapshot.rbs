@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class RSpecRunner
+        # A copy of an RSpec example's metadata, to put back before a second run
+        # in the same process, which would otherwise start from what the first
+        # run left: its result, its exception, and the `skip` or `pending` that
+        # its code called.
+        class Snapshot
+          # Takes the snapshot of `example` as it is now.
+          def initialize: (::RSpec::Core::Example example) -> void
+
+          # Puts the example's metadata back as the snapshot holds it, with a
+          # new, empty result, and clears its exception.
+          def restore: () -> void
+
+          private
+
+          @example: ::RSpec::Core::Example
+          @metadata: ::RSpec::Core::metadata
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # The command line as `pym.usage.kdl` describes it: reading the words a
+      # user typed into flags and values, the flags of each command, the help
+      # pages, and the refusals that say what was wrong with the words.
+      module Usage
+      end
+    end
+  end
+end

@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Starts the fresh process of a runtime red rabbit's red rabbit test ahead of
+      # time, with that test's slot and no red rabbit active. The process loads the
+      # project and waits until the red rabbit test is released.
+      class AheadLaunch
+        STATIC: String
+
+        @spawn: FreshSpawn
+
+        @green_rabbit_test: FreshLaunch
+
+        @processors: Integer
+
+        # - `processors`: how many logical processors the computer has.
+        # - `ruby`: the path of the project's Ruby. By default, the running one.
+        def initialize: (String directory, String root, ?singleton(::Process) process, ?Integer processors, ?ruby: String) -> void
+
+        # How many processes start ahead while `window` red rabbit tests run: one for
+        # each processor that they leave free, at most `window`.
+        def ahead: (Integer window) -> Integer
+
+        # A PokaYokeMutation::Orchestrator::Isolation::FreshLaunch for the green rabbit
+        # test.
+        def for_green_rabbit_test: () -> FreshLaunch
+
+        # Writes `slotted.run` into `folder`, starts its process, and gives the stage
+        # that holds it, with no time limit yet. Raises ArgumentError,
+        # before it starts anything, for a static red rabbit. When the system refuses
+        # to start the process, the error reaches the caller and both pipes are
+        # closed.
+        def call: (FreshFolder folder, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> FreshRun::Ahead
+
+        private
+
+        def launched: (FreshFolder folder, SlottedRun slotted, Array[String] words) -> FreshRun::Ahead
+
+        def started: (FreshFolder folder, [Hash[String, String?], Array[String]] command, IO input) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
+      end
+    end
+  end
+end

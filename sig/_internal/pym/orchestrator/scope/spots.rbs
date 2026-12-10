@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # The spot of each red rabbit of an instrumentation's result. It resolves each
+      # file's real path and reads its text once.
+      class Spots
+        @root: String
+
+        @texts: Hash[String, String]
+
+        @sources: Hash[String, [String, SourceText::Text]]
+
+        # - `texts`: each file's text as it was read, by its path from the root.
+        def initialize: (String root, Hash[String, String] texts) -> void
+
+        def of: (SharedKernel::Verification::RedRabbit red_rabbit) -> Spot
+      end
+    end
+  end
+end

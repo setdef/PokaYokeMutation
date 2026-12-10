@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Raised when the green rabbit test doesn't pass, so that no red rabbit runs.
+      # The message says why, as
+      # PokaYokeMutation::Orchestrator::Isolation::GreenRabbitTestReason gives it.
+      class GreenRabbitTestError < SharedKernel::Generic::PlainFailure
+      end
+    end
+  end
+end

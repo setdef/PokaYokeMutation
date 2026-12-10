@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        class FileTree
+          # A folder of the tree, folders before files.
+          class Folder
+            @name: String
+
+            @nodes: Array[Folder | FileNode]
+
+            # The folder `name` that holds `leaves`.
+            def self.of: (String name, Array[Leaf] leaves) -> Folder
+
+            def self.nodes: (String name, Array[Leaf] group) -> Array[Folder | FileNode]
+
+            def initialize: (String name, Array[Folder | FileNode] nodes) -> void
+
+            attr_reader name: String
+
+            def file: () -> nil
+
+            def children: () -> Array[Folder | FileNode]
+
+            # The folder, or, when it holds one node, that node joined to it, and so on
+            # down: `a/b`, or `a/x.rb`.
+            def joined: () -> (Folder | FileNode)
+
+            # The folder as one node with its folder `parent`.
+            def under: (String parent) -> Folder
+
+            def statuses: () -> Array[String]
+
+            # Its row, then the rows under it.
+            #
+            # - `depth`: how many folders it is inside.
+            def rows: (Integer depth) -> Array[Row]
+          end
+        end
+      end
+    end
+  end
+end

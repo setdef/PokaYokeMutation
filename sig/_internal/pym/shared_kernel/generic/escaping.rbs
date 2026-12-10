@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      # Text from outside `pym`, such as a failure message or the project's
+      # source, made safe to write to a terminal: each control character
+      # written as an escape such as `\e` or `\x00`, and each byte that isn't
+      # valid UTF-8 as U+FFFD.
+      module Escaping
+        CONTROL: Regexp
+
+        OTHER_THAN_LINE_BREAK: Regexp
+
+        # Whether `char` is a control character: Unicode's category Cc.
+        def self.control?: (String char) -> bool
+
+        # `text` as one line, its line breaks escaped too. Reads the bytes as
+        # UTF-8 whatever their tag, and leaves `text` as it is. Nil gives an
+        # empty String.
+        def self.line: (_ToS? text) -> String
+
+        # As `line`, but keeps each line feed and each CRLF.
+        def self.lines: (_ToS? text) -> String
+
+        def self.shown: (_ToS? text, Regexp pattern) -> String
+      end
+    end
+  end
+end

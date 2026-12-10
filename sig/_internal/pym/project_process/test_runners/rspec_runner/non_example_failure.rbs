@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class RSpecRunner
+        # Raised when RSpec reports an error outside any example: in a
+        # `before(:suite)`, `after(:suite)`, or `after(:context)` hook, or while
+        # it loads a file. The `rspec` command fails a run with such an error
+        # whatever its examples did, so no poka-yoke's result can stand for it.
+        # RSpec writes the error itself to standard error.
+        class NonExampleFailure < StandardError
+          LOADING: String
+
+          RUNNING: String
+
+          # Raises the error, with `during`, `LOADING` or `RUNNING`, in its
+          # message, when RSpec reported an error outside any example since the
+          # last check, and forgets the report, so the next check raises only
+          # for a new one.
+          def self.check: (String during) -> nil
+
+          MESSAGE: String
+        end
+      end
+    end
+  end
+end

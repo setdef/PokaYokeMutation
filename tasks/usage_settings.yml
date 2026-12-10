@@ -1,0 +1,237 @@
+# The prose about each option of the configuration file, by the option's name
+# in the file. `rake usage:settings` writes the options into pym.usage.kdl
+# from the code, which holds every other fact about them (the flag, the type,
+# the default, and the choices), and from these entries, and a test fails when
+# pym.usage.kdl differs from what the task writes. `pym verify --help` shows
+# each help, and the reference page of the configuration file, which
+# `rake docs:usage_pages` writes from pym.usage.kdl, shows all of an entry.
+#
+# Write plain text, as pym prints it. The page writes pym and its commands,
+# flags, KDL values such as #null, text in quotes, names of environment
+# variables, paths and names of files, statuses, and names of options that
+# hold a dot or a hyphen in code font, and links the first use of each term
+# of the glossary (tasks/page_markup.rb).
+#
+# - help: one line, without a period at its end.
+# - default_note: what the option is without a value, for an option whose
+#   default pym works out as it runs, in place of a value.
+# - long_help: the whole description, as paragraphs.
+# - choices: a line of help for each value that the option takes, by value.
+# - examples: KDL that gives the option, each a configuration file that pym
+#   reads.
+scope:
+  help: The files that pym makes red rabbits from, as file patterns
+  long_help: |-
+    File patterns, relative to the project's root, that select the files pym makes red rabbits from, such as
+    "lib/**/*.rb". pym leaves out the files that a pattern starting with ! selects, and refuses a pattern that reaches
+    outside the project's root. Write each pattern in quotes or as a raw string: KDL reads a bare lib/**/*.rb as the text
+    lib, a comment, and the text *.rb, so pym refuses a pattern outside quotes.
+
+    Without the option, the scope is the Ruby and ERB files in lib/ and app/, except those in test/ and spec/ folders and
+    those whose names end in _test.rb or _spec.rb. pym doesn't make red rabbits from ERB templates: it leaves out, with a
+    warning, the ones that the default patterns select, and stops with status 2 when a pattern that you give selects one.
+
+    Each file in scope adds its red rabbits to the verification, and pym runs each of them through your poka-yokes.
+  examples:
+  - scope "lib/**/*.rb" "!lib/acme/generated/**/*.rb"
+test-runner:
+  help: The test runner that runs your poka-yokes
+  default_note: minitest for a project with a test/ folder, rspec for one with a spec/ folder
+  long_help: |-
+    The test runner that runs your poka-yokes: minitest or rspec. Without the option, pym chooses minitest for a project
+    with a test/ folder and rspec for one with a spec/ folder, and stops with status 2 for a project with both or neither.
+  examples:
+  - test-runner rspec
+reporters:
+  help: The reporters that write the error-proofing verification log
+  long_help: |-
+    The names of the reporters that write the error-proofing verification log. pym refuses any other name. With no
+    values, or with none as the only value, no reporter writes the log. pym refuses none beside a reporter's name.
+  choices:
+    clear-text: Writes the log as text to standard output.
+    progress: Shows the verification's progress on standard error.
+    json: Writes the log to reports/mutation/mutation.json.
+    html: Writes the log to reports/mutation/mutation.html.
+    dashboard: Sends the log to the Stryker Dashboard.
+  examples:
+  - reporters clear-text json
+concurrency:
+  help: How many processes run red rabbits through your poka-yokes at once
+  default_note: every processor of a computer with 4 or fewer, and all but one of a computer with more
+  long_help: |-
+    How many processes run red rabbits through your poka-yokes at once: a whole number of 1 or more, or a percentage of
+    the processors, written as text from "0%" to "100%", which pym rounds to the nearest whole number of processes, and to
+    1 when it rounds to 0. Without the option, pym uses every processor of a computer with 4 or fewer, and all but one of a
+    computer with more. pym gives each process that runs your poka-yokes a slot number in the environment variable
+    PYM_WORKER, and no two processes that run at the same time share one.
+  examples:
+  - concurrency 4
+  - concurrency "50%"
+zone.yellow:
+  help: The miss rate over which pym shows a miss rate in the yellow zone
+  long_help: |-
+    The miss rate, a whole number from 0 to 100, over which pym shows a miss rate in the yellow zone. A miss rate of
+    exactly this value is in the green zone. pym refuses a value above zone.red.
+  examples:
+  - |-
+    zone {
+        yellow 15
+    }
+zone.red:
+  help: The miss rate over which pym shows a miss rate in the red zone
+  long_help: |-
+    The miss rate, a whole number from 0 to 100, over which pym shows a miss rate in the red zone. A miss rate of exactly
+    this value isn't in the red zone. pym refuses a value below zone.yellow.
+  examples:
+  - |-
+    zone {
+        red 30
+    }
+  - zone.red 30
+andon:
+  help: The miss rate over which pym pulls the andon cord
+  long_help: |-
+    The miss rate, a number from 0 to 100, over which pym pulls the andon cord: it exits with status 1, so that your CI
+    build can fail. A miss rate of exactly this value doesn't pull the cord. Without the option, or with #null, pym never
+    pulls it.
+  examples:
+  - andon 25
+timeout-ms:
+  help: Milliseconds that pym adds to each red rabbit's time limit
+  long_help: |-
+    The milliseconds, 0 or more, that pym adds to each red rabbit's time limit. A red rabbit's time limit is the time that
+    its controls took in the green rabbit test, times timeout-factor, plus this, plus the time that the green rabbit test
+    took outside its poka-yokes. A red rabbit whose poka-yokes run past its time limit has the status Timeout, which
+    counts as detected.
+  examples:
+  - timeout-ms 10000
+timeout-factor:
+  help: The factor on the controls' time in a red rabbit's time limit
+  long_help: |-
+    The number, 0 or more, by which pym multiplies the time that a red rabbit's controls took in the green rabbit test,
+    for the red rabbit's time limit, as timeout-ms gives it.
+  examples:
+  - timeout-factor 2
+green-rabbit-test-timeout-minutes:
+  help: The minutes that the green rabbit test may take
+  long_help: |-
+    The minutes, 0 or more, that the green rabbit test may take. When it takes longer, pym ends the verification with
+    status 2.
+  examples:
+  - green-rabbit-test-timeout-minutes 15
+permit:
+  help: Language construct names whose red rabbits pym makes and ignores
+  long_help: |-
+    The names of language constructs, such as "EqualityOperator", in the case of letters in which pym writes them. pym
+    makes each red rabbit whose language construct the option lists, gives it the status Ignored, and doesn't run it
+    through your poka-yokes: a deviation permit for every line of the scope. pym refuses a name that isn't a language
+    construct's, and lists the names it takes.
+  examples:
+  - permit EqualityOperator StringLiteral
+allow-empty:
+  help: End with status 0 when the green rabbit test has no poka-yokes
+  long_help: |-
+    With #true, pym ends the verification with status 0 when it doesn't find a poka-yoke in the green rabbit test, where it
+    otherwise ends the verification with status 2.
+  examples:
+  - 'allow-empty #true'
+incremental:
+  help: Reuse the stored results that still hold, and store the new ones
+  long_help: |-
+    With #true, pym reuses each stored result whose files, options, and Ruby haven't changed since pym stored it, and
+    stores the results of this verification in reports/pym-incremental.json for the next.
+  examples:
+  - 'incremental #true'
+force:
+  help: With incremental, store new results without reusing the stored ones
+  long_help: |-
+    With #true, and with incremental, pym runs every red rabbit through your poka-yokes, reusing none of the stored
+    results, and stores the new ones.
+  examples:
+  - |-
+    incremental #true
+    force #true
+open-report:
+  help: Open the live HTML log in a browser
+  long_help: |-
+    With #true, pym opens the live HTML log in a browser, and updates it as each red rabbit gets its status, until the
+    verification ends.
+  examples:
+  - 'open-report #true'
+minitest.test-files:
+  help: The files of poka-yokes that minitest loads, as file patterns
+  long_help: |-
+    File patterns, relative to the project's root, that select the files of poka-yokes that the minitest test runner
+    loads, written in quotes or as raw strings.
+  examples:
+  - |-
+    minitest {
+        test-files "test/**/*_test.rb"
+    }
+rspec.test-files:
+  help: The spec files that rspec loads, as file patterns
+  default_note: the spec files that the rspec command loads when you name none
+  long_help: |-
+    File patterns, relative to the project's root, that select the spec files that the rspec test runner loads, written in
+    quotes or as raw strings.
+  examples:
+  - |-
+    rspec {
+        test-files "spec/models/**/*_spec.rb"
+    }
+log-level:
+  help: The lowest level of message that pym logs
+  long_help: The lowest level of message that pym logs, from the most messages to none.
+  examples:
+  - log-level debug
+dashboard.project:
+  help: The project on the Stryker Dashboard
+  default_note: the project that the CI provider's environment variables give, where they give one
+  long_help: |-
+    The project to which the dashboard reporter sends the log, as the Stryker Dashboard names it, such as
+    "github.com/acme/shop". Without the option, pym takes the project from the environment variables of the CI provider,
+    where it can. The reporter sends the log with the API key in the environment variable STRYKER_DASHBOARD_API_KEY.
+  examples:
+  - |-
+    dashboard {
+        project "github.com/acme/shop"
+    }
+dashboard.version:
+  help: The version of the log on the Stryker Dashboard, such as a branch
+  default_note: the version that the CI provider's environment variables give, where they give one
+  long_help: |-
+    The version under which the dashboard reporter sends the log, such as a branch's name. Without the option, pym takes
+    the version from the environment variables of the CI provider, where it can.
+  examples:
+  - |-
+    dashboard {
+        version "main"
+    }
+dashboard.module:
+  help: The module of the log on the Stryker Dashboard
+  long_help: The module under which the dashboard reporter sends the log, for a project whose log is in several parts.
+  examples:
+  - |-
+    dashboard {
+        module "billing"
+    }
+dashboard.base-url:
+  help: The address of the Stryker Dashboard
+  long_help: |-
+    The address to which the dashboard reporter sends the log: an http or https address with no query or fragment.
+  examples:
+  - |-
+    dashboard {
+        base-url "https://dashboard.acme.example"
+    }
+dashboard.report-type:
+  help: What the dashboard reporter sends
+  long_help: What the dashboard reporter sends to the Stryker Dashboard.
+  choices:
+    full: The whole log.
+    mutationScore: The mutation score alone, which is 100 minus the miss rate.
+  examples:
+  - |-
+    dashboard {
+        report-type mutationScore
+    }

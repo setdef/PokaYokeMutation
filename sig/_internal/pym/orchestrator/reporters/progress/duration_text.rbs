@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # A rough time: `~1h 5m`, `~5m`, or `<1m`.
+        module DurationText
+          SECONDS_IN_HOUR: Integer
+
+          SECONDS_IN_MINUTE: Integer
+
+          # - `seconds`: a whole number, 0 or more. The minutes are rounded down.
+          def self.of: (Integer seconds) -> String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,44 @@
+# A reference page that the usage command, which `mise.toml` pins, writes
+# from `pym.usage.kdl` with `usage generate markdown`, through a Tera
+# template under `tasks/usage_pages/` that takes the place of usage's whole
+# page, and that `PageMarkup` marks up with the glossary's terms.
+# `rake docs:usage_pages` writes each page, and a test fails when a page
+# differs from what the task writes now.
+class UsagePage < Data
+  ROOT: String
+
+  GLOSSARY: String
+
+  # The reference page of the `pym` command, `docs/reference/pym-command.md`.
+  COMMAND: UsagePage
+
+  # The reference page of the configuration file,
+  # `docs/reference/pym-config-kdl.md`.
+  CONFIG: UsagePage
+
+  # Every page that `rake docs:usage_pages` writes.
+  ALL: Array[UsagePage]
+
+  # The page's path, relative to the repository's root.
+  attr_reader path: String
+
+  # The template's path, relative to the repository's root.
+  attr_reader template: String
+
+  def self.new: (String path, String template) -> instance
+              | (path: String, template: String) -> instance
+
+  # The page's text, as the usage command writes it from the spec now,
+  # marked up.
+  # Raises UsageGeneration::Unwritten when the usage command fails, as for a
+  # template that it can't read.
+  def text: () -> String
+
+  private
+
+  def command: () -> Array[String]
+
+  def glossary: () -> GlossaryTerms
+
+  def options: () -> Array[String]
+end

@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The value that `Constructs::ConditionalExpression` puts in place of an
+        # operand of `||` or `or`, `false`, and of `&&` or `and`, `true`; the
+        # other value would give the edit that the whole condition gets already.
+        module OperandValues
+          # The values for the node in `place`, or nil when it isn't an operand
+          # of one of those operators.
+          def self.of: (Place place) -> Array[String]?
+
+          VALUES: Hash[Class, Array[String]]
+        end
+      end
+    end
+  end
+end

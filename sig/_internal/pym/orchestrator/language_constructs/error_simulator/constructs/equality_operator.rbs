@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of writing the wrong comparison: the boundary and the
+          # negation of `<`, `<=`, `>`, `>=`, `==`, and `!=`, and the swapped
+          # operands of `<=>`. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module EqualityOperator
+            def self.name: () -> String
+
+            # The edits at `node`: the boundary edit and the negation, in that
+            # order, for a comparison, the swap for `<=>`, and none for any other
+            # node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+
+            PAIRS: Hash[Symbol, Array[String]]
+          end
+        end
+      end
+    end
+  end
+end

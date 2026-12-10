@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Finds the nodes of a kind that `Holder` lists that still can't hold a
+        # switch where they stand, because parentheses there either don't parse,
+        # as `Syntax` finds, or change what the code means, as `Meaning` finds.
+        module Unwrappable
+          # Whether `node` can't hold a switch where it stands. `parent` is nil
+          # at the root, and `grandparent` at the root and its children.
+          def self.at?: (Prism::node node, Prism::node? parent, Prism::node? grandparent) -> bool
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The change that `Constructs::Regex` makes at a lookaround: it turns
+          # `(?=a)` into `(?!a)`, and `(?<=a)` into `(?<!a)`, and the other way
+          # round.
+          #
+          # ## Examples
+          #
+          # ```ruby
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/changes"
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/lookaround"
+          #
+          # tree = Regexp::Parser.parse("a(?=b)")
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Patterns::Lookaround.of(tree.expressions.last).map(&:replacement)
+          # # => ["(?!b)"]
+          # ```
+          module Lookaround
+            # The change at `expression`, a node of regexp_parser's tree, or
+            # none when it isn't a lookahead or a lookbehind.
+            def self.of: (Regexp::Expression::Base expression) -> Array[Change]
+
+            OPENING: Regexp
+
+            private def self.negated: (String text) -> String
+          end
+        end
+      end
+    end
+  end
+end

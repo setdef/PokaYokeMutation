@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Plan
+      # Raised when the green rabbit test recorded hits for a poka-yoke it has no
+      # result for, a fault of a test runner adapter. The message names the
+      # poka-yokes.
+      class Error < StandardError
+      end
+    end
+  end
+end

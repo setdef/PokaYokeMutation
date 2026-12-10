@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Lines for a pipe that it hasn't taken yet, written without waiting, whole
+      # and in order.
+      class Backlog
+        @io: IO
+
+        @bytes: String
+
+        def initialize: (IO io) -> void
+
+        # Adds `line`, with its line break, and writes what the pipe takes now.
+        # Raises `Errno::EPIPE` when nothing reads the pipe.
+        def push: (String line) -> nil
+
+        # Writes what the pipe takes now. Raises `Errno::EPIPE` when nothing reads
+        # the pipe.
+        def flush: () -> nil
+
+        # The pipe, in an Array, while lines wait for it, and none otherwise: the
+        # pipes to write, for `IO.select`.
+        def pipes: () -> Array[IO]
+      end
+    end
+  end
+end

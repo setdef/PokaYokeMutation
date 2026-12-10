@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # One file in scope, on its way to the cache.
+      class SourceFile
+        @path: String
+
+        @first_id: Integer
+
+        @absolute: String
+
+        # - `path`: the file's path from `root`, which each of its red rabbits
+        #   holds as its `file`.
+        # - `first_id`: the ID of the file's first red rabbit.
+        def initialize: (String root, String path, Integer first_id) -> void
+
+        # Reads the file's bytes, tagged UTF-8, makes its red rabbits with
+        # `simulated_errors` under `policy`, numbered from the first ID, and
+        # instruments the file with `pool`, whose syntax every parse uses.
+        # Raises `LanguageConstructs::SourceCode::Unparsable` when the file
+        # doesn't parse.
+        def instrumented: (LanguageConstructs::Instrumenter::Parsing::Pool pool, Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, LanguageConstructs::ErrorSimulator::Policy policy) -> InstrumentedFile
+
+        private
+
+        def parsed: (String source, SharedKernel::LanguageConstructs::Syntax syntax) -> Prism::ParseResult
+
+        def made_from: (Prism::ParseResult result, Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, LanguageConstructs::ErrorSimulator::Policy policy) -> LanguageConstructs::ErrorSimulator::Made
+      end
+    end
+  end
+end

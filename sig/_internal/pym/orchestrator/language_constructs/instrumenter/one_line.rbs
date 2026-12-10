@@ -1,0 +1,63 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Writes a node's code on one line, for a red rabbit's text that spans
+        # several. refract writes the node without comments and with heredocs as
+        # string literals, and `LineJoin` joins the lines. The line counts only
+        # when the node's file, with the line in place of the node, parses to a
+        # node that refract writes as it wrote the node, with the same
+        # parentheses that refract adds when it writes twice. Parsing in place
+        # keeps what the code around allows, such as `yield` in a method.
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/instrumenter/one_line"
+        # require "pym/shared_kernel/language_constructs/syntax"
+        #
+        # source = "def g\n  if ready\n    yield\n  end\nend\n"
+        # parsed = Prism.parse(source)
+        # node = parsed.value.statements.body.first.body.body.first
+        # syntax = PokaYokeMutation::SharedKernel::LanguageConstructs::Syntax.new(ruby_version: RUBY_VERSION)
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::OneLine.of(node, parsed, syntax)
+        # # => "if ready; yield; end"
+        # ```
+        class OneLine
+          @node: Prism::node
+
+          @parsed: Prism::ParseResult
+
+          @formatted: String
+
+          @syntax: SharedKernel::LanguageConstructs::Syntax
+
+          # The code of `node`, a node of `parsed`, on one line, binary, or nil
+          # when it has none.
+          #
+          # - `syntax`: what the line is lexed and parsed with.
+          def self.of: (Prism::node node, Prism::ParseResult parsed, SharedKernel::LanguageConstructs::Syntax syntax) -> String?
+
+          # Writes `node` with refract once.
+          def initialize: (Prism::node node, Prism::ParseResult parsed, SharedKernel::LanguageConstructs::Syntax syntax) -> void
+
+          # The code of the node on one line, as `OneLine.of` gives it.
+          def line: () -> String?
+
+          private
+
+          # Whether the joined line writes as the node did.
+          def same?: (String joined) -> bool
+
+          # What refract writes for the node that Prism finds in the file with
+          # `text` in place of the node, or nil when that file doesn't parse or
+          # doesn't hold such a node.
+          def written_in_place: (String text) -> String?
+
+          # The node that Prism finds where `text` stands, in the file with `text`
+          # in place of the node, or nil when that file doesn't parse.
+          def found_in_place: (String text) -> Prism::node?
+        end
+      end
+    end
+  end
+end

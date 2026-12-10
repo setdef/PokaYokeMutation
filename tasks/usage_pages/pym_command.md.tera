@@ -1,0 +1,121 @@
+{#- The reference page of the pym command, docs/reference/pym-command.md, in place of the page that usage generate
+    markdown writes from a spec (tasks/usage_pages.rb). It lays the spec out in the shape of issue 0077: for each
+    command, an index table of its flags, in which a flag that has an option of the configuration file links the
+    option's entry, then an entry for each flag without one, the exit statuses, and the examples. Every fact on the
+    page comes from pym.usage.kdl; this template holds only the page's structure. A heading's anchor is the one that
+    GitHub gives it: lowercase, with a hyphen for each space, and without the dots. -#}
+<!-- rake docs:usage_pages writes this page from pym.usage.kdl, through tasks/usage_pages/pym_command.md.tera. Edit those, not this page: a test fails when the page differs from what the task writes. -->
+
+# The `{{ spec.bin }}` command
+
+{{ spec.about_long | default(value=spec.about) | escape_md }}
+
+| Command | What it does |
+| - | - |
+{%- for cmd in all_commands | filter(attribute="hide", value=false) %}
+{%- set name = spec.bin ~ " " ~ cmd.full_cmd | join(sep=" ") %}
+| [`{{ name }}`](#{{ name | lower | replace(from=" ", to="-") }}) | {{ cmd.help }} |
+{%- endfor %}
+{% for cmd in [spec.cmd] | concat(with=all_commands | filter(attribute="hide", value=false)) %}
+{%- set name = (spec.bin ~ " " ~ cmd.full_cmd | join(sep=" ")) | trim %}
+{%- set flags = cmd.flags | filter(attribute="hide", value=false) %}
+
+## `{{ name }}`
+
+```text
+{{ (spec.bin ~ " " ~ cmd.usage) | trim }}
+```
+{%- if cmd.help_long %}
+
+{{ cmd.help_long | escape_md }}
+{%- elif cmd.help %}
+
+{{ cmd.help }}.
+{%- endif %}
+{%- if cmd.after_help and cmd.full_cmd %}
+
+{{ cmd.after_help | escape_md }}
+{%- endif %}
+{%- if cmd.args %}
+
+### Arguments of `{{ name }}`
+
+| Argument | What it is |
+| - | - |
+{%- for arg in cmd.args | filter(attribute="hide", value=false) %}
+| `{{ arg.usage }}` | {{ arg.help }}{% if arg.choices and arg.choices.choices %}: {% for choice in arg.choices.choices %}`{{ choice }}`{% if not loop.last %}, {% endif %}{% endfor %}{% endif %} |
+{%- endfor %}
+{%- endif %}
+{%- if flags %}
+
+### Flags of `{{ name }}`
+
+For a flag that gives an option of the configuration file, the Option column has a link to that option's entry. For any other flag, the Flag column has a link to the flag's entry on this page.
+
+| Flag | Short | Option | What it does |
+| - | - | - | - |
+{%- for flag in flags %}
+{%- set options = config.props | filter(attribute="key", value=flag.name) %}
+{%- set usage = "`--" ~ flag.name %}
+{%- if flag.arg %}{% set usage = usage ~ " " ~ flag.arg.usage %}{% if flag.arg.var %}{% set usage = usage ~ "…" %}{% endif %}{% endif %}
+{%- set usage = usage ~ "`" %}
+{%- if flag.negate %}{% set usage = usage ~ ", `" ~ flag.negate ~ "`" %}{% endif %}
+{%- set entry = (name ~ " --" ~ flag.name) | lower | replace(from=" ", to="-") | replace(from=".", to="") %}
+| {% if options %}{{ usage }}{% else %}[{{ usage }}](#{{ entry }}){% endif %} | {% if flag.short %}`-{{ flag.short | first }}`{% endif %} | {% if options %}[`{{ flag.name }}`](pym-config-kdl.md#{{ flag.name | replace(from=".", to="") }}){% endif %} | {{ flag.help }} |
+{%- endfor %}
+{%- for flag in flags %}
+{%- if not config.props | filter(attribute="key", value=flag.name) %}
+
+### `{{ name }} --{{ flag.name }}`
+
+{{ flag.help_long | default(value=flag.help) | escape_md }}
+{%- if flag.arg and flag.arg.choices and flag.arg.choices.choices %}
+
+Choices: {% for choice in flag.arg.choices.choices %}`{{ choice }}`{% if not loop.last %}, {% endif %}{% endfor %}.
+{%- endif %}
+{%- if flag.default | length > 0 %}
+
+Default: {% for value in flag.default %}`{{ value }}`{% if not loop.last %}, {% endif %}{% endfor %}.
+{%- endif %}
+{%- endif %}
+{%- endfor %}
+{%- endif %}
+{%- if cmd.exit_codes %}
+
+### Exit statuses of `{{ name }}`
+
+| Status | When |
+| - | - |
+{%- for exit_code in cmd.exit_codes | sort(attribute="code") %}
+| {{ exit_code.code }} | {{ exit_code.help | replace(from="|", to="\\|") }} |
+{%- endfor %}
+{%- endif %}
+{%- if cmd.examples %}
+
+### Examples of `{{ name }}`
+{%- for example in cmd.examples %}
+
+{{ example.header }}:
+
+```sh
+{{ example.code }}
+```
+{%- endfor %}
+{%- endif %}
+{%- endfor %}
+{%- if spec.cmd.envs %}
+
+## Environment variables
+
+| Variable | What `{{ spec.bin }}` does with it |
+| - | - |
+{%- for env in spec.cmd.envs %}
+| `{{ env.name }}` | {{ env.help }} |
+{%- endfor %}
+{%- endif %}
+{%- if spec.after_help %}
+
+## Help
+
+{{ spec.after_help | escape_md }}
+{%- endif %}

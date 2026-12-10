@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The indentation that Ruby takes off every line of a `<<~` heredoc:
+          # the width of the least indented line that has more than white space,
+          # with a tab taking a line to the next multiple of 8.
+          module LeastIndentation
+            TAB_STOP: Integer
+
+            WHITE_SPACE: Regexp
+
+            BLANK_LINE: Regexp
+
+            # The least indentation of the lines of `text` that have more than
+            # white space, or 0 when there are none.
+            def self.of: (String text) -> Integer
+
+            # The width of `white_space`, the spaces and tabs at a line's start.
+            def self.width: (String white_space) -> Integer
+
+            # The column of the first tab stop after `column`.
+            def self.next_stop: (Integer column) -> Integer
+          end
+        end
+      end
+    end
+  end
+end

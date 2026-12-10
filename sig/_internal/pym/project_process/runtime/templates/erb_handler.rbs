@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # A template handler of ActionView's, wrapped so that it compiles the
+        # instrumented template of each template whose path ActionView gives it.
+        # Every other message goes to the handler.
+        class ErbHandler < SimpleDelegator
+          # The handler's code for `template`, compiled from the instrumented
+          # template when `Templates.text` has one for `source` and the
+          # template's identifier, its path, and otherwise from `source`. While
+          # the handler runs, text without a path doesn't get an instrumented template
+          # (`Templates.named`).
+          def call: (_Template template, String source) -> Object
+
+          # What `call` needs of ActionView's template.
+          interface _Template
+            # The template's path.
+            def identifier: () -> String
+          end
+
+          WAY: String
+        end
+      end
+    end
+  end
+end

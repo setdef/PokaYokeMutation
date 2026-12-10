@@ -1,0 +1,77 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # Raised by the loading check when a template that `scope` selects
+        # rendered from its text and not from its instrumented template, or when
+        # a library gave an engine a text that two such templates share, without
+        # a path. None of those templates' red rabbits can take effect, and the
+        # green rabbit test fails.
+        #
+        # The message lists each template that rendered from its text with the
+        # place that compiled it, then each shared text with the library that
+        # gave it, and says what to do.
+        #
+        # ```ruby
+        # require "pym/project_process/runtime/templates/error"
+        #
+        # puts PokaYokeMutation::ProjectProcess::Runtime::Templates::Error.new({ "/app/views/show.html.erb" => "/gems/temple/engine.rb:12" }, {}).message
+        # # An engine rendered these templates from their text and not from their instrumented text, so pym can't simulate errors in them:
+        # #   /app/views/show.html.erb, compiled at /gems/temple/engine.rb:12
+        # # Render each of them through ERB, Erubi, Herb, Tilt, or ActionView, or leave it out of scope with a pattern that starts with "!".
+        # ```
+        class Error < StandardError
+          # As `Cached#unswitched` gives it. Frozen.
+          attr_reader unswitched: Hash[String, String]
+
+          # As `Cached#shared` gives it. Frozen.
+          attr_reader shared: Hash[Array[String], String]
+
+          # The paths, each as
+          # `SharedKernel::Generic::ProjectPaths::FileName.shown` spells it,
+          # with "and" between two.
+          def self.listed: (Array[String] paths) -> String
+
+          def initialize: (Hash[String, String] unswitched, Hash[Array[String], String] shared) -> void
+
+          # One kind of fault in the message: a heading, a line for each group
+          # of templates, and what to do.
+          class Section < Data
+            # The first line.
+            attr_reader heading: String
+
+            # What a line says between its templates and the place: "compiled
+            # at" or "by".
+            attr_reader phrase: String
+
+            # The last line.
+            attr_reader advice: String
+
+            # The place that each line ends with, as it came, by the group of
+            # templates as the line shows it.
+            attr_reader entries: Hash[String, String]
+
+            def self.new: (heading: String, phrase: String, advice: String, entries: Hash[String, String]) -> instance
+                        | (String heading, String phrase, String advice, Hash[String, String] entries) -> instance
+
+            # The heading, a line for each entry, and the advice, or none when
+            # there is no entry.
+            def lines: () -> Array[String]
+
+            private def entry: (String templates, String place) -> String
+          end
+
+          private def sections: () -> Array[Section]
+
+          UNSWITCHED: String
+
+          SHARED: String
+
+          ADVICE: String
+
+          SHARED_ADVICE: String
+        end
+      end
+    end
+  end
+end

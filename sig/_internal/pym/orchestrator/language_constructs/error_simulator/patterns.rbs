@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # What the `Regex` errors change in a regular expression, and how the
+        # changed pattern is written back into its literal.
+        module Patterns
+        end
+      end
+    end
+  end
+end

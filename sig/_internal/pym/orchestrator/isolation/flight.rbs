@@ -1,0 +1,47 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # One red rabbit test or the green rabbit test that the fork parent runs in a
+      # child, from when it is given until
+      # the parent says how the child ended. When it lands, it hands the child's
+      # messages and ending to the block it was built with.
+      class Flight
+        KINDS: Array[String]
+
+        UNKNOWN_KIND: String
+
+        NOT_AN_ENDING: String
+
+        # A red rabbit test, or the green rabbit test.
+        attr_reader run: SharedKernel::Protocol::RunMessages::forked
+
+        # The flight of `run`, which yields the red rabbit's result, as
+        # PokaYokeMutation::Orchestrator::Verdict gives it, when it lands.
+        def self.judged: (SharedKernel::Verification::RedRabbitTest run) { (RedRabbitResult result) -> void } -> Flight
+
+        @landing: ^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void
+
+        @objects: Array[SharedKernel::Protocol::JsonValue::json_value]
+
+        def initialize: (SharedKernel::Protocol::RunMessages::forked run) { (Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void } -> void
+
+        # Takes one line about `run`, without its relay key, and gives how the
+        # child ended once the line says so, or nil before. Raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error for a line of
+        # another kind, or an ending that isn't an object.
+        def receive: (Hash[String, SharedKernel::Protocol::JsonValue::json_value] object) -> SharedKernel::Generic::Processes::Ending?
+
+        # Hands the messages and `ending` to the block.
+        def land: (SharedKernel::Generic::Processes::Ending ending) -> nil
+
+        private
+
+        def record: (String? kind, SharedKernel::Protocol::JsonValue::json_value value) -> void
+
+        def ending: (SharedKernel::Protocol::JsonValue::json_value value) -> SharedKernel::Generic::Processes::Ending
+
+        def child: () -> String
+      end
+    end
+  end
+end

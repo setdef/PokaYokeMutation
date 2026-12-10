@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # CircleCI, as a provider of the project and the version.
+        class CircleCI
+          @env: EnvironmentVariables
+
+          # Whether `CIRCLECI` has a value.
+          def self.running_in?: (EnvironmentVariables variables) -> bool
+
+          def initialize: (SharedKernel::Generic::_Environment env) -> void
+
+          # The host of `CIRCLE_REPOSITORY_URL`, `CIRCLE_PROJECT_USERNAME`, and
+          # `CIRCLE_PROJECT_REPONAME`, joined with slashes. Raises
+          # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure when a variable is
+          # missing or the URL has no host.
+          def project: () -> String
+
+          # The first of `CIRCLE_PR_NUMBER`, `CIRCLE_BRANCH`, and `CIRCLE_TAG` with a
+          # value, or nil.
+          def version: () -> String?
+        end
+      end
+    end
+  end
+end

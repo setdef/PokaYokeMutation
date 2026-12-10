@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module LiveLogLink
+        # The secret of one verification's live HTML log, which each path of
+        # its server starts with.
+        class Token
+          @text: String
+
+          # Whether `left` and `right` are the same bytes, in a time that
+          # doesn't depend on how many of their bytes are the same.
+          def self.same?: (String left, String right) -> bool
+
+          # - `text`: letters, digits, `-`, and `_` only.
+          def initialize: (String text) -> void
+
+          def to_s: () -> String
+
+          # `/TOKEN/` and `rest`.
+          def path: (?String rest) -> String
+
+          # Whether `target`, a request's path, is `path(rest)`, compared as
+          # `same?` compares.
+          def leads?: (String target, String rest) -> bool
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The JSON of a message's body, with Symbol keys.
+      module JsonText
+        extend Failures::Raised
+
+        # Raises PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.parse` for
+        # a body that isn't UTF-8 or isn't JSON.
+        def self.parse: (String body) -> input
+      end
+    end
+  end
+end

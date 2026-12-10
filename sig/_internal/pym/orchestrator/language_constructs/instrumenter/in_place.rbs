@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Puts code in place of a node of a parsed file, for `OneLine`.
+        module InPlace
+          # The file's source with `text` in place of `node`, and without the
+          # bodies of the heredocs whose openers `node` holds. `text` must not
+          # hold a heredoc's opener, or Ruby would read those bodies as code.
+          def self.of: (Prism::node node, Prism::ParseResult parsed, String text) -> String
+
+          private def self.patches: (Array[Span] bodies, Prism::Location location, String text) -> Array[SharedKernel::LanguageConstructs::Patch]
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,61 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # An edit that a language construct's errors gave at a node, with the
+        # node, live or ignored for a reason. `Roster` makes a red rabbit of
+        # each candidate it keeps.
+        #
+        # ```text
+        # candidate = Candidate.new(construct_errors:, site: node, edit:)
+        # candidate.red_rabbit("lib/invoice.rb", 7).id
+        # # => 7
+        # ```
+        class Candidate < Data
+          attr_reader construct_errors: _LanguageConstructErrors
+
+          # The node the edit is for. Its start differs from the edit's when the
+          # edit covers only a keyword.
+          attr_reader site: Prism::node
+
+          attr_reader edit: Edit
+
+          # Why the candidate's red rabbit is `Ignored`, or nil when the
+          # candidate is live.
+          attr_reader reason: String?
+
+          def self.new: (construct_errors: _LanguageConstructErrors, site: Prism::node, edit: Edit, ?reason: String?) -> instance
+                      | (_LanguageConstructErrors construct_errors, Prism::node site, Edit edit, ?String? reason) -> instance
+
+          def initialize: (?reason: String?, **Object members) -> void
+
+          # The candidates that `construct_errors` give at `node`, one for each
+          # edit, in the order the errors give them.
+          def self.at: (_LanguageConstructErrors construct_errors, Prism::node node, Array[Prism::node] ancestors) -> Array[Candidate]
+
+          # `candidates` by where each one's node starts. Candidates whose nodes
+          # start together keep their order, which a walk gives outer node
+          # first.
+          def self.in_order: (Array[Candidate] candidates) -> Array[Candidate]
+
+          # The line the candidate's site starts on, counted from 1.
+          def line: () -> Integer
+
+          def construct_name: () -> String
+
+          def live?: () -> bool
+
+          # The candidate's red rabbit in `file`, with `id`, and the reason it
+          # is ignored.
+          def ignored: (String file, Integer id) -> Ignored
+
+          # The same candidate, ignored for `reason`, or live for nil.
+          def ignored_because: (String? reason) -> Candidate
+
+          # The red rabbit of the edit, in `file`, with `id`.
+          def red_rabbit: (String file, Integer id) -> SharedKernel::Verification::RedRabbit
+        end
+      end
+    end
+  end
+end

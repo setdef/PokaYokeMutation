@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The change that `Constructs::Regex` makes at a character class: it
+          # negates `[abc]` into `[^abc]`, and `[^abc]` into `[abc]`.
+          #
+          # ## Examples
+          #
+          # ```ruby
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/character_class"
+          #
+          # tree = Regexp::Parser.parse("[aeiou]")
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Patterns::CharacterClass.of(tree.expressions.first).map(&:replacement)
+          # # => ["[^aeiou]"]
+          # ```
+          module CharacterClass
+            # The change at `expression`, a node of regexp_parser's tree, or
+            # none when it isn't a character class.
+            def self.of: (Regexp::Expression::Base expression) -> Array[Change]
+
+            private def self.negated: (Regexp::Expression::Base expression) -> String
+          end
+        end
+      end
+    end
+  end
+end

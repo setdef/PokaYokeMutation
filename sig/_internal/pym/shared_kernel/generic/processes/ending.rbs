@@ -1,0 +1,53 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # How the process of a red rabbit test or of the green rabbit test
+        # ended. `Protocol::RunMessages::Exited` carries it across a pipe.
+        class Ending < Data
+          # What `Ending.of` reads: a `Process::Status`, or a stand-in.
+          interface _Status
+            # The exit status, or nil when a signal ended the process.
+            def exitstatus: () -> Integer?
+
+            # The number of the signal that ended the process, or nil.
+            def termsig: () -> Integer?
+          end
+
+          # Nil when a signal ended the process, or when Ruby lost its status.
+          attr_reader exit_status: Integer?
+
+          # The signal's name, such as `"KILL"`, or nil when the process exited
+          # or Ruby lost its status. Both are nil only for a lost status.
+          attr_reader signal: String?
+
+          # Whether the process still ran when its time limit passed.
+          attr_reader timed_out: bool
+
+          attr_reader duration_ms: Float
+
+          # The end of the process's standard error, or an empty String.
+          attr_reader errors: String
+
+          # The ending of a process with `status`, with empty `errors`.
+          def self.of: (_Status status, timed_out: bool, duration_ms: Float) -> Ending
+
+          def self.new: (exit_status: Integer?, signal: String?, timed_out: bool, duration_ms: Float, errors: String) -> instance
+                      | (Integer? exit_status, String? signal, bool timed_out, Float duration_ms, String errors) -> instance
+
+          # Whether the process exited with 0.
+          def clean?: () -> bool
+
+          # Whether Ruby lost the process's status: it neither exited, nor was
+          # ended by a signal, nor timed out.
+          def lost?: () -> bool
+
+          # Words that follow "The red rabbit test's process" or "The green rabbit
+          # test's process": `"exited with status 3"`, `"was ended by signal
+          # SEGV"`, or `"ended, and Ruby lost its status"`.
+          def description: () -> String
+        end
+      end
+    end
+  end
+end

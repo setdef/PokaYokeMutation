@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # What the process of one red rabbit test or the green rabbit test said, up
+      # to the first object that isn't a message.
+      class Messages
+        # The messages of the lines of `text`. A last line without a line break is
+        # left out.
+        def self.parse: (String text) -> Messages
+
+        @values: Array[SharedKernel::Protocol::RunMessages::Message::value]
+
+        # - `objects`: the objects that the process wrote, in order.
+        def initialize: (Array[SharedKernel::Protocol::JsonValue::json_value] objects) -> void
+
+        # Each finished poka-yoke's result, in order.
+        def results: () -> Array[SharedKernel::Verification::PokaYokeResult]
+
+        # The result of the first poka-yoke that failed, or nil.
+        def failure: () -> SharedKernel::Verification::PokaYokeResult?
+
+        # Whether the process wrote its last line, `{"ended":true}`.
+        def ended?: () -> bool
+
+        def poka_yokes_started?: () -> bool
+
+        # The first error that the process wrote, or nil.
+        def error: () -> String?
+
+        # What the process said about poka-yokes it can't use, or nil.
+        def unloaded: () -> SharedKernel::Protocol::RunMessages::Unloaded?
+
+        # What the green rabbit test's process said it found, or nil.
+        def found: () -> SharedKernel::Verification::GreenRabbitTestResult?
+
+        # The poka-yoke that started last and never finished, or nil.
+        def unfinished: () -> SharedKernel::Verification::PokaYoke?
+
+        private
+
+        def kept?: (SharedKernel::Protocol::RunMessages::Message::value? value) -> bool
+      end
+    end
+  end
+end

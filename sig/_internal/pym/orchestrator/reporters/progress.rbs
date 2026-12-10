@@ -1,0 +1,46 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The `progress` reporter: how many of the red rabbits that run through the
+      # poka-yokes have run, how many of those were falsely accepted or timed out,
+      # the time so far, and an estimate of the time left. On a terminal it redraws
+      # one line; elsewhere it appends a line each ten seconds. It counts only the
+      # red rabbits that the plan runs now, weighed by the green rabbit test's
+      # time for their poka-yokes. On a terminal, it ends its line when the
+      # verification completes or aborts. It reads time from its clock alone.
+      class Progress
+        @display: Animated | Logged
+
+        @weights: Weights
+
+        @tally: Tally
+
+        @watch: Stopwatch
+
+        # The system's monotonic clock, in seconds.
+        MONOTONIC: ^() -> Float
+
+        # The reporter for a terminal `columns` wide.
+        def self.animated: (io: Animated::_Writer, columns: Integer, color: bool) -> Progress
+
+        # The reporter for a stream that nobody watches in place.
+        def self.logged: (io: Animated::_Writer, color: bool) -> Progress
+
+        # - `clock`: gives seconds that never go back.
+        def initialize: (display: Animated | Logged, clock: ^() -> Float) -> void
+
+        def call: (event event) -> void
+
+        private
+
+        def timed: (Events::GreenRabbitTestCompleted event) -> void
+
+        def red_rabbit_test_completed: (Events::RedRabbitTestCompleted event) -> void
+
+        def planned: (Events::PlanReady event) -> void
+
+        def show: () -> void
+      end
+    end
+  end
+end

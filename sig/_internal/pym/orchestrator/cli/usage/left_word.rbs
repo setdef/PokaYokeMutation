@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # A word that is neither a flag nor a flag's value.
+        class LeftWord
+          @word: Word
+
+          def initialize: (Word word) -> void
+
+          # The word as typed.
+          def read: (Reading _reading) -> Array[String]
+        end
+      end
+    end
+  end
+end

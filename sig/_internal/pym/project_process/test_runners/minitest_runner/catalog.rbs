@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # The Minitest adapter's poka-yokes, by ID: one `RunnableMethod` for
+        # each method name that a test class's `runnable_methods` returns.
+        class Catalog
+          # Whether Minitest is loaded in this process.
+          def self.loaded?: () -> bool
+
+          # Takes every class out of `Minitest::Runnable.runnables`, sets
+          # `Minitest.seed` to 0 when it is nil, and returns the catalog of the
+          # classes. Raises as `new` does, after the list is empty.
+          def self.take: (Root root) -> Catalog
+
+          # The catalog of `classes`, with each poka-yoke's file from `root` and
+          # its ID as `Namesakes` gives it. Raises
+          # `SharedKernel::Generic::UnsupportedError` for a class with tests and
+          # no name, two poka-yokes with one ID even so, or a class that Rails
+          # runs in a new Ruby process (`RailsSubprocess`).
+          def initialize: (Array[singleton(::Minitest::Runnable)] classes, Root root) -> void
+
+          # Every poka-yoke, in the order of the classes, each class's by name.
+          def poka_yokes: () -> Array[SharedKernel::Verification::PokaYoke]
+
+          # The poka-yokes with `ids`, in the same order. Raises ArgumentError,
+          # naming the first ID that no poka-yoke has.
+          def runnable_methods: (Array[String] ids) -> Array[RunnableMethod]
+
+          private
+
+          @methods: Index[RunnableMethod]
+
+          def add: (RunnableMethod method) -> RunnableMethod
+        end
+      end
+    end
+  end
+end

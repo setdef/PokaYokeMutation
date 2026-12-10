@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # Answers each message in turn until the input ends. Every error a message
+      # meets is its answer; a signal, an exit, and an output whose reader has gone
+      # end the session.
+      class Session
+        @frames: Frames
+
+        @outbox: Outbox
+
+        @methods: Hash[String, _Method]
+
+        def initialize: (Frames frames, Outbox outbox, Hash[String, _Method] methods) -> void
+
+        def call: () -> void
+      end
+    end
+  end
+end

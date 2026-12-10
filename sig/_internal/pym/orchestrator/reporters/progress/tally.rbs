@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # How far a verification has got. A red rabbit's work is its weight; when every
+        # weight is zero, each weighs the same.
+        class Tally
+          @weights: Hash[Integer, Float]
+
+          @total: Float
+
+          @done: Float
+
+          @counts: StatusCounts
+
+          # How many the plan runs through poka-yokes.
+          def red_rabbits: () -> Integer
+
+          # How many have a result.
+          def completed: () -> Integer
+
+          def falsely_accepted: () -> Integer
+
+          # How many with a result have `Timeout`.
+          def timed_out: () -> Integer
+
+          # - `weights`: each red rabbit's weight, by ID, for those that the plan runs.
+          def initialize: (Hash[Integer, Float] weights) -> void
+
+          # Counts `result` and gives its weight, or nil, counting nothing, for a red
+          # rabbit that the plan doesn't run.
+          def record: (RedRabbitResult result) -> Float?
+
+          # The work done, from 0.0 to 1.0, which is 1.0 once every red rabbit has a
+          # result.
+          def fraction: () -> Float
+
+          # Rounded down.
+          def percent: () -> Integer
+
+          # The time so far and left, as the line shows them.
+          def times: (Float elapsed) -> String
+
+          # The whole seconds so far per unit of work done, times the work left, rounded
+          # down, or nil when no work is done or it is under a second.
+          def seconds_left: (Float elapsed) -> Integer?
+        end
+      end
+    end
+  end
+end

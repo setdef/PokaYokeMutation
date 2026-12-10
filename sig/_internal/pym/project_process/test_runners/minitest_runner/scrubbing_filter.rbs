@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # A Minitest backtrace filter that replaces each byte of a line that
+        # isn't valid UTF-8 before the filter it wraps reads the line, which
+        # would raise ArgumentError otherwise.
+        class ScrubbingFilter
+          @filter: ::Minitest::BacktraceFilter
+
+          # Makes Minitest's backtrace filter a `ScrubbingFilter` of itself
+          # while the block runs, puts it back afterwards, even when the block
+          # raises, and returns what the block returns.
+          def self.around: [T] () { () -> T } -> T
+
+          def initialize: (::Minitest::BacktraceFilter filter) -> void
+
+          # What the wrapped filter keeps of the lines, scrubbed.
+          def filter: (Array[String] lines) -> Array[String]
+        end
+      end
+    end
+  end
+end

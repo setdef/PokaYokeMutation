@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # A red rabbit test or the green rabbit test in a fresh process, with its slot.
+      class SlottedRun < Data
+        # A red rabbit test, or the green rabbit test.
+        attr_reader run: SharedKernel::Protocol::RunMessages::forked
+
+        attr_reader slot: Integer
+
+        def self.new: (run: SharedKernel::Protocol::RunMessages::forked, slot: Integer) -> instance
+
+        # The environment that the process starts with, as
+        # PokaYokeMutation::Orchestrator::Isolation::Command.environment gives it.
+        #
+        # - `red_rabbit_id`: the red rabbit to make active, or nil for none. By
+        #   default, that of `run`.
+        def environment: (?Integer? red_rabbit_id) -> Hash[String, String?]
+      end
+    end
+  end
+end

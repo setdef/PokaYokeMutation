@@ -1,0 +1,85 @@
+# The fast tier: on every push and pull request, the gate on Ubuntu and the
+# tests on Windows, on the Rubies that mise.toml pins. Each push to trunk gets
+# a verdict of its own, while ci.yml's run, which covers every system, may
+# cover several pushes.
+#
+# It is a workflow of its own because GitHub ends a run only when its slowest
+# job ends, and ci.yml's slowest jobs end long after this tier's.
+name: Fast
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+# On trunk every run has a group named for its commit, so a push never cancels
+# or replaces another push's run, and every commit at the tip of a push gets a
+# verdict of its own. When a run is red, the commit it judged is the one to
+# look at. On any other branch there is one group for the branch, and a newer
+# push cancels the older run, since only the newest commit of a branch needs a
+# verdict.
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.ref }}${{
+    github.ref == 'refs/heads/trunk' && format('-{0}', github.sha) || '' }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/trunk' }}
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Install exactly what Gemfile.lock locks, or fail.
+  BUNDLE_FROZEN: "true"
+
+jobs:
+  # The gate on Linux, on the Rubies that mise.toml pins, as gates.yml's gate
+  # runs it on every system.
+  gate:
+    name: Gate, ubuntu-latest
+    runs-on: ubuntu-latest
+    # mise compiles the tests' Ruby when its cache has none: in 4 minutes on a
+    # build machine of the project's with nothing installed.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # mise.toml pins the Rubies and the tools contributors use, and mise
+      # caches what it installs, keyed by mise.toml.
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+
+      - name: Install the bundle
+        run: mise x -- bundle install
+
+      - name: Run the gate
+        run: mise x -- bundle exec rake
+
+  # The gate's other checks read the same files on every system, so Windows
+  # runs only the tests.
+  tests-windows:
+    name: Tests, windows-latest
+    runs-on: windows-latest
+    # `bundle install` compiles the bundle's gems with C extensions for the
+    # tests' Ruby on Windows, which has no precompiled build of them.
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+
+      - name: Install the bundle
+        run: mise x -- bundle install
+
+      - name: Run the tests
+        run: mise x -- bundle exec rake test:ruby

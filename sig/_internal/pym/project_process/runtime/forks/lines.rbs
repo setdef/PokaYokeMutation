@@ -1,0 +1,52 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Forks
+        # Reads the lines of a forked child's file into buckets. Each line is
+        # one of these:
+        #
+        # - `poka_yoke` and the red rabbits' IDs, for a hit that the child put
+        #   in its poka-yoke's bucket, which goes to `Buckets#record`.
+        # - `static` and the IDs, for a hit that the child put in the static
+        #   bucket, which goes to `Buckets#add_static`.
+        # - `load`, the path's bytes in Base64, and the name of the path's
+        #   encoding, for a file whose load began in the child, which goes to
+        #   `Buckets#load_began`.
+        #
+        # `Child` writes the lines.
+        #
+        # ```text
+        # Lines.new(buckets).apply(["poka_yoke 7 8\n", "static 3\n"])
+        # buckets.static.to_a
+        # # => [3]
+        # ```
+        class Lines
+          KINDS: Hash[String, Symbol]
+
+          def initialize: (Buckets buckets) -> void
+
+          # Puts what each line records in the buckets. Raises TypeError for a
+          # line of another kind, which only a fault in the runtime writes.
+          #
+          # - `lines`: the whole lines of a child's file, as `Parent.take` gives
+          #   them.
+          def apply: (Array[String] lines) -> nil
+
+          private
+
+          @buckets: Buckets
+
+          def take: (String kind, *String words) -> nil
+
+          def poka_yoke_hit: (Array[String] words) -> nil
+
+          def static_hit: (Array[String] words) -> nil
+
+          def file_load: (Array[String] words) -> nil
+
+          def ids: (Array[String] words) -> Array[Integer]
+        end
+      end
+    end
+  end
+end

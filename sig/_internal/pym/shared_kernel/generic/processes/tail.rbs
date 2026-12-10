@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The end of what a process wrote to its standard error, kept in a fixed
+        # amount of memory however much it wrote.
+        class Tail
+          # The most bytes of the end that `to_s` reads: 8,192.
+          BYTES: Integer
+
+          # The most lines that `to_s` gives: 20.
+          LINES: Integer
+
+          @bytes: String
+
+          def initialize: () -> void
+
+          # Adds `chunk`, any bytes.
+          def <<: (String chunk) -> self
+
+          # The last `LINES` lines of the last `BYTES` bytes added, with each
+          # byte that isn't valid UTF-8 replaced by U+FFFD, or an empty String.
+          # A line longer than `BYTES` shows its last bytes.
+          def to_s: () -> String
+
+          private
+
+          def last_bytes: () -> String
+        end
+      end
+    end
+  end
+end

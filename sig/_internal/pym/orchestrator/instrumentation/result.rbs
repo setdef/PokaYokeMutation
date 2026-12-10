@@ -1,0 +1,53 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # What the instrumentation of a verification's files gave: each file's
+      # instrumented source for the cache, each file's text for the logs, the
+      # red rabbits with a switch for the plan, and a result for each red rabbit
+      # without one.
+      #
+      # ```text
+      # PokaYokeMutation::SharedKernel::Protocol::Cache.write(directory, result.sources)
+      # ```
+      class Result < Data
+        # Each file's instrumented source, by its absolute path.
+        attr_reader sources: Hash[String, String]
+
+        # Each file's text as read, by its path from the project's root.
+        attr_reader texts: Hash[String, String]
+
+        # Each file's absolute path, by its path from the project's root, as the
+        # plan reads it to find the files that loaded before the hook.
+        attr_reader paths: Hash[String, String]
+
+        # Every red rabbit that got a switch, in the order of the IDs.
+        attr_reader red_rabbits: Array[SharedKernel::Verification::RedRabbit]
+
+        # The result of each red rabbit without a switch: `CompileError` when
+        # its plain red rabbit doesn't parse, and `Ignored`, with a
+        # `status_reason`, when it has no place for a switch, has no form on one
+        # line, or is under a deviation permit.
+        attr_reader unrun: Array[RedRabbitResult]
+
+        # Every red rabbit, with a switch or without, in the order of the IDs.
+        def every_red_rabbit: () -> Array[SharedKernel::Verification::RedRabbit]
+
+        # The result with only the red rabbits for which the block is true, with
+        # a switch or without. The sources and the texts stay whole.
+        def keeping: () { (SharedKernel::Verification::RedRabbit red_rabbit) -> boolish } -> Result
+
+        def self.of: (Array[InstrumentedFile] files) -> Result
+
+        def read: () -> Events::SourcesRead
+
+        # The event of `plan`'s decision for the red rabbits with a switch, with
+        # the results of those without one before those that the plan leaves
+        # out.
+        def planned: (Plan plan) -> Events::PlanReady
+
+        def self.new: (sources: Hash[String, String], texts: Hash[String, String], paths: Hash[String, String], red_rabbits: Array[SharedKernel::Verification::RedRabbit], unrun: Array[RedRabbitResult]) -> instance
+                    | (Hash[String, String] sources, Hash[String, String] texts, Hash[String, String] paths, Array[SharedKernel::Verification::RedRabbit] red_rabbits, Array[RedRabbitResult] unrun) -> instance
+      end
+    end
+  end
+end

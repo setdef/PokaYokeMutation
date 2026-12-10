@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # What the project's poka-yokes raised while a project process loaded
+        # them, as its `"load_error"` line gave it.
+        class LoadFailure < RaisedFailure
+          # As `PokaYokesLoadError.raised` makes it.
+          def error: (String errors) -> PokaYokesLoadError
+        end
+      end
+    end
+  end
+end

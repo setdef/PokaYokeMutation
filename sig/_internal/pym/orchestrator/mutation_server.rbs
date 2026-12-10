@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The server of `pym serve`, which answers an editor's requests in the
+    # [Mutation Server Protocol](https://github.com/stryker-mutator/editor-plugins/tree/main/packages/mutation-server-protocol)
+    # 0.4, one request at a time, in the order they came.
+    module MutationServer
+      # A JSON value as the server reads it, with Symbol keys.
+      type input = String | Numeric | bool | nil | Array[input] | Hash[Symbol, input]
+
+      # A JSON value as the server writes it; a file's path may be a String key.
+      type json = String | Numeric | bool | nil | Array[json] | Hash[Symbol, json] | Hash[String, json]
+
+      # A JSON-RPC 2.0 message.
+      type message = Hash[Symbol, json]
+
+      # One method of the protocol, such as `configure`.
+      interface _Method
+        # Does what the request asks and gives the result. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault for params it refuses; any
+        # other error is answered as PokaYokeMutation::Orchestrator::MutationServer::Failure
+        # says.
+        def call: (Hash[Symbol, input] params) -> Hash[Symbol, json]
+      end
+
+      # What does the work of the requests.
+      interface _Runs
+        # The red rabbits of the files that `config` selects and `target` keeps,
+        # without running a poka-yoke.
+        def discover: (Configure::Config config, Scope::_Target target) -> Instrumentation::Result
+
+        # Runs a verification of the red rabbits that `target` keeps, with `reporters`
+        # as its only reporters, and gives its miss rate.
+        def verify: (Configure::Config config, Scope::_Target target, Array[_Reporter] reporters) -> MissRate?
+      end
+
+      # How the server stops a verification as a signal would.
+      interface _Signals
+        # Raises the exception of the first signal named `name`.
+        def stop: (String name) -> void
+      end
+    end
+  end
+end

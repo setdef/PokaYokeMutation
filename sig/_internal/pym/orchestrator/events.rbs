@@ -1,0 +1,9 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The domain events of a verification. The pipeline hands each one to every
+    # reporter as it happens; each event says when. An event is a value: two with
+    # equal members are equal.
+    module Events
+    end
+  end
+end

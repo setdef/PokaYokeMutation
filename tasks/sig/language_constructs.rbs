@@ -1,0 +1,152 @@
+# The reference page of the language constructs,
+# `docs/reference/language-constructs.md`, as `rake docs:language_constructs`
+# writes it and as the test that compares the two reads it. Each entry has a
+# paragraph on what its construct covers, a table whose rows are the red
+# rabbits that the error simulator makes from the entry's examples, and a list
+# of what `pym` leaves alone. Writing the page raises `ArgumentError` when the
+# error simulator doesn't bear an entry out: an example from which `pym` makes
+# no red rabbit of the entry's construct, or one whose red rabbit changes more
+# than one line; code left alone from which `pym` makes one; or names and
+# entries that differ.
+class LanguageConstructs
+  # The page's path, relative to the repository's root.
+  PATH: String
+
+  # The absolute path of `tasks/language_constructs.yml`, which holds each
+  # entry's prose and examples.
+  ENTRIES: String
+
+  NOTE: String
+
+  # The red rabbits of one language construct that `pym` makes from a piece
+  # of Ruby as it makes them from a file, with every language construct
+  # simulated, so that they are the ones that `pym` keeps beside the others'.
+  class Construct
+    # The language construct's name, as `pym` names it.
+    attr_reader name: String
+
+    def initialize: (String name) -> void
+
+    # The rows of the construct's red rabbits in `source`, in the order that
+    # `pym` makes them. Raises `ArgumentError` when one changes more than one
+    # line.
+    def rows: (String source) -> Array[Row]
+
+    # Whether `pym` makes no red rabbit of the construct from `source`.
+    def untouched?: (String source) -> bool
+
+    private
+
+    def red_rabbits: (String source) -> Array[untyped]
+  end
+
+  # One row of an entry's table: the line that a red rabbit changes, as
+  # written, and the same line in the red rabbit, each without its
+  # indentation.
+  class Row < Data
+    attr_reader original: String
+    attr_reader red_rabbit: String
+
+    def self.new: (String original, String red_rabbit) -> instance
+                | (original: String, red_rabbit: String) -> instance
+
+    # The row of the one line in which `changed` differs from `source`, or
+    # nil when they differ in more than one line.
+    def self.between: (String source, String changed) -> Row?
+
+    def self.differing: (Array[String] before, Array[String] after) -> [Array[String], Array[String]]
+
+    def self.between_ends: (Array[String] lines, Integer start, Integer finish) -> Array[String]
+
+    def self.alike: (Array[String] before, Array[String] after) -> Integer
+
+    # The row in a Markdown table, each line in code font, with each `|`
+    # escaped.
+    def to_s: () -> String
+  end
+
+  # One thing that `pym` leaves alone: a line of the entry's list, in
+  # Markdown, and the pieces of Ruby that show it.
+  class LeftAlone < Data
+    attr_reader text: String
+    attr_reader checks: Array[String]
+
+    def self.new: (String text, Array[String] checks) -> instance
+                | (text: String, checks: Array[String]) -> instance
+
+    # The thing from its form in ENTRIES: a hash with `text` and `checks`.
+    def self.of: (Hash[String, untyped] item) -> LeftAlone
+
+    # The line in the entry's list. Raises `ArgumentError` when `pym` makes a
+    # red rabbit of `construct` from one of the checks.
+    def line: (Construct construct) -> String
+  end
+
+  # One language construct's entry: its name, as `pym` names the construct; a
+  # paragraph, in Markdown, on what the construct covers; the examples, each
+  # a piece of Ruby whose red rabbits of the construct make the entry's
+  # table; and what `pym` leaves alone.
+  class Entry < Data
+    SNIPPET_BEGIN: Array[String]
+
+    SNIPPET_END: Array[String]
+
+    attr_reader name: String
+    attr_reader covers: String
+    attr_reader examples: Array[String]
+    attr_reader left_alone: Array[LeftAlone]
+
+    def self.new: (String name, String covers, Array[String] examples, Array[LeftAlone] left_alone) -> instance
+                | (name: String, covers: String, examples: Array[String], left_alone: Array[LeftAlone]) -> instance
+
+    # The entry from its form in ENTRIES: a hash with `name`, `covers`,
+    # `examples`, and `left_alone`.
+    def self.of: (Hash[String, untyped] entry) -> Entry
+
+    # The entry's lines on the page: its heading, what it covers, its table
+    # between snippet comments, and its list of what `pym` leaves alone, if
+    # it has one. Raises `ArgumentError` when the error simulator doesn't
+    # bear the entry out.
+    def lines: () -> Array[String]
+
+    private
+
+    def table: (Construct construct) -> Array[String]
+
+    def rows_of: (Construct construct, String example) -> Array[Row]
+
+    def left_alone_list: (Construct construct) -> Array[String]
+  end
+
+  # The entries in ENTRIES, in its order.
+  def self.entries: () -> Array[Entry]
+
+  # The page of the language constructs that `pym` simulates errors in, in
+  # the order that `pym` lists them, with the introduction and the entries in
+  # ENTRIES.
+  def self.of_pym: () -> LanguageConstructs
+
+  @names: Array[String]
+
+  @entries: Hash[String, Entry]
+
+  @intro: String
+
+  # - `names`: the names of the language constructs, in the order of the
+  #   page.
+  # - `entries`: an Entry for each name.
+  # - `intro`: the page's title and introduction, in Markdown, in which
+  #   `%<count>d` stands for the number of names.
+  def initialize: (Array[String] names, Array[Entry] entries, ?String intro) -> void
+
+  # The page's text, with a line feed after each line. Raises
+  # `ArgumentError` when the names and the entries' names differ, or when
+  # the error simulator doesn't bear an entry out.
+  def to_s: () -> String
+
+  private
+
+  def ordered: () -> Array[Entry]
+
+  def check_names: (Array[String] missing, Array[String] extra) -> void
+end

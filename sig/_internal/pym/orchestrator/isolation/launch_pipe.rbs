@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # A pipe whose ends are named.
+      class LaunchPipe < Data
+        attr_reader reader: IO
+
+        attr_reader writer: IO
+
+        # A new pipe.
+        def self.open: () -> LaunchPipe
+
+        # Two new pipes.
+        def self.pair: () -> [LaunchPipe, LaunchPipe]
+
+        def self.new: (reader: IO, writer: IO) -> instance
+                    | (IO reader, IO writer) -> instance
+      end
+    end
+  end
+end

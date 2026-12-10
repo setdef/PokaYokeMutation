@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # What the dashboard answered to a report.
+        class Answer
+          @url: URI::Generic
+
+          @response: Net::HTTPResponse
+
+          UNAUTHORIZED: String
+
+          REFUSED: String
+
+          NO_HREF: String
+
+          PRINTABLE: Regexp
+
+          def initialize: (URI::Generic url, Net::HTTPResponse response) -> void
+
+          # The address of the report: the `href`, of printable characters, of a
+          # success's JSON object. Raises PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure
+          # for any other success, for 401, naming the API key's variable, and for any
+          # other answer, with its code and body.
+          def href: () -> String
+
+          private
+
+          def found: () -> String?
+
+          def refuse: (String message) -> bot
+        end
+      end
+    end
+  end
+end

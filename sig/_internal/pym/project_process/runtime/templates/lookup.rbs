@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # Finds the templates whose text a library gave an engine, by the rule
+        # that `Cached#text` states. It reads a template's text at each lookup
+        # with a path, and every template's text once, at the first lookup
+        # without one.
+        class Lookup
+          # - `table`: each template's path to the file in the cache that holds
+          #   its instrumented template.
+          # - `cache`: `SharedKernel::Protocol::Cache`, or a stand-in in tests.
+          def initialize: (SharedKernel::Protocol::Cache::LookupTable table, singleton(SharedKernel::Protocol::Cache) cache) -> void
+
+          # The matches for `given`, in any encoding: the template's at `path`,
+          # or with no path, those of every template through the earliest read
+          # that matches any (`Match.nearest`).
+          def matches: (String given, String? path) -> Array[Match]
+
+          private def at: (String given, String path) -> Array[Match]
+
+          private def alone: (String given) -> Array[Match]
+
+          private def originals: () -> Hash[String, String]
+
+          @table: SharedKernel::Protocol::Cache::LookupTable
+          @cache: singleton(SharedKernel::Protocol::Cache)
+          @originals: Hash[String, String]?
+          @placed: ObjectSpace::WeakMap[String, bool]
+        end
+      end
+    end
+  end
+end

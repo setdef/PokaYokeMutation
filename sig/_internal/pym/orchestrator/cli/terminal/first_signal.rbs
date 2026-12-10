@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Terminal
+        # What the first signal that stops a command does: starts the cleanup's time
+        # and writes the line that says what the stop does. A later signal does
+        # nothing here.
+        class FirstSignal
+          @stderr: Terminal::Output
+          @limit: Cleanup::Limit::Countdown
+          @told: bool
+          @cleanup: String?
+
+          # - `stderr`: where the line goes. A write that fails changes nothing.
+          # - `limit`: the countdown that the first signal starts.
+          def initialize: (Terminal::Output stderr, Cleanup::Limit::Countdown limit) -> void
+
+          # Tells what a stop does from now on, as a phrase for `Stopping (INT): ...`.
+          # Until it is told, the line is only a line break, where one is needed.
+          def cleaning_up: (String cleanup) -> void
+
+          # Starts the time and writes the line, the first time.
+          def heard: (Stopping stopping) -> void
+
+          private
+
+          def line: (Stopping stopping) -> void
+
+          def fresh_line: () -> String
+        end
+      end
+    end
+  end
+end

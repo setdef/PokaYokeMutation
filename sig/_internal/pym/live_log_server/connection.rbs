@@ -1,0 +1,69 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # One browser's connection to the live HTML log's server. It hears the head
+    # of the request, then either writes one answer and closes, or listens to
+    # the events until the browser leaves. It writes as the socket takes it, so
+    # the server never waits on a connection.
+    #
+    # It closes when its head is longer than `Head`'s limit, when a read or a
+    # write fails, and when more than `Backlog::LIMIT` waits; a browser's
+    # EventSource then connects again and hears every event from the start.
+    class Connection
+      @socket: TCPSocket
+
+      @head: Head
+
+      @backlog: Backlog
+
+      @state: :hearing | :listening | :ending | :closed
+
+      # - `deadline`: the clock's reading by which the whole head must have
+      #   come.
+      def initialize: (TCPSocket socket, Float deadline) -> void
+
+      # The socket, for `IO.select`.
+      def to_io: () -> TCPSocket
+
+      # The clock's reading by which the head must have come, or nil once it
+      # has.
+      def deadline: () -> Float?
+
+      # Reads what the socket holds, and gives the head, without the blank line
+      # that ends it, once it has come. Gives nil while more of it is to come,
+      # after it, and when the socket ends or fails, which closes the
+      # connection.
+      def hear: () -> String?
+
+      # Waits to write `bytes`, the whole answer, and closes once they are
+      # written.
+      def answer: (String bytes) -> nil
+
+      # Keeps the connection open for events once what waits is written.
+      def listen: () -> nil
+
+      # Waits to write `bytes`, and closes when more than `Backlog::LIMIT` would
+      # wait.
+      def queue: (String bytes) -> nil
+
+      # Writes as much of what waits as the socket takes without waiting.
+      def flush: () -> nil
+
+      # Whether anything waits to be written to an open connection.
+      def waiting?: () -> bool
+
+      # Closes the connection if it still hears its head past its deadline, at
+      # the clock's reading `now`.
+      def expire: (Float now) -> nil
+
+      def closed?: () -> bool
+
+      # Closes the socket, once.
+      def close: () -> nil
+
+      private
+
+      # Moves the connection to `state`, unless it has closed.
+      def become: (:listening | :ending state) -> nil
+    end
+  end
+end

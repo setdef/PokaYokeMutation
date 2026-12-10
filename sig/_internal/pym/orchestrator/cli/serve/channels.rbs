@@ -1,0 +1,48 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # Where one client's messages come from and the server's go.
+        interface _Channel
+          # Hands the block the client's input and output, and gives the block's value.
+          def open: [T] () { (IO | StringIO input, Terminal::Output output) -> T } -> T
+        end
+
+        # The channels of `pym serve`: `stdio`, and `socket` with its port and
+        # address.
+        class Channels
+          @stdin: IO | StringIO
+
+          @streams: Terminal::Streams
+
+          @named: Hash[Array[String], ^(Hash[String, Object?]) -> _Channel]
+
+          CHANNEL: String
+
+          PORT: String
+
+          STDIO: String
+
+          def initialize: (stdin: IO | StringIO, streams: Terminal::Streams) -> void
+
+          # The channel that `words`, the words before `--` that aren't flags, name,
+          # with the `options` of its flags. Raises
+          # PokaYokeMutation::Orchestrator::CLI::Mistake for a channel that isn't `stdio` or
+          # `socket`, a flag that the channel doesn't take, and a port or an address
+          # that PokaYokeMutation::Orchestrator::CLI::Serve::SocketOptions refuses.
+          def named: (Array[String] words, Hash[String, Object?] options) -> _Channel
+
+          # The channel `socket` on `address` and `port`, which writes the line that
+          # says where it listens to standard error.
+          def socket: (String address, Integer port) -> SocketChannel
+
+          private
+
+          def mistaken: (Array[String] words) -> String
+
+          def stdio: (Hash[String, Object?] options) -> StdioChannel
+        end
+      end
+    end
+  end
+end

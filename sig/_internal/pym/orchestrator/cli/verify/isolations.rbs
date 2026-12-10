@@ -1,0 +1,53 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # The adapter of PokaYokeMutation::Orchestrator::_Isolations that `pym` uses: for
+        # the green rabbit test and the runtime red rabbits, one that forks where Ruby
+        # has `fork`, and otherwise one that starts each process ahead of its red
+        # rabbit test;
+        # for the static red rabbits, one with a fresh process each. Every process
+        # runs the project's Ruby.
+        class Isolations
+          CACHE: String
+
+          @project: SharedKernel::Verification::Project
+
+          @forks: bool
+
+          @folders: Isolation::RunFolders
+
+          @advice: _TestRunnerAdvice
+
+          # - `forks`: whether the runtime adapter forks.
+          # - `advice`: for a fork parent that doesn't load the poka-yokes in time.
+          # - `folders`: where the adapters and the cache make their folders, with the
+          #   log of a folder that can't be deleted.
+          def initialize: (SharedKernel::Verification::Project project, forks: bool, advice: _TestRunnerAdvice, ?folders: Isolation::RunFolders) -> void
+
+          # Writes `sources` to a cache in a new temporary folder, yields the adapters
+          # that read it, and gives the block's value. Deletes the folder however the
+          # block ends, within the cleanup's time after a signal.
+          def open: [T] (Hash[String, String] sources) { (_GreenRabbitTestIsolation runtime, _Isolation static) -> T } -> T
+
+          # The two adapters for the cache at `cache`, new and not started.
+          def for: (String cache) -> [Isolation::ForkPerRun | Isolation::FreshProcesses, Isolation::FreshProcesses]
+
+          private
+
+          def runtime: (String cache) -> (Isolation::ForkPerRun | Isolation::FreshProcesses)
+
+          def forking: (String cache) -> Isolation::ForkPerRun
+
+          def fresh: (String cache, ?Isolation::_FreshLaunch launch) -> Isolation::FreshProcesses
+
+          def temporary: () -> Cleanup::TemporaryFolders
+
+          def root: () -> String
+
+          def ruby: () -> String
+        end
+      end
+    end
+  end
+end

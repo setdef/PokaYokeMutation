@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # Writes the fork parent's lines to the orchestrator: that it is ready, each
+    # line that a child wrote, and how each child ended. Each line about a red
+    # rabbit test or the green rabbit test starts with its relay key, such as
+    # `"red_rabbit":7`. It never
+    # writes a child's process ID.
+    #
+    # ```text
+    # relay.ready                  # {"ready":true}
+    # relay.message(run, line)     # {"red_rabbit":7,"message":{"finished":{...}}}
+    # relay.exited(run, ending)    # {"red_rabbit":7,"exited":{"exit_status":0,...}}
+    # ```
+    #
+    # When the block of `conclude` raises, the one line without a relay key is
+    # `{"error":...,"backtrace":[...]}`.
+    class Relay < LineWriter
+      # The object that `line` holds as JSON, or nil when it isn't JSON.
+      def self.parse: (String line) -> SharedKernel::Protocol::JsonValue::json_value
+
+      # Writes `{"ready":true}`: the parent loaded the poka-yokes and takes
+      # red rabbit tests and the green rabbit test.
+      def ready: () -> nil
+
+      # Writes the message on `line`, a whole line from the child that runs
+      # `run`, or null when the line isn't JSON.
+      def message: (SharedKernel::Protocol::RunMessages::forked run, String line) -> nil
+
+      # Writes how the child that ran `run` ended.
+      def exited: (SharedKernel::Protocol::RunMessages::forked run, SharedKernel::Generic::Processes::Ending ending) -> nil
+
+      private
+
+      def failed: (Exception error, **SharedKernel::Protocol::JsonValue::member) -> nil
+    end
+  end
+end

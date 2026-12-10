@@ -1,0 +1,12 @@
+# frozen_string_literal: true
+
+# The Gemfile with Prism pinned to 1.7.0, the first release that parses with
+# the syntax of Ruby 4.0 and 4.1, and so the lowest that the orchestrator can
+# parse with. CI runs the tests with it, through BUNDLE_GEMFILE, to check the
+# Prism APIs the gem calls on that release. Bundler looks for vendor/cache
+# beside this file, so BUNDLE_CACHE_PATH names the repository's,
+# ../vendor/cache, which holds the gems that RubyGems.org lacks.
+eval_gemfile("../Gemfile")
+
+# The lowest Prism release the orchestrator parses with.
+gem "prism", "1.7.0"

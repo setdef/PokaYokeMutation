@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of writing the wrong arithmetic operator, `+`, `-`, `*`,
+          # `/`, or `%`, between two operands. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module ArithmeticOperator
+            def self.name: () -> String
+
+            # The edits at `node`: one for the node that is an arithmetic operator
+            # call with no string operand, and none for any other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+
+            PAIRS: Hash[Symbol, Array[String]]
+          end
+        end
+      end
+    end
+  end
+end

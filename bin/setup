@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Run it as `mise x -- bash bin/setup`. mise x installs the tools that
+# mise.toml pins and puts them first on the PATH, on every system, so the
+# commands below need no `mise x` of their own.
+
+set -euo pipefail
+IFS=$'\n\t'
+set -vx
+
+bundle install
+reuse download --all
+pre-commit install
+bundle exec rake rdoc

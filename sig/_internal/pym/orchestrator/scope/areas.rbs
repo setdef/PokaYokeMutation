@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # The target of the places an editor named: it keeps each file that one of its
+      # parts holds, and each red rabbit that one of them selects.
+      class Areas
+        @root: String
+
+        @containment: SharedKernel::Generic::ProjectPaths::Boundary::PathContainment
+
+        attr_reader areas: Array[_Part]
+
+        # - `case_sensitive`: whether names that differ only in case differ. By
+        #   default, as the system's do.
+        def initialize: (String root, Array[_Part] areas, ?case_sensitive: bool) -> void
+
+        # Those of `names`, paths from the root, whose whole real path a part holds.
+        # Raises Errno::ENOENT for a name with no file.
+        def files: (Array[String] names) -> Array[String]
+
+        # `result` with only the red rabbits that a part selects.
+        def limit: (Instrumentation::Result result) -> Instrumentation::Result
+
+        private
+
+        def held?: (String path) -> bool
+
+        def selected?: (Spot spot) -> bool
+
+        def whole: (String name) -> String
+      end
+    end
+  end
+end

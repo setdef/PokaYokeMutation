@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Writes the source of a node with some of its parts replaced.
+        module NodeText
+          # The source of `node` with the text at each of `changes` replaced.
+          # The result is wrong, with no error, when a change lies outside
+          # `node` or two overlap.
+          #
+          # - `changes`: each a place in `node` and the text that replaces it,
+          #   in the order of the source.
+          def self.replacing: (Prism::node node, Array[[SharedKernel::Generic::_Span, String]] changes) -> String
+
+          # The change, for `replacing`, that puts `node` in parentheses.
+          def self.parenthesized: (Prism::node node) -> [SharedKernel::Generic::_Span, String]
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The files of `discover`'s answer.
+      class DiscoveredFiles
+        @found: Instrumentation::Result
+
+        def initialize: (Instrumentation::Result found) -> void
+
+        # Each file by its path from the root, with its red rabbits. Raises
+        # PokaYokeMutation::SharedKernel::Generic::UnsupportedError for a file whose name
+        # isn't valid UTF-8.
+        def to_h: () -> Hash[String, Hash[Symbol, json]]
+
+        private
+
+        def documents: (String name, Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> Array[Hash[Symbol, ReportSchema::report_value]]
+      end
+    end
+  end
+end

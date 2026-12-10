@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Checks
+        # The check that each pattern of `scope`, `minitest.testFiles`, or
+        # `rspec.testFiles` stays inside the project's root, by its text alone: each
+        # alternative of a `{a,b}` group counts, and a leading `!` counts only in
+        # `scope`. It passes a pattern with a NUL byte. A file that a link leads
+        # outside the root is refused when a pattern selects it.
+        class OutsidePatterns
+          LEAVE_OUT: Hash[Symbol, String]
+
+          NUL: String
+
+          @setting: Setting
+          @boundary: SharedKernel::Generic::ProjectPaths::Boundary
+
+          def initialize: (Setting setting, String root) -> void
+
+          # A line for each pattern outside the root.
+          def to_a: () -> Array[String]
+
+          private
+
+          def resolvable: () -> Array[String]
+
+          def outside?: (String pattern) -> bool
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # A report's path: `/api/reports/`, the project, a slash, and the version, as
+        # PokaYokeMutation::Orchestrator::Reporters::Dashboard::PathPart writes each.
+        class ReportPath
+          @project: String
+
+          @version: String
+
+          def initialize: (String project, String version) -> void
+
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

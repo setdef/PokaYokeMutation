@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  # The entry point of a project process, and the namespace of the code that
+  # runs in one.
+  #
+  # Requiring this file sets up the project's bundle, as `Bundle.set_up` does,
+  # and starts the runtime from the environment, so the red rabbit whose ID
+  # `PYM_ACTIVE_RED_RABBIT` holds is active before any of the project's code
+  # loads. It loads only the standard library and the project's bundle, and no
+  # mode. No other file of the namespace requires this one.
+  #
+  # The process's arguments, after `--`, are those that `Words` reads.
+  module ProjectProcess
+    # What setting up the bundle raised when this file loaded, or nil when the
+    # bundle is set up or the project has none.
+    BUNDLE_FAILURE: BundleSetupError?
+
+    # Each mode by its name, `"ahead"`, `"fork-parent"`, or `"fresh"`, as a Proc
+    # that loads the mode's code on its first call and returns the mode.
+    MODES: Hash[String, ^() -> _Mode]
+
+    # Takes every word out of `argv`, builds the mode's work, installs the
+    # loader, the template hooks, and the watch of evaluations from the cache,
+    # and runs the work, which ends the process. The work is built before the
+    # loader is installed, so none of the gem's code comes through the loader's
+    # hook. With `BUNDLE_FAILURE` set, the mode gets an `UnbundledRunner` in
+    # place of the test runner adapter. Raises ArgumentError for a mode or a
+    # test runner it doesn't know.
+    #
+    # - `loader`, `modes`: for tests.
+    def self.main: (?Array[String] argv, ?singleton(Runtime::Loader) loader, ?Hash[String, ^() -> _Mode] modes) -> void
+
+    private def self.load_through: (singleton(Runtime::Loader) loader, String directory) -> void
+
+    # A mode of a project process, such as `Fresh`.
+    interface _Mode
+      # - `details`: the words that the mode needs.
+      def build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details) -> _Work
+    end
+
+    # The work of a project process, which ends the process.
+    interface _Work
+      def call: () -> void
+    end
+  end
+end

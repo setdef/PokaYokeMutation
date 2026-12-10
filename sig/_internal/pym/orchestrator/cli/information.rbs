@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # What the command says about itself: the overview, the version, and the
+      # errors for the command line.
+      class Information
+        @streams: Terminal::Streams
+        @flags: _FlagSets
+
+        # The commands' names, for suggestions.
+        COMMANDS: Array[String]
+
+        def initialize: (Terminal::Streams streams, _FlagSets flags) -> void
+
+        # Writes the overview to standard output and gives 0, for no topic or
+        # `help`; for any other topic, does what `unknown` does.
+        def help: (String? topic) -> Integer
+
+        # Writes `text` to standard output and gives 0.
+        def page: (String text) -> Integer
+
+        # Writes the version to standard output and gives 0.
+        def version: () -> Integer
+
+        # Writes `message` and a pointer to the help of `command` to standard error,
+        # and gives 2.
+        def usage_error: (String command, String message) -> Integer
+
+        # Writes the error for an unknown command, with the nearest one, to standard
+        # error and gives 2. For no command, it writes the overview there instead.
+        def unknown: (String? command) -> Integer
+      end
+    end
+  end
+end

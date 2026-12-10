@@ -1,0 +1,46 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # Columns of the table of miss rates under one heading. The heading spans the
+        # columns and the bars between them; whichever is narrower is widened.
+        class ColumnGroup
+          @ink: Ink
+
+          @columns: Array[TableColumn]
+
+          @lead: TableColumn
+
+          @label: TableColumn
+
+          # Raises ArgumentError when `columns` is empty.
+          #
+          # - `name`: the heading, which may be empty.
+          # - `columns`: left to right.
+          def initialize: (String name, Ink ink, *TableColumn columns) -> void
+
+          # The heading, as wide as the group.
+          def header: () -> String
+
+          # Dashes as wide as the group.
+          def line: () -> String
+
+          # The columns' headings.
+          def headings: () -> String
+
+          # The columns' dashes.
+          def lines: () -> String
+
+          # The cells of `row`, painted where a column has a color.
+          def cells: (FileTree::Row row) -> String
+
+          private
+
+          def paint: (Symbol? color, String text) -> String
+
+          def fit: (Integer title) -> void
+        end
+      end
+    end
+  end
+end

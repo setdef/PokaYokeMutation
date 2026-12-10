@@ -1,0 +1,60 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # What the server answers to a request: the page at `/TOKEN/`, its events at
+    # `/TOKEN/events`, or a refusal.
+    #
+    # Only a request for the verification's token, to the loopback address and
+    # the server's port, from no origin or the page's own, gets the page or the
+    # events. The token keeps out every other user of the computer and every
+    # page that doesn't know it. The host keeps out a page of another site whose
+    # name a DNS answer points at the loopback address. No answer has an
+    # `Access-Control-Allow-Origin` field, so a page of another origin can't
+    # read one, and the page's answer asks the browser not to send a `Referer`
+    # from it, so a link in the page can't give the token away.
+    class Site
+      PAGE: String
+
+      REFUSAL: String
+
+      @token: SharedKernel::Protocol::LiveLogLink::Token
+
+      @host: String
+
+      @page: String
+
+      @stream: Stream
+
+      # - `token`: the secret that each path starts with.
+      # - `host`: the address and port that the server listens on, as a
+      #   request's `Host` field gives them, such as `127.0.0.1:4242`.
+      # - `page`: the page, as HTML in UTF-8.
+      def initialize: (token: SharedKernel::Protocol::LiveLogLink::Token, host: String, page: String) -> void
+
+      # Reads `connection`'s head, and answers it once it has come.
+      def hear: (Connection connection) -> void
+
+      # Answers `request`, or nil for a head that isn't a request, on
+      # `connection`: the page, after which the connection closes; the events,
+      # which the connection then listens to; or a refusal. A request that
+      # `Request#refusal` refuses gets its status, a head that isn't a request
+      # `400 Bad Request`, and any other path `404 Not Found`.
+      def answer: (Request? request, Connection connection) -> void
+
+      # Sends every page a `mutant-tested` event with `data`, a red rabbit's
+      # result as the report schema holds it, as JSON on one line.
+      def add: (String data) -> nil
+
+      def finish: () -> nil
+
+      # Stops sending `connection` events.
+      def leave: (Connection connection) -> nil
+
+      private
+
+      def verdict: (Request? request) -> (String | :events)
+
+      # The page, the events, or `404 Not Found`, for `target`.
+      def route: (String target) -> (String | :events)
+    end
+  end
+end

@@ -1,0 +1,91 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Types
+        # What narrows the values of a kind beyond their types: the values it takes
+        # when it takes only some, and the range of the numbers it takes.
+        class Limits < Data
+          attr_reader choices: Array[String]
+
+          attr_reader range: Range[Numeric?]?
+
+          def self.new: (choices: Array[String], range: Range[Numeric?]?) -> instance
+
+          # Limits of a kind that takes only `choices`.
+          def self.among: (Array[String] choices) -> Limits
+
+          # Limits of a kind that takes only the numbers of `range`.
+          def self.within: (Range[Numeric?] range) -> Limits
+
+          # The choice nearest to `value`, as Ruby's DidYouMean finds it, for a
+          # string; nil for any other value, or when no choice is near.
+          def nearest: (Object? value) -> String?
+        end
+
+        # The limits of a kind that nothing narrows.
+        NO_LIMITS: Limits
+
+        # One type: its words in a message, the check of a value, and the
+        # conversion of a checked value to the one the config holds.
+        class Kind < Data
+          # The type as a phrase after "takes", such as `a string`.
+          attr_reader description: String
+
+          attr_reader predicate: ^(Object? value) -> bool
+
+          attr_reader conversion: ^(Object? value) -> Object?
+
+          # The types of value it takes, from PokaYokeMutation::Orchestrator::Configure::ValueTypes,
+          # or of each item for a list. None for a name that is no option.
+          attr_reader types: Array[String]
+
+          # What narrows the values it takes beyond their types.
+          attr_reader limits: Limits
+
+          # Without `conversion`, a value is held as given, and without `limits`, no
+          # choice or range narrows it.
+          def initialize: (description: String, predicate: ^(Object? value) -> bool, ?conversion: ^(Object? value) -> Object?, ?types: Array[String], ?limits: Limits) -> void
+
+          def self.new: (description: String, predicate: ^(Object? value) -> bool, ?conversion: ^(Object? value) -> Object?, ?types: Array[String], ?limits: Limits) -> instance
+                      | (String description, ^(Object? value) -> bool predicate, ?^(Object? value) -> Object? conversion, ?Array[String] types, ?Limits limits) -> instance
+
+          # The description, as `origin` writes it.
+          def described_for: (Origin origin) -> String
+
+          # Whether the option takes a list of values.
+          def list?: () -> bool
+
+          def accepts?: (Object? value) -> bool
+
+          # `value`, which the kind accepts, as the config holds it.
+          def convert: (Object? value) -> Object?
+        end
+
+        # A type that takes null too. Its predicate must accept nil.
+        class OrNull < Kind
+          def described_for: (Origin origin) -> String
+
+          # The kind's types and `null`.
+          def types: () -> Array[String]
+
+          NULL: String
+        end
+
+        # True or false, as each origin writes them.
+        class Switch < Kind
+          def described_for: (Origin origin) -> String
+        end
+
+        # A list of values.
+        class List < Kind
+          def list?: () -> true
+        end
+
+        # The conversion that holds a value as given.
+        AS_GIVEN: ^(Object? value) -> Object?
+
+        NO_TYPES: Array[String]
+      end
+    end
+  end
+end

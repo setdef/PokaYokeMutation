@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    # One of the domain events of a verification.
+    type event = Events::SourcesRead | Events::GreenRabbitTestCompleted | Events::PlanReady | Events::RedRabbitTestCompleted | Events::RunCompleted | Events::RunAborted
+
+    # The port where a verification's results are shown or stored. Each name in
+    # the `reporters` option has an adapter. A reporter receives every event in
+    # the order `pym` publishes them, acts on those it needs, and must not change
+    # a file of the project other than its output. Every adapter passes the same contract
+    # tests.
+    interface _Reporter
+      # Receives `event`.
+      def call: (event event) -> void
+    end
+  end
+end

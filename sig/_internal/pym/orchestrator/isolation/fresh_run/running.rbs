@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      class FreshRun
+        # A running process, with its pipe and time limit.
+        class Running < Stage
+          @folder: FreshFolder
+
+          @output: SharedKernel::Generic::Processes::OutputPipe
+
+          @watch: SharedKernel::Generic::Processes::Watch
+
+          # - `timer`: the time limit, which starts once the first poka-yoke has.
+          def initialize: (FreshFolder folder, SharedKernel::Generic::Processes::ChildProcess child, SharedKernel::Generic::Processes::OutputPipe output, SharedKernel::Generic::Processes::Timer timer) -> void
+
+          def outputs: () -> Array[IO]
+
+          def take: (Array[IO] ready) -> nil
+
+          def wake_in: () -> Float
+
+          def done?: () -> bool
+
+          # Finishes the watch, as PokaYokeMutation::SharedKernel::Generic::Processes::Watch#finish
+          # says, and gives the reaped stage.
+          def reap: () -> Stage
+
+          def stop: () -> void
+        end
+      end
+    end
+  end
+end

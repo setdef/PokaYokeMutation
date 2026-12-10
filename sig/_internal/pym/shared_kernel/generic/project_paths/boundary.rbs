@@ -1,0 +1,57 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        # Keeps each file that a pattern of `scope`, `minitest.testFiles`, or
+        # `rspec.testFiles` selects inside the project's root, and readable,
+        # by the pattern's text before any file is read, and by each file's
+        # real path once a pattern has selected it.
+        class Boundary
+          @root: String
+
+          @containment: PathContainment
+
+          @real_root: String?
+
+          @refusal: Refusal
+
+          # Reads nothing from the disk.
+          #
+          # - `case_sensitive`: whether two paths that differ only in the case
+          #   of an ASCII letter are two paths. The system's by default.
+          # - `refusals`: the class of the errors to raise: `Refusal`, or
+          #   `ProjectProcess::HelperRefusal` for the test helper.
+          def initialize: (String root, ?case_sensitive: bool, ?refusals: singleton(Refusal)) -> void
+
+          # Whether `pattern`, a glob from the root in any bytes, can stand for
+          # a path outside the root, reading each alternative of a `{a,b}`
+          # group as a path of its own. Take a leading `!` off first. Reads
+          # nothing from the disk.
+          def outside_pattern?: (String pattern) -> bool
+
+          # `paths`, from the root or whole, when the real path of each is
+          # inside the root and the file is readable. Otherwise raises
+          # UnsupportedError for the first that isn't, as `Refusal` words it:
+          # a real path outside the root, a symbolic link that leads to
+          # nothing, or a file or folder that the account can't read or
+          # search. Raises Errno::ENOENT for a path that doesn't exist and
+          # isn't a symbolic link, and for a root that doesn't exist.
+          def keep_inside: (Array[String] paths) -> Array[String]
+
+          # Whether the real path of `path`, from the root or whole, is inside
+          # the root. Doesn't check that the file is readable. Raises as
+          # `keep_inside` does for a path that it can't resolve.
+          def contains?: (String path) -> bool
+
+          private
+
+          def real_path: (String path) -> String
+
+          def real_root: () -> String
+
+          def refuse: (String path, String real) -> bot
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # What happened when one poka-yoke ran. Raises ArgumentError for a
+      # `status` that isn't in `STATUSES`, and checks nothing else. It converts
+      # to and from JSON, as `Protocol::JsonValue` says.
+      class PokaYokeResult < Data
+        include Protocol::JsonValue
+        extend Protocol::JsonValue::Reading[PokaYokeResult]
+
+        # `passed`, `failed`, and `skipped`.
+        STATUSES: Array[String]
+
+        attr_reader poka_yoke: PokaYoke
+
+        attr_reader status: String
+
+        # The failure's message, or nil. It crosses JSON as valid UTF-8.
+        attr_reader failure_message: String?
+
+        attr_reader duration_ms: Float
+
+        def self.new: (poka_yoke: PokaYoke, status: String, failure_message: String?, duration_ms: Float) -> instance
+                    | (PokaYoke poka_yoke, String status, String? failure_message, Float duration_ms) -> instance
+
+        def self.readers: () -> Hash[Symbol, Proc]
+
+        def initialize: (status: String, **Object) -> void
+      end
+    end
+  end
+end

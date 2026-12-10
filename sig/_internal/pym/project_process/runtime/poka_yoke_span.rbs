@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The milliseconds from the first poka-yoke's start to the last one's end,
+      # on the monotonic clock.
+      class PokaYokeSpan
+        @clock: ^() -> Float
+
+        @started: Float?
+
+        @finished: Float?
+
+        # - `clock`: for tests.
+        def initialize: (?^() -> Float clock) -> void
+
+        # Notes that a poka-yoke started. Only the first call counts.
+        def started: () -> nil
+
+        # Notes that a poka-yoke finished. The last call counts.
+        def finished: () -> nil
+
+        # The milliseconds from the first start to the last finish, or 0 before
+        # both.
+        def duration_ms: () -> Float
+      end
+    end
+  end
+end

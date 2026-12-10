@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Whether a stored result is one that a red rabbit test of this plan could
+      # have given: the same red rabbit, kind, and controls, a status that a store
+      # keeps, one rejecting poka-yoke of the red rabbit test when `Rejected` and
+      # none otherwise, and no more poka-yokes completed than the red rabbit test
+      # runs.
+      class Fit
+        STORED: Array[String]
+
+        @run: SharedKernel::Verification::RedRabbitTest
+
+        @result: RedRabbitResult
+
+        def initialize: (SharedKernel::Verification::RedRabbitTest run, RedRabbitResult result) -> void
+
+        def fits?: () -> bool
+
+        private
+
+        def same?: () -> bool
+
+        def rejected?: () -> bool
+
+        def completed?: () -> bool
+      end
+    end
+  end
+end

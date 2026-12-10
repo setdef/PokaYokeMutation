@@ -1,0 +1,53 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      # A project's root folder, and the paths of the project's files from it.
+      #
+      # ```text
+      # root = Root.new("/work/shop")
+      # root.relative("/work/shop/test/cart_test.rb")
+      # # => "test/cart_test.rb"
+      # root.relative("/gems/shared/examples.rb")
+      # # => "/gems/shared/examples.rb"
+      # ```
+      class Root
+        # Expands `path`, without reading the disk.
+        def initialize: (String path) -> void
+
+        def expand: (String path) -> String
+
+        # The whole path of each file that one of `patterns`, glob patterns from
+        # the root, matches, in the order of the paths, each once. A `**` that
+        # ends a pattern, or an alternative of one, matches every file below its
+        # folder at any depth, and no folder. Raises
+        # `SharedKernel::Generic::UnsupportedError`, before any file loads, for
+        # a file whose real path is outside the root, a symbolic link that leads
+        # to nothing, and a file that the account can't read, as
+        # `SharedKernel::Generic::ProjectPaths::Boundary#keep_inside` does.
+        def files: (Array[String] patterns) -> Array[String]
+
+        # `paths`, whole paths, when each passes the checks that `files` makes.
+        # Raises as `files` does.
+        def keep_inside: (Array[String] paths) -> Array[String]
+
+        # `paths`, as `keep_inside` gives them, for the test helper, with
+        # messages that name the file as the test helper (`HelperRefusal`).
+        def keep_helper_inside: (Array[String] paths) -> Array[String]
+
+        # `path` from the root, when it begins with the root's path or its real
+        # path, and otherwise `path` as it is. Raises Errno::ENOENT when the
+        # root doesn't exist.
+        def relative: (String path) -> String
+
+        private
+
+        @path: String
+        @prefixes: Array[String]?
+
+        def prefixes: () -> Array[String]
+
+        def whole: (String path) -> String
+      end
+    end
+  end
+end

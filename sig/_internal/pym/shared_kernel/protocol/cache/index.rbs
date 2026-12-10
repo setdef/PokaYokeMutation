@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module Cache
+        # One index of the cache: a file named `name` that lists paths, and for
+        # each path a file named by its place in the index and `extension`,
+        # such as `0.rb`.
+        class Index < Data
+          attr_reader name: String
+
+          # With its dot.
+          attr_reader extension: String
+
+          def self.new: (name: String, extension: String) -> instance
+                      | (String name, String extension) -> instance
+
+          # Raises ArgumentError when a path in `paths`, in any encoding, holds a
+          # NUL byte, which no index can list. Returns nil.
+          def self.check: (Array[String] paths) -> nil
+
+          # Yields each entry's file in `directory` with the entry, in order,
+          # and then writes the index of their paths as bytes. Returns nil.
+          # Check the paths with `check` first.
+          def write: [Entry] (String directory, Hash[String, Entry] entries) { (String file, Entry entry) -> void } -> nil
+
+          # Each path in the index in `directory`, binary, with its file. Raises
+          # SystemCallError when `directory` has no such index.
+          def table: (String directory) -> Hash[String, String]
+
+          private def file: (String directory, Integer place) -> String
+
+          SEPARATOR: String
+
+          NUL_IN_PATH: String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,5 @@
+# concurrent-ruby, which Steep depends on, ships no signatures. This covers
+# the call that SteepCheck makes.
+module Concurrent
+  def self.physical_processor_count: () -> Integer
+end

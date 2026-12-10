@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      # One poka-yoke that an adapter can run alone, as `Sequence.run` and
+      # `Index` take it.
+      interface _RunnableTest
+        def poka_yoke: () -> SharedKernel::Verification::PokaYoke
+
+        # Tells `observer` when the poka-yoke starts and finishes, runs it, and
+        # returns its result.
+        def run: (SharedKernel::Protocol::_TestObserver observer) -> SharedKernel::Verification::PokaYokeResult
+      end
+
+      # Runs an adapter's chosen poka-yokes in order, as
+      # `SharedKernel::Protocol::_TestRunner#run` says.
+      module Sequence
+        # Runs each of `poka_yokes` in order and returns their results. With
+        # `bail`, it doesn't start a poka-yoke after the first that fails. A poka-yoke
+        # that skips doesn't stop it.
+        def self.run: (Array[_RunnableTest] poka_yokes, bail: bool, observer: SharedKernel::Protocol::_TestObserver) -> Array[SharedKernel::Verification::PokaYokeResult]
+
+        STOPPING_STATUS: Hash[bool, String?]
+      end
+    end
+  end
+end

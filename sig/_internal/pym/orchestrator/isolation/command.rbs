@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # How a project process is started.
+      module Command
+        ENTRY: String
+
+        MAIN: String
+
+        # The arguments that start a project process: `ruby`, the entry point, `--`,
+        # and `arguments`.
+        #
+        # - `arguments`: the mode, the cache's folder, the two words of the test
+        #   runner's recipe, and what the mode needs.
+        def self.for: (String ruby, *String arguments) -> Array[String]
+
+        # The environment of a project process over the orchestrator's:
+        # `PYM_ACTIVE_RED_RABBIT` set to `id` and `PYM_WORKER` to `slot`, each unset
+        # for nil, with what PokaYokeMutation::SharedKernel::Protocol::ChildEnvironment.with
+        # unsets.
+        def self.environment: (?Integer? id, ?slot: Integer?) -> Hash[String, String?]
+      end
+    end
+  end
+end

@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # A part of a report's path that may hold slashes, each kept, with every other
+        # character that a path can't hold escaped.
+        class PathPart
+          @text: String
+
+          def initialize: (String text) -> void
+
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

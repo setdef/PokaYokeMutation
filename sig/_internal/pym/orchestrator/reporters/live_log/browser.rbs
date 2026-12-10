@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # Opens a file in the user's browser with the system's program: `/usr/bin/open`
+        # on macOS, `explorer.exe` on Windows, and `xdg-open` elsewhere. It starts the
+        # program with the file as one argument, in a group of its own, with no input
+        # or output, and doesn't wait for it. On Windows, the browser starts outside
+        # the job that ends the verification's processes.
+        class Browser
+          SYSTEMS: Hash[Regexp, ^(String path, SharedKernel::Generic::_Environment environment) -> Array[String]]
+
+          OTHER: ^(String path, SharedKernel::Generic::_Environment environment) -> Array[String]
+
+          QUIET: Hash[Symbol, String | bool]
+
+          @command: ^(String path) -> Array[String]
+
+          @process: _Processes
+
+          @pid: Integer?
+
+          # The browser of the system that `host_os` names.
+          #
+          # - `environment`: the command's, which gives `SystemRoot` on Windows.
+          def self.for: (SharedKernel::Generic::_Environment environment, ?host_os: String, ?process: _Processes) -> Browser
+
+          # - `command`: gives the words that open a path.
+          def initialize: (^(String path) -> Array[String] command, _Processes process) -> void
+
+          # Starts the program that opens `path`. Gives nil when it started, or else
+          # what went wrong, as text.
+          def open: (String path) -> String?
+
+          # Reaps the program if it has ended, and leaves it if it hasn't.
+          def forget: () -> nil
+
+          private
+
+          def launch: (Array[String] words) -> String?
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The mode `"fork-parent"`: it loads the project's poka-yokes once, says it
+    # is ready, and then forks a child for each red rabbit test and green rabbit
+    # test that comes on its standard input, until the orchestrator closes it.
+    # It never runs a poka-yoke itself, so every child starts from the same
+    # state.
+    class ForkParent
+      @runner: SharedKernel::Protocol::_TestRunner
+
+      @children: Children
+
+      @relay: Relay
+
+      @folder: String
+
+      # The parent whose pipe to the orchestrator has the file descriptor that
+      # `details` gives, kept from every program that the project's code runs
+      # and every process that it forks, as
+      # `SharedKernel::Generic::Processes::ParentOnly` keeps it.
+      #
+      # - `details`: the descriptor's number, and the parent's folder.
+      # - `process`: for tests.
+      def self.build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details, ?singleton(::Process) process) -> ForkParent
+
+      # The pipe for results whose file descriptor has the number `descriptor`,
+      # kept to the parent.
+      def self.taken: (String descriptor, singleton(::Process) process) -> IO
+
+      # - `folder`: the parent's folder, where the processes that the poka-yokes
+      #   fork in the green rabbit test keep their files.
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, Children children, Relay relay, String folder) -> void
+
+      # Loads the poka-yokes, writes `{"ready":true}`, runs every red rabbit
+      # test and green rabbit test that comes on `input` until it closes, ends
+      # every child still running, and ends the process. A failure to load the
+      # poka-yokes is written as an `{"error":...}` line in place of
+      # `{"ready":true}`, after a `{"load_error":...}`, `{"bundle_error":...}`,
+      # or `{"unsupported":...}` line as `LoadedPokaYokes` writes it.
+      #
+      # - `input`: standard input by default. Its descriptor reads the null
+      #   device once the call starts, so no poka-yoke can read it.
+      def call: (?IO input, ?Finisher finisher) -> void
+
+      private
+
+      def serve: (IO input) -> void
+
+      # Loads the poka-yokes, writes that the parent is ready, and returns the
+      # orders that come on `commands`.
+      def ready: (SharedKernel::Generic::Processes::LineReader commands) -> Orders
+    end
+  end
+end

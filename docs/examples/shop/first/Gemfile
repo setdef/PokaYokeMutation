@@ -1,0 +1,13 @@
+# frozen_string_literal: true
+
+# SPDX-SnippetBegin
+# SPDX-License-Identifier: MIT-0
+# SPDX-SnippetCopyrightText: 2026 setdef
+
+source "https://rubygems.org"
+
+# The test framework of the shop's poka-yokes.
+gem "minitest", "~> 6.0"
+# The tasks that run the poka-yokes: bundle exec rake test.
+gem "rake", "~> 13.0"
+# SPDX-SnippetEnd

@@ -1,0 +1,33 @@
+# Fiddle ships no signatures. These cover the calls that
+# PokaYokeMutation::Processes::JobObjects makes. Fiddle passes a String by the
+# address of its bytes.
+module Fiddle
+  TYPE_VOIDP: Integer
+
+  TYPE_INT: Integer
+
+  TYPE_INTPTR_T: Integer
+
+  RUBY_FREE: Integer
+
+  def self.dlopen: (String library) -> Handle
+
+  def self.win32_last_error: () -> Integer
+
+  class Handle
+    def []: (String name) -> Integer
+  end
+
+  class Pointer
+  end
+
+  class Function
+    def initialize: (Integer address, Array[Integer] arguments, Integer result) -> void
+
+    def call: (*Integer | Pointer | String arguments) -> Integer
+  end
+
+  module Importer
+    def struct: (Array[String] signature) -> untyped
+  end
+end

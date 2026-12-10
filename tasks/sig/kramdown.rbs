@@ -1,0 +1,27 @@
+module Kramdown
+  class Element
+    attr_reader type: Symbol
+
+    attr_reader value: untyped
+
+    attr_reader attr: Hash[String, String]
+
+    attr_reader options: Hash[Symbol, untyped]
+
+    attr_reader children: Array[Element]
+  end
+
+  class Document
+    def initialize: (String source, ?Hash[Symbol, untyped] options) -> void
+
+    def root: () -> Element
+  end
+
+  module Utils
+    module Entities
+      class Entity
+        def char: () -> String
+      end
+    end
+  end
+end

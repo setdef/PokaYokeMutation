@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The green rabbit test's observer: it gives each poka-yoke its bucket in
+      # the recorder, passes each start and result on to another observer, and
+      # builds what the green rabbit test found. A poka-yoke's bucket opens
+      # after the other observer hears the start and closes before it hears the
+      # result, so nothing that observer does lands in it.
+      class GreenRabbitTestObserver
+        # Each bucket of the poka-yokes of `results`, by the poka-yoke's ID, in
+        # the order of `results`, with an empty Array for a poka-yoke that has
+        # none.
+        #
+        # - `poka_yokes`: the recorder's buckets, by poka-yoke.
+        def self.buckets: (Array[SharedKernel::Verification::PokaYokeResult] results, Hash[Object, Set[Integer]] poka_yokes) -> Hash[String, Array[Integer]]
+
+        @observer: SharedKernel::Protocol::_TestObserver
+
+        @recorder: Recorder
+
+        @span: PokaYokeSpan
+
+        @results: Array[SharedKernel::Verification::PokaYokeResult]
+
+        # - `observer`: the observer that hears each start and result.
+        # - `recorder`, `span`: for tests.
+        def initialize: (SharedKernel::Protocol::_TestObserver observer, ?Recorder recorder, ?PokaYokeSpan span) -> void
+
+        # Passes the start on, and then opens `poka_yoke`'s bucket. Raises as
+        # `Recorder#poka_yoke_started` does.
+        def poka_yoke_started: (SharedKernel::Verification::PokaYoke poka_yoke) -> void
+
+        # Closes the running poka-yoke's bucket, keeps `result`, and passes it
+        # on. Raises as `Recorder#poka_yoke_finished` does.
+        def poka_yoke_finished: (SharedKernel::Verification::PokaYokeResult result) -> void
+
+        # What the green rabbit test found so far, with the time from the first
+        # poka-yoke's start to the last one's end, 0 when none finished.
+        def result: () -> SharedKernel::Verification::GreenRabbitTestResult
+      end
+    end
+  end
+end

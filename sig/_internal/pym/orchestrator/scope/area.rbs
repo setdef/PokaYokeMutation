@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # A file or folder and a range: the part of a target that keeps the files at or
+      # inside the place, and of their red rabbits those whose location lies within
+      # the range.
+      class Area < Data
+        # The whole real path, or the whole path when nothing is there.
+        attr_reader place: String
+
+        attr_reader range: SharedKernel::Verification::Location | Anywhere
+
+        def self.new: (place: String, range: SharedKernel::Verification::Location | Anywhere) -> instance
+
+        # Whether `path`, a whole real path, is the place or inside it.
+        def holds?: (String path, SharedKernel::Generic::ProjectPaths::Boundary::PathContainment containment) -> bool
+
+        def selects?: (Spot spot, SharedKernel::Generic::ProjectPaths::Boundary::PathContainment containment) -> bool
+      end
+    end
+  end
+end

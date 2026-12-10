@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Loader
+        # The paths of the files that the loader's hook served in this process,
+        # as `SharedKernel::Protocol::Cache::PathKey.of` keys them, and of the
+        # files that had loaded before the record began. Any thread of the main
+        # Ractor may call its methods. A forked child inherits its parent's
+        # record.
+        class Served
+          # - `preloaded`: the paths of the files that had loaded before the
+          #   record began, as `$LOADED_FEATURES` gives them.
+          def initialize: (?Array[String] preloaded) -> void
+
+          # Records that the hook served the file at `path`, a key.
+          def add: (String path) -> nil
+
+          # Whether the hook served a file under `path`, a key.
+          def include?: (String path) -> bool
+
+          # Whether `path`, as `$LOADED_FEATURES` gives it, is spelled as one of
+          # the paths that had loaded before the record began.
+          def preloaded?: (String path) -> bool
+
+          private
+
+          @lock: Thread::Mutex
+          @files: Set[String]
+          @preloaded: Set[String]
+        end
+      end
+    end
+  end
+end

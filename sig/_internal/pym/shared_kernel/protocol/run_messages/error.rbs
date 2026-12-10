@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # Raised when a red rabbit test or the green rabbit test can't run, a
+        # fault of `pym`, such as a fork parent that ended or wrote a line that
+        # isn't a message, or an isolation adapter that wasn't started. The
+        # message says what happened.
+        #
+        # A red rabbit test whose process crashes, exits, or passes its time
+        # limit doesn't raise it: its red rabbit gets the status `RuntimeError`
+        # or `Timeout`.
+        class Error < StandardError
+        end
+      end
+    end
+  end
+end

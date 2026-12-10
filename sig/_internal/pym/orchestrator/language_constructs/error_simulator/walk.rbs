@@ -1,0 +1,64 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Walks a parsed file with each language construct's errors, and gives
+        # the file's red rabbits with their IDs, numbered from the first ID by
+        # `Roster`.
+        #
+        # The red rabbits come in the order of the errors given, each language
+        # construct's by where its sites start, and the edits of one site in the
+        # order its errors gave them. A red rabbit of a language construct that
+        # the policy or a permit comment covers is still made, with an ID, and
+        # is `Ignored` with the reason that `Policy#reason` gives. A fallback's
+        # red rabbit is made only where no other live red rabbit is, on its site
+        # or inside it. A site that a language construct's errors can't read
+        # gets a warning on the policy's `log`, and the walk goes on.
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/policy"
+        # require "pym/orchestrator/language_constructs/error_simulator/walk"
+        # require "pym/orchestrator/log"
+        #
+        # result = Prism.parse("total = a + b\n")
+        # policy = PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Policy.new(log: PokaYokeMutation::Orchestrator::Log.new($stderr))
+        # walk = PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Walk.new(PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::ParsedFile.of("lib/invoice.rb", result), policy:, first_id: 8)
+        # walk.red_rabbits.map { |red_rabbit| [red_rabbit.id, red_rabbit.construct_name, red_rabbit.replacement] }
+        # # => [[8, "ArithmeticOperator", "a - b"]]
+        # ```
+        class Walk
+          # Raises ArgumentError when `parsed` has errors.
+          #
+          # - `policy`: which errors are fallbacks and which language constructs
+          #   the `permit` option lists. The walk adds the file's permit
+          #   comments to it, and writes its warnings to its `log`.
+          # - `simulated_errors`: the errors to ask, in the order of
+          #   `ErrorSimulator::ALL`, which is the default.
+          # - `first_id`: the ID of the first red rabbit.
+          def initialize: (ParsedFile parsed, policy: Policy, ?simulated_errors: Array[_LanguageConstructErrors], ?first_id: Integer) -> void
+
+          # The file's live red rabbits, which get a switch.
+          def red_rabbits: () -> Array[SharedKernel::Verification::RedRabbit]
+
+          # The file's ignored red rabbits, each with its reason.
+          def ignored: () -> Array[Ignored]
+
+          # The file's live and ignored red rabbits together.
+          def made: () -> Made
+
+          private
+
+          @search: Search
+          @policy: Policy
+          @roster: Roster
+          @made: Made
+
+          def judged: (Array[Candidate] candidates) -> Array[Candidate]
+
+          def chosen: (Array[Candidate] candidates) -> Array[Candidate]
+        end
+      end
+    end
+  end
+end

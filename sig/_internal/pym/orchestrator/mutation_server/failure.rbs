@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The response to a request that an error stopped: a
+      # PokaYokeMutation::Orchestrator::MutationServer::Fault as it is, a
+      # PokaYokeMutation::SharedKernel::Generic::PlainFailure as `Fault.unfinished` with its
+      # message, and any other error as `Fault.internal` with the bug report. A
+      # signal, an exit, and an output whose reader has gone are raised again.
+      class Failure
+        @error: Exception
+
+        def initialize: (Exception error) -> void
+
+        # The response to the request `id`.
+        def reply: ((String | Integer)? id) -> Hash[Symbol, json]
+
+        private
+
+        def fault: () -> Fault
+      end
+    end
+  end
+end

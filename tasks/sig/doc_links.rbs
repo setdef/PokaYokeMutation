@@ -1,0 +1,72 @@
+class DocLinks
+  class Link < Data
+    attr_reader line: Integer
+
+    attr_reader target: String
+
+    def self.new: (Integer line, String target) -> instance
+                | (line: Integer, target: String) -> instance
+
+    REMOTE: Regexp
+
+    def local?: () -> bool
+
+    def file_from: (String page) -> String
+
+    def fragment: () -> String
+
+    private
+
+    def path: () -> String
+  end
+
+  class Page
+    FENCE: Regexp
+
+    TARGETS: Hash[Symbol, String]
+
+    DASHES: Hash[Symbol, String]
+
+    DROPPED: Regexp
+
+    @links: Array[Link]
+
+    @anchors: Array[String]
+
+    attr_reader links: Array[Link]
+
+    def initialize: (String text) -> void
+
+    def anchor?: (String fragment) -> bool
+
+    private
+
+    def flatten: (Kramdown::Element element, ?Integer? table) -> Array[[Kramdown::Element, Integer]]
+
+    def link: (Kramdown::Element element, Integer line) -> Link?
+
+    def anchors: (Array[Kramdown::Element] headings) -> Array[String]
+
+    def text_of: (Kramdown::Element element) -> String
+
+    def slug: (String text) -> String
+  end
+
+  @pages: Hash[String, Page]
+
+  @exist: ^(String path) -> bool
+
+  def self.faults: (Hash[String, String] pages, ^(String path) -> bool exist) -> Array[String]
+
+  def initialize: (Hash[String, Page] pages, ^(String path) -> bool exist) -> void
+
+  def faults: () -> Array[String]
+
+  private
+
+  def fault: (String from, Link link) -> String?
+
+  def held?: (String file) -> bool
+
+  def reason: (String from, Link link, String problem) -> String
+end

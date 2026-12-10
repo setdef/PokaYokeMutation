@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Terminal
+        # Turns how a command ended into its exit status and a message on standard
+        # error.
+        class ExitStatus
+          @stderr: Terminal::Output
+
+          SIGNALLED: Integer
+
+          SIGPIPE: Integer
+
+          CLOSED: Integer
+
+          def initialize: (Terminal::Output stderr) -> void
+
+          # Gives the block's value, or the status of what ended it:
+          #
+          # - 2, with its message, for a PokaYokeMutation::SharedKernel::Generic::PlainFailure;
+          # - 128 plus the signal's number, after a line that names it, for a signal;
+          # - its status, with no message, for a `SystemExit`;
+          # - 141, with nothing written, for a PokaYokeMutation::Orchestrator::Failures::OutputClosed,
+          #   and for a message or bug report that standard error refuses because its
+          #   reader has gone;
+          # - 2, with the bug report, for any other exception.
+          #
+          # A message that can't be written for any other reason doesn't change the
+          # status.
+          def guard: () { () -> Integer } -> Integer
+
+          private
+
+          def failed: (Exception error) -> Integer
+
+          def reported: (Exception error) -> Integer
+
+          def stopped: (Integer signo) -> Integer
+
+          def bug: (Exception error) -> Integer
+
+          def report: (String message, ?Integer status) -> Integer
+
+          def write: (_ToS message) -> Exception?
+        end
+      end
+    end
+  end
+end

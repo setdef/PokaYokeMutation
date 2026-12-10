@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The poka-yokes of the green rabbit test, which run after
+      # `Runtime.start_green_rabbit_test`.
+      class GreenRabbitTestPokaYokes
+        @runner: SharedKernel::Protocol::_TestRunner
+
+        @poka_yoke_ids: Array[String]
+
+        @recorder: Recorder
+
+        @loader: singleton(Loader)
+
+        # - `runner`: the adapter, with its poka-yokes loaded.
+        # - `poka_yoke_ids`: the ID of every poka-yoke, in order.
+        # - `recorder`, `loader`: for tests.
+        def initialize: (SharedKernel::Protocol::_TestRunner runner, Array[String] poka_yoke_ids, ?Recorder recorder, ?singleton(Loader) loader) -> void
+
+        # Runs each poka-yoke once, in order, stopping after the first that
+        # fails, passing each start and result on to `observer`; runs the
+        # loading check; and returns what the green rabbit test found, with
+        # `files_loaded_before_hook` from the check and `files_loaded` from the
+        # loader and the test runner. Raises `Loader::Error` or
+        # `Templates::Error` when the check fails, and lets through what the
+        # adapter raises.
+        def call: (SharedKernel::Protocol::_TestObserver observer) -> SharedKernel::Verification::GreenRabbitTestResult
+      end
+    end
+  end
+end

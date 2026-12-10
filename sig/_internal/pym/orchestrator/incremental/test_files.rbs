@@ -1,0 +1,40 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The test files that the green rabbit test's poka-yokes rest on, from the
+      # root when a path is relative.
+      class TestFiles
+        @root: String
+
+        @digest: FileDigest
+
+        @real_paths: Set[String]?
+
+        # The real path of `path`, as bytes, or `path`'s bytes when it isn't absolute
+        # or leads nowhere.
+        def self.real: (String path) -> String
+
+        # The files of each poka-yoke, by its ID.
+        attr_reader rests_on: Hash[String, Array[String]]
+
+        def self.of: (String root, String test_runner, SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test) -> TestFiles
+
+        def initialize: (String root, Hash[String, Array[String]] rests_on, ?FileDigest digest) -> void
+
+        # Each file once, with the digest of its bytes.
+        def digests: () -> Hash[String, String]
+
+        # Whether `path`, an entry of the loaded features, leads to one of the files.
+        def include?: (String path) -> bool
+
+        private
+
+        def real_paths: () -> Set[String]
+
+        def whole: (String file) -> String
+
+        def names: () -> Array[String]
+      end
+    end
+  end
+end

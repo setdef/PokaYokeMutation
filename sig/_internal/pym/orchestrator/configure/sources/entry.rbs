@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # One value of a configuration file, under the names that lead to it. JSON's
+        # `{ "zone": { "red": 30 } }` is one entry under `["zone"]`, and KDL's
+        # `zone { red 30 }` one under `["zone", "red"]`. An option written twice is
+        # two entries.
+        class Entry < Data
+          # Outermost first: an option's names as `OPTIONS` has them, and any other as
+          # the file writes it.
+          attr_reader keys: Array[String]
+
+          # As plain Ruby.
+          attr_reader value: SharedKernel::Protocol::JsonValue::json_value
+
+          def self.new: (keys: Array[String], value: SharedKernel::Protocol::JsonValue::json_value) -> instance
+                      | (Array[String] keys, SharedKernel::Protocol::JsonValue::json_value value) -> instance
+        end
+      end
+    end
+  end
+end

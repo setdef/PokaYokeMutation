@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The mode `"fresh"`: a fresh process that runs one red rabbit test or the
+    # green rabbit test, which it reads from a file, and writes each poka-yoke's
+    # start and result to another file as it happens. It runs a red rabbit test
+    # only when the red rabbit active since the process started is that test's,
+    # and the green rabbit test only when none is; otherwise its results hold
+    # the error, and no poka-yoke runs.
+    class Fresh
+      OTHER_RED_RABBIT: String
+
+      @runner: SharedKernel::Protocol::_TestRunner
+
+      @run_path: String
+
+      @results_path: String
+
+      # - `details`: the path of the file that holds the red rabbit test or the
+      #   green rabbit test, as the fork parent gets it on a line, and the path of
+      #   the file for the results.
+      def self.build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details) -> Fresh
+
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, String run_path, String results_path) -> void
+
+      # Runs the red rabbit test or the green rabbit test, and ends the process.
+      #
+      # - `holder`, `green_rabbit_test`: for tests.
+      def call: (?Finisher finisher, ?::PokaYokeMutation::_Active holder, ?singleton(Runtime::GreenRabbitTestPokaYokes) green_rabbit_test) -> void
+
+      private
+
+      def work: (singleton(Runtime::GreenRabbitTestPokaYokes) green_rabbit_test) -> (FreshRedRabbitTest | FreshGreenRabbitTest)
+
+      # Returns `work` when `active` is the red rabbit that `work` needs active,
+      # and raises `SharedKernel::Protocol::RunMessages::Error`, naming its red
+      # rabbit test or green rabbit test by its relay key, otherwise.
+      def checked: (FreshRedRabbitTest | FreshGreenRabbitTest work, Integer? active) -> (FreshRedRabbitTest | FreshGreenRabbitTest)
+
+      def with_active: (Integer? id) -> String
+    end
+  end
+end

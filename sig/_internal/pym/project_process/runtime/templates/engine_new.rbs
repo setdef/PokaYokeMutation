@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # The hook on the class of an engine that takes a template's text as its
+        # first argument: `ERB`, `Erubi::Engine`, and `Herb::Engine`, and their
+        # subclasses.
+        module EngineNew : Class
+          # Makes the engine with the instrumented template in place of `text`
+          # when `Templates.text` has one for it and the `:filename` in the
+          # options, and with every other argument and the block as they came.
+          #
+          # - `rest`: the other positional arguments; the first, when it is a
+          #   Hash, holds the options.
+          # - `options`: the keyword arguments, which hold the options when no
+          #   Hash comes first.
+          def new: (Object text, *Object rest, **Object options) ?{ (*Object) -> Object } -> Object
+        end
+      end
+    end
+  end
+end

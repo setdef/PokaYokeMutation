@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The body of one message from the client, as bytes.
+      class Body < Data
+        include Failures::Raised
+
+        attr_reader text: String
+
+        def self.new: (text: String) -> instance
+
+        # The response to the request in the body, or the error response for a body
+        # that isn't a request, or nil for a notification or a response.
+        def answer: (Hash[String, _Method] methods) -> Hash[Symbol, json]?
+      end
+    end
+  end
+end

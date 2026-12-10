@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Where the isolation adapters make their folders, and the log that warns of a
+      # folder that can't be deleted.
+      class RunFolders
+        @log: Log
+
+        attr_reader set: Cleanup::TemporaryFolders
+
+        def initialize: (?log: Log, ?set: Cleanup::TemporaryFolders) -> void
+
+        # A new folder for one fresh process's files.
+        def fresh: () -> FreshFolder
+      end
+    end
+  end
+end

@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Starts fresh project processes of one mode in the project's root, each in a
+      # process group that its keeper leads, where the system has groups.
+      class FreshSpawn
+        @start: Array[String]
+
+        @root: String
+
+        @process: singleton(::Process)
+
+        # - `mode`: the mode of each process.
+        # - `ruby`: the path of the project's Ruby.
+        def initialize: (String mode, String directory, String root, singleton(::Process) process, ruby: String) -> void
+
+        # Starts the process with `environment`, unsetting each variable that is nil,
+        # the words of its command line, and `streams`, and gives it. When the system
+        # refuses to start it, the keeper is ended and the error reaches the caller.
+        #
+        # - `words`: the two words of the test runner's recipe, and what the mode
+        #   needs.
+        def call: (Hash[String, String?] environment, Array[String] words, Hash[Symbol, String | IO] streams) -> SharedKernel::Generic::Processes::ChildProcess
+      end
+    end
+  end
+end

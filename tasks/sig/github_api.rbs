@@ -1,0 +1,82 @@
+class GitHubAPI
+  type query_value = String | Integer | bool
+
+  class Error < StandardError
+  end
+
+  PER_PAGE: Integer
+  ATTEMPTS: Integer
+  LIMITS: Hash[Symbol, Integer]
+  CONNECTION_FAILURES: Array[singleton(Exception)]
+
+  @repository: String
+  @token: String
+  @api: String
+  @pause: Integer
+
+  def initialize: (repository: String, token: String, ?api: String, ?pause: Integer) -> void
+
+  def runs: (String workflow, since: String, **query_value query) -> Array[Run]
+
+  def jobs: (Run run) -> Array[Job]
+
+  def attempt: (Run run, Integer number) -> Run
+
+  def attempt_jobs: (Run run) -> Array[Job]
+
+  def all: (String path, String key, **query_value query) -> Array[Hash[String, JSONReader::json]]
+
+  def get: (String path, **query_value query) -> Hash[String, JSONReader::json]
+
+  class Run < Data
+    def self.from_api: (Hash[String, JSONReader::json] object) -> Run
+
+    def self.identity: (JSONReader reader) -> { id: Integer, event: String, head_sha: String, head_branch: String?, html_url: String? }
+
+    def self.progress: (JSONReader reader) -> { status: String?, conclusion: String?, run_attempt: Integer }
+
+    def self.new: (id: Integer, event: String, head_sha: String, head_branch: String?, status: String?, conclusion: String?, run_attempt: Integer, html_url: String?) -> instance
+
+    attr_reader id: Integer
+
+    attr_reader event: String
+
+    attr_reader head_sha: String
+
+    attr_reader head_branch: String?
+
+    attr_reader status: String?
+
+    attr_reader conclusion: String?
+
+    attr_reader run_attempt: Integer
+
+    attr_reader html_url: String?
+  end
+
+  class Job < Data
+    def self.from_api: (Hash[String, JSONReader::json] object) -> Job
+
+    def self.new: (name: String, conclusion: String?, run_attempt: Integer, runnerless: bool) -> instance
+
+    attr_reader name: String
+
+    attr_reader conclusion: String?
+
+    attr_reader run_attempt: Integer
+
+    attr_reader runnerless: bool
+
+    def runnerless?: () -> bool
+  end
+
+  private
+
+  def ask: (URI::Generic uri) -> Net::HTTPResponse
+
+  def answer_to: (URI::Generic uri) -> (Net::HTTPResponse | StandardError)
+
+  def failed_on_its_side?: (Net::HTTPResponse | StandardError answer) -> bool
+
+  def request: (URI::Generic uri) -> Net::HTTPResponse
+end

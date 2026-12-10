@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The watch of one forked child, for
+    # `SharedKernel::Generic::Processes::Watches`: a `Watch` of the child's
+    # process and its pipe of lines, and the pipe of its standard error, whose
+    # end goes into the child's ending.
+    class ChildWatch[S]
+      # What the child runs, as the caller keeps it.
+      attr_reader subject: S
+
+      @watch: SharedKernel::Generic::Processes::Watch
+
+      @errors: SharedKernel::Generic::Processes::OutputPipe
+
+      # - `output`: the read end of the pipe that the child writes its lines to.
+      # - `timer`: the time limit, which starts once the child writes that its
+      #   first poka-yoke started.
+      # - the block: takes each whole line that the child writes.
+      def initialize: (S subject, SharedKernel::Generic::Processes::ChildProcess child, IO output, SharedKernel::Generic::Processes::Timer timer, SharedKernel::Generic::Processes::OutputPipe errors) { (String line) -> void } -> void
+
+      # The read ends of both pipes, while they are open.
+      def outputs: () -> Array[IO]
+
+      # As `Watch#wake_in` says.
+      def wake_in: () -> Float
+
+      # Looks at the child, as `Watch#take` does, and hands each whole line to
+      # the block.
+      def take: (Array[IO] ready) -> nil
+
+      # Whether the child has been reaped, or its time is up.
+      def done?: () -> bool
+
+      # Ends the child if it still runs, reaps it, and hands the lines still in
+      # the pipe to the block, as `Watch#finish` does. Returns the subject and
+      # how the child ended, with the end of its standard error.
+      def finish: () -> [S, SharedKernel::Generic::Processes::Ending]
+
+      # Ends the child and closes both pipes, for a child whose result nobody
+      # waits for any more.
+      def stop: () -> nil
+    end
+  end
+end

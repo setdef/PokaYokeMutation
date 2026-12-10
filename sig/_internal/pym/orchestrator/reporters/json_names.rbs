@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The refusal, by a reporter whose log is JSON, of a test file whose name
+      # isn't valid UTF-8.
+      class JsonNames
+        @reporter: String
+
+        NOT_UTF8: String
+
+        # - `reporter`: the reporter's name, for the message.
+        def initialize: (String reporter) -> void
+
+        # Raises PokaYokeMutation::SharedKernel::Generic::UnsupportedError for the first of
+        # the green rabbit test's `results` whose poka-yoke's file has such a name.
+        def refuse_in: (Array[SharedKernel::Verification::PokaYokeResult] results) -> void
+      end
+    end
+  end
+end

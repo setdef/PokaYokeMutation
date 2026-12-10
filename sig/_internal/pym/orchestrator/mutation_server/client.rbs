@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The server's client: its messages, the writer of what goes to it, and what
+      # stops a verification when its input ends.
+      class Client < Data
+        attr_reader frames: Frames
+
+        attr_reader outbox: Outbox
+
+        attr_reader signals: _Signals
+
+        def self.new: (frames: Frames, outbox: Outbox, signals: _Signals) -> instance
+
+        # Answers every request until the input ends.
+        def serve: (Hash[String, _Method] methods) -> void
+
+        # The reporters that a request's verification adds for the client, new for
+        # each verification: one that sends each result as it comes, and one that
+        # stops the verification once the input ends.
+        def listeners: () -> Array[_Reporter]
+      end
+    end
+  end
+end

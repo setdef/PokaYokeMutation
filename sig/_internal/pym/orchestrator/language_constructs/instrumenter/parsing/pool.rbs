@@ -1,0 +1,78 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # Tells which plain red rabbits of a file parse, in a pool of fresh
+          # `ruby` processes, or in this process when the file has too little to
+          # parse for a worker to pay. Both give the same verdicts, with the
+          # pool's syntax. The work of a file is its size in bytes times its
+          # number of plain red rabbits; the pool starts a worker for each
+          # `work_per_worker` bytes of it, up to the concurrency, and parses
+          # here when that is fewer than two. It keeps its workers from one file
+          # to the next, and serves one file at a time.
+          #
+          # No worker outlives the pool: `stop` ends them, and so does `open`
+          # when its block ends, however it ends. A call that raises ends every
+          # worker first, and the next call starts new ones. The pool never
+          # gives a verdict that a worker didn't give.
+          #
+          # ```ruby
+          # require "pym/shared_kernel/verification/red_rabbit"
+          # require "pym/orchestrator/language_constructs/instrumenter"
+          # require "pym/orchestrator/language_constructs/instrumenter/plain_red_rabbit"
+          # require "pym/orchestrator/language_constructs/instrumenter/span"
+          # require "pym/orchestrator/language_constructs/instrumenter/parsing/pool"
+          #
+          # source = "total = a + b\n"
+          # red_rabbit = PokaYokeMutation::SharedKernel::Verification::RedRabbit.new(id: 1, file: "a.rb", construct_name: "Case",
+          #                              start_offset: 8, end_offset: 13, replacement: "a - b")
+          # node = PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Span.new(start_offset: 8, end_offset: 13)
+          # plains = [
+          #   PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::PlainRedRabbit.new(red_rabbit:, bodies: [], node:),
+          #   PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::PlainRedRabbit.new(red_rabbit: red_rabbit.with(id: 2, replacement: "a +"), bodies: [], node:)
+          # ]
+          # syntax = PokaYokeMutation::SharedKernel::LanguageConstructs::Syntax.new(ruby_version: RUBY_VERSION)
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Parsing::Pool.new(2, syntax, 1).open { |pool| pool.valid(source, plains) }
+          # # => [true, false]
+          # ```
+          class Pool
+            # The bytes of work that a worker needs to pay for its start.
+            WORK_PER_WORKER: Integer
+
+            # Makes the pool without starting a worker.
+            #
+            # - `concurrency`: the most workers to run; with 1, none starts.
+            # - `syntax`: the syntax of the Ruby that runs the project's code,
+            #   which every plain red rabbit is parsed with.
+            # - `work_per_worker`, `command`: for tests.
+            def initialize: (Integer concurrency, SharedKernel::LanguageConstructs::Syntax syntax, ?Integer work_per_worker, ?WorkerCommand::command command) -> void
+
+            # Gives the pool to the block, stops it when the block ends, however
+            # it ends, and returns what the block returns.
+            def open: [T] () { (Pool pool) -> T } -> T
+
+            attr_reader syntax: SharedKernel::LanguageConstructs::Syntax
+
+            # Whether each of `plains`, edits on `source`, parses, in order.
+            # Starts the workers that the file needs and the pool lacks. Raises
+            # `Instrumenter::Error` when a worker fails, and SystemCallError
+            # when the command can't start, after it has ended every worker.
+            def valid: (String source, Array[PlainRedRabbit] plains) -> Array[bool]
+
+            # Ends every worker. The pool may be used again after it.
+            def stop: () -> void
+
+            private
+
+            @concurrency: Integer
+            @work_per_worker: Integer
+            @workers: WorkerSet
+
+            def checked: (String source, Array[Array[PlainRedRabbit]] shares) -> Array[bool]
+          end
+        end
+      end
+    end
+  end
+end

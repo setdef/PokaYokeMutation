@@ -1,0 +1,4 @@
+scope "lib/**/*.rb"
+test-runner "minitest"
+reporters "clear-text"
+concurrency 1

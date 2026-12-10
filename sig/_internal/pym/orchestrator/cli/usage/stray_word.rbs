@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # A word that the command doesn't take.
+        class StrayWord < Data
+          TEXT: Regexp
+
+          KDL: Regexp
+
+          # The command that was typed.
+          attr_reader command: String
+
+          # The command whose flags `pym` read the word with: the command that was
+          # typed, or `verify` for the flags of `pym verify` after `pym serve`'s `--`.
+          attr_reader read_as: String
+
+          attr_reader word: String
+
+          # The command's flag of the configuration file, or nil.
+          attr_reader file_flag: Flag?
+
+          # The refusal in ferro-usage_lib's `message`, with the word as `line` typed
+          # it, or nil for another message.
+          def self.of: (String message, TypedLine line, Flag? file_flag) -> StrayWord?
+
+          def self.new: (String command, String read_as, String word, Flag? file_flag) -> instance
+
+          # The sentence. For `pym serve`'s own words, it names the two channels. For
+          # a word that ends in `.kdl`, read with the typed command's own flags, it
+          # says to give the file with `file_flag`. After `pym serve`'s `--`, where
+          # `pym serve` refuses `file_flag` too, it gives no hint.
+          def to_s: () -> String
+
+          private
+
+          def hint: () -> String
+        end
+      end
+    end
+  end
+end

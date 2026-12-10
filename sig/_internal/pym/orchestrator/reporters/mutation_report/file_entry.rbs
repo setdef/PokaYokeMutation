@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class MutationReport
+        # One file with red rabbits: the schema's `FileResult`.
+        class FileEntry
+          @file: ReportSchema::ProjectFile
+
+          attr_reader red_rabbits: Array[RedRabbitEntry]
+
+          # - `results`: the result of each of its red rabbits, in order.
+          def initialize: (ReportSchema::ProjectFile file, Array[ReportSchema::_Outcome] results) -> void
+
+          def path: () -> String
+
+          # Each red rabbit's status, in the model's words.
+          def statuses: () -> Array[String]
+
+          def red_rabbit_count: () -> Integer
+
+          # The path and the entry, for the document's `files`.
+          def pair: () -> [String, Hash[Symbol, ReportSchema::report_value]]
+
+          def poka_yokes_completed: () -> Integer
+
+          # The entry, with the schema's keys as Symbols.
+          def to_h: () -> Hash[Symbol, ReportSchema::report_value]
+        end
+      end
+    end
+  end
+end

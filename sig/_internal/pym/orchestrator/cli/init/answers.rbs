@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # The test runner and reporters chosen for the file that `pym init` writes.
+        class Answers < Data
+          attr_reader test_runner: String
+
+          # In the order the file lists them.
+          attr_reader reporters: Array[String]
+
+          def self.new: (String test_runner, Array[String] reporters) -> instance
+                      | (test_runner: String, reporters: Array[String]) -> instance
+
+          # The answers as the options `testRunner` and `reporters`.
+          def options: () -> Hash[Symbol, String | Array[String]]
+
+          # The answers as words for a sentence: `the test runner "minitest" and the
+          # reporters "json" and "html"`, or `... and no reporters`.
+          def description: () -> String
+
+          private
+
+          def named_reporters: () -> String
+        end
+      end
+    end
+  end
+end

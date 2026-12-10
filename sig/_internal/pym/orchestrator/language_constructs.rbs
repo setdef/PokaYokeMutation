@@ -1,0 +1,10 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The orchestrator's code for Ruby's syntax: the error simulator, which
+    # makes the red rabbits of a parsed file; the instrumenter, which puts each
+    # red rabbit into the file's source behind a switch; and the facts of Ruby's
+    # syntax that both read.
+    module LanguageConstructs
+    end
+  end
+end

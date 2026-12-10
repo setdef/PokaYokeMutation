@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # The check of an option that holds a web server's address.
+      module WebAddress
+        SCHEMES: Array[String]
+
+        # Whether `value` is a String with the scheme `http` or `https`, a host, and
+        # neither a query nor a fragment.
+        def self.valid?: (Object? value) -> bool
+      end
+    end
+  end
+end

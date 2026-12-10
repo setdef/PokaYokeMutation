@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The flags of one command, by long form.
+        class FlagTable
+          @flags: Hash[String, Flag]
+          @longs: Hash[String?, String]
+          @plain: Hash[String, PlainFlag]
+          @help: Ferro::UsageLib::SpecFlag
+
+          def initialize: (Array[Flag] flags, Array[PlainFlag] plain, Ferro::UsageLib::SpecFlag help) -> void
+
+          # The flag whose long form is `name`, such as `"--scope"`, or nil.
+          def flag: (String name) -> Flag?
+
+          # The long form of the flag whose short form is `short`, such as `"-c"`.
+          def long_name: (String short) -> String
+
+          # The plain flag `name`, such as `"--no-color"`, or nil.
+          def plain: (String name) -> PlainFlag?
+
+          # The flags' short forms, such as `"-c"`.
+          def short_names: () -> Array[String]
+
+          # The long form nearest to an unknown `flag`, or nil.
+          def suggest: (String flag) -> String?
+
+          # Whether `word` asks for help, as PokaYokeMutation::Orchestrator::CLI::Usage::TypedWord#asks_for?
+          # says.
+          def asks_for_help?: (String word) -> bool
+
+          # The first of `words` that is a help flag with a value after an `=`, or nil.
+          def help_with_value: (Array[TypedWord] words) -> TypedWord?
+        end
+      end
+    end
+  end
+end

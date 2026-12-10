@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # What a project process said was raised before its poka-yokes could
+        # run. A subclass says which step raised it.
+        class RaisedFailure < Data
+          include Unloaded
+
+          # The exception's class and message, as the process wrote them.
+          attr_reader raised: String
+
+          def self.new: (raised: String) -> instance
+                      | (String raised) -> instance
+        end
+      end
+    end
+  end
+end

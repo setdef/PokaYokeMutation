@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # Opens the listening sockets of `pym serve socket`: one for each address of a
+        # host name that the computer has, all on one port.
+        class Binder
+          include Failures::Raised
+
+          # Opens a TCPServer on an address and a port.
+          OPEN: ^(String address, Integer port) -> TCPServer
+
+          # How many ports the system may choose, with port 0, before the binder gives
+          # up because another program holds each on a later address.
+          ATTEMPTS: Integer
+
+          @server: ^(String address, Integer port) -> TCPServer
+
+          @name: String
+
+          @port: Integer
+
+          @resolver: ^(String name) -> Array[String]
+
+          # Listens only when `listeners` runs.
+          #
+          # - `name`: a host name or an address.
+          # - `port`: 0 to 65535. With 0, the system chooses the port of the first
+          #   address, and every other address takes it.
+          # - `resolver`: gives the addresses of a name.
+          # - `server`: opens a socket.
+          def initialize: (name: String, port: Integer, resolver: ^(String name) -> Array[String], ?server: ^(String address, Integer port) -> TCPServer) -> void
+
+          # Listens on every address of the name that the computer has, in the
+          # resolver's order. Raises PokaYokeMutation::Orchestrator::CLI::Serve::NotListening,
+          # having closed what it opened, when the name has no address, the computer
+          # has none of them, or an address can't be listened on.
+          def listeners: () -> Listeners
+
+          private
+
+          def resolved: () -> Array[String]
+
+          def opened: (Array[String] addresses) -> Array[TCPServer]
+
+          def refusals: () -> Refusals
+        end
+      end
+    end
+  end
+end

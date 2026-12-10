@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Terminal
+        # A signal that stops a command: the line written for it, and its exception.
+        class Stopping
+          TELL: String
+
+          @name: String
+
+          # - `name`: without `SIG`, such as `"INT"`.
+          def initialize: (String name) -> void
+
+          # The line, with what the command does now as `cleanup`, and how to leave the
+          # temporary files instead.
+          def telling: (String cleanup) -> String
+
+          # `Interrupt` for `INT`, and a `SignalException` for any other.
+          def exception: () -> (Interrupt | SignalException)
+
+          private
+
+          def again: () -> String
+        end
+      end
+    end
+  end
+end

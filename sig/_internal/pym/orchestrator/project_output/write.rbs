@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProjectOutput
+      # Whether the real path where a write lands is inside the project's root.
+      class Write
+        @containment: SharedKernel::Generic::ProjectPaths::Boundary::PathContainment
+
+        @root: String
+
+        # Reads nothing from the disk.
+        #
+        # - `case_sensitive`: whether paths that differ only in the case of an ASCII
+        #   letter differ. By default, as the system's do.
+        def initialize: (String root, ?case_sensitive: bool) -> void
+
+        # The real path that a write to `path`, from the root or whole, would reach.
+        # Raises as PokaYokeMutation::Orchestrator::ProjectOutput::WriteTarget#to_s does.
+        def target: (String path) -> String
+
+        # Whether `target`, a real path, is inside the root. Raises Errno::ENOENT for
+        # a root that doesn't exist.
+        def inside?: (String target) -> bool
+      end
+    end
+  end
+end

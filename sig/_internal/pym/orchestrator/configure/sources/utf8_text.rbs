@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # The text of a configuration file, checked for bytes that aren't valid
+        # UTF-8.
+        class Utf8Text
+          @text: String
+
+          def initialize: (String text) -> void
+
+          # That the text holds such bytes, with the line of the first, as the end of a
+          # sentence that starts with the file's name, or nil.
+          def problem: () -> String?
+        end
+      end
+    end
+  end
+end

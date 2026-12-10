@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # A verification's two isolation adapters: the red rabbit test of a static
+      # red rabbit goes to `static`, and every other red rabbit test, and the green
+      # rabbit test, to `runtime`.
+      class Isolations < Data
+        attr_reader runtime: _GreenRabbitTestIsolation
+
+        attr_reader static: _Isolation
+
+        def self.new: (runtime: _GreenRabbitTestIsolation, static: _Isolation) -> instance
+                    | (_GreenRabbitTestIsolation runtime, _Isolation static) -> instance
+
+        # Starts both, runs the block, and stops both however it ends, also when a
+        # start raises. Gives the block's value.
+        def open: [T] (Configure::Config config) { () -> T } -> T
+
+        def green_rabbit_test: (Configure::Config config) -> SharedKernel::Verification::GreenRabbitTestResult
+
+        # Runs the red rabbit tests of runtime red rabbits, then those of static ones,
+        # each as
+        # PokaYokeMutation::Orchestrator::Verification::Schedule orders them, and yields each
+        # result once.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs, Slowdown slowdown) { (RedRabbitResult result) -> void } -> void
+
+        private
+
+        def stop: () -> void
+      end
+    end
+  end
+end

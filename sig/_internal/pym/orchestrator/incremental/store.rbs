@@ -1,0 +1,65 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The file where `pym` keeps a verification's results for the next,
+      # `reports/pym-incremental.json`, written whole and inside the root, and read
+      # as untrusted input.
+      class Store
+        # The file's path from the project's root.
+        FILE_NAME: String
+
+        WRITER: ProjectOutput::OutputFile::Writer
+
+        FORCED: String
+
+        @file: ProjectOutput::OutputFile
+
+        @clock: ^() -> Time
+
+        @stopped: Stopped
+
+        @others: Array[StoredRun]
+
+        # - `log`: where `keep` writes its line.
+        # - `clock`: gives the time now.
+        # - `limit`: the cleanup's time, within which `keep` writes.
+        def initialize: (String root, Log log, ?^() -> Time clock, ?Cleanup::Limit::Countdown limit) -> void
+
+        # Raises PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError when the
+        # file's real path is outside the root.
+        def keep_inside: () -> void
+
+        # Raises PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError when the
+        # system won't let `write` make the file.
+        def check: () -> void
+
+        # What the stored results come to for `runs` and `evidence`, from the stored
+        # verification with the same options, or else the newest: a
+        # PokaYokeMutation::Orchestrator::Incremental::Reused when nothing changed and every
+        # red rabbit test has a stored result, a
+        # PokaYokeMutation::Orchestrator::Incremental::Partial when only test files changed
+        # or some lack one, and otherwise a
+        # PokaYokeMutation::Orchestrator::Incremental::Rerun that says why. It never raises
+        # for what the file holds.
+        def recall: (Array[SharedKernel::Verification::RedRabbitTest] runs, Evidence evidence) -> (Reused | Partial | Rerun)
+
+        # A PokaYokeMutation::Orchestrator::Incremental::Rerun for `force`, which reuses
+        # nothing and drops the stored results of `files`, the paths in `scope`. It
+        # never raises for what the file holds.
+        def forced: (Evidence evidence, Array[String] files) -> Rerun
+
+        # Writes `results`, stamped now, and `kept`, with `evidence` and the stored
+        # verifications of other options that the last `recall` or `forced` kept,
+        # replacing the file. Raises
+        # PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError when the
+        # system refuses or a link leads outside the root.
+        def write: (Evidence evidence, Array[RedRabbitResult] results, ?Array[StoredResult] kept) -> void
+
+        # What a signal leaves: the results of the red rabbit tests that ended, as
+        # PokaYokeMutation::Orchestrator::Incremental::Stopped#keep says. It raises only a
+        # later signal's exception.
+        def keep: (Evidence evidence, Array[RedRabbitResult] results, Array[StoredResult] kept) -> void
+      end
+    end
+  end
+end

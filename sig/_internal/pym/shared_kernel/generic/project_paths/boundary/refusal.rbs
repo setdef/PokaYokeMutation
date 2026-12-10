@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        class Boundary
+          # The errors that `Boundary` raises for a file it refuses. Each
+          # message gives the file's path from the project's root when the file
+          # is inside it, and its whole path otherwise.
+          class Refusal
+            PATTERN: Hash[Symbol, String]
+
+            @folder: String
+
+            @messages: Hash[Symbol, String]
+
+            # - `messages`: the format of each kind of refusal, `:outside`,
+            #   `:dangling`, and `:unreadable`, with `%<name>s`, and `%<real>s`
+            #   for `:outside`. By default, those for a file that a pattern
+            #   matches.
+            def initialize: (String root, ?Hash[Symbol, String] messages) -> void
+
+            # For the file `path`, whose real path `real` is outside the root.
+            def outside: (String path, String real) -> UnsupportedError
+
+            # For the symbolic link `path`, which leads to nothing.
+            def dangling: (String path) -> UnsupportedError
+
+            # For the file `path`, which the account can't read.
+            def unreadable: (String path) -> UnsupportedError
+
+            private
+
+            def shown: (String path) -> String
+          end
+        end
+      end
+    end
+  end
+end

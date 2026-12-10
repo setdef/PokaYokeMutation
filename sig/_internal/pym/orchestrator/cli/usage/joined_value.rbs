@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # A short flag with its value in the same word, such as `-c4` or `-s=b`.
+        class JoinedValue < Data
+          # The word as typed.
+          attr_reader joined: String
+
+          attr_reader short: String
+
+          attr_reader value: String
+
+          # The long form of the flag.
+          attr_reader long: String
+
+          def self.of: (String text, FlagTable table) -> JoinedValue
+
+          def self.new: (String joined, String short, String value, String long) -> instance
+
+          # The sentence that says to write them apart.
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

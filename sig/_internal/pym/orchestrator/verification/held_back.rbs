@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The red rabbit tests whose first try ended as `Timeout`, to run again.
+      class HeldBack
+        @by_red_rabbit: Hash[SharedKernel::Verification::RedRabbit, SharedKernel::Verification::RedRabbitTest]
+
+        def initialize: (Array[SharedKernel::Verification::RedRabbitTest] runs) -> void
+
+        # Holds back the red rabbit test of `result` and gives true when it ended as
+        # `Timeout`; gives false for any other.
+        def hold?: (RedRabbitResult result) -> bool
+
+        # In the order held.
+        attr_reader runs: Array[SharedKernel::Verification::RedRabbitTest]
+      end
+    end
+  end
+end

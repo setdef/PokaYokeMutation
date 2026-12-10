@@ -1,0 +1,79 @@
+# One option of the configuration file as `pym.usage.kdl` writes it: its
+# flag, in the flagset that `pym verify` uses, and the option itself, a prop
+# of the config block. Its facts come from the code and its prose from
+# `tasks/usage_settings.yml`.
+class UsageSetting < Data
+  USAGE_TYPES: Hash[Symbol, String]
+
+  NULL: String
+
+  NONE: String
+
+  # The option's name in the file, such as `zone.yellow`.
+  attr_reader key: String
+
+  # The flag of `pym verify` that gives the option, a
+  # `PokaYokeMutation::Orchestrator::CLI::Usage::Flag`.
+  attr_reader flag: untyped
+
+  # The option's kind, a `PokaYokeMutation::Orchestrator::Configure::Types::Kind`.
+  attr_reader kind: untyped
+
+  # The option's value when nothing gives it, or nil for none.
+  attr_reader default: untyped
+
+  # The default that the flag shows: the value of
+  # `PokaYokeMutation::Orchestrator::Configure::Config::DEFAULTS`, or nil for none.
+  attr_reader flag_default: untyped
+
+  # The values that the option takes, or none for any value of its kind.
+  attr_reader choices: Array[String]
+
+  # Whether the option takes file patterns, whose flag takes every word up
+  # to the next flag.
+  attr_reader patterns: bool
+
+  # The option's entry of prose, by symbols: `help`, `long_help`, `examples`,
+  # and, for some options, `default_note` and `choices`.
+  attr_reader prose: Hash[Symbol, untyped]
+
+  def self.new: (key: String, flag: untyped, kind: untyped, default: untyped, flag_default: untyped, choices: Array[String], patterns: bool, prose: Hash[Symbol, untyped]) -> instance
+              | (String key, untyped flag, untyped kind, untyped default, untyped flag_default, Array[String] choices, bool patterns, Hash[Symbol, untyped] prose) -> instance
+
+  # The flag's lines, indented for the flagset: the flag with its default and
+  # its help, and its choices when it takes one value.
+  def flag_lines: () -> Array[String]
+
+  # The prop's lines, indented for the config block: its type, its default
+  # or a note in its place, and its help; then its flags, its key in the KDL
+  # file, a list's default, its long help, its choices, and its examples.
+  def prop_lines: () -> Array[String]
+
+  # The type in Usage's grammar: `option<T>` for a value that may be absent,
+  # `list<T>` for a list, and `A|B` for either.
+  def usage_type: () -> String
+
+  private
+
+  def flag_words: () -> String
+
+  def flag_properties: () -> Array[String]
+
+  def flag_default_property: () -> String?
+
+  def default_properties: () -> Array[String]
+
+  def list_default: () -> Array[String]
+
+  def help_property: () -> String
+
+  def cli: () -> String
+
+  def long_help: () -> String
+
+  def choice_lines: () -> Array[String]
+
+  def examples: () -> Array[String]
+
+  def quoted: (Array[String] texts) -> String
+end

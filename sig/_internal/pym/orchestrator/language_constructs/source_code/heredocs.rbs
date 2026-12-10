@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module SourceCode
+        # Finds the heredocs in a tree of Prism nodes. A heredoc's opener, such
+        # as `<<~TEXT`, is a node, and its body lies on the lines after the
+        # opener's, outside the node, the bodies in the order of their openers.
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/source_code/heredocs"
+        #
+        # tree = Prism.parse("a <=> <<~TEXT\n  b\nTEXT\n").value
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::SourceCode::Heredocs.in(tree).map(&:slice)
+        # # => ["<<~TEXT"]
+        # ```
+        module Heredocs
+          # A node that Prism makes of a heredoc: a string, an interpolated
+          # string, or either kind of command string.
+          type node = Prism::StringNode | Prism::InterpolatedStringNode | Prism::XStringNode | Prism::InterpolatedXStringNode
+
+          # Every heredoc in `node` and below it, in the order of their openers,
+          # a heredoc before those in its interpolation.
+          def self.in: (Prism::node node) -> Array[node]
+        end
+      end
+    end
+  end
+end

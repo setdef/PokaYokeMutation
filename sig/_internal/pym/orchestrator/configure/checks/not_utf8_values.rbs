@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Checks
+        # The check that no value, or item of a list, holds bytes that aren't valid
+        # UTF-8. It passes a value of the wrong type, and the options in `EXEMPT`.
+        class NotUtf8Values
+          # `scope`, whose patterns may name a file in any bytes.
+          EXEMPT: Array[String]
+
+          @setting: Setting
+
+          def initialize: (Setting setting) -> void
+
+          # A line for each value that isn't valid UTF-8.
+          def to_a: () -> Array[String]
+        end
+      end
+    end
+  end
+end

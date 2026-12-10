@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The stages of one verification that need the project's processes: the green
+      # rabbit test, the plan, and the red rabbit tests. It publishes
+      # PokaYokeMutation::Orchestrator::Events::SourcesRead first, then the green rabbit
+      # test's and the plan's events, then a result for each red rabbit that runs
+      # through no poka-yoke, then one for each other as it ends or is reused.
+      class Trial
+        @config: Configure::Config
+
+        @broadcast: Broadcast
+
+        @green_rabbit_test: GreenRabbitTest
+
+        @incremental: Incremental::_Mode
+
+        # - `incremental`: runs the red rabbit tests or reuses stored results. By
+        #   default, it runs them all.
+        def initialize: (Configure::Config config, Broadcast broadcast, Log log, ?Incremental::_Mode incremental, advice: _TestRunnerAdvice) -> void
+
+        # The outcome: every result, in the order of the IDs, or none when the green
+        # rabbit test didn't find a poka-yoke and `allow_empty` is true. Raises what the
+        # green rabbit test raises.
+        #
+        # - `isolations`: both adapters, started.
+        def call: (Isolations isolations, Instrumentation::Result instrumented) -> Outcome::_Told
+
+        private
+
+        def planned: (Isolations isolations, Instrumentation::Result instrumented, SharedKernel::Verification::GreenRabbitTestResult found) -> Array[RedRabbitResult]
+      end
+    end
+  end
+end

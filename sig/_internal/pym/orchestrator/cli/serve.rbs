@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # What `pym serve` does: reading its flags, listening on a channel, and
+      # answering the requests of a client with the verifications that the
+      # server runs.
+      module Serve
+      end
+    end
+  end
+end

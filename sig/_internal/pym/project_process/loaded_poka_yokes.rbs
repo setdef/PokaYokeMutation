@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # Loads the project's poka-yokes, and says on a separate line what stopped
+    # them from loading, so the orchestrator tells the project's fault from a
+    # fault of `pym` by the line and never by a message.
+    module LoadedPokaYokes
+      # The poka-yokes that `runner` loads. When the load raises, it writes a
+      # line with `writer` and raises the same exception again:
+      # `{"unsupported":...}` for a `SharedKernel::Generic::UnsupportedError`,
+      # `{"bundle_error":...}` for a `BundleSetupError`, and
+      # `{"load_error":...}` for any other StandardError, ScriptError, or
+      # SystemExit.
+      def self.of: (SharedKernel::Protocol::_TestRunner runner, LineWriter writer) -> Array[SharedKernel::Verification::PokaYoke]
+
+      private def self.said: (LineWriter writer, Symbol line) -> bot
+    end
+  end
+end

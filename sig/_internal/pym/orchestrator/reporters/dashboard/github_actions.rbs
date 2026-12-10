@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # GitHub Actions, as a provider of the project and the version.
+        class GitHubActions
+          @env: EnvironmentVariables
+
+          # Whether `GITHUB_ACTION` has a value.
+          def self.running_in?: (EnvironmentVariables variables) -> bool
+
+          def initialize: (SharedKernel::Generic::_Environment env) -> void
+
+          # `github.com/` and `GITHUB_REPOSITORY`. Raises
+          # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure when it is missing.
+          def project: () -> String
+
+          # The version of `GITHUB_REF`, as PokaYokeMutation::Orchestrator::Reporters::Dashboard::GitReference#version
+          # gives it. Raises PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure when
+          # it is missing.
+          def version: () -> String
+        end
+      end
+    end
+  end
+end

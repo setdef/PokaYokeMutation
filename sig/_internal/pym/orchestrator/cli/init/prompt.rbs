@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # Asks a question on standard error and reads a line of the input.
+        class Prompt
+          ENDED: String
+
+          @input: IO | StringIO
+          @stderr: Terminal::Output
+
+          def initialize: (IO | StringIO input, Terminal::Output stderr) -> void
+
+          # Whether the input is a terminal.
+          def interactive?: () -> bool
+
+          # Writes `question` and a space, waits for a line, and gives it stripped. An
+          # answer that isn't valid UTF-8 comes back as binary bytes. Raises
+          # PokaYokeMutation::Orchestrator::CLI::Init::InputEnded when the input has ended.
+          # Whatever interrupts the wait, such as Ctrl-C, reaches the caller.
+          def ask: (String question) -> String
+
+          # Writes `line` where the questions go.
+          def say: (String line) -> void
+        end
+      end
+    end
+  end
+end

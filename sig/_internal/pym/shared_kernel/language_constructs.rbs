@@ -1,0 +1,8 @@
+module PokaYokeMutation
+  module SharedKernel
+    # Shared code about Ruby's syntax: what the orchestrator and a parse
+    # worker both parse with and change a file's text with.
+    module LanguageConstructs
+    end
+  end
+end

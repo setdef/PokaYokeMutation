@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Chooses which of a file's candidates become red rabbits, and numbers
+        # them from the first ID in order, without a gap. It leaves out a
+        # candidate whose file is the original's, and a live candidate whose
+        # file an earlier live candidate gave, as [Equivalent
+        # red rabbits](../../../../../../docs/contributors/design/mutators.md#equivalent-red-rabbits)
+        # says. Two files are the same when their bytes are, as `Original`
+        # compares them. An ignored candidate is compared with the original
+        # only, so it never displaces a live one.
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/edit"
+        # require "pym/orchestrator/language_constructs/error_simulator/candidate"
+        # require "pym/orchestrator/language_constructs/error_simulator/roster"
+        #
+        # source = "!!ready\n"
+        # site = Prism.parse(source).value.statements.body.first
+        # construct_errors = Struct.new(:name).new("UnaryOperator")
+        # candidates = [
+        #   PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Edit.new(start_offset: 0, end_offset: 1, replacement: ""),
+        #   PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Edit.new(start_offset: 1, end_offset: 2, replacement: ""),
+        #   PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Edit.new(start_offset: 2, end_offset: 7, replacement: "nil")
+        # ].map { |edit| PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Candidate.new(construct_errors:, site:, edit:) }
+        # roster = PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Roster.new(file: "lib/ready.rb", source:, first_id: 8)
+        # roster.made(candidates).red_rabbits.map { |red_rabbit| [red_rabbit.id, red_rabbit.start_offset] }
+        # # => [[8, 0], [9, 2]]
+        # ```
+        class Roster
+          # - `file`: the file's path, which each red rabbit holds.
+          def initialize: (file: String, source: String, first_id: Integer) -> void
+
+          # The red rabbits of `candidates`, in their order, less those left
+          # out: live ones among the red rabbits, and ignored ones, with their
+          # reasons, among the ignored.
+          def made: (Array[Candidate] candidates) -> Made
+
+          private
+
+          @file: String
+          @original: Original
+          @first_id: Integer
+
+          def distinct: (Array[Candidate] candidates) -> Array[Candidate]
+
+          def change_of: (Candidate candidate) -> Edit?
+        end
+      end
+    end
+  end
+end

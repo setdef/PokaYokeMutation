@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # Progress where nobody watches in place: a line at most every ten seconds.
+        class Logged
+          @io: Animated::_Writer
+
+          @ink: Ink
+
+          @last: Float | Integer
+
+          INTERVAL_SECONDS: Integer
+
+          def initialize: (Animated::_Writer io, Ink ink) -> void
+
+          # Writes the plain form when ten seconds have gone since the last line,
+          # counting from 0.
+          #
+          # - `elapsed`: the seconds since the plan was ready.
+          def update: (Tally tally, Float elapsed) -> void
+
+          # Nothing to end.
+          def finish: () -> nil
+        end
+      end
+    end
+  end
+end

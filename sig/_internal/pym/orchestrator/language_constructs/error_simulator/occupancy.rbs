@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Which nodes of a file hold live candidates, so a walk can tell whether
+        # a candidate is the only one on its site and inside it. A node is
+        # inside a site when the site's tree holds it, so a heredoc's body is
+        # inside the call that holds the heredoc.
+        class Occupancy
+          # - `candidates`: every candidate of the file; only the live ones
+          #   count.
+          def initialize: (Array[Candidate] candidates) -> void
+
+          # Whether no live candidate other than `candidate` is on its site, and
+          # none is on a node inside the site.
+          def alone?: (Candidate candidate) -> bool
+
+          private
+
+          @counts: Hash[Prism::node, Integer]
+
+          def held?: (Prism::node node) -> bool
+        end
+      end
+    end
+  end
+end

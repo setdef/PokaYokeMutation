@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The refusal of a file name that isn't valid UTF-8, which a JSON log can't
+      # hold.
+      module JsonFileNames
+        # Raises PokaYokeMutation::SharedKernel::Generic::UnsupportedError for the first of
+        # `names` that isn't valid UTF-8.
+        #
+        # - `text`: the message, with the fields `reporter` and `name`.
+        # - `reporter`: the reporter's name in the `reporters` option.
+        def self.refuse: (Array[String] names, String text, String reporter) -> nil
+      end
+    end
+  end
+end

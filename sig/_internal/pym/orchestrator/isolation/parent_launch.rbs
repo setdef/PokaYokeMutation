@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Starts the fork parent in the project's root, in a process group that its
+      # keeper leads. Linux and macOS only: Windows can't pass a pipe beyond the
+      # standard ones, and has no `fork` either.
+      class ParentLaunch
+        @start: Array[String]
+
+        @root: String
+
+        @process: singleton(::Process)
+
+        @folders: Cleanup::TemporaryFolders
+
+        # - `directory`: the cache's folder.
+        # - `folders`: the set the parent's folder is made in.
+        # - `ruby`: the path of the project's Ruby, which runs the parent and every
+        #   child it forks. By default, the running one.
+        def initialize: (String directory, String root, ?singleton(::Process) process, ?folders: Cleanup::TemporaryFolders, ?ruby: String) -> void
+
+        # Starts the parent and gives it. When the start raises, its folder and pipes
+        # are gone and the error reaches the caller.
+        def call: (SharedKernel::Protocol::TestRunnerRecipe recipe) -> ParentProcess
+
+        private
+
+        def spawn: (SharedKernel::Protocol::TestRunnerRecipe recipe, LaunchSite site) -> SharedKernel::Generic::Processes::ChildProcess
+
+        def options: (LaunchSite site, SharedKernel::Generic::Processes::KeptGroup group) -> Hash[Symbol | IO, IO | String | Integer | bool]
+      end
+    end
+  end
+end

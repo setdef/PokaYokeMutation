@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # What the request holds: the whole log, or, for `mutationScore`, the mutation
+        # score alone, `null` when no red rabbit counts.
+        class Body
+          @name: Symbol
+
+          @type: Proc
+
+          TYPES: Hash[Symbol, Proc]
+
+          def initialize: (_Settings settings) -> void
+
+          # Whether it is the whole log, which names every file.
+          def full?: () -> bool
+
+          def call: (Reporters::MutationReport report) -> String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The port that reads one kind of configuration file. Every adapter passes the
+    # same contract tests.
+    interface _ConfigSource
+      # The values in the file, each under the names that lead to it, in the
+      # file's order, or nil when the file doesn't exist. An option written twice
+      # is two entries. Raises PokaYokeMutation::Orchestrator::Configure::Error when the
+      # file can't be read or parsed, or holds something other than options.
+      def read: () -> Array[Configure::Sources::Entry]?
+
+      # The origin of the file's settings, which spells names and null as the file
+      # does.
+      def origin: () -> Configure::Origin
+    end
+  end
+end

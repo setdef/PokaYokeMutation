@@ -1,0 +1,23 @@
+# A ruby-build definition of the Ruby that Fledge's runtimes carry on macOS
+# and glibc Linux from Fledge 0.19.0: Ruby's master at fa7fcd4952, from the
+# snapshot of it that Fledge publishes as a pre-release of its own repository
+# (inputs-ruby-master-20261208-fa7fcd4952), pinned by the SHA-256 that
+# Fledge's runtime/sources.yml gives it. mise.toml names this folder in
+# RUBY_BUILD_DEFINITIONS, and ruby-build, which mise runs to compile a Ruby
+# that has no precompiled build, reads this file as Bash.
+#
+# OpenSSL and libyaml are those that Fledge's runtime/sources.yml pins for
+# that Ruby. ruby-build builds OpenSSL when the computer has none that Ruby
+# can use, as macOS has none, and points Ruby at it. It builds libyaml every
+# time, because a Mac has no libyaml and ruby-build looks for one only in
+# Homebrew; Ruby's psych then finds it in the folder that Ruby installs into.
+install_package "openssl-3.5.10" "https://github.com/openssl/openssl/releases/download/openssl-3.5.10/openssl-3.5.10.tar.gz#809c73022dfbda5dc7c6c6908cb838d59cbbace61c02f4e6b5cbf0b3c456ca03" openssl --if needs_openssl:1.1.1-4.x.x
+package_option yaml configure --disable-shared --with-pic
+install_package "yaml-0.2.7" "https://github.com/yaml/libyaml/releases/download/0.2.7/yaml-0.2.7.tar.gz#0c39256b8be0fc689f5c7bfdea1bc9f3fb1fd648468fd3cc6fd375e09ffb6f13"
+package_option ruby configure --with-libyaml-dir="$PREFIX_PATH"
+# When a package's folder has another name than the package, as the
+# snapshot's (snapshot-master) has, ruby-build takes the first folder in its
+# build folder for the package's, which would be OpenSSL's or libyaml's. Both
+# are installed by now.
+rm -rf "${BUILD_PATH:?}/openssl-3.5.10" "${BUILD_PATH:?}/yaml-0.2.7"
+install_package "ruby-4.1.0-dev-fa7fcd4952" "https://github.com/setdef/Fledge/releases/download/inputs-ruby-master-20261208-fa7fcd4952/snapshot-master.tar.gz#865470509bd4c70a896b3a6f0b799c368ca61c8eb1b74dd3b287cf5d03f24141" enable_shared standard

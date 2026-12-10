@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Template
+          # Turns an ERB template into an instrumented template: its text with
+          # every red rabbit of its Ruby behind a switch, each inside one tag's
+          # Ruby, which an engine such as Erubi, ActionView's, or ERB compiles
+          # into code that renders as the template, or with one red rabbit
+          # active, as the template with that change. Every line stays on its
+          # line and every byte outside the switches as it was. Each switch is
+          # parenthesized, so it reads as Ruby right after `<%`, and fills an
+          # output tag as one expression. [ERB
+          # templates](../../../../../../../docs/contributors/design/erb-templates.md)
+          # explains how.
+          #
+          # Besides a Ruby file's reasons, a red rabbit doesn't get a switch when
+          # no node inside one tag's Ruby can hold it, with `:no_switch_site`, and
+          # when its text holds `%>`, with `:closes_tag`. Its offsets, and so
+          # its location, are the template's.
+          #
+          # It loads Prism and refract, so only the orchestrator loads it.
+          class Splicing
+            # Parses the template's Ruby. Raises `Instrumenter::Error` when it
+            # doesn't parse.
+            #
+            # - `pool`: whose syntax reads a partial script, so a layout's
+            #   `yield` parses.
+            def initialize: (Source source, PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Parsing::Pool pool) -> void
+
+            # The template's text with the switches, in its encoding, and each
+            # red rabbit left without a switch, with its reason, in the order of
+            # `red_rabbits`. Raises `Instrumenter::Error` when the template's
+            # Ruby with the switches doesn't parse.
+            #
+            # - `red_rabbits`: edits at the template's offsets, each inside a
+            #   tag's Ruby.
+            def instrument: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Result
+
+            private
+
+            @text: String
+            @ruby: PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter
+
+            def spliced: (Array[PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Site] sites) -> String
+          end
+        end
+      end
+    end
+  end
+end

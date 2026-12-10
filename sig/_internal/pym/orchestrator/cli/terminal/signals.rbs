@@ -1,0 +1,57 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Terminal
+        # The handling of `INT`, `TERM`, and `HUP` by the `pym` executable. The first
+        # signal writes a line to standard error at once, which takes the place of the
+        # status line, starts the cleanup's time, and raises the signal's exception,
+        # so that every `ensure` of a verification runs. A second signal ends the
+        # cleanup the same way, without a line.
+        class Signals
+          NAMES: Array[String]
+
+          @stderr: Terminal::Output
+
+          @trapper: _Trapper
+
+          @first: FirstSignal
+
+          # What sets a signal's handler: `Signal`, or a stand-in in a test.
+          interface _Trapper
+            def trap: (String name) { (Integer signo) -> void } -> Signal::trap_command
+                    | (String name, Signal::trap_command handler) -> Signal::trap_command
+          end
+
+          # The executable's handling: lines to `$stderr`, `Signal`'s handlers, and
+          # PokaYokeMutation::Orchestrator::Cleanup::Limit::SYSTEM.
+          def self.system: () -> Signals
+
+          # - `limit`: the countdown that the first signal starts. Starting the
+          #   executable's stops every later deletion of a folder in the process, so a
+          #   test passes its own.
+          def initialize: (IO | StringIO | Terminal::Output stderr, trapper: _Trapper, limit: Cleanup::Limit::Countdown) -> void
+
+          # As PokaYokeMutation::Orchestrator::CLI::Terminal::FirstSignal#cleaning_up says.
+          def cleaning_up: (String cleanup) -> void
+
+          # Stops the command on the calling thread as the first signal `name` would,
+          # for a stop that no signal brings.
+          def stop: (String name) -> void
+
+          # Yields the output that the line goes through, with handlers set for each
+          # signal the system has, and puts back the handlers that stood when the block
+          # ends. Gives the block's value.
+          def watching: [T] () { (Terminal::Output stderr) -> T } -> T
+
+          private
+
+          def handled: (Thread thread) -> Hash[String, Signal::trap_command]
+
+          def handle: (String name, Thread thread, Hash[String, Signal::trap_command] previous) -> void
+
+          def heard: (String name, Thread thread) -> void
+        end
+      end
+    end
+  end
+end

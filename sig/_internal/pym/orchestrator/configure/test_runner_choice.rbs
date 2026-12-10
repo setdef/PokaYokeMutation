@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # The test runner that a project's folders choose: `minitest` for a `test/`
+      # folder, and `rspec` for a `spec/` folder.
+      class TestRunnerChoice
+        RUNNERS: Hash[Symbol, String]
+
+        # The default remedy.
+        SET_IT: String
+
+        @root: String
+        @remedy: String
+
+        # - `remedy`: what the error says to do, as a sentence that starts with a
+        #   space, or an empty string.
+        def initialize: (String root, ?remedy: String) -> void
+
+        # The test runner. Raises PokaYokeMutation::Orchestrator::Configure::Error, ending
+        # with the remedy, when the project has neither folder or both.
+        def name: () -> String
+
+        # The test runner, or nil when the project has neither folder or both.
+        def decided: () -> String?
+
+        private
+
+        def found: () -> Hash[Symbol, String]
+
+        def cannot_choose: () -> String
+      end
+    end
+  end
+end

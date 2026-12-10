@@ -1,0 +1,68 @@
+# The KDL Schema of the configuration file, `.config/pym/config.kdl`, as
+# `rake config:schema` writes it to `schemas/pym.config.kdl-schema.kdl`, and
+# as the test that compares the two reads it. Every option is a node, named in
+# kebab-case, that may appear once, and a group's options are the children
+# of a node that takes children alone. An option that takes a list takes zero or
+# more values, and any other option exactly one. The KDL Schema
+# Specification (kdl-org/kdl, SCHEMA-SPEC.md) gives `type` one value; a
+# value that may have several types, as `andon`'s number or null, lists each.
+class ConfigSchema
+  # The schema's path, relative to the repository's root.
+  PATH: String
+
+  HEADER: Array[String]
+
+  INDENT: String
+
+  # The type of KDL that a KDL file writes each of the narrower types of
+  # `PokaYokeMutation::Orchestrator::Configure::ValueTypes` with: a web address as a string,
+  # and a whole number as a number. The schema names the others as they are.
+  KDL_TYPES: Hash[Symbol, String]
+
+  # One option as the schema writes it: its name in kebab-case, with a dot
+  # after its group's name; whether it takes a list; and the types of its
+  # values, as `PokaYokeMutation::Orchestrator::Configure::Types::Kind#types` lists them,
+  # with its choices and range, as the kind gives them.
+  class Option < Data
+    attr_reader name: String
+    attr_reader list: bool
+    attr_reader types: Array[String]
+
+    # The values the option takes when it takes only some, such as the log levels.
+    attr_reader choices: Array[String]
+
+    # The range of the numbers the option takes, or nil.
+    attr_reader range: Range[Numeric?]?
+
+    def self.new: (String name, bool list, Array[String] types, Array[String] choices, Range[Numeric?]? range) -> instance
+                | (name: String, list: bool, types: Array[String], choices: Array[String], range: Range[Numeric?]?) -> instance
+
+    def with: (?name: String, ?list: bool, ?types: Array[String], ?choices: Array[String], ?range: Range[Numeric?]?) -> self
+  end
+
+  @options: Array[Option]
+
+  # The schema of the options in `PokaYokeMutation::Orchestrator::Configure::Config::OPTIONS`, in its
+  # order, with the kinds of `PokaYokeMutation::Orchestrator::Configure::Types`.
+  def self.of_pym: () -> ConfigSchema
+
+  # - `options`: Array of Option, in the order the schema lists them. The
+  #   options of one group follow the group's first.
+  def initialize: (Array[Option] options) -> void
+
+  # The schema's text, with a line feed after each line.
+  def to_s: () -> String
+
+  private
+
+  def nodes: (Array[Option] options) -> Array[String]
+
+  def option_node: (Option option) -> Array[String]
+
+  # The lines that limit a value to its choices and its range.
+  def limits: (Option option) -> Array[String]
+
+  def group_node: (String name, Array[Option] members) -> Array[String]
+
+  def indented: (Array[String] lines) -> Array[String]
+end

@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # A verification's results, each published as
+      # PokaYokeMutation::Orchestrator::Events::RedRabbitTestCompleted as it is added.
+      class Results
+        @broadcast: Broadcast
+
+        @collected: Array[RedRabbitResult]
+
+        def initialize: (Broadcast broadcast) -> void
+
+        def add: (RedRabbitResult result) -> nil
+
+        def add_all: (Array[RedRabbitResult] results) -> nil
+
+        # Publishes `ready` with the IDs that `recall` reuses, adds the results of the
+        # red rabbits that don't run, then each result that `recall` gives, and gives
+        # `to_a`.
+        def gather: (Events::PlanReady ready, Incremental::_Recall recall, Incremental::_RedRabbitTests red_rabbit_tests) -> Array[RedRabbitResult]
+
+        # Every result, in the order of the IDs.
+        def to_a: () -> Array[RedRabbitResult]
+      end
+    end
+  end
+end

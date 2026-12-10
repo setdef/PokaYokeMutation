@@ -1,0 +1,80 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The buckets of a `Recorder`: the static bucket, each poka-yoke's bucket,
+      # and which is current. It doesn't take a lock: the recorder holds its lock
+      # around every call but `recorded?`.
+      #
+      # ```ruby
+      # require "pym/project_process/runtime/buckets"
+      #
+      # buckets = PokaYokeMutation::ProjectProcess::Runtime::Buckets.new
+      # buckets.record([1])
+      # buckets.start("InvoiceTest#test_total")
+      # buckets.record([7])
+      # buckets.finish
+      # buckets.poka_yokes.transform_values(&:to_a)
+      # # => {"InvoiceTest#test_total" => [7]}
+      # ```
+      class Buckets
+        def initialize: () -> void
+
+        def static: () -> Set[Integer]
+
+        # A copy of each poka-yoke's bucket, by poka-yoke, in the order the
+        # poka-yokes first started.
+        def poka_yokes: () -> Hash[Object, Set[Integer]]
+
+        # The path of every file whose load began while a poka-yoke ran.
+        def loaded: () -> Set[String]
+
+        # Raises RuntimeError, naming both poka-yokes, when another poka-yoke is
+        # running.
+        def check_start: (Object poka_yoke) -> nil
+
+        # Makes `poka_yoke`'s bucket current: a new one, or the one it had
+        # before. Call `check_start` first.
+        def start: (Object poka_yoke) -> nil
+
+        # Raises RuntimeError when no poka-yoke is running.
+        def check_finish: () -> nil
+
+        # Makes the static bucket current. Call `check_finish` first.
+        def finish: () -> nil
+
+        # Whether a hit for the red rabbits with `ids` would change nothing:
+        # each is in the current bucket, and no stack check is due for it. Safe
+        # to call without the recorder's lock: a stale answer only costs the
+        # caller the lock, or a hit that adds nothing.
+        def recorded?: (Array[Integer] ids) -> bool
+
+        # Records a message that a collector drained: `record` for IDs,
+        # `load_began` for a path.
+        def receive: (message message) -> nil
+
+        # Records a hit for the red rabbits with `ids` in the current bucket, or
+        # in the static bucket for a static hit, and returns which: `:poka_yoke`
+        # or `:static`.
+        def record: (Array[Integer] ids) -> (:poka_yoke | :static)
+
+        # Adds the red rabbits with `ids` to the static bucket, for a hit that a
+        # forked child found static.
+        def add_static: (Array[Integer] ids) -> nil
+
+        # Records that the file at `path` began to load, while a poka-yoke runs.
+        # Between poka-yokes it records nothing.
+        def load_began: (String path) -> nil
+
+        NO_POKA_YOKE_RUNNING: String
+
+        private
+
+        @static: Set[Integer]
+        @runs: Hash[Object, PokaYokeRun]
+        @current: PokaYokeRun?
+
+        def overlap: (Object poka_yoke) -> String
+      end
+    end
+  end
+end

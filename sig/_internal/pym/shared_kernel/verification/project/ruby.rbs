@@ -1,0 +1,57 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      class Project
+        # The Ruby that runs the project's code: the program that starts each
+        # project process, and the version whose syntax its files are parsed
+        # with. Take it from the verification's `Project`; never find another.
+        class Ruby < Data
+          # The variable that holds the path of the Ruby that a launcher runs
+          # on.
+          PATH_VARIABLE: String
+
+          # The variable that holds that Ruby's version.
+          VERSION_VARIABLE: String
+
+          VARIABLES: Array[String]
+
+          STARTABLE: Hash[bool, ^(String) -> bool]
+
+          # As `RbConfig.ruby` gives it.
+          %a{pure} attr_reader path: String
+
+          # Such as `"4.0.2"`.
+          %a{pure} attr_reader version: String
+
+          def self.new: (path: String, version: String) -> instance
+                      | (String path, String version) -> instance
+
+          # The Ruby that runs this process.
+          def self.running: () -> Ruby
+
+          # The Ruby whose path and version the two variables in `env` hold,
+          # with `path` made absolute, or `running` when neither has a value. A value that is
+          # empty or only whitespace counts as none. Raises RubyError when one
+          # of the two has a value and the other doesn't, and when no
+          # executable file is at the path, which is never looked up on the
+          # `PATH`.
+          #
+          # - `windows`: whether a file that begins as a Windows program counts
+          #   as executable whatever its permissions. `Gem.win_platform?` by
+          #   default.
+          def self.of: (Generic::_Environment env, ?windows: bool) -> Ruby
+
+          # The two variables with this Ruby's path and version, which `of`
+          # reads back as this Ruby.
+          def environment: () -> Hash[String, String]
+
+          private def self.blank?: (String? value) -> bool
+
+          private def self.begins_as_windows_program?: (String file) -> bool
+
+          private def self.program: (String path, windows: bool) -> String
+        end
+      end
+    end
+  end
+end

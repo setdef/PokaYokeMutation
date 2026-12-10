@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # A place in a text as an editor shows it: a line and a column in characters,
+        # each from 1.
+        class TextPlace
+          @before: String
+
+          # - `text`: valid UTF-8.
+          # - `offset`: in bytes.
+          def initialize: (String text, Integer offset) -> void
+
+          # `at line 2, column 6`.
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

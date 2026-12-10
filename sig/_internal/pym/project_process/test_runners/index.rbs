@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      # The poka-yokes that an adapter took from its framework, each with what
+      # runs it, by ID, in the order added.
+      class Index[T < _RunnableTest]
+        def initialize: () -> void
+
+        # Adds `runnable` under its poka-yoke's ID, in place of any added under
+        # that ID before, and returns it.
+        def add: (T runnable) -> T
+
+        # What runs the poka-yoke with `id`, or nil.
+        def runnable: (String id) -> T?
+
+        def poka_yokes: () -> Array[SharedKernel::Verification::PokaYoke]
+
+        # What runs each poka-yoke with `ids`, in the same order. Raises
+        # ArgumentError, naming the first ID that no poka-yoke has.
+        def chosen: (Array[String] ids) -> Array[T]
+
+        private
+
+        @runnables: Hash[String, T]
+      end
+    end
+  end
+end

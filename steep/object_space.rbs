@@ -1,0 +1,11 @@
+# ObjectSpace::WeakMap is part of Ruby's core, and the RBS that Steep reads
+# has no declaration of it. These are the methods the runtime calls.
+module ObjectSpace
+  class WeakMap[K, V]
+    def initialize: () -> void
+
+    def []=: (K key, V value) -> V
+
+    def key?: (K key) -> bool
+  end
+end

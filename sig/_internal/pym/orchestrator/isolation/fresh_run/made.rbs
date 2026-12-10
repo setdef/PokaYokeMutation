@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      class FreshRun
+        # A folder whose process hasn't started.
+        class Made < Stage
+          @folder: FreshFolder
+
+          def initialize: (FreshFolder folder) -> void
+
+          # Starts the process with `launch`, for `slotted.run` and `slotted.slot`, and
+          # gives the stage that holds it.
+          def spawn: (_FreshLaunch launch, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> Stage
+
+          def stop: () -> void
+        end
+      end
+    end
+  end
+end

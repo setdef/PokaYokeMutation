@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # The entries of a KDL configuration file's nodes.
+        class KdlEntries
+          @names: KdlNames
+
+          def initialize: (Origin origin) -> void
+
+          # An entry for each option that `nodes` give, in the file's order. Raises
+          # PokaYokeMutation::Orchestrator::Configure::Error with a line for each problem in
+          # a node or its children.
+          def of: (Array[Ferro::Kdl::KdlNode] nodes) -> Array[Entry]
+        end
+      end
+    end
+  end
+end

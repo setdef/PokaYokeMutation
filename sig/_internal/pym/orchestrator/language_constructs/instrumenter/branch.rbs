@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # One red rabbit's branch of a switch: the red rabbit's ID, and the text
+        # that the branch runs.
+        class Branch < Data
+          attr_reader id: Integer
+
+          # The wrapped node's source with the red rabbit's edit made, on one
+          # line, with no switch in it.
+          attr_reader text: String
+
+          def self.new: (id: Integer, text: String) -> instance
+                      | (Integer id, String text) -> instance
+        end
+      end
+    end
+  end
+end

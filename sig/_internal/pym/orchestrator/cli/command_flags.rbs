@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # The flags of one command.
+      interface _CommandFlags
+        # The command's name, such as `"verify"`.
+        def command: () -> String
+
+        # The options that the last `parse` read, by option name, such as
+        # `"zone.red"`.
+        def options: () -> Hash[String, Object?]
+
+        # Reads `words`, and gives those that are neither flags nor their values.
+        # Raises PokaYokeMutation::Orchestrator::CLI::Mistake, whose message is for the
+        # person who typed them, for words it refuses.
+        def parse: (Array[String] words, ?String typed_command) -> Array[String]
+
+        # Whether the last `parse` read `plain_flag`.
+        def given?: (Usage::PlainFlag plain_flag) -> bool
+
+        # Whether any of `words` asks for help.
+        def help?: (Array[String] words) -> bool
+
+        # The help page that `words` ask for: the command's, or that of a command
+        # under it that they name.
+        def page: (Array[String] words) -> String
+      end
+
+      # The flags of each command that has flags.
+      interface _FlagSets
+        def verify: () -> _CommandFlags
+
+        def init: () -> _CommandFlags
+
+        # The flags of `pym serve` before its `--`.
+        def serve: () -> _CommandFlags
+
+        # The overview of the commands that `pym help` writes.
+        def overview: () -> String
+      end
+    end
+  end
+end

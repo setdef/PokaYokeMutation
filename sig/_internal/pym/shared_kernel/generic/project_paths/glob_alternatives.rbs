@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        # The patterns that a glob stands for once each `{a,b}` group is
+        # replaced by one of its alternatives, as `Dir.glob` reads the group.
+        # Groups can nest; `{}` is one empty alternative; a backslash makes the
+        # brace or comma after it ordinary, and so is a brace that nothing
+        # closes.
+        class GlobAlternatives
+          GROUP: Regexp
+
+          SEPARATOR: Regexp
+
+          @pattern: String
+
+          # The alternatives in `body`, the text between a group's braces.
+          def self.parts: (String body) -> Array[String]
+
+          # - `pattern`: in any bytes.
+          def initialize: (String pattern) -> void
+
+          # Each pattern that the glob stands for, binary, in the order of the
+          # alternatives, each once.
+          def to_a: () -> Array[String]
+
+          private
+
+          def replaced: (MatchData found) -> Array[String]
+        end
+      end
+    end
+  end
+end

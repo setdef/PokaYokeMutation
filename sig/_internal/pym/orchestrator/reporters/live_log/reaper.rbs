@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # Ends a child process and reaps it.
+        class Reaper
+          @pid: Integer
+
+          attr_reader pid: Integer
+
+          # - `pid`: a child of this process.
+          def initialize: (Integer pid) -> void
+
+          # Waits until `deadline` for the process to end and reaps it, or kills it when
+          # the time runs out first.
+          def within: (ProcessControl::ReadDeadline deadline) -> nil
+
+          def kill: () -> nil
+
+          private
+
+          def reap: () -> nil
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # The checks that `pym verify` makes of `testRunner` and `reporters`, so that
+        # `pym init` refuses a value with the same message.
+        class Checks
+          @root: String
+          @options: Hash[String, Object?]
+          @origin: Configure::Origin
+
+          # - `options`: the options to check, as Configure takes them.
+          # - `origin`: where the messages say the values come from. By default, the
+          #   command line.
+          def initialize: (String root, Hash[String, Object?] options, ?Configure::Origin origin) -> void
+
+          # Raises PokaYokeMutation::Orchestrator::Configure::Error for a value that
+          # Configure's checks refuse, with a line for each, or else for the first name
+          # that no test runner or reporter has.
+          def call: () -> nil
+
+          private
+
+          def values: () -> void
+
+          def names: () -> nil
+        end
+      end
+    end
+  end
+end

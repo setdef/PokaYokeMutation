@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # The options that the `dashboard` reporter reads, as a config names them.
+        interface _Settings
+          # Such as `github.com/acme/shop`, or nil to take it from the CI provider.
+          def dashboard_project: () -> String?
+
+          # Or nil to take it from the CI provider.
+          def dashboard_version: () -> String?
+
+          # Or nil for none.
+          def dashboard_module: () -> String?
+
+          def dashboard_base_url: () -> String
+
+          # `full` or `mutationScore`.
+          def dashboard_report_type: () -> String
+        end
+      end
+    end
+  end
+end

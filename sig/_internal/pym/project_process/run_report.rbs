@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # Writes what happens in the process of one red rabbit test or the green
+    # rabbit test, as the test runner's observer: a line when each poka-yoke
+    # starts, a line with its result when it finishes, and a last line at the
+    # end. So a failure reaches the
+    # orchestrator even when the process dies right after it.
+    #
+    # ```text
+    # report.conclude { runner.run(run.poka_yoke_ids, bail: true, observer: report) }
+    # # {"started":{"id":"Shop::DiscountTest#test_rate",...}}
+    # # {"finished":{"poka_yoke":{...},"status":"failed",...}}
+    # # {"ended":true}
+    # ```
+    class RunReport < LineWriter
+      def poka_yoke_started: (SharedKernel::Verification::PokaYoke poka_yoke) -> nil
+
+      def poka_yoke_finished: (SharedKernel::Verification::PokaYokeResult result) -> nil
+
+      # Writes `{"result":...}` with what the green rabbit test found.
+      def found: (SharedKernel::Verification::GreenRabbitTestResult result) -> nil
+    end
+  end
+end

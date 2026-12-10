@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # The types of value that a kind names.
+      module ValueTypes
+        STRING: String
+
+        WEB_ADDRESS: String
+
+        NUMBER: String
+
+        WHOLE_NUMBER: String
+
+        BOOLEAN: String
+      end
+    end
+  end
+end

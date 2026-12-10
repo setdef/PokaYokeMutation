@@ -1,0 +1,38 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # A call written as a prefix operator, such as `!x`, `not x`, or `-x`,
+        # and not as a method call, such as `x.!` or `x.-@`.
+        class Prefix < Data
+          attr_reader call: Prism::CallNode
+
+          # The call's receiver: the operand.
+          attr_reader receiver: Prism::node
+
+          # Where the operator is written.
+          attr_reader operator_loc: Prism::Location
+
+          def self.new: (call: Prism::CallNode, receiver: Prism::node, operator_loc: Prism::Location) -> instance
+                      | (Prism::CallNode call, Prism::node receiver, Prism::Location operator_loc) -> instance
+
+          include OperatorSite
+
+          # `of` and `edits`, as `OperatorSite::Reading` has them, with the
+          # operators by their method names: `:-@` for `-a`, `:+@` for `+a`, and
+          # `:!` for `!a` and `not a`.
+          extend OperatorSite::Reading[Prefix]
+
+          # Whether the operator is `-` or `+` and its operand is a string
+          # literal, as `SourceCode::Strings.literal?` says. Such a sign freezes
+          # or unfreezes the string and doesn't negate it.
+          def string_sign?: () -> bool
+
+          # The prefix for `call`, or nil when `call` lacks its receiver or its
+          # operator, as a call built by hand can.
+          def self.written: (Prism::CallNode call) -> Prefix?
+        end
+      end
+    end
+  end
+end

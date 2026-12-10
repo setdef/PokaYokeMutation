@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module JsonValue
+        # How a byte member crosses JSON: its bytes, packed as `Packing` packs
+        # them, and its encoding's name.
+        module Bytes
+          SHAPE: Array[String]
+
+          # `item` as `{"bytes" => ..., "encoding" => ...}`. An Array gives an
+          # Array of them, and nil gives nil.
+          def self.write: (String? | Array[String?] item) -> (Hash[String, String]? | Array[Hash[String, String]?])
+
+          # What `write` was given for `item`: the bytes in the named encoding.
+          # An Array gives an Array, and nil gives nil. Raises ArgumentError
+          # when `item` isn't such a Hash, or when no encoding has the name.
+          def self.read: (Hash[String, String]? | Array[Hash[String, String]?] item) -> (String? | Array[String?])
+
+          private def self.write_one: (String? item) -> Hash[String, String]?
+
+          private def self.read_one: (Hash[String, String]? item) -> String?
+
+          private def self.shaped?: (Object item) -> bool
+        end
+      end
+    end
+  end
+end

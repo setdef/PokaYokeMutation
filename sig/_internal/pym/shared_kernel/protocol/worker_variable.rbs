@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # The environment variable that holds the slot of a process that runs the
+      # project's poka-yokes, so that the poka-yokes can give each process that
+      # runs at the same moment a database, a port, or a file of its own.
+      module WorkerVariable
+        # `"PYM_WORKER"`. Its value is a whole number from 0, as a String, that
+        # no other process running the project's poka-yokes at the same moment
+        # holds, and that passes to a later process once its holder has ended.
+        # A process that runs poka-yokes has it set before its first poka-yoke;
+        # the parent that forks, a parse worker, and a keeper of a process
+        # group have it unset.
+        NAME: String
+      end
+    end
+  end
+end

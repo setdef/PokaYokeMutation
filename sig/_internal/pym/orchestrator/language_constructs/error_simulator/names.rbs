@@ -1,0 +1,13 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The name of every language construct whose errors `pym` simulates, in
+        # alphabetical order, as users write it in `permit`. Loading its file
+        # loads nothing else, so `pym` checks the names in `permit` without
+        # loading the error simulator.
+        NAMES: Array[String]
+      end
+    end
+  end
+end

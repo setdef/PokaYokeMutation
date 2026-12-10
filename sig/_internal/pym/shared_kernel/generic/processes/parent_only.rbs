@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # A hook on `Process._fork` that closes a pipe in every child that Ruby
+        # forks, so that only the process that kept the pipe holds it. A C
+        # extension that calls `fork(2)` itself skips the hook, and its child
+        # holds the pipe.
+        class ParentOnly < Module
+          # Keeps `pipe` from every program that this process runs and from
+          # every child that `process` forks, for the life of the process, and
+          # returns `pipe`.
+          #
+          # - `process`: for tests.
+          def self.keep: (IO pipe, ?singleton(::Process) process) -> IO
+
+          # Closes `pipe` and its file descriptor, even when the IO was made
+          # with autoclose off. A closed pipe stays closed.
+          def self.leave: (IO pipe) -> void
+
+          def initialize: (IO pipe) -> void
+        end
+      end
+    end
+  end
+end

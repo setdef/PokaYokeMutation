@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # A line that the process of a red rabbit test or the green rabbit test
+        # writes, as the orchestrator reads it: a JSON object with one key, whose
+        # value reads as one of these:
+        #
+        # | Key | Value |
+        # | - | - |
+        # | `"started"` | `Verification::PokaYoke` |
+        # | `"finished"` | `Verification::PokaYokeResult` |
+        # | `"ended"` | `true` |
+        # | `"error"` | String |
+        # | `"result"` | `Verification::GreenRabbitTestResult` |
+        # | `"load_error"` | `LoadFailure` |
+        # | `"bundle_error"` | `BundleFailure` |
+        # | `"unsupported"` | `Unsupported` |
+        module Message
+          type value = Verification::PokaYoke | Verification::PokaYokeResult | String | bool | Verification::GreenRabbitTestResult | LoadFailure | BundleFailure | Unsupported
+
+          READERS: Hash[String, Proc]
+
+          # What `line` holds as JSON, or `line` itself when it isn't JSON.
+          def self.object: (String line) -> JsonValue::json_value
+
+          # Whether `line` is a whole line, with its line break, that holds a
+          # JSON object with the key `"started"`.
+          def self.started?: (String line) -> bool
+
+          # The value of the message `object`, or nil when it isn't one, such
+          # as an object with another key or more than one, or a value that
+          # doesn't read.
+          def self.read: (JsonValue::json_value object) -> value?
+        end
+      end
+    end
+  end
+end

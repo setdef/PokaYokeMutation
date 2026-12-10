@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        # A path that `Dir.glob` listed for a pattern.
+        class MatchedPath
+          @whole: String
+
+          # - `whole`: the whole path, in any bytes.
+          def initialize: (String whole) -> void
+
+          # Whether a pattern selects the path: true for a file, a symbolic link
+          # to a file, and a symbolic link that leads to nothing; false for a
+          # folder and a link to one. Reads the disk.
+          def selectable?: () -> bool
+
+          private
+
+          def leads_to_file?: () -> bool
+        end
+      end
+    end
+  end
+end

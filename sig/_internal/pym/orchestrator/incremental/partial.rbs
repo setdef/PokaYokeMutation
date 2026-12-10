@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Reuses some stored results and runs the other red rabbit tests, storing both,
+      # each with the time of the verification that ran it.
+      class Partial
+        LINE: String
+
+        FRESH: String
+
+        @storing: StoringRedRabbitTests
+
+        @rest: Array[SharedKernel::Verification::RedRabbitTest]
+
+        @line: String
+
+        @reused: Array[Integer]
+
+        # The line that says how many results are reused and from when, unless none,
+        # how many red rabbits run, where the results are stored, and why.
+        #
+        # - `since`: when the compared evidence was stored, as text.
+        # - `why`: the end of the line, with `%<when>s` where `since` goes.
+        def self.line: (_Split split, String since, String why) -> String
+
+        def self.reused: (Array[StoredResult] kept, String since) -> Hash[Symbol, Object]
+
+        # - `split`: the results to reuse and the red rabbit tests to run.
+        def initialize: (Store store, Evidence evidence, _Split split, String since, String why) -> void
+
+        attr_reader line: String
+
+        # The IDs of the reused red rabbits, in the order of the red rabbit tests.
+        attr_reader reused: Array[Integer]
+
+        # Yields each reused result, marked as reused, then runs the other red rabbit
+        # tests and stores them all, as
+        # PokaYokeMutation::Orchestrator::Incremental::StoringRedRabbitTests#run_all says.
+        # `runs` is ignored.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs, _RedRabbitTests red_rabbit_tests) { (RedRabbitResult) -> void } -> void
+      end
+    end
+  end
+end

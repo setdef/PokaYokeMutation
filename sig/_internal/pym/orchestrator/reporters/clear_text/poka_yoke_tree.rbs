@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The tree of poka-yokes that the clear-text log starts with, under
+        # `All poka-yokes`: each test file under the folders that some share, a folder
+        # that holds one thing joined to it with a slash, and each file's poka-yokes
+        # in the order of the green rabbit test, each level indented two spaces. The
+        # poka-yokes without a file are in a file with an empty name, or directly
+        # under the root when none has a file.
+        class PokaYokeTree
+          @by_path: Hash[String, Array[SharedKernel::Verification::PokaYoke]]
+
+          @outcomes: PokaYokeOutcomes
+
+          @ink: Ink
+
+          ROOT_NAME: String
+
+          def initialize: (Array[SharedKernel::Verification::PokaYoke] poka_yokes, Array[MutationReport::RedRabbitEntry] red_rabbits, Ink ink) -> void
+
+          # The lines, or none when there is no poka-yoke.
+          def lines: () -> Array[String]
+
+          private
+
+          def node_lines: (FileTree::Folder | FileTree::FileNode node, Integer depth) -> Array[String]
+
+          def poka_yoke_lines: (FileTree::Folder | FileTree::FileNode node, Integer depth) -> Array[String]
+        end
+      end
+    end
+  end
+end

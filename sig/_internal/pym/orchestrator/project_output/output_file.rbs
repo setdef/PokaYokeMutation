@@ -1,0 +1,82 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProjectOutput
+      # A file that `pym` writes under the project's root, such as a reporter's log.
+      # It makes the folders that the file needs and replaces an earlier file. It
+      # refuses, and writes nothing, when the file's real path is outside the root,
+      # with every symbolic link resolved, even one that leads to nothing yet. A
+      # link that leads elsewhere inside the root is followed.
+      #
+      # Every refusal raises
+      # PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError, whose message
+      # names the writer, the file, and the remedy of `Writer`; for a refusal of
+      # the system, the system's error is its cause.
+      class OutputFile
+        # What writes a file, as an error's message names it.
+        class Writer < Data
+          # Starts the message, such as `The json reporter`.
+          attr_reader name: String
+
+          # Names the writer again in the same sentence, such as `the reporter`.
+          attr_reader again: String
+
+          # Ends the message after "or", such as `take json out of reporters`.
+          attr_reader remedy: String
+
+          def self.new: (name: String, again: String, remedy: String) -> instance
+                      | (String name, String again, String remedy) -> instance
+
+          # The writer of the reporter `name`.
+          def self.reporter: (String name) -> Writer
+        end
+
+        @writer: Writer
+
+        @file_name: String
+
+        # The root joined with the file's path, before any link is resolved.
+        attr_reader path: String
+
+        NOT_WRITTEN: String
+
+        OUTSIDE: String
+
+        MOVED: String
+
+        @boundary: Write
+
+        # - `file_name`: the file's path from `root`.
+        def initialize: (Writer writer, String root, String file_name) -> void
+
+        # Raises WriteError when the file's real path is outside the root or can't be
+        # resolved. Writes nothing.
+        def keep_inside: () -> void
+
+        # Writes `content` to the file, making its folders. Raises WriteError when the
+        # real path is outside the root, when a link on the way changes while the
+        # folders are made, and when the system refuses.
+        def write: (String content) -> void
+
+        # Does what `write` does, but whole: the file is either as it was or holds
+        # `content`, as PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WholeFile.write
+        # says.
+        def replace: (String content) -> void
+
+        # Makes the file's folders and checks that a file can be made beside it, as
+        # PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WholeFile.check does.
+        # Raises as `replace` does.
+        def check: () -> void
+
+        private
+
+        def made: () -> String
+
+        def landing: () -> String
+
+        def refusing_the_system: [T] () { () -> T } -> T
+
+        def message: (String text, **Object? details) -> String
+      end
+    end
+  end
+end

@@ -1,0 +1,11 @@
+class BuildCopUnjudgeable
+  @runs: CommitRuns
+
+  def initialize: (CommitRuns runs) -> void
+
+  def call: (String commit, GitHubAPI::Run run, Array[String] failed) -> BuildCopStep
+
+  private
+
+  def rerun: (String commit, GitHubAPI::Run run, Array[String] failed) -> BuildCopStep
+end

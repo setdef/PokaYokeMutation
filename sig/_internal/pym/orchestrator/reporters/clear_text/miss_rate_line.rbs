@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The line under the table that gives the verification's miss rate and its
+        # zone in words, painted in the zone's color.
+        class MissRateLine
+          @miss_rate: MissRate?
+
+          @zones: ZoneStyle
+
+          @ink: Ink
+
+          NONE: String
+
+          # - `miss_rate`: nil when no red rabbit counts.
+          def initialize: (MissRate? miss_rate, zones: ZoneStyle, ink: Ink) -> void
+
+          # The line, with no line break; the percentage has two decimals.
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The text of the clear-text log: the tree of poka-yokes, each miss, the
+        # average number of poka-yokes per red rabbit, the table of miss rates, and
+        # the line of the miss rate, ending with a line break. Without red rabbits,
+        # the average's line says that none ran.
+        class Summary
+          NONE_RAN: String
+
+          @report: MutationReport
+
+          @ink: Ink
+
+          @zones: ZoneStyle
+
+          def initialize: (MutationReport report, ink: Ink, zones: ZoneStyle) -> void
+
+          def to_s: () -> String
+
+          private
+
+          def poka_yokes: () -> Array[String]
+
+          def undetected: (Array[FileTree::Row] rows) -> Array[String]
+
+          def average: () -> String
+        end
+      end
+    end
+  end
+end

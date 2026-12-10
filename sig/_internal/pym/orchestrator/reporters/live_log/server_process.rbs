@@ -1,0 +1,62 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # The live HTML log's server, in a process of its own and a process group
+        # that Ctrl-C doesn't reach. It gets the token on its standard input, and ends
+        # when its input does, which `pym`'s ending also brings.
+        class ServerProcess
+          # Raised by `start` when the server doesn't listen. The message says why.
+          class Failure < StandardError
+          end
+
+          # The seconds that the server has to end once its input has.
+          STOP: Float
+
+          BEHIND: String
+
+          @pipes: ProcessControl::ChildPipes
+
+          @lines: ProcessControl::LineQueue
+
+          @reaper: Reaper
+
+          def pid: () -> Integer
+
+          # On 127.0.0.1.
+          attr_reader port: Integer
+
+          # Starts the server of `page` and waits for its port. Raises `Failure`, having
+          # ended the process, when it ends first or doesn't give the port in the
+          # recipe's time.
+          #
+          # - `token`: the secret that each path of the page starts with.
+          def self.start: (String page, String token, ?Recipe recipe) -> ServerProcess
+
+          def initialize: (Integer pid, ProcessControl::ChildPipes pipes, ProcessControl::LineQueue lines) -> void
+
+          # Gives the server `token` and reads its port. Raises as `start` does, after
+          # `seconds`.
+          def listen: (String token, Float seconds) -> Integer
+
+          # Sends `line`, a red rabbit's result as JSON, to every page, without waiting.
+          # Once the server has stopped taking lines, it does nothing. Raises `Failure`,
+          # having killed the process, when more than 64 MiB wait unread.
+          def tell: (String line) -> nil
+
+          # Sends what waits, closes the server's input, which ends it once the pages
+          # have heard so, and waits for it to end. It is killed after `seconds` in all.
+          def stop: (?Float seconds) -> nil
+
+          private
+
+          def handed_over: (ProcessControl::ReadDeadline deadline) -> bool
+
+          def abandon: () -> nil
+
+          def stopped: (String reason) -> bot
+        end
+      end
+    end
+  end
+end

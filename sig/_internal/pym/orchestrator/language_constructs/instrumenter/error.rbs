@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Raised when the instrumenter can't make valid Ruby: the file's source
+        # or the instrumented source doesn't parse, or a parse worker fails.
+        # Instrumented source that doesn't parse, where every plain red rabbit
+        # does, is a fault in the instrumenter or in a language construct's
+        # errors. A red rabbit that isn't valid Ruby raises nothing: it is
+        # skipped.
+        class Error < StandardError
+          # The error for source that doesn't parse, whose message gives each of
+          # Prism's `errors` with its line.
+          #
+          # - `subject`: what didn't parse, such as `"source"`.
+          def self.unparsable: (Array[Prism::ParseError] errors, String subject) -> Error
+
+          # The error for a parse worker that ended, or answered with anything
+          # but its verdicts, whose message gives the file, the ID of the one
+          # red rabbit or of the first and the last that the worker was parsing,
+          # and the last lines of its standard error.
+          #
+          # - `red_rabbits`: of one file, in order, at least one.
+          # - `reply`: the line the worker wrote, or nil when it ended.
+          # - `errors`: the last lines of the worker's standard error, or an
+          #   empty String.
+          def self.parse_worker: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, String? reply, String errors) -> Error
+
+          # The error for a parse worker that wrote nothing for `seconds` before
+          # it finished a line, whose message gives the limit and what
+          # `parse_worker`'s gives besides the reply.
+          def self.parse_worker_silent: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, Float seconds, String errors) -> Error
+
+          private def self.worker_failure: (String fault, String errors) -> Error
+
+          private def self.placed: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> String
+
+          private def self.plain_red_rabbits: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> String
+        end
+      end
+    end
+  end
+end

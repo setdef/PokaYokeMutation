@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # The messages for each way that `pym serve socket` fails to listen.
+        class Refusals
+          IN_USE: String
+
+          REFUSED: String
+
+          NONE: String
+
+          NOT_HAVE: String
+
+          @name: String
+
+          @port: Integer
+
+          # - `name`: the host name or address given.
+          def initialize: (name: String, port: Integer) -> void
+
+          # For a name the system can't resolve, with its words from `error`.
+          def unresolved: (StandardError error) -> String
+
+          # For an address that can't be listened on: that the port is in use, or the
+          # system's words.
+          def of: (String address, Integer port, StandardError error) -> String
+
+          # For a name whose `addresses` the computer has none of.
+          def none: (Array[String] addresses) -> String
+
+          private
+
+          def label: (String address) -> String
+        end
+      end
+    end
+  end
+end

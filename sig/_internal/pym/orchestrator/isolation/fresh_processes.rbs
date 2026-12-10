@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The isolation adapter that runs each red rabbit test in a fresh project
+      # process, which starts with its red rabbit active, on every system. It runs
+      # the static red rabbits, and everything on systems without `fork`. With a
+      # PokaYokeMutation::Orchestrator::Isolation::AheadLaunch, processes of runtime
+      # red rabbits start ahead of their red rabbit tests.
+      class FreshProcesses
+        UNSTARTED: String
+
+        @launch: _FreshLaunch
+
+        @config: Configure::Config?
+
+        @running: FreshWatches
+
+        @folders: RunFolders
+
+        # - `root`: the project's root.
+        # - `launch`: what starts each process.
+        # - `folders`: where each fresh process's folder is made.
+        def initialize: (String directory, ?String root, ?_FreshLaunch launch, ?folders: RunFolders) -> void
+
+        def start: (Configure::Config config) -> nil
+
+        # As PokaYokeMutation::Orchestrator::_Isolation#run_all says. Raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error before `start`.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult result) -> void } -> void
+
+        # As PokaYokeMutation::Orchestrator::_GreenRabbitTestIsolation#green_rabbit_test says,
+        # in a fresh process with no red rabbit active. Raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error before `start`, and
+        # stops the adapter when it raises.
+        def green_rabbit_test: (Configure::Config config) -> SharedKernel::Verification::GreenRabbitTestResult
+
+        # Kills every process still running, waits until each has ended, and deletes
+        # their folders.
+        def stop: () -> nil
+
+        private
+
+        def land: (SharedKernel::Protocol::RunMessages::GreenRabbitTest green_rabbit_test, ^(Messages, SharedKernel::Generic::Processes::Ending) -> void landing) -> void
+
+        def fly: [R] (Array[R] runs, _FreshLaunch launch) { (R run, FreshFolder folder, Integer slot) -> FreshRun } -> void
+
+        def held: [R] (R run, Integer slot, ^(R run, FreshFolder folder, Integer slot) -> FreshRun fresh) -> FreshRun
+      end
+    end
+  end
+end

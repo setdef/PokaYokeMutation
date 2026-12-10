@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module SourceCode
+        # Tells a string literal from other nodes.
+        module Strings
+          # Whether `node` is a string literal: a `StringNode`, a heredoc's
+          # included, an `InterpolatedStringNode`, or a backtick or `%x`
+          # command, with interpolation or without. A string in parentheses is a
+          # `ParenthesesNode`, so it isn't one.
+          def self.literal?: (Prism::node node) -> bool
+
+          # `node`, in an Array, when it is a heredoc, a string literal whose
+          # text is the opener, or an empty Array.
+          def self.heredocs_at: (Prism::node node) -> Array[Heredocs::node]
+
+          LITERALS: Array[singleton(Prism::Node)]
+        end
+      end
+    end
+  end
+end

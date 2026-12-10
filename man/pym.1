@@ -1,0 +1,574 @@
+.TH "POKA-YOKE MUTATION" 1
+.SH NAME
+Poka\-Yoke Mutation \- Verify your poka\-yokes, your automated tests, with red rabbits
+.SH SYNOPSIS
+\fBpym\fR [OPTIONS] [COMMAND]
+.SH DESCRIPTION
+pym verifies your poka\-yokes, your automated tests. A red rabbit is your code with one known defect: pym makes red rabbits from your code, runs each one through your poka\-yokes, and reports each one that your poka\-yokes missed.
+.PP
+.SH OPTIONS
+.TP
+\fB\-h, \-\-help\fR
+Shows how to use pym on standard output, and exits with 0, without running a command.
+.TP
+\fB\-\-version\fR
+Shows the version of pym on standard output, and exits with 0, without running a command.
+.SH COMMANDS
+.TP
+\fBverify\fR
+Reads the configuration file and checks every option. Then pym makes red rabbits from the files in scope, runs each red rabbit through your poka\-yokes, and reports each one that your poka\-yokes missed.
+.TP
+\fBinit\fR
+Writes .config/pym/config.kdl in the current directory, with the test runner and the reporters, so that every other option keeps its default. For each of the two that you don't give as a flag, pym asks a question when standard input is a terminal and you don't give \-\-no\-input, with the default shown, and otherwise takes the default. pym init checks each value as pym verify checks it. It stops without writing when .config/pym/config.kdl exists.
+.TP
+\fBserve\fR
+Answers an editor's requests in the Mutation Server Protocol 0.4, over one channel: stdio or socket. pym writes every line that isn't an answer to standard error. The flags after \-\- are those of pym verify, for each verification that an editor asks for.
+.TP
+\fBserve stdio\fR
+Reads requests from standard input, and writes only its answers to standard output.
+.TP
+\fBserve socket\fR
+Listens on a TCP socket, serves the first client that connects, and doesn't write to standard output.
+.TP
+\fBhelp\fR
+Shows how to use pym, or how to use the command that you name, on standard output, and exits with 0.
+.SH "PYM VERIFY"
+Reads the configuration file and checks every option. Then pym makes red rabbits from the files in scope, runs each red rabbit through your poka\-yokes, and reports each one that your poka\-yokes missed.
+
+Each option of the configuration file has a flag of the same name, and a flag's value takes the place of the option's value in the file. A flag that takes a list takes its values separated by commas, and the flag again adds more. A flag that takes file patterns also takes each word after it, up to the next flag, so a file that the shell put in a pattern's place is a pattern too. A switch takes =true or =false, and its \-\-no\- form turns it off. In a list, pym refuses the word none, which only \-\-andon takes, where the file takes #null. A short flag takes its value as the next word, as in \-c 4.
+.PP
+\fBUsage:\fR pym verify [OPTIONS]
+.PP
+\fBOptions:\fR
+.PP
+.TP
+\fB\-h, \-\-help\fR
+Shows how to use pym verify on standard output, and exits with 0, without starting a verification.
+.TP
+\fB\-\-version\fR
+Shows the version of pym on standard output, and exits with 0.
+.TP
+\fB\-\-config\-file\fR \fI<PATH>\fR
+pym verify reads the configuration file that you give with \-\-config\-file, which has to exist, and whose name has to end in .kdl. Without the flag, pym reads .config/pym/config.kdl in the current directory, and with no such file, each option has its default. pym doesn't read JSON or YAML: it stops with status 2, and says how to write the options in KDL, when the file that you give ends in .json, .yml, or .yaml, and when .config/pym/config.kdl doesn't exist and stryker.config.json or stryker.config.yml does.
+.TP
+\fB\-s, \-\-scope\fR \fI<PATTERNS>\fR
+The files that pym makes red rabbits from, as file patterns
+.TP
+\fB\-\-test\-runner\fR \fI<NAME>\fR
+The test runner that runs your poka\-yokes
+.TP
+\fB\-\-reporters\fR \fI<NAMES>\fR
+The reporters that write the error\-proofing verification log
+.RS
+\fIDefault: \fRclear\-text,progress,html
+.RE
+.TP
+\fB\-c, \-\-concurrency\fR \fI<N>\fR
+How many processes run red rabbits through your poka\-yokes at once
+.TP
+\fB\-\-zone.yellow\fR \fI<RATE>\fR
+The miss rate over which pym shows a miss rate in the yellow zone
+.RS
+\fIDefault: \fR20
+.RE
+.TP
+\fB\-\-zone.red\fR \fI<RATE>\fR
+The miss rate over which pym shows a miss rate in the red zone
+.RS
+\fIDefault: \fR40
+.RE
+.TP
+\fB\-\-andon\fR \fI<RATE>\fR
+The miss rate over which pym pulls the andon cord
+.RS
+\fIDefault: \fRnone
+.RE
+.TP
+\fB\-\-timeout\-ms\fR \fI<MS>\fR
+Milliseconds that pym adds to each red rabbit's time limit
+.RS
+\fIDefault: \fR5000
+.RE
+.TP
+\fB\-\-timeout\-factor\fR \fI<FACTOR>\fR
+The factor on the controls' time in a red rabbit's time limit
+.RS
+\fIDefault: \fR1.5
+.RE
+.TP
+\fB\-\-green\-rabbit\-test\-timeout\-minutes\fR \fI<MINUTES>\fR
+The minutes that the green rabbit test may take
+.RS
+\fIDefault: \fR5
+.RE
+.TP
+\fB\-\-permit\fR \fI<NAMES>\fR
+Language construct names whose red rabbits pym makes and ignores
+.TP
+\fB\-\-allow\-empty\fR
+End with status 0 when the green rabbit test has no poka\-yokes
+.TP
+\fB\-\-incremental\fR
+Reuse the stored results that still hold, and store the new ones
+.TP
+\fB\-\-force\fR
+With incremental, store new results without reusing the stored ones
+.TP
+\fB\-\-open\-report\fR
+Open the live HTML log in a browser
+.TP
+\fB\-\-minitest.test\-files\fR \fI<PATTERNS>\fR
+The files of poka\-yokes that minitest loads, as file patterns
+.TP
+\fB\-\-rspec.test\-files\fR \fI<PATTERNS>\fR
+The spec files that rspec loads, as file patterns
+.TP
+\fB\-\-log\-level\fR \fI<LEVEL>\fR
+The lowest level of message that pym logs
+.RS
+\fIDefault: \fRinfo
+.RE
+.TP
+\fB\-\-dashboard.project\fR \fI<NAME>\fR
+The project on the Stryker Dashboard
+.TP
+\fB\-\-dashboard.version\fR \fI<VERSION>\fR
+The version of the log on the Stryker Dashboard, such as a branch
+.TP
+\fB\-\-dashboard.module\fR \fI<NAME>\fR
+The module of the log on the Stryker Dashboard
+.TP
+\fB\-\-dashboard.base\-url\fR \fI<URL>\fR
+The address of the Stryker Dashboard
+.RS
+\fIDefault: \fRhttps://dashboard.stryker\-mutator.io
+.RE
+.TP
+\fB\-\-dashboard.report\-type\fR \fI<TYPE>\fR
+What the dashboard reporter sends
+.RS
+\fIDefault: \fRfull
+.RE
+.TP
+\fB\-\-no\-color\fR
+Writes without color, even to a terminal, as pym does when NO_COLOR has a value or TERM is dumb.
+\fBExit status:\fR
+.PP
+.TP
+\fB0\fR
+pym finished the verification, and its miss rate is at or below \-\-andon, or \-\-andon is none, or the miss rate is n/a, with 0 red rabbits detected or missed, or pym didn't find a poka\-yoke in the green rabbit test and you gave \-\-allow\-empty; or pym showed the help or the version.
+.TP
+\fB2\fR
+pym couldn't finish the verification: a mistake on the command line or in the configuration; a file in scope that can't be read or isn't valid Ruby, or a pattern that matches an ERB template; a log or a results file that can't be written; a bundle that can't be set up; poka\-yokes that failed to load; a green rabbit test with a false alarm, past its time limit, or in which pym didn't find a poka\-yoke; or a bug in pym.
+.TP
+\fB1\fR
+pym finished the verification, and its miss rate is over \-\-andon: pym pulled the andon cord.
+.TP
+\fB129\fR
+A HUP signal stopped the verification.
+.TP
+\fB130\fR
+An INT signal, such as Ctrl\-C, stopped the verification.
+.TP
+\fB141\fR
+Standard output or standard error closed before the verification finished.
+.TP
+\fB143\fR
+A TERM signal stopped the verification.
+\fBExamples:\fR
+.PP
+\fBVerify the poka\-yokes of one file\fR
+.PP
+.RS 4
+pym verify \-s lib/invoice.rb
+.RE
+.PP
+\fBPull the andon cord when the miss rate is over 25%\fR
+.PP
+.RS 4
+pym verify \-\-andon 25
+.RE
+.PP
+\fBRead another configuration file\fR
+.PP
+.RS 4
+pym verify \-\-config\-file .config/pym/ci.kdl
+.RE
+.PP
+\fBReuse the results that still hold from the last verification\fR
+.PP
+.RS 4
+pym verify \-\-incremental
+.RE
+.SH "PYM INIT"
+Writes .config/pym/config.kdl in the current directory, with the test runner and the reporters, so that every other option keeps its default. For each of the two that you don't give as a flag, pym asks a question when standard input is a terminal and you don't give \-\-no\-input, with the default shown, and otherwise takes the default. pym init checks each value as pym verify checks it. It stops without writing when .config/pym/config.kdl exists.
+.PP
+\fBUsage:\fR pym init [OPTIONS]
+.PP
+\fBOptions:\fR
+.PP
+.TP
+\fB\-h, \-\-help\fR
+Shows how to use pym init on standard output, and exits with 0, without writing the file.
+.TP
+\fB\-\-version\fR
+Shows the version of pym on standard output, and exits with 0.
+.TP
+\fB\-\-test\-runner\fR \fI<NAME>\fR
+The test runner that runs your poka\-yokes: minitest or rspec. Without it, the default is the test runner that pym verify chooses from the project's test/ or spec/ folder, which pym init offers in its question at a terminal.
+.TP
+\fB\-\-reporters\fR \fI<NAMES>\fR
+The reporters that write the error\-proofing verification log, separated by commas: clear\-text, progress, json, html, and dashboard. Give the flag again to add more. Give none alone, or empty text, for no reporters.
+.RS
+\fIDefault: \fRclear\-text,progress,html
+.RE
+.TP
+\fB\-\-no\-input\fR
+Takes the default for each value that you don't give as a flag, where pym init would ask at a terminal. Use it in a script.
+\fBExit status:\fR
+.PP
+.TP
+\fB0\fR
+pym wrote the file, or showed the help or the version.
+.TP
+\fB2\fR
+pym didn't write the file: a configuration file exists; a value that pym verify would refuse; a project with both a test/ and a spec/ folder, or neither, and no \-\-test\-runner; a mistake on the command line; input that ended at a question; a file that can't be written; or a bug in pym.
+.TP
+\fB129\fR
+A HUP signal stopped pym init before it wrote the file.
+.TP
+\fB130\fR
+An INT signal, such as Ctrl\-C at a question, stopped pym init before it wrote the file.
+.TP
+\fB141\fR
+Standard output or standard error closed before pym init finished.
+.TP
+\fB143\fR
+A TERM signal stopped pym init before it wrote the file.
+\fBExamples:\fR
+.PP
+\fBWrite the file for minitest, without a question\fR
+.PP
+.RS 4
+pym init \-\-test\-runner minitest \-\-no\-input
+.RE
+.SH "PYM SERVE"
+Answers an editor's requests in the Mutation Server Protocol 0.4, over one channel: stdio or socket. pym writes every line that isn't an answer to standard error. The flags after \-\- are those of pym verify, for each verification that an editor asks for.
+.PP
+\fBUsage:\fR pym serve [OPTIONS] [COMMAND]
+.PP
+\fBOptions:\fR
+.PP
+.TP
+\fB\-h, \-\-help\fR
+Shows how to use pym serve on standard output, and exits with 0, without serving.
+.TP
+\fB\-\-version\fR
+Shows the version of pym on standard output, and exits with 0.
+.TP
+\fB\-\-port\fR \fI<PORT>\fR
+The port that the socket listens on, a whole number from 0 to 65535. With 0, the system chooses a free port, and pym writes the address it listens on to standard error. pym serve socket needs it, and pym serve stdio refuses it.
+.TP
+\fB\-\-address\fR \fI<ADDRESS>\fR
+The address that the socket listens on: a name, such as localhost, or an IP address. pym serve stdio refuses it.
+.RS
+\fIDefault: \fRlocalhost
+.RE
+\fBExit status:\fR
+.PP
+.TP
+\fB0\fR
+Standard input ended, or the client's connection closed; or pym showed the help or the version.
+.TP
+\fB2\fR
+A mistake on the command line; a socket that can't be opened, as when the port is in use; or a bug in pym.
+.TP
+\fB129\fR
+A HUP signal stopped the server.
+.TP
+\fB130\fR
+An INT signal stopped the server.
+.TP
+\fB141\fR
+Standard output, standard error, or the connection closed before the server ended.
+.TP
+\fB143\fR
+A TERM signal stopped the server.
+\fBExamples:\fR
+.PP
+\fBAnswer an editor that starts pym and talks to it on standard input and output\fR
+.PP
+.RS 4
+pym serve stdio
+.RE
+.PP
+\fBListen on a port that the system chooses\fR
+.PP
+.RS 4
+pym serve \-\-port 0 socket
+.RE
+.SH "PYM SERVE STDIO"
+Reads requests from standard input, and writes only its answers to standard output.
+.PP
+\fBUsage:\fR pym serve stdio [<VERIFY_FLAG>] ...
+.PP
+\fBArguments:\fR
+.PP
+.TP
+\fB<VERIFY_FLAG>\fR
+The flags of pym verify, after \-\-
+\fBExit status:\fR
+.PP
+.TP
+\fB0\fR
+Standard input ended, or the client's connection closed; or pym showed the help or the version.
+.TP
+\fB2\fR
+A mistake on the command line; a socket that can't be opened, as when the port is in use; or a bug in pym.
+.TP
+\fB129\fR
+A HUP signal stopped the server.
+.TP
+\fB130\fR
+An INT signal stopped the server.
+.TP
+\fB141\fR
+Standard output, standard error, or the connection closed before the server ended.
+.TP
+\fB143\fR
+A TERM signal stopped the server.
+.SH "PYM SERVE SOCKET"
+Listens on a TCP socket, serves the first client that connects, and doesn't write to standard output.
+.PP
+\fBUsage:\fR pym serve socket [<VERIFY_FLAG>] ...
+.PP
+\fBArguments:\fR
+.PP
+.TP
+\fB<VERIFY_FLAG>\fR
+The flags of pym verify, after \-\-
+\fBExit status:\fR
+.PP
+.TP
+\fB0\fR
+Standard input ended, or the client's connection closed; or pym showed the help or the version.
+.TP
+\fB2\fR
+A mistake on the command line; a socket that can't be opened, as when the port is in use; or a bug in pym.
+.TP
+\fB129\fR
+A HUP signal stopped the server.
+.TP
+\fB130\fR
+An INT signal stopped the server.
+.TP
+\fB141\fR
+Standard output, standard error, or the connection closed before the server ended.
+.TP
+\fB143\fR
+A TERM signal stopped the server.
+.SH "PYM HELP"
+Shows how to use pym, or how to use the command that you name, on standard output, and exits with 0.
+.PP
+\fBUsage:\fR pym help [<COMMAND>]
+.PP
+\fBArguments:\fR
+.PP
+.TP
+\fB<COMMAND>\fR
+The command to show the help for
+\fBExit status:\fR
+.PP
+.TP
+\fB0\fR
+pym showed the help or the version.
+.TP
+\fB2\fR
+A command that pym doesn't have, or none.
+\fBExamples:\fR
+.PP
+\fBShow the help for pym verify\fR
+.PP
+.RS 4
+pym help verify
+.RE
+.SH "EXIT STATUS"
+.TP
+\fB0\fR
+pym showed the help or the version.
+.TP
+\fB2\fR
+A command that pym doesn't have, or none.
+.SH ENVIRONMENT
+.TP
+\fBNO_COLOR\fR
+When it has a value, pym writes without color, as it does when TERM is dumb or when you give \-\-no\-color.
+.TP
+\fBSTRYKER_DASHBOARD_API_KEY\fR
+The API key with which the dashboard reporter sends the log to the Stryker Dashboard. It has no flag.
+.SH CONFIGURATION
+.PP
+\fBallow\-empty\fR
+.RS 4
+End with status 0 when the green rabbit test has no poka\-yokes
+.PP
+type: bool; default: false; set with: \-\-allow\-empty, .config/pym/config.kdl allow\-empty
+.RE
+.PP
+\fBandon\fR
+.RS 4
+The miss rate over which pym pulls the andon cord
+.PP
+type: option<float>; set with: \-\-andon, .config/pym/config.kdl andon
+.RE
+.PP
+\fBconcurrency\fR
+.RS 4
+How many processes run red rabbits through your poka\-yokes at once
+.PP
+type: uint|string; default: every processor of a computer with 4 or fewer, and all but one of a computer with more; set with: \-\-concurrency, \-c, .config/pym/config.kdl concurrency
+.RE
+.PP
+\fBdashboard.base\-url\fR
+.RS 4
+The address of the Stryker Dashboard
+.PP
+type: url; default: https://dashboard.stryker\-mutator.io; set with: \-\-dashboard.base\-url, .config/pym/config.kdl dashboard.base\-url
+.RE
+.PP
+\fBdashboard.module\fR
+.RS 4
+The module of the log on the Stryker Dashboard
+.PP
+type: string; set with: \-\-dashboard.module, .config/pym/config.kdl dashboard.module
+.RE
+.PP
+\fBdashboard.project\fR
+.RS 4
+The project on the Stryker Dashboard
+.PP
+type: string; default: the project that the CI provider's environment variables give, where they give one; set with: \-\-dashboard.project, .config/pym/config.kdl dashboard.project
+.RE
+.PP
+\fBdashboard.report\-type\fR
+.RS 4
+What the dashboard reporter sends
+.PP
+type: string; default: full; set with: \-\-dashboard.report\-type, .config/pym/config.kdl dashboard.report\-type; one of: full, mutationScore
+.RE
+.PP
+\fBdashboard.version\fR
+.RS 4
+The version of the log on the Stryker Dashboard, such as a branch
+.PP
+type: string; default: the version that the CI provider's environment variables give, where they give one; set with: \-\-dashboard.version, .config/pym/config.kdl dashboard.version
+.RE
+.PP
+\fBforce\fR
+.RS 4
+With incremental, store new results without reusing the stored ones
+.PP
+type: bool; default: false; set with: \-\-force, .config/pym/config.kdl force
+.RE
+.PP
+\fBgreen\-rabbit\-test\-timeout\-minutes\fR
+.RS 4
+The minutes that the green rabbit test may take
+.PP
+type: float; default: 5; set with: \-\-green\-rabbit\-test\-timeout\-minutes, .config/pym/config.kdl green\-rabbit\-test\-timeout\-minutes
+.RE
+.PP
+\fBincremental\fR
+.RS 4
+Reuse the stored results that still hold, and store the new ones
+.PP
+type: bool; default: false; set with: \-\-incremental, .config/pym/config.kdl incremental
+.RE
+.PP
+\fBlog\-level\fR
+.RS 4
+The lowest level of message that pym logs
+.PP
+type: string; default: info; set with: \-\-log\-level, .config/pym/config.kdl log\-level; one of: trace, debug, info, warn, error, fatal, off
+.RE
+.PP
+\fBminitest.test\-files\fR
+.RS 4
+The files of poka\-yokes that minitest loads, as file patterns
+.PP
+type: list<string>; default: test/**/test_*.rb, test/**/*_test.rb; set with: \-\-minitest.test\-files, .config/pym/config.kdl minitest.test\-files
+.RE
+.PP
+\fBopen\-report\fR
+.RS 4
+Open the live HTML log in a browser
+.PP
+type: bool; default: false; set with: \-\-open\-report, .config/pym/config.kdl open\-report
+.RE
+.PP
+\fBpermit\fR
+.RS 4
+Language construct names whose red rabbits pym makes and ignores
+.PP
+type: list<string>; set with: \-\-permit, .config/pym/config.kdl permit
+.RE
+.PP
+\fBreporters\fR
+.RS 4
+The reporters that write the error\-proofing verification log
+.PP
+type: list<string>; default: clear\-text, progress, html; set with: \-\-reporters, .config/pym/config.kdl reporters; one of: clear\-text, progress, json, html, dashboard
+.RE
+.PP
+\fBrspec.test\-files\fR
+.RS 4
+The spec files that rspec loads, as file patterns
+.PP
+type: list<string>; default: the spec files that the rspec command loads when you name none; set with: \-\-rspec.test\-files, .config/pym/config.kdl rspec.test\-files
+.RE
+.PP
+\fBscope\fR
+.RS 4
+The files that pym makes red rabbits from, as file patterns
+.PP
+type: list<string>; default: lib/**/*.rb, app/**/*.rb, lib/**/*.erb, app/**/*.erb, !**/test/**/*, !**/spec/**/*, !**/*_test.rb, !**/*_spec.rb; set with: \-\-scope, \-s, .config/pym/config.kdl scope
+.RE
+.PP
+\fBtest\-runner\fR
+.RS 4
+The test runner that runs your poka\-yokes
+.PP
+type: string; default: minitest for a project with a test/ folder, rspec for one with a spec/ folder; set with: \-\-test\-runner, .config/pym/config.kdl test\-runner; one of: minitest, rspec
+.RE
+.PP
+\fBtimeout\-factor\fR
+.RS 4
+The factor on the controls' time in a red rabbit's time limit
+.PP
+type: float; default: 1.5; set with: \-\-timeout\-factor, .config/pym/config.kdl timeout\-factor
+.RE
+.PP
+\fBtimeout\-ms\fR
+.RS 4
+Milliseconds that pym adds to each red rabbit's time limit
+.PP
+type: float; default: 5000; set with: \-\-timeout\-ms, .config/pym/config.kdl timeout\-ms
+.RE
+.PP
+\fBzone.red\fR
+.RS 4
+The miss rate over which pym shows a miss rate in the red zone
+.PP
+type: uint; default: 40; set with: \-\-zone.red, .config/pym/config.kdl zone.red
+.RE
+.PP
+\fBzone.yellow\fR
+.RS 4
+The miss rate over which pym shows a miss rate in the yellow zone
+.PP
+type: uint; default: 20; set with: \-\-zone.yellow, .config/pym/config.kdl zone.yellow
+.RE
+.SH LICENSE
+Apache\-2.0
+.SH SOURCE
+https://github.com/setdef/PokaYokeMutation

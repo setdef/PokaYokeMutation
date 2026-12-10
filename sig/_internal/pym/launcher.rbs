@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  # Starts `pym`'s Fledge app from the gem that carries it, with the words it is
+  # given and, in `SharedKernel::Verification::Project::Ruby::PATH_VARIABLE` and
+  # `VERSION_VARIABLE`, the path and version of the Ruby that runs the launcher.
+  # The launcher ends with the app's exit status.
+  #
+  # On Linux and macOS the app replaces the launcher's process. On Windows the
+  # launcher joins a job, starts the app, and waits for it, so that Windows
+  # ends the app and every process it started once the launcher ends, however
+  # it ends.
+  class Launcher
+    # What starts the app: `Kernel`, or a stand-in in tests.
+    interface _Process
+      def exec: (Hash[String, String] environment, *String command) -> bot
+    end
+
+    # The Windows job of the launcher. It loads Fiddle as `RubyFiddle.load`
+    # does, so it works inside a bundle that doesn't hold Fiddle.
+    module KillsWithIt
+      # A job whose processes Windows ends when this process ends. Making it
+      # starts nothing.
+      def self.for_this_process: () -> SharedKernel::Generic::Processes::Job::KillOnClose
+    end
+
+    # The job to join, by whether the system is Windows.
+    JOBS: Hash[bool, singleton(KillsWithIt) | singleton(SharedKernel::Generic::Processes::Job::Unneeded)]
+
+    @app: Array[String]
+
+    @job: SharedKernel::Generic::Processes::Job::_Joining
+
+    @process: _Process
+
+    # - `app`: the command that starts the app.
+    # - `job`: what the launcher joins first; the job for this system by
+    #   default.
+    # - `process`: for tests.
+    def initialize: (Array[String] app, ?job: SharedKernel::Generic::Processes::Job::_Joining, ?process: _Process) -> void
+
+    # Joins the job, then starts the app with `argv` after its command, in place
+    # of this process, and never returns.
+    def call: (Array[String] argv) -> bot
+  end
+end

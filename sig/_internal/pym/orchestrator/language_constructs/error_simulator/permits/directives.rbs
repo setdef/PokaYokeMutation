@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Permits
+          # The permit comments of a file, and what they say about each
+          # candidate. For a name that no language construct has, it writes a
+          # warning at `warn` to its log, with the file and the comment's line,
+          # and the rest of the comment still applies.
+          class Directives
+            UNKNOWN: String
+
+            @names: Array[String]
+            @comments: Array[Comment]
+            @log: Orchestrator::Log
+
+            # Directives that say nothing, for a file without permit comments.
+            def self.none: (log: Orchestrator::Log) -> Directives
+
+            # Reads the comments, and warns of each unknown name.
+            #
+            # - `file`: the file's path, for a warning.
+            # - `names`: the names of the language constructs in the
+            #   verification.
+            # - `comments`: the comments to read, in the order of the file;
+            #   those that Prism found in `result` by default.
+            def initialize: (file: String, result: Prism::ParseResult, names: Array[String], log: Orchestrator::Log, ?comments: Array[CommentText]) -> void
+
+            # The reason, from the latest comment that covers `candidate`, for
+            # its red rabbit to be `Ignored`, or nil when it is live, as after
+            # an `end permit` that covers it.
+            def reason: (Candidate candidate) -> String?
+
+            private
+
+            def report: (Comment comment, String where) -> void
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The orchestrator's ends of the fork parent's two pipes.
+      class ParentPipes < Data
+        # The write end of the parent's standard input, which carries red rabbit
+        # tests and the green rabbit test.
+        attr_reader commands: IO
+
+        # The read end of the pipe of the parent's lines.
+        attr_reader results: IO
+
+        def self.new: (commands: IO, results: IO) -> instance
+                    | (IO commands, IO results) -> instance
+      end
+    end
+  end
+end

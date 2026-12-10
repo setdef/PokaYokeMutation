@@ -1,0 +1,15 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The adapters of the `SharedKernel::Protocol::_TestRunner` port, one for
+    # each test framework. Each loads in a project process, so it uses nothing
+    # but the standard library and the framework, which the project has.
+    module TestRunners
+      # The adapter of each name in `NAMES`.
+      CLASSES: Hash[String, SharedKernel::Protocol::_TestRunnerClass]
+
+      # The adapters, by the name that the `test-runner` option gives, in the
+      # order of `SharedKernel::Protocol::TestRunnerRecipe::NAMES`.
+      BY_NAME: Hash[String, SharedKernel::Protocol::_TestRunnerClass]
+    end
+  end
+end

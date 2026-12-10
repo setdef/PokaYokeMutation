@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      # Raised when the project does something that `pym` can't run or record
+      # truthfully, so that the verification stops instead of reporting a
+      # result that rests on lost data. The message says what happened.
+      class UnsupportedError < SharedKernel::Generic::PlainFailure
+      end
+    end
+  end
+end

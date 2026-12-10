@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # Tells whoever runs `pym`, once for each verification, that Poka-Yoke
+      # Mutation doesn't support the project's Ruby, when it is older than
+      # 4.0. The orchestrator says it, rather than each process that runs the
+      # poka-yokes, because `pym` shows a process's standard error only when
+      # the process fails.
+      module OlderRuby
+        FIRST_SUPPORTED_MAJOR: Integer
+
+        PAGE: String
+
+        # Writes one line to `log` at every level when `version` is older than
+        # 4.0, which gives `version` and the URL of the problems found on
+        # Ruby 3.3 and 3.4. Only `version`'s first number counts.
+        #
+        # - `version`: the project's Ruby's version, such as `"3.4.13"`.
+        def self.notify: (String version, Log log) -> nil
+
+        private def self.message: (String version) -> String
+      end
+    end
+  end
+end

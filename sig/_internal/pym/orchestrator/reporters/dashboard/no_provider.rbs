@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # The provider when no known one runs the command: neither a project nor a
+        # version.
+        class NoProvider
+          def initialize: (SharedKernel::Generic::_Environment _env) -> void
+
+          def project: () -> nil
+
+          def version: () -> nil
+        end
+      end
+    end
+  end
+end

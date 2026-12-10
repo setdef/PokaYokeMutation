@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # A node of a KDL configuration file, as an option, a group of options, or a
+        # name that is no option.
+        class KdlNode
+          CONVERSIONS: Hash[Symbol, Symbol]
+
+          @node: Ferro::Kdl::KdlNode
+          @keys: Array[String]
+          @names: KdlNames
+          @children: Array[KdlNode]
+
+          # `value` as a String, an Integer, a Float, true, false, or nil.
+          def self.plain: (Ferro::Kdl::KdlValue value) -> SharedKernel::Protocol::JsonValue::json_value
+
+          # - `parents`: the names of the nodes it is inside, outermost first.
+          def initialize: (Ferro::Kdl::KdlNode node, Array[String] parents, KdlNames names) -> void
+
+          # A line for each fault of the node and its children.
+          def problems: () -> Array[String]
+
+          # The node's entries. Call it only when `problems` is empty.
+          def entries: () -> Array[Entry]
+
+          private
+
+          def value: () -> SharedKernel::Protocol::JsonValue::json_value
+        end
+      end
+    end
+  end
+end

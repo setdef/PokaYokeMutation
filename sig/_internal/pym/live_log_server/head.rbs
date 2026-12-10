@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # The head of the request that one browser's connection sends, and the
+    # clock's reading by which it must have come.
+    class Head
+      ENDING: String
+
+      # The longest head, in bytes: 8 KiB.
+      LIMIT: Integer
+
+      CHUNK: Integer
+
+      @bytes: String
+
+      # The clock's reading by which the head must have come.
+      attr_reader deadline: Float
+
+      def initialize: (Float deadline) -> void
+
+      # Reads what `socket` holds without waiting. Gives the head, without the
+      # blank line that ends it, once it has come, and again at each later read;
+      # `:wait_readable` while more of it is to come; and nil when the socket
+      # has ended or failed, or the head is longer than `LIMIT`.
+      def read: (TCPSocket socket) -> (String | :wait_readable | nil)
+
+      private
+
+      def add: (String chunk) -> (String | :wait_readable | nil)
+    end
+  end
+end

@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Wording
+      # A number with two decimals, with a half rounded up by its exact value.
+      module TwoDecimals
+        # The number as text, such as `"33.33"`, or `"NaN"`.
+        def self.of: (Float number) -> String
+      end
+    end
+  end
+end

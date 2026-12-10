@@ -1,0 +1,22 @@
+# What the usage command, which `mise.toml` pins, writes from
+# `pym.usage.kdl`, the Usage spec of the command line: the reference pages,
+# the man page, and the completion scripts. `UsagePage` and `UsageFile`
+# write them, and their tests compare them with the files in the repository.
+module UsageGeneration
+  # The path of the spec, relative to the repository's root.
+  SPEC: String
+
+  ROOT: String
+
+  # The usage command's failure to write something: its message names what
+  # it was to write and gives what the usage command wrote to standard
+  # error.
+  class Unwritten < StandardError
+  end
+
+  # What `usage generate ARGUMENTS --file SPEC` writes to standard output, run in the
+  # repository's folder, so that a header that names the spec names it as
+  # `SPEC`. `name` is what the output is for, which the error names.
+  # Raises Unwritten when the usage command fails.
+  def self.call: (String name, Array[String] arguments) -> String
+end

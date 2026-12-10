@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # The adapter of PokaYokeMutation::Orchestrator::CLI::_Pipeline that `pym verify`
+        # and `pym serve` use when PokaYokeMutation::Orchestrator::CLI::Settings#pipeline
+        # is nil. It puts a verification together each time one starts, and finds
+        # the project's Ruby only then.
+        class Assembler
+          FORKS: bool
+
+          @assembling: ^() -> Assembly
+
+          # - `forks`: whether Ruby has `fork` here.
+          # - `pipeline`: the pipeline's class, or nil for
+          #   PokaYokeMutation::Orchestrator::Verification.
+          # - `find_ruby`: gives the project's Ruby. By default, the one that `env`
+          #   names, or else the one that runs `pym`.
+          def initialize: (String root, env: SharedKernel::Generic::_Environment, ?forks: bool, ?pipeline: singleton(Verification)?, ?find_ruby: ^() -> SharedKernel::Verification::Project::Ruby) -> void
+
+          # Runs a verification as PokaYokeMutation::Orchestrator::CLI::Verify::Assembly#call
+          # does.
+          def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> MissRate?
+
+          # What does the work of the mutation server's requests, writing every line to
+          # `stderr`.
+          def served: (Terminal::Output stderr) -> ServedRuns
+
+          private
+
+          def assembly: () -> Assembly
+        end
+      end
+    end
+  end
+end

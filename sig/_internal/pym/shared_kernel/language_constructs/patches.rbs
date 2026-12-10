@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module SharedKernel
+    module LanguageConstructs
+      # Makes several patches on one source.
+      module Patches
+        # `source` with `patches` made, in the encoding of `source`. Each
+        # patch's offsets are those of `source` before any patch, and the bytes
+        # that two patches replace must not overlap. Of patches at one offset,
+        # the one listed first ends up last in the result.
+        def self.apply: (String source, Array[Patch] patches) -> String
+      end
+    end
+  end
+end

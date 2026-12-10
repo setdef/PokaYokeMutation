@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The stored results that a change to the test files alone leaves standing:
+      # of a red rabbit that isn't static, whose poka-yokes are all unchanged, and
+      # that fits its red rabbit test.
+      class Standing
+        @matching: Matching
+
+        @changes: PokaYokeChanges
+
+        @runs: Array[SharedKernel::Verification::RedRabbitTest]
+
+        @found: Hash[SharedKernel::Verification::RedRabbitTest, StoredResult?]?
+
+        def initialize: (Array[StoredResult] results, PokaYokeChanges changes, Array[SharedKernel::Verification::RedRabbitTest] runs) -> void
+
+        # In the order of the red rabbit tests.
+        def kept: () -> Array[StoredResult]
+
+        # The red rabbit tests without a standing result, in their order.
+        def rest: () -> Array[SharedKernel::Verification::RedRabbitTest]
+
+        private
+
+        def found: () -> Hash[SharedKernel::Verification::RedRabbitTest, StoredResult?]
+
+        def standing: (SharedKernel::Verification::RedRabbitTest run) -> StoredResult?
+      end
+    end
+  end
+end

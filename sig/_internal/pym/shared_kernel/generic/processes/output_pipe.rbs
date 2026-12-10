@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The read end of a child's standard error, which keeps only the end of
+        # what the child writes, as `Tail` does, so that a child that writes
+        # without limit costs a fixed amount of memory.
+        class OutputPipe
+          @io: IO
+
+          @tail: Tail
+
+          # Makes a pipe and yields its write end to the block, which starts the
+          # child with it as standard error. Closes the write end, and returns
+          # what the block returned and the pipe. When the block raises, closes
+          # both ends and raises the error again.
+          def self.opened: [T] () { (IO writer) -> T } -> [T, OutputPipe]
+
+          # - `io`: the read end, in binary mode.
+          # - `tail`: for tests.
+          def initialize: (IO io, ?Tail tail) -> void
+
+          # The end of what arrived, as `Tail#to_s` gives it. Bytes still in
+          # the pipe aren't in it.
+          def tail: () -> String
+
+          # The read end in an Array while the pipe is open, or an empty Array.
+          def outputs: () -> Array[IO]
+
+          # The read end while the pipe is open, or nil.
+          def io: () -> IO?
+
+          def open?: () -> bool
+
+          # Copies what the pipe holds if it is open and `ready` holds it, and
+          # yields when that copy found that the pipe ended.
+          #
+          # - `ready`: the pipes that `IO.select` found readable.
+          def take: (Array[IO] ready) { () -> void } -> nil
+
+          # Reads what the pipe holds now, without waiting, and keeps it. Closes
+          # the pipe once it has ended.
+          def copy: () -> nil
+
+          # Copies what the pipe holds, if it is open, and closes it.
+          def finish: () -> nil
+
+          # Closing a closed pipe does nothing.
+          def close: () -> nil
+        end
+      end
+    end
+  end
+end

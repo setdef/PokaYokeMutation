@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Forks
+        # The `Runtime::_Forks` of a process that ignores the hits of its forked
+        # processes: every process but the green rabbit test's and its children.
+        # A forked process writes its hits to the null device.
+        module None
+          def self.path: () -> String
+
+          def self.drain: (Buckets buckets) -> nil
+
+          def self.recorded: (Array[Integer] ids, (:poka_yoke | :static) bucket) -> nil
+
+          def self.load_began: (String path) -> nil
+        end
+      end
+    end
+  end
+end

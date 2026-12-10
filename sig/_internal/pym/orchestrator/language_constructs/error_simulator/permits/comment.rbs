@@ -1,0 +1,85 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Permits
+          # One `# pym permit` or `# pym end permit` comment: the language
+          # constructs it covers, on which lines, and the reason of a `permit`
+          # comment. The text after the `#` has to match `PATTERN`, StrykerJS's
+          # pattern for its disable and restore comments with `pym permit` and
+          # `pym end permit` as the keywords, each with one space between its
+          # words.
+          #
+          # ```text
+          # comment = Comment.parse(" pym permit next-line StringLiteral: a log text", 7, code)
+          # comment.reason
+          # # => "a log text"
+          # ```
+          class Comment < Data
+            PATTERN: Regexp
+
+            # The reason of a `permit` comment written without one.
+            DEFAULT_REASON: String
+
+            # The name that stands for every language construct.
+            ALL: String
+
+            # The lines of a comment that covers none.
+            NO_LINES: Range[Integer?]
+
+            attr_reader line: Integer
+
+            # The names the comment lists, as written and trimmed, by their
+            # lowercase form.
+            attr_reader names: Hash[String, String]
+
+            # The `status_reason` of a red rabbit that the comment covers, or
+            # nil for an `end permit` comment.
+            attr_reader reason: String?
+
+            # The lines whose red rabbits the comment covers: from its line to
+            # the end of the file, or only the next line that holds code.
+            attr_reader lines: Range[Integer?]
+
+            def self.new: (line: Integer, names: Hash[String, String], reason: String?, lines: Range[Integer?]) -> instance
+                        | (Integer line, Hash[String, String] names, String? reason, Range[Integer?] lines) -> instance
+
+            # The permit comment that `comment` is, or nil when it is an
+            # ordinary comment.
+            def self.read: (CommentText comment, CodeLines code) -> Comment?
+
+            # The comment that `text`, the text after the `#`, is, or nil when
+            # it doesn't match the pattern.
+            #
+            # - `code`: asked for the next line that holds code, for a
+            #   `next-line` comment.
+            def self.parse: (String text, Integer line, CodeLines code) -> Comment?
+
+            def self.from: (MatchData match, Integer line, CodeLines code) -> Comment
+
+            # The reason of a `permit` comment: the text after the colon, or
+            # `DEFAULT_REASON` when it is missing or blank.
+            def self.given_or_default: (String? given) -> String
+
+            # The range that holds only `line`, or `NO_LINES` for nil.
+            def self.only: (Integer? line) -> Range[Integer?]
+
+            # Whether the comment covers `candidate`: it lists the name of the
+            # candidate's language construct, or `all`, in any letter case, and
+            # its lines hold the line where the candidate's site starts.
+            def covers?: (Candidate candidate) -> bool
+
+            # This comment's reason, nil for an `end permit`, when it covers
+            # `candidate`, and otherwise `earlier`, what the comments before it
+            # say.
+            def decide: (Candidate candidate, String? earlier) -> String?
+
+            # The names in the comment, as written, that aren't `all` or among
+            # `valid`, names in lowercase.
+            def unknown: (Array[String] valid) -> Array[String]
+          end
+        end
+      end
+    end
+  end
+end

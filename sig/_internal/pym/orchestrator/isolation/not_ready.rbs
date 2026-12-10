@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # What the fork parent said first, when it isn't that it is ready, and the
+      # error that this is.
+      class NotReady < Data
+        ENDED: String
+
+        READY: Hash[String, bool]
+
+        SLOW: String
+
+        # The error for a parent that said nothing within `seconds`, with `advice`.
+        def self.late: (Integer | Float seconds, String advice) -> SharedKernel::Protocol::RunMessages::Error
+
+        # The parent's first line, parsed, or nil when it ended without one.
+        attr_reader said: Hash[String, SharedKernel::Protocol::JsonValue::json_value]?
+
+        # The end of the parent's standard error.
+        attr_reader errors: String
+
+        def self.new: (Hash[String, SharedKernel::Protocol::JsonValue::json_value]? said, String errors) -> instance
+
+        # Nil for a parent that said it was ready. Otherwise a
+        # PokaYokeMutation::SharedKernel::Generic::UnsupportedError or a
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::PokaYokesLoadError for what
+        # the parent said of its poka-yokes, or else a
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error.
+        def error: () -> (SharedKernel::Protocol::RunMessages::Error | SharedKernel::Protocol::RunMessages::PokaYokesLoadError | SharedKernel::Generic::UnsupportedError)?
+      end
+    end
+  end
+end

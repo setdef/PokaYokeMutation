@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # What the launch of the fork parent makes first: a temporary folder for its
+      # output, a pipe that carries red rabbit tests and the green rabbit test to
+      # it, and a pipe that carries its lines back.
+      class LaunchSite
+        attr_reader folder: String
+
+        @runs: LaunchPipe
+
+        @results: LaunchPipe
+
+        @folders: Cleanup::TemporaryFolders
+
+        # - `folders`: the set the folder is made in.
+        def initialize: (?Cleanup::TemporaryFolders folders) -> void
+
+        def descriptor: () -> String
+
+        # The `Process.spawn` options of the parent: the pipe to it as standard
+        # input, standard output on the null device, standard error to a file in the
+        # folder, and the results' pipe passed on at `descriptor`.
+        def redirects: () -> Hash[Symbol | IO, IO | String]
+
+        # Yields the site, and gives the parent that the block starts, with the
+        # orchestrator's ends of the pipes and the folder. When the block raises, the
+        # pipes are closed, the folder is deleted, and the error reaches the caller.
+        # Nothing can raise once the block has returned.
+        def launch: () { (LaunchSite site) -> SharedKernel::Generic::Processes::ChildProcess } -> ParentProcess
+
+        def remove: () -> void
+
+        private
+
+        def parent: (SharedKernel::Generic::Processes::ChildProcess child) -> ParentProcess
+
+        def kept_pipes: () -> ParentPipes
+      end
+    end
+  end
+end

@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # A stretch of a source file, by byte offsets.
+        class Span < Data
+          attr_reader start_offset: Integer
+
+          # The offset of the byte just after the stretch.
+          attr_reader end_offset: Integer
+
+          def self.new: (start_offset: Integer, end_offset: Integer) -> instance
+                      | (Integer start_offset, Integer end_offset) -> instance
+
+          # The stretch that starts where `span` does and ends `growth` bytes
+          # after it, or before it for a negative `growth`.
+          def self.grown: (SharedKernel::Generic::_Span span, Integer growth) -> Span
+
+          # The stretch that `span`, such as a `Prism::Location`, takes up.
+          def self.of: (SharedKernel::Generic::_Span span) -> Span
+
+          # The stretch of the same length, `bytes` later, or earlier for
+          # negative `bytes`.
+          def shifted: (Integer bytes) -> Span
+
+          # Whether `other` starts and ends where this span does.
+          def same?: (SharedKernel::Generic::_Span other) -> bool
+
+          # Whether this stretch lies inside `other`, or is `other`.
+          def within?: (SharedKernel::Generic::_Span other) -> bool
+        end
+      end
+    end
+  end
+end

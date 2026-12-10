@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    # A miss rate, held as two counts so that comparing it with a ceiling is exact.
+    class MissRate < Data
+      # The red rabbits falsely accepted or with no controls.
+      attr_reader misses: Integer
+
+      # The red rabbits rejected or with `Timeout`.
+      attr_reader detected: Integer
+
+      # The two counts must add up to more than 0.
+      def self.new: (misses: Integer, detected: Integer) -> instance
+                  | (Integer misses, Integer detected) -> instance
+
+      def opportunities: () -> Integer
+
+      # The misses as a percentage, in floating point, for showing. Compare with
+      # `over?`.
+      def percent: () -> Float
+
+      # Whether the miss rate is over `ceiling`, a percentage. Exact: a miss rate
+      # equal to `ceiling` isn't over it, and a ceiling such as 0.1 is read as
+      # written, not as the nearest Float.
+      def over?: (Numeric ceiling) -> bool
+    end
+  end
+end

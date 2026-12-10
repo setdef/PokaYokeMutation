@@ -1,0 +1,60 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Finds the nodes that can hold a red rabbit's switch, in the order the
+        # instrumenter tries them: the innermost node whose range holds the red
+        # rabbit's whole edit and that can hold a switch where it stands, as
+        # `Lineage` judges. The statements of a body count among those nodes, so
+        # the switch of a red rabbit that empties a body of several statements
+        # goes on them; then the node of another kind around them comes second,
+        # for a red rabbit that is valid only without parentheses around the
+        # statements. An edit inside a heredoc's body counts as inside each node
+        # that holds the heredoc's opener.
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/source_code/heredocs"
+        # require "pym/shared_kernel/verification/red_rabbit"
+        # require "pym/orchestrator/language_constructs/instrumenter"
+        # require "pym/orchestrator/language_constructs/instrumenter/heredoc_body"
+        # require "pym/orchestrator/language_constructs/instrumenter/placement"
+        #
+        # source = "s = <<~EOS\n  hello\nEOS\n"
+        # tree = Prism.parse(source).value
+        # heredocs = PokaYokeMutation::Orchestrator::LanguageConstructs::SourceCode::Heredocs.in(tree)
+        # bodies = heredocs.map { |heredoc| [heredoc, PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::HeredocBody.of(heredoc, heredocs)] }
+        # red_rabbit = PokaYokeMutation::SharedKernel::Verification::RedRabbit.new(id: 1, file: "a.rb", construct_name: "StringLiteral",
+        #                              start_offset: 13, end_offset: 18, replacement: "hellx")
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Placement.nodes_for(tree, red_rabbit, bodies).map(&:slice)
+        # # => ["<<~EOS"]
+        # ```
+        class Placement
+          # The nodes in `tree` that can hold the switch for `red_rabbit`, in
+          # the order to try them, or an empty Array.
+          #
+          # - `bodies`: each heredoc in the file with its body, as
+          #   `HeredocBody.of` gives it.
+          def self.nodes_for: (Prism::ProgramNode tree, SharedKernel::Verification::RedRabbit red_rabbit, Array[[SourceCode::Heredocs::node, Span]] bodies) -> Array[Prism::node]
+
+          def initialize: (SharedKernel::Verification::RedRabbit red_rabbit, Array[[SourceCode::Heredocs::node, Span]] bodies) -> void
+
+          # The nodes in `tree` that can hold the switch, as `nodes_for` gives
+          # them.
+          def holders_in: (Prism::node tree) -> Array[Prism::node]
+
+          private
+
+          @red_rabbit: SharedKernel::Verification::RedRabbit
+          @openers: Array[Span]
+
+          def path_below: (Lineage lineage) -> Array[Lineage]
+
+          def child_covering: (Prism::node node) -> Prism::node?
+
+          def covers?: (Prism::node node) -> bool
+        end
+      end
+    end
+  end
+end

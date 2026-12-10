@@ -1,0 +1,56 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # One stored verification: the version of `pym` that stored it, when, its
+      # evidence, and its results.
+      class StoredRun < Data
+        include SharedKernel::Protocol::JsonValue
+        extend SharedKernel::Protocol::JsonValue::Reading[StoredRun]
+
+        CHANGED: String
+
+        POKA_YOKES_CHANGED: String
+
+        UNSTORED: String
+
+        attr_reader pym: String
+
+        # In ISO 8601 and UTC.
+        attr_reader stored_at: String
+
+        attr_reader evidence: Evidence
+
+        attr_reader results: Array[StoredResult]
+
+        def self.new: (pym: String, stored_at: String, evidence: Evidence, results: Array[StoredResult]) -> instance
+                    | (String pym, String stored_at, Evidence evidence, Array[StoredResult] results) -> instance
+
+        def self.readers: () -> Hash[Symbol, Proc]
+
+        def self.read_results: (Array[Hash[String, SharedKernel::Protocol::JsonValue::json_value]] values) -> Array[StoredResult]
+
+        # What the stored results come to for `runs` and `now`, when only test files
+        # or nothing changed, as PokaYokeMutation::Orchestrator::Incremental::Store#recall
+        # says. Raises PokaYokeMutation::Orchestrator::Incremental::Unusable, with what
+        # changed and since when, when anything else changed, and when nothing changed
+        # and a stored result doesn't fit any red rabbit test.
+        #
+        # - `store`: where a partial verification stores its results.
+        def recall: (Array[SharedKernel::Verification::RedRabbitTest] runs, Evidence now, Store store) -> (Reused | Partial)
+
+        # When it was stored, such as `2026-12-01 09:14:03 UTC`.
+        def shown_at: () -> String
+
+        # This stored verification without the results of the red rabbits of
+        # `files`, paths from the root, as bytes.
+        def without: (Array[String] files) -> StoredRun
+
+        private
+
+        def resumed: (Array[SharedKernel::Verification::RedRabbitTest] runs, Evidence now, Store store) -> (Reused | Partial)
+
+        def unchanged_since: (Evidence now) -> void
+      end
+    end
+  end
+end

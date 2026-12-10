@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # A red rabbit that `pym` makes and leaves out of the verification, with
+        # the reason. It has an ID like any other.
+        #
+        # ```text
+        # walk.ignored.map { |ignored| [ignored.red_rabbit.id, ignored.reason] }
+        # # => [[8, "the 1 is a flag"]]
+        # ```
+        class Ignored < Data
+          attr_reader red_rabbit: SharedKernel::Verification::RedRabbit
+
+          # Why the red rabbit is left out, in the words of the permit that
+          # covers it.
+          attr_reader reason: String?
+
+          def self.new: (red_rabbit: SharedKernel::Verification::RedRabbit, reason: String?) -> instance
+                      | (SharedKernel::Verification::RedRabbit red_rabbit, String? reason) -> instance
+        end
+      end
+    end
+  end
+end

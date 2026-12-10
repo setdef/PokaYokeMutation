@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of writing a regular expression's pattern wrong, in a
+          # regexp literal or the pattern given to `Regexp.new`, as
+          # `ErrorSimulator::Patterns` makes them. A pattern that regexp_parser
+          # can't read raises `ErrorSimulator::Patterns::Unreadable`. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module Regex
+            def self.name: () -> String
+
+            # The edits at `node`: one for each change to a pattern that compiles,
+            # when `node` is a regexp literal, one that stands as a condition
+            # included, or the pattern given to `Regexp.new`, and none for any other
+            # node.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   to its parent.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+          end
+        end
+      end
+    end
+  end
+end

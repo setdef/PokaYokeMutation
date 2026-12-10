@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Checks
+        # The check that each name in `permit` is a language construct's name, in its
+        # letter case. It passes a name that isn't valid UTF-8.
+        class UnknownLanguageConstructNames
+          @setting: Setting
+          @names: Array[String]
+
+          def initialize: (Setting setting) -> void
+
+          # One line with the unknown names and every valid one, or none.
+          def to_a: () -> Array[String]
+
+          private
+
+          def message: (Array[String] unknown) -> String
+        end
+      end
+    end
+  end
+end

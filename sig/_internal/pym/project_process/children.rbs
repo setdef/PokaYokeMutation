@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The fork parent's children: one forked child for each red rabbit test or
+    # green rabbit test, each in the lowest slot that no running child holds,
+    # watched together on one thread. It relays each line a child writes as soon
+    # as it is whole, and how each child ended.
+    class Children
+      @forking: Forking
+
+      @relay: Relay
+
+      @watches: SharedKernel::Generic::Processes::Watches[ChildWatch[SharedKernel::Protocol::RunMessages::forked], [SharedKernel::Protocol::RunMessages::forked, SharedKernel::Generic::Processes::Ending]]
+
+      # The slot of each child still running, by what it runs.
+      @slots: Hash[SharedKernel::Protocol::RunMessages::forked, Integer]
+
+      def initialize: (Forking forking, Relay relay) -> void
+
+      # Forks a child that does `work` for `run`, in the lowest free slot, as
+      # `SlottedWork` puts it, and watches it. Drains the recorder first, so the
+      # child inherits every hit made so far.
+      def start: (SharedKernel::Protocol::RunMessages::forked run, _ForkedWork work) -> nil
+
+      # Waits until `commands` or a child's pipe can be read, or a child's time
+      # is up, relays what the children wrote and how each ended child ended,
+      # and returns `[commands]` when it can be read, or an empty Array.
+      #
+      # - `commands`: the fork parent's standard input.
+      def wait: (IO commands) -> Array[IO]
+
+      # Ends every child still running and frees every slot.
+      def stop: () -> nil
+
+      private
+
+      def watch: (SharedKernel::Protocol::RunMessages::forked run, [SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe] started) -> ChildWatch[SharedKernel::Protocol::RunMessages::forked]
+    end
+  end
+end

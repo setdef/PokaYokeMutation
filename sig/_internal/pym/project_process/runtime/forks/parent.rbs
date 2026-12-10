@@ -1,0 +1,48 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Forks
+        # The `Runtime::_Forks` of the process that runs the green rabbit test:
+        # a file for each process it forks, in a folder that the caller deletes.
+        # Its own hits stay in its buckets.
+        #
+        # ```text
+        # forks = Parent.new(folder)
+        # Child.new(forks.path).recorded([7], :poka_yoke)
+        # forks.drain(buckets)
+        # ```
+        class Parent
+          # Each whole line of the file at `path`, as bytes, after which it
+          # deletes the file. A last line without a line break, which a child
+          # may still be writing, is left out. With no file at `path`, it gives
+          # an empty Array.
+          def self.take: (String path) -> Array[String]
+
+          # - `folder`: where the files go. It must exist.
+          def initialize: (String folder) -> void
+
+          # The path of a new file in the folder for the next fork,
+          # `fork-N.hits` for N from 1. The child creates the file when it
+          # writes its first line.
+          def path: () -> String
+
+          # Puts what each file that `path` gave since the last drain holds in
+          # `buckets`, as `Lines#apply` does, and deletes the file.
+          def drain: (Buckets buckets) -> nil
+
+          # Does nothing: this process's hits stay in its buckets.
+          def recorded: (Array[Integer] ids, (:poka_yoke | :static) bucket) -> nil
+
+          # Does nothing, as `recorded` does.
+          def load_began: (String path) -> nil
+
+          private
+
+          @folder: String
+          @count: Integer
+          @paths: Array[String]
+        end
+      end
+    end
+  end
+end

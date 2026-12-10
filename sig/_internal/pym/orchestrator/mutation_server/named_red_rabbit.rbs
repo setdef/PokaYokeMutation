@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # One mutant of a file of a request's `mutants`, known by its `location`,
+      # `mutatorName`, and `replacement`. Its `id` and `description` aren't read.
+      class NamedRedRabbit
+        SHAPE: String
+
+        @json: Hash[Symbol, input]
+
+        # Raises PokaYokeMutation::Orchestrator::MutationServer::Fault from
+        # `Fault.invalid_params` for `mutants` of another shape.
+        def self.refuse: () -> bot
+
+        # - `json`: the mutant's JSON, of any kind.
+        def initialize: (input json) -> void
+
+        # The part of a target that keeps the red rabbit. Raises as `refuse` does, or
+        # for a `location` of another shape.
+        #
+        # - `place`: the whole path of the red rabbit's file.
+        def part: (String place) -> Scope::Named
+      end
+    end
+  end
+end

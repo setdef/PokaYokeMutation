@@ -1,0 +1,47 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # The line of progress, in two forms: `bar`, for a terminal, and `plain`, for
+        # a log. Each gives the percent done, the time so far and left, and how many
+        # red rabbits have run, were falsely accepted, and timed out. With the ink on,
+        # the filled bar is green, and a count above zero of red rabbits falsely
+        # accepted is red and of those timed out yellow.
+        class Line
+          @tally: Tally
+
+          @elapsed: Float
+
+          @ink: Ink
+
+          BAR_WIDTH: Integer
+
+          NO_INK: Ink
+
+          # - `elapsed`: the seconds since the plan was ready.
+          def initialize: (Tally tally, elapsed: Float, ink: Ink) -> void
+
+          # The form with a bar 50 characters wide, or as wide as `columns` leaves room
+          # for, or none.
+          def bar: (Integer columns) -> String
+
+          # The bar form around `bar`.
+          def frame: (String bar) -> String
+
+          # The form without a bar.
+          def plain: () -> String
+
+          private
+
+          def filled: (Integer width) -> String
+
+          def count: () -> String
+
+          def counts: () -> String
+
+          def flag: (Symbol color, Integer count, String label) -> String
+        end
+      end
+    end
+  end
+end

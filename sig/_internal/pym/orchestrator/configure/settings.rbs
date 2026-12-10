@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # Turns the file's options and the command line's into settings, and merges
+      # them.
+      module Settings
+        # One setting for each option of `entries`, nested options named by their
+        # dotted path, in the file's order. Two entries for one option give two
+        # settings.
+        def self.from_file: (Array[Sources::Entry] entries, Origin origin) -> Array[Setting]
+
+        def self.from_entry: (Sources::Entry entry, Origin origin) -> Setting
+
+        # The settings of the project's configuration file, found as
+        # PokaYokeMutation::Orchestrator::Configure::Sources.locate finds it, or none. Raises
+        # PokaYokeMutation::Orchestrator::Configure::Error for a file that can't be used.
+        def self.from_project: (String root, String? file) -> Array[Setting]
+
+        # A setting for each of the command line's options, its name a String.
+        def self.from_flags: (Hash[String | Symbol, Object?] options) -> Array[Setting]
+
+        # The settings by name; a later setting replaces an earlier one.
+        def self.merge: (Array[Setting] settings) -> Hash[String, Setting]
+
+        # The groups of settings that give one option more than once from one origin.
+        def self.repeated: (Array[Setting] settings) -> Array[Array[Setting]]
+
+        # The setting that a verification would use for `name`: the merged one, or
+        # its default with PokaYokeMutation::Orchestrator::Configure::DefaultOrigin.
+        def self.effective: (Hash[String, Setting] merged, String name) -> Setting
+      end
+    end
+  end
+end

@@ -1,0 +1,78 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The read end of the pipe of a process that a `Watch` watches.
+        interface _WatchedPipe
+          # The read end while the pipe is open, or nil.
+          def io: () -> IO?
+
+          # Reads what the pipe holds if it is open and `ready` holds it, and
+          # yields when that read found that the pipe ended.
+          def take: (Array[IO] ready) { () -> void } -> nil
+
+          # Reads what the pipe holds now, without waiting, and closes it.
+          def finish: () -> nil
+
+          def close: () -> nil
+        end
+
+        # What shows that a watched process's first poka-yoke started.
+        interface _TestStart
+          def started?: () -> bool
+
+          # Whether only a look shows the start, because nothing wakes a wait
+          # when it happens.
+          def polled?: () -> bool
+        end
+
+        # One process that a thread watches among others without waiting on
+        # it: it reads the pipe as `IO.select` finds it ready, reaps the
+        # process once it has ended, and starts the time limit when the first
+        # poka-yoke starts.
+        class Watch
+          @child: ChildProcess
+
+          @pipe: _WatchedPipe
+
+          @timer: Timer
+
+          @start: _TestStart
+
+          def initialize: (ChildProcess child, _WatchedPipe pipe, Timer timer, _TestStart start) -> void
+
+          # The read end in an Array while the pipe is open, or an empty Array.
+          def outputs: () -> Array[IO]
+
+          # Reads the pipe if `ready` holds it, reaps the process if it has
+          # ended, and starts the time limit once the first poka-yoke has
+          # started.
+          #
+          # - `ready`: the pipes that `IO.select` found ready.
+          def take: (Array[IO] ready) -> nil
+
+          # The seconds until the watch needs a look whatever its pipe does.
+          def wake_in: () -> Float
+
+          # Whether the process has been reaped, or its time is up.
+          def done?: () -> bool
+
+          # Kills the process and its group if it still runs, reaps it, kills
+          # what it left in its group, reads what is left in the pipe, and
+          # closes it. Returns the ending, timed out only if the process still
+          # ran.
+          def finish: () -> Ending
+
+          # As `ChildProcess#stop`, and closes the pipe even when that raises.
+          def stop: () -> nil
+
+          private
+
+          def first_poka_yoke: () -> nil
+
+          def polled?: () -> bool
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,15 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The `html` reporter, which writes the page of the HTML log to
+      # `reports/mutation/mutation.html`, as PokaYokeMutation::Orchestrator::Reporters::ReportFile
+      # says.
+      class HtmlReport < ReportFile
+        # From the project's root.
+        FILE_NAME: String
+
+        def initialize: (config: Configure::Config, root: String) -> void
+      end
+    end
+  end
+end

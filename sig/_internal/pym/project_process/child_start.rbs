@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What a child that `Forking` forks needs once it runs.
+    class ChildStart < Data
+      attr_reader work: _ForkedWork
+
+      # The child's end of the pipe for its lines.
+      attr_reader writer: IO
+
+      # The child's end of the pipe for its standard error.
+      attr_reader errors: IO
+
+      # The ID of the process group that the child joins.
+      attr_reader group: Integer
+
+      def self.new: (work: _ForkedWork, writer: IO, errors: IO, group: Integer) -> instance
+    end
+  end
+end

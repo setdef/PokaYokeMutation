@@ -1,0 +1,87 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # How this system ends a process and what it started.
+        # [Time limits and kills](../../../../../../docs/contributors/design/loading-and-isolation.md#time-limits-and-kills)
+        # explains each way.
+        module ProcessGroup
+          # A system where one kill of a group reaches all of it, as Linux.
+          module Grouped
+            KEEPER: String
+
+            KEEPER_CLOSES: Hash[Symbol, Symbol | bool]
+
+            LIFELINE: Lifeline
+
+            # `{pgroup: group}`, for `Process.spawn`.
+            def self.spawn_options: (Integer | true group) -> Hash[Symbol, Integer | true]
+
+            # `-group`, for `Process.kill`.
+            def self.target: (Integer group) -> Integer
+
+            # Starts a keeper that leads a new group, and returns its ID, which
+            # is the group's. The keeper kills its group once the process that
+            # called this ends.
+            #
+            # - `environment`: as `Process.spawn` takes it.
+            # - `sweep`: a command that the keeper runs to kill its group, or
+            #   none.
+            def self.keep: (Hash[String, String?] environment, singleton(::Process) process, ?Array[String] sweep) -> Integer
+
+            # Sends KILL to the group once. Raises as `Process.kill` does.
+            def self.kill: (Integer group, singleton(::Process) process) -> Integer
+          end
+
+          # A system where a child that a member forks during a kill of its
+          # group can escape the kill, as macOS: as `Grouped`, but each kill
+          # repeats until nothing in the group runs, as `Sweep` does.
+          module Swept
+            SWEEP: Array[String]
+
+            def self.spawn_options: (Integer | true group) -> Hash[Symbol, Integer | true]
+
+            def self.target: (Integer group) -> Integer
+
+            # As `Grouped.keep`, with a keeper that sweeps its group.
+            def self.keep: (Hash[String, String?] environment, singleton(::Process) process) -> Integer
+
+            def self.kill: (Integer group, singleton(::Process) process) -> nil
+          end
+
+          # A system with no groups to kill, as Windows: a kill reaches the
+          # process alone, and a new process starts a group that a Ctrl-C at
+          # the console doesn't reach.
+          module Single
+            # `{new_pgroup: true}`, whatever `_group` is.
+            def self.spawn_options: (Integer | true _group) -> Hash[Symbol, bool]
+
+            # `pid` itself.
+            def self.target: (Integer pid) -> Integer
+
+            # Nil: there is no keeper.
+            def self.keep: (Hash[String, String?] environment, singleton(::Process) process) -> nil
+
+            # Sends KILL to `pid` alone. Raises as `Process.kill` does.
+            def self.kill: (Integer pid, singleton(::Process) process) -> Integer
+          end
+
+          type system = singleton(Grouped) | singleton(Swept) | singleton(Single)
+
+          # `Swept` on macOS, `Grouped` elsewhere where `Process.setpgid`
+          # exists, and `Single` where it doesn't.
+          SYSTEM: system
+
+          # Kills the group `id` as `system` does, or the process `id` where it
+          # has no groups, and returns nil, also when nothing is left to kill.
+          # Sends KILL and nothing gentler.
+          #
+          # - `id`: the group's ID where the system has groups, and the process
+          #   ID elsewhere.
+          # - `process`, `system`: for tests.
+          def self.kill: (Integer id, ?singleton(::Process) process, ?system system) -> nil
+        end
+      end
+    end
+  end
+end

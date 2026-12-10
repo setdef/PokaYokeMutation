@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The sentence for words that ferro-usage_lib refused, with each word as
+        # typed: an unknown flag with the nearest one, a flag that lacks its value, a
+        # value after `-h=`, a short flag with its value in the same word, a value
+        # outside a flag's choices, or a word the command doesn't take. Any other
+        # refusal is ferro-usage_lib's message.
+        class Refusal
+          INVALID_FLAG: singleton(Ferro::UsageLib::Error::UsageErr::InvalidFlag)
+
+          NEEDS_VALUE: String
+
+          FILE: String
+
+          @error: Ferro::UsageLib::Miette::Error
+          @line: TypedLine
+          @table: FlagTable
+
+          # - `table`: suggests the nearest flag and gives the short forms.
+          def initialize: (Ferro::UsageLib::Miette::Error error, TypedLine line, FlagTable table) -> void
+
+          def to_s: () -> String
+
+          private
+
+          def flag: (Ferro::UsageLib::Error::UsageErr::InvalidFlag invalid) -> String
+
+          def named: (String name) -> String
+        end
+      end
+    end
+  end
+end

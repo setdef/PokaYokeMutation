@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # Writes each message for the client, as JSON after a `Content-Length` header,
+      # and flushes it.
+      class Outbox
+        @output: _Output
+
+        # Standard output, as PokaYokeMutation::Orchestrator::CLI::Terminal::Output wraps it.
+        interface _Output
+          def write: (String text) -> Integer
+
+          def flush: () -> void
+        end
+
+        def initialize: (_Output output) -> void
+
+        # Raises PokaYokeMutation::Orchestrator::Failures::OutputClosed when the reader has
+        # gone, and JSON::GeneratorError for a string that isn't UTF-8.
+        def deliver: (message message) -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class RSpecRunner
+        # RSpec's options as the `rspec` command reads them, with three changed
+        # for the adapter.
+        module Options
+          # The options from `args`, `.rspec`, `.rspec-local`, `~/.rspec`, and
+          # `SPEC_OPTS`, with every `--format` and `--out` left out, `--dry-run`
+          # off, and the default path, `spec` unless the options set another, as
+          # the files to run when the options name none.
+          #
+          # - `files`: the whole paths of the spec files to load, in place of
+          #   those that the options name and of the default path, with a
+          #   `--pattern` under which RSpec doesn't add another file. With an empty list, RSpec
+          #   doesn't load a spec file. Raises LoadError, naming the folder, when a path is a
+          #   folder. Nil, by default, leaves the choice to the options.
+          def self.read: (Array[String] args, ?Array[String]? files) -> ::RSpec::Core::ConfigurationOptions
+
+          DEFAULT_PATH: String
+
+          # A pattern that begins with `**`, as RSpec's default does, which
+          # keeps RSpec from adding the files that another pattern matches to
+          # the files it is given.
+          NO_EXTRA_FILES: String
+
+          def self.for_a_run: (::RSpec::Core::option_settings settings, Array[String]? files) -> void
+
+          def self.choose: (::RSpec::Core::option_settings settings, Array[String] files) -> void
+
+          def self.default_path: (::RSpec::Core::option_settings settings) -> void
+        end
+      end
+    end
+  end
+end

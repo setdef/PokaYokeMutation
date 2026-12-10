@@ -1,0 +1,88 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The calls into Windows' job objects that `Job::KillOnClose` makes,
+        # through Fiddle. Each returns what the Windows function returns: a
+        # handle, or 0 when Windows refused, with the reason in `last_error`.
+        # Loading it loads Fiddle.
+        class JobObjects
+          interface _Function
+            def call: (*Integer | Fiddle::Pointer arguments) -> Integer
+          end
+
+          interface _Limits
+            def limit_flags=: (Integer flags) -> Integer
+
+            def to_ptr: () -> Fiddle::Pointer
+          end
+
+          interface _LimitsLayout
+            def malloc: (Integer free) -> _Limits
+
+            def size: () -> Integer
+          end
+
+          module Types
+            HANDLE: Integer
+
+            BOOL: Integer
+
+            DWORD: Integer
+          end
+
+          module Functions
+            ARGUMENTS: Hash[Symbol, Array[Integer]]
+
+            RESULTS: Hash[Symbol, Integer]
+
+            OPEN: ^(Symbol name) -> _Function
+          end
+
+          module Layouts
+            extend Fiddle::Importer
+
+            EXTENDED_LIMITS: Integer
+
+            KILL_ON_JOB_CLOSE: Integer
+
+            LIMITS: _LimitsLayout
+
+            def self.kill_on_close: () -> _Limits
+          end
+
+          LAST_ERROR: ^() -> Integer
+
+          @function: ^(Symbol name) -> _Function
+
+          @last_error: ^() -> Integer
+
+          # Opens kernel32 only when a call is made.
+          #
+          # - `function`, `last_error`: for tests.
+          def initialize: (?^(Symbol name) -> _Function function, ?^() -> Integer last_error) -> void
+
+          # A new job object, with no name and the default security, whose
+          # handle no child process inherits, or 0.
+          def create_job: () -> Integer
+
+          # Makes `job` end every process in it once its last handle closes,
+          # with no other limit. Returns 0 when Windows refused.
+          def kill_on_close: (Integer job) -> Integer
+
+          # Puts this process in `job`, and with it every process that it
+          # starts from then on. Returns 0 when Windows refused.
+          def assign_this_process: (Integer job) -> Integer
+
+          # The error code that Windows gave for the last call on this thread
+          # that failed.
+          def last_error: () -> Integer
+
+          private
+
+          def call: (Symbol name, ?Array[Integer | Fiddle::Pointer] arguments) -> Integer
+        end
+      end
+    end
+  end
+end

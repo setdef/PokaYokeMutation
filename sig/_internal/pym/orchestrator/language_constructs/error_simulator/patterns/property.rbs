@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The change that `Constructs::Regex` makes at a Unicode property: it
+          # turns `\p{Alpha}` into `\P{Alpha}`, `\P{Alpha}` into `\p{Alpha}`, and
+          # `\p{^Alpha}` into `\p{Alpha}`.
+          #
+          # ## Examples
+          #
+          # ```ruby
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/changes"
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/property"
+          #
+          # tree = Regexp::Parser.parse("\\p{Alpha}")
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Patterns::Property.of(tree.expressions.first).map(&:replacement)
+          # # => ["\\P{Alpha}"]
+          # ```
+          module Property
+            # The change at `expression`, a node of regexp_parser's tree, or
+            # none when it isn't a property.
+            def self.of: (Regexp::Expression::Base expression) -> Array[Change]
+
+            TYPES: Array[Symbol]
+
+            private def self.negated: (String text) -> String
+          end
+        end
+      end
+    end
+  end
+end

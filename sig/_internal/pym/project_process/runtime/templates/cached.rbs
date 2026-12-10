@@ -1,0 +1,95 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # The templates of the cache in a project process: what the template
+        # hooks ask for the instrumented template of a text, and the record that
+        # the loading check reads, of each template that compiled without its
+        # switches and each text that two templates share. Any thread of the
+        # main Ractor may call its methods. A forked child inherits its parent's
+        # record.
+        #
+        # ```ruby
+        # require "pym/shared_kernel/protocol/cache"
+        # require "pym/shared_kernel/protocol/cache/template_text"
+        # require "pym/project_process/runtime/templates/cached"
+        # require "tmpdir"
+        #
+        # Dir.mktmpdir do |cache|
+        #   template = PokaYokeMutation::SharedKernel::Protocol::Cache::TemplateText.new(text: "<%= 1 %>\n", instrumented: "<%= 2 %>\n")
+        #   PokaYokeMutation::SharedKernel::Protocol::Cache.write(cache, {}, { "/app/views/show.html.erb" => template })
+        #   templates = PokaYokeMutation::ProjectProcess::Runtime::Templates::Cached.new(PokaYokeMutation::SharedKernel::Protocol::Cache.templates(cache))
+        #   templates.text("<%= 1 %>\n", nil, "ERB.new")
+        #   # => "<%= 2 %>\n"
+        # end
+        # ```
+        class Cached
+          # The receiver that every switch calls, which code compiled from an
+          # instrumented template holds and code compiled from the template's
+          # text doesn't.
+          SWITCH: String
+
+          # Templates with no template, for a process with no cache.
+          def self.none: () -> Cached
+
+          # Doesn't read a template's text until `text` needs it.
+          #
+          # - `table`: each template's path to the file in the cache that holds
+          #   its instrumented template, as
+          #   `SharedKernel::Protocol::Cache.templates` reads it.
+          # - `cache`, `record`: for tests.
+          def initialize: (SharedKernel::Protocol::Cache::LookupTable table, ?singleton(SharedKernel::Protocol::Cache) cache, ?Record record) -> void
+
+          def any?: () -> bool
+
+          # The instrumented template for `given`, the text that a library gives
+          # an engine, or nil. It matches `given` against the text that the
+          # orchestrator instrumented, as one of the `Read`s of the file gives
+          # it, so a template edited since then renders its new text. The
+          # instrumented template comes made by the same read, in `given`'s
+          # encoding.
+          #
+          # - With a `path`, only the template at `path` matches, and a path
+          #   that isn't a template's gets nil.
+          # - A `given` that got nil with a path gets nil without one too,
+          #   because a library that read a file at a path gives that same
+          #   string to its engine.
+          # - Without a path, a match through an earlier read wins, and a text
+          #   that two templates share through the same read gets nil and is
+          #   recorded, with `way`, for `shared`. The first such lookup reads
+          #   every template's text.
+          def text: (String given, String? path, String way) -> String?
+
+          # Records that code compiled under `path`, from `where`, came from a
+          # template's text and not from its instrumented template: `path` is the
+          # path of a template whose instrumented template holds a switch, and `script`
+          # holds none. The first `where` for each template stays.
+          #
+          # - `where`: the path and line of the code that compiled it.
+          def compiled: (String script, String path, String where) -> nil
+
+          # What `compiled` recorded: each template's path, as the cache's index
+          # has it, with where it first compiled without its switches.
+          def unswitched: () -> Hash[String, String]
+
+          # What `text` recorded: the paths of the templates that share a text
+          # given without a path, with how the library was rendering.
+          def shared: () -> Hash[Array[String], String]
+
+          # Raises `Error` when `unswitched` or `shared` holds anything. The
+          # loading check calls it.
+          def check: () -> nil
+
+          private def unswitched?: (String script, String file) -> bool
+
+          private def listed: (String file) -> String
+
+          @table: SharedKernel::Protocol::Cache::LookupTable
+          @cache: singleton(SharedKernel::Protocol::Cache)
+          @record: Record
+          @lookup: Lookup
+        end
+      end
+    end
+  end
+end

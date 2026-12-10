@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      class Project
+        # Raised when the environment variables that hold the project's Ruby's
+        # path and version have values that `Ruby.of` can't use. The message says what is wrong
+        # and what to do.
+        class RubyError < Generic::PlainFailure
+          ONE_OF_THE_TWO: String
+
+          NOT_A_PROGRAM: String
+
+          # For a variable with a value whose partner has none.
+          #
+          # - `set`: the name of the variable with a value.
+          # - `unset`: the name of the other.
+          def self.one_of_the_two: (set: String, unset: String) -> RubyError
+
+          # For a path at which no executable file is.
+          #
+          # - `variable`: the name of the variable that holds the path.
+          # - `path`: its value.
+          # - `other`: the name of its partner.
+          def self.not_a_program: (variable: String, path: String, other: String) -> RubyError
+        end
+      end
+    end
+  end
+end

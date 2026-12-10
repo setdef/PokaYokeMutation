@@ -1,0 +1,8 @@
+# Adds to the core library's signature of Process.
+module Process
+  # As the core library's `spawn`, with an environment before the program
+  # and the options `pgroup`, `in`, `out`, `err`, and `close_others`, which
+  # its signature leaves out in that combination.
+  def self.spawn: (Hash[String, String?], String, *String, ?pgroup: true | Integer, ?in: Kernel::redirect_fd, ?out: Kernel::redirect_fd, ?err: Kernel::redirect_fd, ?close_others: bool) -> Integer
+                | ...
+end

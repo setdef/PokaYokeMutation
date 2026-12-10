@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Terminal
+        # A stream the command writes to, and what it can tell about it.
+        class Console
+          @stream: Terminal::Output
+
+          DEFAULT_COLUMNS: Integer
+
+          def initialize: (Terminal::Output stream) -> void
+
+          # The `progress` reporter for the stream: one that redraws a bar on a
+          # terminal, as wide as the terminal or 80 columns, and one that appends a line
+          # now and then elsewhere.
+          def progress: (bool color) -> Reporters::Progress
+
+          # A verification's log on the stream at `level`. On a terminal, it shows the
+          # status, painted when `color` allows, and the stream knows the status line,
+          # so that another writer can take it away.
+          def log: (String level, Color color) -> Log
+
+          private
+
+          def status: (bool color) -> (StatusLine | NoStatusLine)
+
+          def columns: () -> Integer
+        end
+      end
+    end
+  end
+end

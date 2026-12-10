@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Writes the text of a switch, and is the only code that spells out
+        # the runtime API that switches call. A switch for one red rabbit is a
+        # ternary, and for several an `if`/`elsif` chain in the order given. It
+        # is on one line, with every branch in parentheses and the whole switch
+        # too, so it reads as one expression where the unchanged code did. The
+        # unchanged branch records a hit for every red rabbit of the switch
+        # before it runs.
+        #
+        # ```ruby
+        # require "pym/orchestrator/language_constructs/instrumenter"
+        # require "pym/orchestrator/language_constructs/instrumenter/branch"
+        # require "pym/orchestrator/language_constructs/instrumenter/switch"
+        #
+        # branches = [PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Branch.new(id: 7, text: "a - b")]
+        # "#{PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Switch.opening(branches)}a + b#{PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Switch.closing(branches)}"
+        # # => "(::PokaYokeMutation::Active.id == 7 ? (a - b) : (::PokaYokeMutation::Active.hit(7); (a + b)))"
+        # ```
+        module Switch
+          # The constant that holds the active red rabbit's ID and records hits,
+          # from the top level.
+          ACTIVE: String
+
+          # The part of the switch before the unchanged code, with `branches` in
+          # the order to try them. With no branches, it is text that doesn't
+          # parse.
+          def self.opening: (Array[Branch] branches) -> String
+
+          # The part of the switch after the unchanged code.
+          def self.closing: (Array[Branch] branches) -> String
+
+          private def self.ternary: (Array[Branch] branches) -> String
+
+          private def self.chain: (Array[Branch] branches) -> String
+
+          private def self.condition: (Branch branch) -> String
+        end
+      end
+    end
+  end
+end

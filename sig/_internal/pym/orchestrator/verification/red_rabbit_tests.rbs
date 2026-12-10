@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The isolation adapters and the slowdown, as what runs red rabbit tests.
+      class RedRabbitTests < Data
+        attr_reader isolations: Isolations
+
+        attr_reader slowdown: Slowdown
+
+        def self.new: (isolations: Isolations, slowdown: Slowdown) -> instance
+                    | (Isolations isolations, Slowdown slowdown) -> instance
+
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult) -> void } -> void
+      end
+    end
+  end
+end

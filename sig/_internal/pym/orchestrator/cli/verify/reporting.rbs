@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # The reporters that the `reporters` option names, for one verification.
+        class Reporting
+          @config: Configure::Config
+
+          @root: String
+
+          @dashboard: Reporters::Dashboard::Report
+
+          @session: Reporters::LiveLog::Session
+
+          # - `dashboard`: the reporter of the name `dashboard`.
+          # - `session`: what shows the live HTML log for `openReport`.
+          def initialize: (Configure::Config config, String root, Reporters::Dashboard::Report dashboard, Reporters::LiveLog::Session session) -> void
+
+          # One reporter for each name, once, in the option's order, after the one that
+          # opens the live HTML log when `openReport` is true. `clear-text` writes to
+          # standard output and `progress` to standard error, each with color when
+          # `color` allows. Raises PokaYokeMutation::Orchestrator::Configure::Error, before
+          # it builds any, for a name that no reporter has.
+          def reporters: (Terminal::Streams streams, Terminal::Color color) -> Array[_Reporter]
+
+          private
+
+          def opened: () -> Array[_Reporter]
+
+          def listed: () -> Array[String]
+
+          def every: (Terminal::Streams streams, Terminal::Color color) -> Array[_Reporter]
+
+          def clear_text: (Terminal::Output stdout, Terminal::Color color) -> Reporters::ClearText::Report
+
+          def json: () -> Reporters::JsonReport
+
+          def html: () -> Reporters::HtmlReport
+        end
+      end
+    end
+  end
+end

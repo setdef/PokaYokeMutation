@@ -1,0 +1,19 @@
+.idea/
+.claude/
+tmp/
+coverage/
+**/vendor/bundle/
+.bundle/
+*.gem
+# Bundler copies every gem of the bundle into vendor/cache when it installs
+# without BUNDLE_FROZEN. The folder holds only the gems of ferro-kdl and
+# ferro-usage_lib that the Gemfile names, which RubyGems.org doesn't have.
+/vendor/cache/*
+!/vendor/cache/ferro-kdl-*.gem
+!/vendor/cache/ferro-usage_lib-*.gem
+# The precompiled gems of the two that pym's Fledge app takes, which
+# packaging/build.rb copies into the app's project.
+!/packaging/app/vendor/cache/ferro-kdl-*.gem
+!/packaging/app/vendor/cache/ferro-usage_lib-*.gem
+*.rbc
+/mutation.json

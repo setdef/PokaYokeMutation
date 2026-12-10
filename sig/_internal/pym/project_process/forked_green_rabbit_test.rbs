@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The green rabbit test in a forked child: it starts the green rabbit test's
+    # recording, of the child's hits and of the processes that its poka-yokes
+    # fork, runs every poka-yoke through `Runtime::GreenRabbitTestPokaYokes`,
+    # and writes what the green rabbit test found as `{"result":{...}}`.
+    class ForkedGreenRabbitTest
+      @poka_yokes: Runtime::GreenRabbitTestPokaYokes
+
+      @folder: String
+
+      @runtime: singleton(Runtime)
+
+      # - `folder`: where the processes that a poka-yoke forks keep their files.
+      # - `runtime`: for tests.
+      def initialize: (Runtime::GreenRabbitTestPokaYokes poka_yokes, String folder, ?singleton(Runtime) runtime) -> void
+
+      # Runs the green rabbit test, writing each poka-yoke's start and result to
+      # `report` as it happens, and then what the green rabbit test found. A
+      # failed loading check raises.
+      def call: (RunReport report) -> void
+    end
+  end
+end

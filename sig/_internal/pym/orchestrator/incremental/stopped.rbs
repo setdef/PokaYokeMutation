@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # What a store keeps of a verification that a signal stopped: the results of
+      # the red rabbit tests that ended, written within the cleanup's time, and a
+      # line, whatever the log level, that says what it stored or why it stored
+      # nothing.
+      class Stopped
+        KEPT: String
+
+        LATE: String
+
+        @store: Store
+
+        @log: Log
+
+        @limit: Cleanup::Limit::Countdown
+
+        def initialize: (Store store, Log log, Cleanup::Limit::Countdown limit) -> void
+
+        # Writes `results`, with `evidence` and `kept`, when there are any, and the
+        # line. It raises nothing for a file that the system refuses or that time
+        # leaves unwritten; the line says so.
+        def keep: (Evidence evidence, Array[RedRabbitResult] results, Array[StoredResult] kept) -> void
+
+        private
+
+        def stored: (Evidence evidence, Array[RedRabbitResult] results, Array[StoredResult] kept) -> String?
+      end
+    end
+  end
+end

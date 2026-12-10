@@ -1,0 +1,81 @@
+# frozen_string_literal: true
+
+require_relative("../../../../support/isolation_stand_ins")
+require "pym/shared_kernel/generic/processes/timer"
+
+module PokaYokeMutation
+  # How a process and what it started are ended, with process groups and
+  # without them. Each way is checked on every system with a stand-in for
+  # Process, and the system's own way with a real process.
+  class ProcessGroupTest < Minitest::Test
+    parallelize_me!
+
+    include IsolationStandIns
+
+    ProcessGroup = SharedKernel::Generic::Processes::ProcessGroup
+    private_constant(:ProcessGroup)
+
+    def test_a_system_with_groups_starts_each_process_in_a_group_and_kills_the_group
+      process = FakeProcess.new
+      ProcessGroup.kill(42, process, ProcessGroup::Grouped)
+
+      assert_equal([{ pgroup: true }, { pgroup: 7 }], [ProcessGroup::Grouped.spawn_options(true), ProcessGroup::Grouped.spawn_options(7)])
+      assert_equal([[:kill, :KILL, -42]], process.calls)
+    end
+
+    def test_a_system_without_groups_to_kill_starts_each_process_in_a_group_a_ctrl_c_misses_and_kills_it_alone
+      process = FakeProcess.new
+      ProcessGroup.kill(42, process, ProcessGroup::Single)
+
+      assert_equal([{ new_pgroup: true }] * 2, [ProcessGroup::Single.spawn_options(true), ProcessGroup::Single.spawn_options(7)])
+      assert_equal([[:kill, :KILL, 42]], process.calls)
+    end
+
+    def test_a_system_where_a_fork_can_escape_a_kill_of_its_group_kills_the_group_until_nothing_in_it_runs
+      process = Reaching.new(2, Errno::EPERM)
+      ProcessGroup.kill(42, process, ProcessGroup::Swept)
+
+      assert_equal([{ pgroup: 7 }, -42], [ProcessGroup::Swept.spawn_options(7), ProcessGroup::Swept.target(42)])
+      assert_equal([[:kill, :KILL, -42]] * 3, process.calls)
+    end
+
+    # macOS lets a child that a member of a group forks during a kill of the
+    # group escape the kill, and Linux doesn't.
+    def test_the_system_has_groups_where_process_groups_exist_and_kills_them_until_nothing_runs_on_macos
+      groups = RUBY_PLATFORM.include?("darwin") ? ProcessGroup::Swept : ProcessGroup::Grouped
+      expected = Process.respond_to?(:setpgid) ? groups : ProcessGroup::Single
+
+      assert_equal(expected, ProcessGroup::SYSTEM)
+    end
+
+    def test_a_system_with_groups_keeps_a_group_with_a_keeper_that_watches_this_process
+      process = FakeProcess.new
+
+      assert_equal(FakeProcess::KEEPER, ProcessGroup::Grouped.keep({}, process))
+      assert_equal([%i[spawn keeper]], process.calls)
+    end
+
+    def test_a_system_without_groups_keeps_nothing
+      process = FakeProcess.new
+
+      assert_equal([nil, []], [ProcessGroup::Single.keep({}, process), process.calls])
+    end
+
+    def test_nothing_left_to_end_is_no_error
+      [Errno::ESRCH, Errno::EPERM].each do |error|
+        assert_nil(ProcessGroup.kill(42, FakeProcess.new(kill_error: error), ProcessGroup::Grouped))
+      end
+    end
+
+    def test_a_kill_ends_a_real_process
+      group = SharedKernel::Generic::Processes::KeptGroup.new({})
+      pid = start_process(*LeanRuby::COMMAND, "-e", "sleep", **group.spawn_options)
+      ProcessGroup.kill(group.id || pid)
+
+      # On Windows, the process that KILL ends exits with status 0.
+      assert(Process.detach(pid).join(20), "The process outlived its KILL.")
+    ensure
+      group&.release
+    end
+  end
+end

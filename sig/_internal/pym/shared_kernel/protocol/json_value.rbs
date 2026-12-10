@@ -1,0 +1,89 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # Included in a `Data` class whose values cross a pipe between two of
+      # `pym`'s processes as one line of JSON, so that a round trip gives an
+      # equal value. Including it extends the class with `Reading`.
+      #
+      # A value's JSON object has a key for each member, spelled as the member
+      # is. A member that holds another such value, or an Array of them, holds
+      # its JSON object. A String member crosses in one of two ways:
+      #
+      # - A member that `Reading#byte_members` lists, which holds source text
+      #   or a path, crosses as its bytes and its encoding's name, as `Bytes`
+      #   writes them, so a round trip keeps both.
+      # - Any other String, and every key, crosses as valid UTF-8, each byte
+      #   that isn't valid replaced by U+FFFD.
+      #
+      # A project process loads these values, so they use nothing outside the
+      # standard library.
+      # [The protocol](../../../../../docs/contributors/design/loading-and-isolation.md#the-protocol)
+      # says how values travel.
+      module JsonValue : Data
+        # What `JSON.parse` returns.
+        type json_value = String | Integer | Float | bool | nil | Array[json_value] | Hash[String, json_value]
+
+        # What a member holds before `as_json` converts it.
+        type member = JsonValue | Symbol | String | Integer | Float | bool | nil | Array[member] | Hash[member, member]
+
+        def self.included: (Class base) -> void
+
+        # `value` as JSON holds it: a value's or a Hash's object, as
+        # `plain_hash` gives it; an Array with each item converted; a String or
+        # Symbol as valid UTF-8; and anything else as it is.
+        def self.plain: (member value) -> json_value
+
+        # The object of a value or a Hash: each key as valid UTF-8, and each
+        # item as `plain` gives it.
+        def self.plain_hash: (JsonValue | Hash[member, member] value) -> Hash[String, json_value]
+
+        # A value's `json_members`, or a Hash itself.
+        def self.members: (JsonValue | Hash[member, member] value) -> Hash[Symbol | member, member]
+
+        # `text` converted to valid UTF-8, each byte that doesn't convert
+        # replaced by U+FFFD. Anything but a String gives its `to_s`.
+        def self.clean_text: (member text) -> String
+
+        # The value as the Hash that `JSON.parse` would give for its JSON.
+        #
+        # - `options`: ignored; ActiveSupport passes them.
+        def as_json: (?Hash[Symbol, Object]? options) -> Hash[String, json_value]
+
+        # `to_h`, with each member in `byte_members` as `Bytes.write` gives it.
+        def json_members: () -> Hash[Symbol, member]
+
+        # The value as one line of JSON, with no line break in it. Raises
+        # `JSON::GeneratorError` for a Float that is NaN or infinite. Ignores
+        # its arguments.
+        def to_json: (*Object) -> String
+
+        # The reading half, for the class `T` that includes `JsonValue`.
+        module Reading[T] : Class
+          AS_IT_IS: Proc
+
+          # The value in `text`, as `to_json` writes it. Raises
+          # `JSON::ParserError` when `text` isn't JSON, and ArgumentError when
+          # it isn't an object or doesn't hold exactly the members.
+          def from_json: (String text) -> T
+
+          # The value in `object`, as `as_json` gives it. Raises ArgumentError
+          # when a member is missing or a key is no member.
+          def from_h: (Hash[String, json_value] object) -> T
+
+          # The members that cross as their bytes and encoding's name. None by
+          # default; a class with such members overrides it.
+          def byte_members: () -> Array[Symbol]
+
+          # The reader of the member `name`: `Bytes.read` for a byte member,
+          # else its entry in `readers`, else one that returns its argument.
+          def reader: (Symbol name) -> Proc
+
+          # Each member that holds another value, or an Array of them, with a
+          # Proc that builds the member from what `JSON.parse` gives. None by
+          # default; a class with such members overrides it.
+          def readers: () -> Hash[Symbol, Proc]
+        end
+      end
+    end
+  end
+end

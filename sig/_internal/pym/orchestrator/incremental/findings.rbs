@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The fingerprint of what the green rabbit test found apart from each
+      # poka-yoke: the static red rabbits, the files first loaded in a poka-yoke,
+      # and the files that loaded before the hook, each in any order.
+      class Findings
+        @green_rabbit_test: SharedKernel::Verification::GreenRabbitTestResult
+
+        def initialize: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test) -> void
+
+        def fingerprint: () -> String
+
+        private
+
+        def maps: () -> Array[Array[Integer] | Array[String]]
+      end
+    end
+  end
+end

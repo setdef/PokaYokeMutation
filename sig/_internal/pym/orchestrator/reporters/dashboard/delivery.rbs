@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # Where the `dashboard` reporter sends a log, and what.
+        class Delivery
+          @destination: Destination
+
+          @body: Body
+
+          def initialize: (_Settings settings, SharedKernel::Generic::_Environment env) -> void
+
+          def url: () -> String?
+
+          def full?: () -> bool
+
+          def body: (Reporters::MutationReport report) -> String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,92 @@
+# rspec-core ships no signatures. These cover the parts of rspec-core 3.13
+# that the RSpec adapter calls. Several are marked @private in rspec-core;
+# docs/contributors/design/test-runners.md lists which, and why the adapter
+# depends on them.
+module RSpec
+  def self.world: () -> RSpec::Core::World
+
+  def self.configuration: () -> RSpec::Core::Configuration
+
+  module Core
+    # The release of rspec-core that the project's bundle loaded.
+    module Version
+      STRING: String
+    end
+
+    # An example's metadata: RSpec's keys, and whatever keys and values the
+    # project's examples add.
+    type metadata = Hash[Symbol, untyped]
+
+    # The options that ConfigurationOptions read, by option name, each in the
+    # form that its option parser gives it.
+    type option_settings = Hash[Symbol, untyped]
+
+    class ConfigurationOptions
+      def initialize: (Array[String] args) -> void
+
+      def options: () -> option_settings
+    end
+
+    class Runner
+      def initialize: (ConfigurationOptions options) -> void
+
+      def setup: (IO err, IO out) -> void
+    end
+
+    class Configuration
+      def with_suite_hooks: [T] () { () -> T } -> T
+
+      def loaded_spec_files: () -> Set[String]
+    end
+
+    class World
+      def example_groups: () -> Array[singleton(ExampleGroup)]
+
+      def filtered_examples: () -> Hash[singleton(ExampleGroup), Array[Example]]
+
+      attr_accessor wants_to_quit: bool
+
+      attr_accessor non_example_failure: bool
+    end
+
+    class ExampleGroup
+      def self.run: (Reporter reporter) -> bool?
+
+      def self.descendants: () -> Array[singleton(ExampleGroup)]
+
+      def self.descendant_filtered_examples: () -> Array[Example]
+
+      def self.reset_memoized: () -> void
+    end
+
+    class Example
+      def id: () -> String
+
+      def full_description: () -> String
+
+      def metadata: () -> metadata
+
+      def example_group: () -> singleton(ExampleGroup)
+
+      def execution_result: () -> ExecutionResult
+
+      class ExecutionResult
+        def status: () -> Symbol?
+
+        def exception: () -> Exception?
+      end
+    end
+
+    class Reporter
+      def initialize: (Configuration configuration) -> void
+
+      def register_listener: (untyped listener, *Symbol notifications) -> true
+    end
+
+    module Notifications
+      class ExampleNotification
+        def example: () -> Example
+      end
+    end
+  end
+end

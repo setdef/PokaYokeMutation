@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The changes that `Constructs::Regex` makes at an anchor: it removes any
+          # of `^`, `$`, `\A`, `\z`, and `\Z`, and it turns `^` into `\A` and `$`
+          # into `\z`. The line anchors match at every line, and the string anchors
+          # only at the ends of the string.
+          #
+          # ## Examples
+          #
+          # ```ruby
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/changes"
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/anchor"
+          #
+          # tree = Regexp::Parser.parse("^a")
+          # expression = tree.expressions.first
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Patterns::Anchor.of(expression).map(&:description)
+          # # => ["Anchor \"^\" was removed at offset 0.", "Anchor \"^\" was replaced with \"\\A\" at offset 0."]
+          # ```
+          module Anchor
+            # The changes at `expression`, a node of regexp_parser's tree: none
+            # for one that isn't an anchor or that no change reaches, such as
+            # `\b`.
+            def self.of: (Regexp::Expression::Base expression) -> Array[Change]
+
+            REPLACEMENTS: Hash[Symbol, Array[String]]
+          end
+        end
+      end
+    end
+  end
+end

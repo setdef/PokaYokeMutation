@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # The CI providers that give a project and a version.
+        module Providers
+          ALL: Array[singleton(Travis) | singleton(CircleCI) | singleton(GitHubActions)]
+
+          # The provider that runs the command: Travis CI, else CircleCI, else GitHub
+          # Actions, else PokaYokeMutation::Orchestrator::Reporters::Dashboard::NoProvider.
+          def self.detect: (SharedKernel::Generic::_Environment env) -> (Travis | CircleCI | GitHubActions | NoProvider)
+        end
+      end
+    end
+  end
+end

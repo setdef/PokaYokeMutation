@@ -1,0 +1,56 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # What instrumenting one file gave.
+      class InstrumentedFile < Data
+        IGNORED: Hash[Symbol, String]
+
+        # The file as `read` read it, with its instrumented source from
+        # `result`, its red rabbits that got a switch, and a result for each
+        # that didn't: `CompileError` for one whose plain red rabbit doesn't
+        # parse; `Ignored`, with a `status_reason` in `pym`'s words, for one
+        # that `result` skipped for another reason; and `Ignored`, with the
+        # permit's reason, for each that `made` ignored. The skipped come before
+        # the ignored.
+        def self.of: (ReadFile read, LanguageConstructs::ErrorSimulator::Made made, LanguageConstructs::Instrumenter::Result result) -> InstrumentedFile
+
+        private def self.skipped_result: (LanguageConstructs::Instrumenter::Skip skip) -> RedRabbitResult
+
+        private def self.ignored_result: (LanguageConstructs::ErrorSimulator::Ignored ignored) -> RedRabbitResult
+
+        # The ID of the first red rabbit of the file after `files`, which used
+        # the IDs from 1 in turn.
+        def self.next_id: (Array[InstrumentedFile] files) -> Integer
+
+        def source_entry: () -> [String, String]
+
+        def text_entry: () -> [String, String]
+
+        attr_reader path: String
+
+        # The file's path from the project's root, which each of its red rabbits
+        # holds as its `file`.
+        attr_reader name: String
+
+        # The file's text as it was read, which its red rabbits' offsets point
+        # into.
+        attr_reader text: String
+
+        attr_reader source: String
+
+        # The file's red rabbits that got a switch.
+        attr_reader red_rabbits: Array[SharedKernel::Verification::RedRabbit]
+
+        # The result of each of the file's red rabbits without a switch.
+        attr_reader unrun: Array[RedRabbitResult]
+
+        # How many red rabbits the file made, with a switch or without, which is
+        # how many IDs it used.
+        attr_reader red_rabbit_count: Integer
+
+        def self.new: (path: String, name: String, text: String, source: String, red_rabbits: Array[SharedKernel::Verification::RedRabbit], unrun: Array[RedRabbitResult], red_rabbit_count: Integer) -> instance
+                    | (String path, String name, String text, String source, Array[SharedKernel::Verification::RedRabbit] red_rabbits, Array[RedRabbitResult] unrun, Integer red_rabbit_count) -> instance
+      end
+    end
+  end
+end

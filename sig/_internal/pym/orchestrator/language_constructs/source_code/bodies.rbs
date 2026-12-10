@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module SourceCode
+        # The kinds of node whose statements are a body: a `def`, a block, a
+        # lambda, a branch of `if`, `unless`, or `case` (`else` included), a
+        # `while`, `until`, or `for` loop, a `when` or `in` clause, `begin`,
+        # `rescue`, and `ensure`. A class, a module, a singleton class, the top
+        # level, parentheses, and an interpolation hold statements that aren't a
+        # body.
+        module Bodies
+          # Whether the statements that `node` holds are a body.
+          def self.owner?: (Prism::node? node) -> bool
+
+          OWNERS: Array[singleton(Prism::Node)]
+        end
+      end
+    end
+  end
+end

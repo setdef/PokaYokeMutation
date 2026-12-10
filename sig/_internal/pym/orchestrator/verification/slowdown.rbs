@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # How much the red rabbit tests that timed out slow each other when they run
+      # at once, measured by baselines with no red rabbit active.
+      class Slowdown
+        # `run` with its time limit times `factor`, rounded up.
+        def self.scaled: (SharedKernel::Verification::RedRabbitTest run, Float factor) -> SharedKernel::Verification::RedRabbitTest
+
+        @green_rabbit_test: SharedKernel::Verification::GreenRabbitTestResult
+
+        @width: Integer
+
+        # - `width`: the most baselines that run at once, `concurrency`.
+        def initialize: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test, Integer width) -> void
+
+        # Runs the baselines of the first `width` of `runs` through `isolation`, and
+        # gives the largest slowdown, from 1 to the number of baselines, or nil when
+        # none measured one.
+        def measured: (_Isolation isolation, Array[SharedKernel::Verification::RedRabbitTest] runs) -> Float?
+
+        private
+
+        def baseline: (SharedKernel::Verification::RedRabbitTest held, Integer number) -> Baseline
+
+        def alone_ms: (SharedKernel::Verification::RedRabbitTest held) -> Float
+      end
+    end
+  end
+end

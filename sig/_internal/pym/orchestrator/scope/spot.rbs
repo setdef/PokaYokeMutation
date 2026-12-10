@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # Where a red rabbit's change is: its file's whole real path, and its
+      # location.
+      class Spot < Data
+        attr_reader path: String
+
+        attr_reader location: SharedKernel::Verification::Location
+
+        attr_reader red_rabbit: SharedKernel::Verification::RedRabbit
+
+        def self.new: (path: String, location: SharedKernel::Verification::Location, red_rabbit: SharedKernel::Verification::RedRabbit) -> instance
+
+        # The location, the language construct's name, and the replacement as bytes.
+        def key: () -> [SharedKernel::Verification::Location, String, String]
+      end
+    end
+  end
+end

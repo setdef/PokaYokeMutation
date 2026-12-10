@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Plan
+      # The instrumented files that loaded before the loader's hook, whose red
+      # rabbits can't take effect.
+      class BeforeHook
+        @files: Set[String]
+
+        # - `files`: their absolute paths, as the green rabbit test gives them, in any
+        #   encoding.
+        def initialize: (Array[String] files) -> void
+
+        # The red rabbits of those files, and the others, each in the order of
+        # `red_rabbits`.
+        #
+        # - `paths`: each instrumented file's absolute path, by the name that its red
+        #   rabbits give it. A red rabbit whose file isn't a key goes with the others.
+        def split: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, Hash[String, String] paths) -> [Array[SharedKernel::Verification::RedRabbit], Array[SharedKernel::Verification::RedRabbit]]
+      end
+    end
+  end
+end

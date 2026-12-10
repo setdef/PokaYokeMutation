@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Permits
+          # The text of one comment and the line it starts on.
+          class CommentText < Data
+            HASH: String
+
+            # The comment's text after its `#`, with each byte that isn't valid
+            # in the text's encoding replaced.
+            attr_reader text: String
+
+            # The line the comment starts on, from 1.
+            attr_reader line: Integer
+
+            def self.new: (text: String, line: Integer) -> instance
+                        | (String text, Integer line) -> instance
+
+            # The text of each comment of a parsed file, in order.
+            def self.in: (Prism::ParseResult result) -> Array[CommentText]
+
+            # The text of the Ruby comment at `location`.
+            def self.of: (Prism::Location location) -> CommentText
+          end
+        end
+      end
+    end
+  end
+end

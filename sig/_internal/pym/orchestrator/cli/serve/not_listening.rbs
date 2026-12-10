@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # Raised when `pym serve socket` can't open its sockets. The message says why.
+        class NotListening < SharedKernel::Generic::PlainFailure
+        end
+      end
+    end
+  end
+end

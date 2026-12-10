@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # `pym verify`: its flags, and the configuration file after `--config-file`.
+        class Command < CLI::Command
+          # What a stop does, for the line of the first signal.
+          CLEANUP: String
+
+          FILE: String
+
+          @verification: Run
+          @signals: Terminal::Signals
+
+          def initialize: (verification: Run, information: Information, signals: Terminal::Signals, flags: _FlagSets) -> void
+
+          private
+
+          def execute: (Array[String] words) -> Integer
+        end
+      end
+    end
+  end
+end

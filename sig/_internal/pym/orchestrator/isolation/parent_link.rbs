@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The orchestrator's two pipes to the fork parent, on one thread: while it
+      # waits for a line, it goes on giving the parent the lines given to it.
+      class ParentLink
+        attr_reader pipes: ParentPipes
+
+        @backlog: Backlog
+
+        @lines: SharedKernel::Generic::Processes::LineReader
+
+        @received: Array[String]
+
+        def initialize: (ParentPipes pipes) -> void
+
+        # Gives the parent `line` after those given before, without waiting. Raises
+        # `Errno::EPIPE` when nothing reads the pipe.
+        def give: (String line) -> nil
+
+        # The parent's next whole line, with its line break, or nil once its pipe has
+        # ended. Raises `Errno::EPIPE` when nothing reads the pipe and given lines
+        # still wait.
+        def next_line: () -> String?
+
+        private
+
+        def exchange: () -> (:more | :idle | :closed)
+      end
+    end
+  end
+end

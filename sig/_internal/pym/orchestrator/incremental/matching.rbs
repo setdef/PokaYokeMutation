@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Stored results matched with a plan's red rabbit tests, for a verification
+      # whose evidence is the stored results'.
+      class Matching
+        MISMATCHED: String
+
+        @results: Array[StoredResult]
+
+        @runs: Array[SharedKernel::Verification::RedRabbitTest]
+
+        @by_red_rabbit: Hash[Integer, StoredResult]
+
+        def initialize: (Array[StoredResult] results, Array[SharedKernel::Verification::RedRabbitTest] runs) -> void
+
+        # The stored result of each red rabbit test that one fits, in their order.
+        # Raises PokaYokeMutation::Orchestrator::Incremental::Unusable when a stored result
+        # doesn't fit any red rabbit test.
+        def kept: () -> Array[StoredResult]
+
+        # The red rabbit tests without one, in their order.
+        def rest: () -> Array[SharedKernel::Verification::RedRabbitTest]
+
+        # The stored result of `run`'s red rabbit, when it fits `run`, or nil.
+        def fitting: (SharedKernel::Verification::RedRabbitTest run) -> StoredResult?
+      end
+    end
+  end
+end

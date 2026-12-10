@@ -1,0 +1,55 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The flag of one option.
+        class Flag < Data
+          SHORT: Hash[Symbol, String]
+
+          # The conversions of a list flag: `:list`, and `:list_or_none` for a list
+          # in which `none` alone means the empty list.
+          LISTS: Array[Symbol]
+
+          # The option's name, such as `"zone.red"`.
+          attr_reader option: String
+
+          # The name of its value in the help, or nil for a switch.
+          attr_reader argument: String?
+
+          # How its text becomes the option's value: a PokaYokeMutation::Orchestrator::CLI::Usage::FlagText
+          # method's name, `:list`, `:list_or_none`, or `:switch`.
+          attr_reader convert: Symbol
+
+          def self.new: (String option, String? argument, Symbol convert) -> instance
+
+          def switch?: () -> bool
+
+          def list?: () -> bool
+
+          # Whether `none`, given alone, is the empty list, as it is for `--reporters`.
+          def none_alone?: () -> bool
+
+          # The complaint for a list `value` given as `name` that holds `none` where
+          # the flag refuses it, or nil where it takes it.
+          def none_complaint: (String name, Object? value) -> String?
+
+          # The long form: `--test-runner` for `testRunner`.
+          def long_name: () -> String
+
+          # The short form, such as `-s`, or nil.
+          def short_name: () -> String?
+
+          # The short form and the long form, as a pair.
+          def short_and_long: () -> [String?, String]
+
+          # Each long form that the flag answers to; a switch has its `--no-` form too.
+          def spellings: () -> Array[String]
+
+          # The option's value for the text `word`. A list flag adds the items to
+          # `earlier`.
+          def read: (String word, Object? earlier) -> Object?
+        end
+      end
+    end
+  end
+end

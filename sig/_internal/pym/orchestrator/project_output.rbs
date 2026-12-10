@@ -1,0 +1,7 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The files that `pym` writes under the project's root, each kept inside it.
+    module ProjectOutput
+    end
+  end
+end

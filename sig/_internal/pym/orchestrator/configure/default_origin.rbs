@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # The origin of a value that no file or flag gave: its option's default.
+      class DefaultOrigin < Origin
+        # Spells a name as it is.
+        AS_WRITTEN: ^(String name) -> String
+
+        def self.instance: () -> DefaultOrigin
+
+        # The name in quotes and `by default`.
+        def mention: (String name) -> String
+      end
+    end
+  end
+end

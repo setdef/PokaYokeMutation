@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # Finds the project's configuration file, and the adapter that reads it.
+      module Sources
+        # The KDL file read when no file is named.
+        KDL_FILE: String
+
+        # The JSON and YAML files that a project that came from StrykerJS may still
+        # have, which pym doesn't read.
+        LEFTOVERS: Array[String]
+
+        OTHER_FORMATS: Array[String]
+
+        HOW_TO_WRITE: String
+
+        # A configuration file found, and the adapter that reads it.
+        class Located < Data
+          # The file's name in error messages.
+          attr_reader label: String
+
+          attr_reader source: _ConfigSource
+
+          def self.new: (label: String, source: _ConfigSource) -> instance
+        end
+
+        # The configuration file of the project at `root`, or nil. With no file named,
+        # `.config/pym/config.kdl` when it exists. With a file named, from `root` or
+        # absolute, that file. Raises PokaYokeMutation::Orchestrator::Configure::Error
+        # for a `stryker.config.json` or `stryker.config.yml` when no KDL file exists,
+        # when the named file doesn't exist, when its name doesn't end in `.kdl`, in any
+        # case of letters, with a message that says how to write a KDL file for a name
+        # that ends in `.json`, `.yml`, or `.yaml`, and when it starts with `~user` for a
+        # user the system lacks.
+        def self.locate: (String root, ?String? named) -> Located?
+
+        def self.default_file: (String root) -> Located?
+
+        def self.leftover_refusal: (Array[String] names) -> String
+
+        def self.named_file: (String root, String named) -> Located
+
+        def self.expanded: (String root, String named) -> String
+
+        def self.source_for: (String root, String named) -> Located
+
+        def self.named_refusal: (String label, String extension) -> String
+      end
+    end
+  end
+end

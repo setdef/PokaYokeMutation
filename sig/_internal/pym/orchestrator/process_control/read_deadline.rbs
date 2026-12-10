@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProcessControl
+      # A moment some seconds from now, on a clock that doesn't jump when the
+      # system's time is set.
+      class ReadDeadline
+        def initialize: (Float seconds) -> void
+
+        # The seconds left, or 0.0 once the deadline has passed.
+        def left: () -> Float
+
+        # A deadline as far from now as this one was from its start.
+        def renewed: () -> ReadDeadline
+
+        private
+
+        @seconds: Float
+        @at: Float
+      end
+    end
+  end
+end

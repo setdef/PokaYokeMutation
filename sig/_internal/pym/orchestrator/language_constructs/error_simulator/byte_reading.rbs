@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # A reading of a string's bytes from one offset, one byte at a time,
+        # toward the string's end or its start.
+        class ByteReading < Data
+          # The string that the reading reads.
+          attr_reader bytes: String
+
+          # The offset of the reading's first byte, in bytes.
+          attr_reader offset: Integer
+
+          # 1 for a reading toward the string's end, and -1 for a reading toward
+          # its start.
+          attr_reader step: Integer
+
+          def self.new: (bytes: String, offset: Integer, step: Integer) -> instance
+                      | (String bytes, Integer offset, Integer step) -> instance
+
+          # The reading of `bytes` from the byte at `offset` toward the end.
+          def self.forward: (String bytes, Integer offset) -> ByteReading
+
+          # The reading of `bytes` from the byte just before `offset` toward the
+          # start.
+          def self.backward: (String bytes, Integer offset) -> ByteReading
+
+          # How many bytes, from the first, this reading and `other` read alike,
+          # up to `limit`. A reading past its string's end reads nil, so the
+          # count stops where only one of the two has passed its end, and goes
+          # on to `limit` where both have. A backward reading past its string's
+          # start reads from the string's end, so `limit` has to stop it. A
+          # `limit` of 0 or less gives 0.
+          def agreeing: (ByteReading other, Integer limit) -> Integer
+
+          # The byte `count` steps along the reading, or nil past the string's
+          # end.
+          def byte: (Integer count) -> Integer?
+        end
+      end
+    end
+  end
+end

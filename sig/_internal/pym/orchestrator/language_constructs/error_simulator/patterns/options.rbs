@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The flags of a regular expression, as `Regexp.new` takes them.
+          module Options
+            # The flags of a regexp literal.
+            def self.of_literal: (Prism::RegularExpressionNode | Prism::MatchLastLineNode node) -> Integer
+
+            # The flags in the second argument of a call of `Regexp.new`, 0 when
+            # there is none or it is keywords, such as `timeout: 1`, or nil when
+            # the source doesn't show them. The source shows them for `nil`,
+            # `true`, `false`, an integer literal, a string of `i`, `x`, and
+            # `m`, a `Regexp::` flag constant, or those joined by `|`.
+            def self.of_arguments: (Prism::ArgumentsNode arguments) -> Integer?
+
+            LETTERS: Hash[Symbol, Integer]
+
+            NAMES: Hash[Symbol, Integer]
+
+            private def self.value: (Prism::node? node) -> Integer?
+
+            private def self.computed: (Prism::node? node) -> Integer?
+
+            private def self.lettered: (String letters) -> Integer
+
+            private def self.named: (String path) -> Integer?
+
+            private def self.combined: (Prism::CallNode node) -> Integer?
+          end
+        end
+      end
+    end
+  end
+end

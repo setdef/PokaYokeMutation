@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The description of one miss: its status and language construct, where its
+        # change is, the lines before and after it, and what
+        # PokaYokeMutation::Orchestrator::Reporters::ClearText::PokaYokesRan says, ending with
+        # an empty line.
+        class RedRabbitText
+          @red_rabbit: MutationReport::RedRabbitEntry
+
+          @poka_yokes_ran: PokaYokesRan
+
+          @ink: Ink
+
+          def initialize: (MutationReport::RedRabbitEntry red_rabbit, PokaYokesRan poka_yokes_ran, Ink ink) -> void
+
+          def lines: () -> Array[String]
+
+          private
+
+          def where: () -> String
+
+          def quoted: (String sign, Symbol color, String text) -> Array[String]
+
+          def row: (String sign, Symbol color, String line) -> String
+        end
+      end
+    end
+  end
+end

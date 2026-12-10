@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Checks
+        # The check that the value has the type that its option takes, as its
+        # origin writes the option, the type, and the value. A name that is no
+        # option passes.
+        class WrongType
+          @setting: Setting
+          @kind: Types::Kind
+
+          def initialize: (Setting setting) -> void
+
+          # The line for a value of the wrong type, or none. For an option that
+          # takes one of a list of choices, the line names the value, the
+          # choices, and the nearest choice to a string, as the refusal of the
+          # option's flag does.
+          def to_a: () -> Array[String]
+
+          private
+
+          def wrong_type: (Object? value) -> String
+
+          # The line for a value outside the choices of `limits`, worded as the
+          # flag's refusal is (CLI::Usage::OutsideChoices).
+          def outside: (Object? value, Types::Limits limits) -> String
+        end
+      end
+    end
+  end
+end

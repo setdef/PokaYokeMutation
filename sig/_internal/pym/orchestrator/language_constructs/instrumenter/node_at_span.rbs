@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Finds a node by its range in a parsed file, such as the node of a red
+        # rabbit's text in its plain red rabbit, so the code around the node
+        # keeps its meaning, such as which names are local variables.
+        module NodeAtSpan
+          # The outermost node in `tree`, other than a `ProgramNode`, whose
+          # range is `span`, or nil. A text that makes several statements gives
+          # their `StatementsNode`, and a text that starts or ends with a line
+          # break has no node.
+          def self.find: (Prism::node tree, Span span) -> Prism::node?
+
+          CONTAINERS: Array[singleton(Prism::Node)]
+        end
+      end
+    end
+  end
+end

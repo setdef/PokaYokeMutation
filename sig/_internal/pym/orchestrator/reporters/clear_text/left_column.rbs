@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The first column of the table, aligned left, with no space before it.
+        class LeftColumn < TableColumn
+          def gap: () -> Integer
+
+          def pad: (String text) -> String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # How to build a test runner adapter in a project process: the adapter's
+      # name and the keywords for its constructor. It crosses to the process as
+      # two words of its command line.
+      class TestRunnerRecipe < Data
+        # The name of every test runner adapter, as the `testRunner` option
+        # gives it. Loading this file doesn't load an adapter.
+        NAMES: Array[String]
+
+        # The default path of the Minitest test helper, from the project's root.
+        MINITEST_HELPER: String
+
+        # Such as `"minitest"`.
+        attr_reader name: String
+
+        # The keywords for the adapter's constructor, after the project's root.
+        attr_reader options: Hash[Symbol, Array[String]]
+
+        # Builds the adapter in `root` from `words`, as `words` gives them.
+        # Raises ArgumentError, with the name or the options, for a name that
+        # `runners` lacks and for options that aren't a JSON object.
+        def self.build_from_words: (Hash[String, _TestRunnerClass] runners, String root, Array[String] words) -> _TestRunner
+
+        # The adapter's class in `runners`. Raises ArgumentError when `runners`
+        # has no `name`.
+        def self.runner: (Hash[String, _TestRunnerClass] runners, String? name) -> _TestRunnerClass
+
+        def self.keywords: (String? word) -> Hash[Symbol, Array[String]]
+
+        def self.new: (String name, ?Hash[Symbol, Array[String]] options) -> instance
+                    | (name: String, ?options: Hash[Symbol, Array[String]]) -> instance
+
+        def initialize: (name: String, ?options: Hash[Symbol, Array[String]]) -> void
+
+        # The name, and the options as one JSON object, `"{}"` for none.
+        def words: () -> Array[String]
+      end
+    end
+  end
+end

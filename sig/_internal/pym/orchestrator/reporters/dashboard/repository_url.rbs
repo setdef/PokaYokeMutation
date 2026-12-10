@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # A repository's address, as `CIRCLE_REPOSITORY_URL` gives it: `git@host:path`
+        # or a URI with a host.
+        class RepositoryUrl
+          SCP_LIKE: Regexp
+
+          @text: String
+
+          def initialize: (String text) -> void
+
+          # The host, without a user, a password, or a port. Raises
+          # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure when there is none.
+          def host: () -> String
+
+          private
+
+          def scp_host: () -> String?
+
+          def uri_host: () -> String
+
+          def named: (String? name) -> String
+        end
+      end
+    end
+  end
+end

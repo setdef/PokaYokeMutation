@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Events
+      # Published when the files in `scope` have been read and their red rabbits
+      # made, before the green rabbit test.
+      class SourcesRead < Data
+        # Each file's text as it was read, which each red rabbit's offsets point
+        # into, by the name that the red rabbit gives its file.
+        attr_reader texts: Hash[String, String]
+
+        def self.new: (texts: Hash[String, String]) -> instance
+                    | (Hash[String, String] texts) -> instance
+      end
+    end
+  end
+end

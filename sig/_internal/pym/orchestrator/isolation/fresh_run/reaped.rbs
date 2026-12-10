@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      class FreshRun
+        # A process that ended and was reaped, with what it left in its group killed.
+        class Reaped < Stage
+          @folder: FreshFolder
+
+          @ending: SharedKernel::Generic::Processes::Ending
+
+          def initialize: (FreshFolder folder, SharedKernel::Generic::Processes::Ending ending) -> void
+
+          # Hands the process's messages and ending to `landing`, and deletes the
+          # folder however that ends.
+          def land: (^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void landing) -> nil
+
+          def stop: () -> void
+        end
+      end
+    end
+  end
+end

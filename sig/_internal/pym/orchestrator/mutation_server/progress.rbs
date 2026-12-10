@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The reporter that sends the client each result as it comes, as a
+      # `reportMutationTestProgress` notification of its file and red rabbit, as the
+      # report schema holds them.
+      class Progress
+        METHOD: String
+
+        @outbox: Outbox
+
+        @files: Hash[String, [String, ReportSchema::ProjectFile]]
+
+        def initialize: (Outbox outbox) -> void
+
+        # Raises PokaYokeMutation::SharedKernel::Generic::UnsupportedError, before the green
+        # rabbit test, for a file whose name isn't valid UTF-8.
+        def call: (event event) -> void
+
+        private
+
+        def read: (Hash[String, String] texts) -> void
+
+        def tell: (RedRabbitResult result) -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The reporter that stops a verification, as TERM does, once, when the
+      # client's input ends. At each event it takes what the input holds, so that
+      # requests that come meanwhile wait. No event comes while a red rabbit runs,
+      # so the stop comes at the next result.
+      class Hangup
+        @frames: Frames
+
+        @signals: _Signals
+
+        @stopped: bool
+
+        def initialize: (Frames frames, _Signals signals) -> void
+
+        def call: (event _event) -> void
+
+        private
+
+        def stop: () -> void
+      end
+    end
+  end
+end

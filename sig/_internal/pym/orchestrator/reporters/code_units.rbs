@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # Cuts and measures text in UTF-16 code units, as the report counts columns.
+      module CodeUnits
+        # The first `count` code units of `text`.
+        def self.head: (String text, Integer count) -> String
+
+        # The code units of `text` after the first `count`.
+        def self.tail: (String text, Integer count) -> String
+
+        # How many UTF-16 code units `text` takes, with each emoji, even one of
+        # several characters, counted as two.
+        def self.width: (String text) -> Integer
+
+        PICTOGRAPH: Regexp
+
+        SUBDIVISION_FLAG: Regexp
+
+        EMOJI: Regexp
+
+        def self.decoded: (String? bytes) -> String
+      end
+    end
+  end
+end

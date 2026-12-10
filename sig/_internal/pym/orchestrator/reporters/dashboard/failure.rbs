@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # Raised when a report can't go to the dashboard. The message, for the person
+        # who runs the command, says what happened and never holds the API key.
+        class Failure < StandardError
+        end
+      end
+    end
+  end
+end

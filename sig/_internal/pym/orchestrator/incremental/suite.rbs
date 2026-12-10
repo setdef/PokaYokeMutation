@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # A verification's poka-yokes as fingerprints: the digest of each test file,
+      # and each poka-yoke as the green rabbit test found it, with the files it
+      # rests on. It never holds a name or path of the project.
+      class Suite < Data
+        include SharedKernel::Protocol::JsonValue
+        extend SharedKernel::Protocol::JsonValue::Reading[Suite]
+
+        # The digest of each test file's bytes, by the fingerprint of its path.
+        attr_reader files: Hash[String, String]
+
+        # Each poka-yoke in the order they ran: the fingerprints of its ID, of what
+        # the green rabbit test found of it, and of each file it rests on.
+        attr_reader poka_yokes: Array[Array[String]]
+
+        def self.new: (files: Hash[String, String], poka_yokes: Array[Array[String]]) -> instance
+                    | (Hash[String, String] files, Array[Array[String]] poka_yokes) -> instance
+
+        def self.of: (TestFiles test_files, SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test) -> Suite
+
+        # The fingerprint of `text`, or of no file for nil.
+        def self.key: (String? text) -> String
+
+        # The entry of `result`. Its time and failure message don't count.
+        def self.entry: (SharedKernel::Verification::PokaYokeResult result, Hash[String, Array[Integer]] buckets, Hash[String, Array[String]] rests_on) -> Array[String]
+
+        def self.readers: () -> Hash[Symbol, Proc]
+
+        # The test files and poka-yokes that changed since `earlier`.
+        def changes_since: (Suite earlier) -> PokaYokeChanges
+      end
+    end
+  end
+end

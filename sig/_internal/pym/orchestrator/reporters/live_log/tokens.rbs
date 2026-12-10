@@ -1,0 +1,13 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # Makes the secret of a verification's live HTML log.
+        module Tokens
+          # A token of 32 random bytes, 43 characters.
+          def self.random: () -> SharedKernel::Protocol::LiveLogLink::Token
+        end
+      end
+    end
+  end
+end

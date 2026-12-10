@@ -1,0 +1,15 @@
+# Adds to RubyGems' signature the methods that it leaves out.
+module Gem
+  # A gem's specification, as a gemspec holds it.
+  class Specification
+    # The specification in the gemspec at `file`, or nil when RubyGems can't
+    # read it.
+    def self.load: (String file) -> Specification?
+
+    def name: () -> String
+
+    # The absolute paths of the gem's folders that go on the load path, its
+    # extensions' folder among them.
+    def full_require_paths: () -> Array[String]
+  end
+end

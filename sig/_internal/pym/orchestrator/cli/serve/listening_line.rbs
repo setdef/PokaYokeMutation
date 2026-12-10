@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # The line on standard error that gives where `pym serve socket` listens, who
+        # can connect, and that the first connection is served alone.
+        class ListeningLine
+          WHO: Hash[bool, String]
+
+          TEXT: String
+
+          @addresses: Array[ListeningAddress]
+
+          def initialize: (Array[ListeningAddress] addresses) -> void
+
+          # The line, without a line break.
+          def to_s: () -> String
+
+          private
+
+          def listed: () -> String
+
+          def reach: () -> String
+
+          def loopbacks_only?: () -> bool
+        end
+      end
+    end
+  end
+end

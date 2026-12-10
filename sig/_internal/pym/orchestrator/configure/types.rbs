@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # The type that each option takes.
+      module Types
+        # The options whose values are file patterns. Only in `scope` does a leading
+        # `!` leave files out.
+        PATTERN_LISTS: Array[String]
+
+        # A percentage of `concurrency`: 0 to 100 and `%`.
+        PERCENT: Regexp
+
+        # The values of `dashboard.reportType`.
+        REPORT_TYPES: Array[String]
+
+        # The kind of each option, by name. A name that is no option has a kind that
+        # accepts anything.
+        KINDS: Hash[String, Kind]
+
+        # The kind of an array of strings, which a message calls `what`, each a
+        # string: a KDL node holds such a list as its values, not as an array.
+        def self.list_of: (String what, ?^(Object? value) -> Object? conversion) -> List
+
+        # `value` as an Array of Strings.
+        def self.strings: (Object? value) -> Array[String]
+
+        # Whether the bytes of `string` are valid UTF-8, whatever its tag.
+        def self.utf8?: (String string) -> bool
+
+        # The kind of a finite number in `range`. A whole number too big for a Float
+        # isn't finite.
+        def self.number: (String description, Range[Numeric?] range, ?^(Object? value) -> Object? conversion) -> Kind
+      end
+    end
+  end
+end

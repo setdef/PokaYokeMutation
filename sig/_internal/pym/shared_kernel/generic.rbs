@@ -1,0 +1,7 @@
+module PokaYokeMutation
+  module SharedKernel
+    # Shared code that knows nothing of verification or of Ruby's syntax.
+    module Generic
+    end
+  end
+end

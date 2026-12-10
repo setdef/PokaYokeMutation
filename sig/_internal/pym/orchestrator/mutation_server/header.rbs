@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The header of one message. The field's name is read in any case, and other
+      # fields are left alone.
+      class Header
+        LENGTH: Regexp
+
+        WHOLE: Regexp
+
+        @lengths: Array[String]
+
+        def initialize: (String text) -> void
+
+        # The body's length, or a PokaYokeMutation::Orchestrator::MutationServer::Fault from
+        # `Fault.parse` for no length, more than one, or one that isn't a whole
+        # number.
+        def length: () -> (Integer | Fault)
+
+        private
+
+        def whole: (String value) -> (Integer | Fault)
+      end
+    end
+  end
+end

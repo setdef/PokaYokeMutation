@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # A file as the instrumentation read it.
+      class ReadFile < Data
+        attr_reader path: String
+
+        # The file's path from the project's root, which each of its red rabbits
+        # holds as its `file`.
+        attr_reader name: String
+
+        # The file's bytes as read, tagged UTF-8.
+        attr_reader text: String
+
+        def self.new: (path: String, name: String, text: String) -> instance
+                    | (String path, String name, String text) -> instance
+      end
+    end
+  end
+end

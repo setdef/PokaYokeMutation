@@ -1,0 +1,66 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The flags of one command, as `pym.usage.kdl`, the Usage spec of the command
+        # line, declares them, read with ferro-usage_lib into the options that
+        # Configure takes. A list flag adds to its list each time it appears, and the
+        # last of a switch and its `--no-` form wins. Only the Fledge app of `pym`
+        # carries ferro-usage_lib, so the gem's executable must not load this file.
+        class CommandFlags
+          # The spec of `pym.usage.kdl`, read as the file loads.
+          SPEC: Ferro::UsageLib::Spec
+
+          HELP: String
+
+          @spec: Ferro::UsageLib::Spec
+          @table: FlagTable
+          @reading: Reading
+
+          # The flags of `pym verify`, `--config-file` among them.
+          def self.verify: () -> CommandFlags
+
+          # The help page of `pym`.
+          def self.overview: () -> String
+
+          def self.init: () -> CommandFlags
+
+          # The flags of `pym serve` before its `--`.
+          def self.serve: () -> CommandFlags
+
+          attr_reader command: String
+
+          # The options that the last `parse` read, by option name, such as
+          # `"zone.red"`.
+          def options: () -> Hash[String, Object?]
+
+          # - `flags`: the flags that set options, each named in the spec by its long
+          #   form.
+          # - `plain`: the flags that don't.
+          def initialize: (String command, Array[Flag] flags, Array[PlainFlag] plain, ?spec: Ferro::UsageLib::Spec) -> void
+
+          # Reads `words`, in any order, and gives those that are neither a flag nor a
+          # flag's value: the configuration file of `verify`, and the channel of `serve`
+          # with any word after it. A word that isn't valid UTF-8 reads as its bytes.
+          # Raises PokaYokeMutation::Orchestrator::CLI::Mistake for words that it refuses.
+          def parse: (Array[String] words, ?String typed_command) -> Array[String]
+
+          # Whether the last `parse` read `plain_flag`.
+          def given?: (PlainFlag plain_flag) -> bool
+
+          # Whether any of `words` is `--help`, or `-h` alone or starting a bundle such
+          # as `-hv`, wherever it stands. `-h=VALUE` doesn't ask.
+          def help?: (Array[String] words) -> bool
+
+          # The help page of the command, or of the command under it that `words` name,
+          # such as `socket` in `socket -h`.
+          def page: (Array[String] words) -> String
+
+          private
+
+          def spec_command: () -> Ferro::UsageLib::SpecCommand
+        end
+      end
+    end
+  end
+end

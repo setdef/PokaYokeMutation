@@ -1,0 +1,6 @@
+# The signature that ships with RBS leaves out the `chdir` option of
+# `capture3`, which `Process.spawn` takes: the folder where the process runs.
+module Open3
+  def self.capture3: (*String, chdir: String, ?stdin_data: String, ?binmode: bool) -> [String, String, Process::Status]
+                   | ...
+end

@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # The count of the results so far, and of those `FalselyAccepted` or
+        # `Timeout`.
+        class StatusCounts
+          @by_status: Hash[String, Integer]
+
+          def completed: () -> Integer
+
+          def falsely_accepted: () -> Integer
+
+          def timed_out: () -> Integer
+
+          def initialize: () -> void
+
+          def add: (String status) -> void
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # One client's connection to `pym serve socket`.
+        class Connection
+          @socket: TCPSocket
+
+          def initialize: (TCPSocket socket) -> void
+
+          # Hands the block the connection as input and output, both binary, and gives
+          # the block's value. Closes the connection however the block ends.
+          def serve: [T] () { (IO input, Terminal::Output output) -> T } -> T
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # What the command shows and hears at its terminal: its streams, the color
+      # it writes with, the signals it stops on, and the exit status it leaves
+      # with.
+      module Terminal
+      end
+    end
+  end
+end

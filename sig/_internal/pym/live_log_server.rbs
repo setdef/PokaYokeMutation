@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  # The program of the live HTML log's server, which runs in a separate process
+  # from `pym`.
+  module LiveLogServer
+    # Reads the token from the first line of `input`, listens on the loopback
+    # interface at a port that the system chooses, writes the port and a line
+    # feed to `output`, and serves the HTML file at `page` until `input` ends.
+    def self.run: (String page, ?input: IO, ?output: IO) -> nil
+
+    # Writes the port of `listener` and a line feed to `output`, and returns the
+    # host and port that a request for it holds in its `Host` field.
+    def self.announced: (TCPServer listener, IO output) -> String
+  end
+end

@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # A section of a help page: a heading and a list item for each row.
+        class HelpSection < Data
+          ENVIRONMENT: String
+
+          EXITS: String
+
+          # The section of `envs`, a row of name and help each.
+          def self.environment: (Array[Ferro::UsageLib::SpecEnv] envs) -> HelpSection
+
+          # The section of `exit_codes`, in the order of the statuses.
+          def self.exits: (Array[Ferro::UsageLib::SpecExitCode] exit_codes) -> HelpSection
+
+          attr_reader heading: String
+
+          attr_reader rows: Array[String]
+
+          def self.new: (String heading, Array[String] rows) -> instance
+
+          def empty?: () -> bool
+
+          # The heading, then each row on a line that starts with two spaces and `- `.
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,17 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# The gem's executable, which starts the app that the platform gem that
+# packaging/gem.rb packs carries in app/, on the Ruby that runs this file.
+
+# Before any other of the gem's files, so that its hook makes each constant
+# that PokaYokeMutation gets private.
+require "pym/namespace"
+
+require "pym/launcher"
+
+# Runs inside the namespace, because the gem keeps its constants private to
+# it.
+module PokaYokeMutation
+  Launcher.new(Dir[File.expand_path("../app/Pym{,.exe}", __dir__)].first(1)).call(ARGV)
+end

@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # What `TiltFile` needs of a Tilt template.
+        interface _TiltTemplate
+          # The template's path, as Tilt was given it.
+          def file: () -> String?
+
+          # The file's text, as Tilt reads it.
+          def read_template_file: () -> String
+        end
+
+        # The hook on `Tilt::Template#read_template_file`: it gives Tilt the
+        # instrumented template of the template at Tilt's `file`, when
+        # `Templates.text` has one for the text that Tilt read, and otherwise
+        # that text. Tilt reads a file only when no block gives it the text.
+        module TiltFile : _TiltTemplate
+          def read_template_file: () -> String
+        end
+      end
+    end
+  end
+end

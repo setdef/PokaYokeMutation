@@ -1,0 +1,10 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The `dashboard` reporter, which sends a verification's log to the
+      # [Stryker Dashboard](https://dashboard.stryker-mutator.io), and its parts.
+      module Dashboard
+      end
+    end
+  end
+end

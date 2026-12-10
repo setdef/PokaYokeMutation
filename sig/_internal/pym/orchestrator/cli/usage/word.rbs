@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # One word of a command line, with the token that ferro-usage_lib read it as.
+        class Word
+          ROLE: singleton(Ferro::UsageLib::Parse::TokenRole)
+
+          @token: Ferro::UsageLib::Parse::TokenBinding
+          @typed: TypedWord
+
+          def initialize: (Ferro::UsageLib::Parse::TokenBinding token, TypedWord typed) -> void
+
+          def word: () -> String
+
+          # What follows the word's `=`, as typed.
+          def value: () -> String
+
+          # The value, with each byte that isn't UTF-8 or that is a control character written as an escape.
+          def shown_value: () -> String
+
+          # Whether the word has an `=` with text that ferro-usage_lib didn't read as a
+          # value.
+          def equals?: () -> bool
+
+          # Records what the word sets in `reading`. Gives the word, in an Array, when
+          # it is neither a flag nor a flag's value, and no word otherwise.
+          def read: (Reading reading) -> Array[String]
+
+          private
+
+          def reader: (Ferro::UsageLib::Parse::TokenRole role) -> (NamedFlag | GivenValue | LeftWord)?
+        end
+      end
+    end
+  end
+end

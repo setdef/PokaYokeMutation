@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The holder while a red rabbit is active: it holds the red rabbit's ID
+      # and records neither hits nor loads. Make it shareable before a constant
+      # holds it, as `Runtime.activate` does.
+      class ActiveRedRabbit < Data
+        attr_reader id: Integer
+
+        def self.new: (id: Integer) -> instance
+                    | (Integer id) -> instance
+
+        def hit: (*Integer) -> nil
+
+        def load_began: (String path) -> nil
+      end
+    end
+  end
+end

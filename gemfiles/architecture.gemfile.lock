@@ -1,0 +1,30 @@
+GEM
+  remote: https://rubygems.org/
+  specs:
+    archunit (1.2.0)
+      csv (>= 3.3, < 4.0)
+      json (>= 2.7, < 3.0)
+      prism (>= 1.0, < 2.0)
+    csv (3.3.7)
+    json (2.21.2)
+    prism (1.9.0)
+
+PLATFORMS
+  aarch64-linux
+  arm64-darwin
+  ruby
+  x64-mingw-ucrt
+  x86_64-linux
+
+DEPENDENCIES
+  archunit (= 1.2.0)
+
+CHECKSUMS
+  archunit (1.2.0) sha256=550ad53d2f3a3c990f662b2d82949c2d7d91b2e66e3cff39f153f3a3160827bb
+  bundler (4.0.22) sha256=d8d5ec84c8555e0af71db63ed7aee4d1a8fb839ec46d84212d61979242a5d75a
+  csv (3.3.7) sha256=15a3f16f6628da8664d455eb634e7f22031bcf53044923caf56975109e71b9f8
+  json (2.21.2) sha256=1f1d3b7cf2b3ba1a69beca0bb6db13d5438b80bff3cd54cdaaa620b9b07c1c6a
+  prism (1.9.0) sha256=7b530c6a9f92c24300014919c9dcbc055bf4cdf51ec30aed099b06cd6674ef85
+
+BUNDLED WITH
+  4.0.22

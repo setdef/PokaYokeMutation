@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # How a verification ends: completed, without a poka-yoke, or stopped by an
+      # exception.
+      class Ending
+        WITHOUT_POKA_YOKE: String
+
+        @broadcast: Broadcast
+
+        @log: Log
+
+        def initialize: (Broadcast broadcast, Log log) -> void
+
+        # Gives the block's results. When the block raises, every reporter hears
+        # PokaYokeMutation::Orchestrator::Events::RunAborted, and the block's exception is
+        # raised again, whatever a reporter raises.
+        def finishing: () { () -> Array[RedRabbitResult] } -> Array[RedRabbitResult]
+
+        # Hands every reporter PokaYokeMutation::Orchestrator::Events::RunCompleted.
+        #
+        # - `results`: every red rabbit's result, in the order of their IDs.
+        def completed: (Array[RedRabbitResult] results) -> void
+
+        # Writes at `info` why the verification ends without running a red rabbit.
+        # No reporter hears anything.
+        def without_poka_yoke: () -> void
+
+        private
+
+        def aborted: (Exception? error) -> void
+      end
+    end
+  end
+end

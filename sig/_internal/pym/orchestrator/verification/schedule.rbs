@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The order of the red rabbit tests of one adapter. Each that ends as
+      # `Timeout` runs again once the others have ended, beside the others that did,
+      # with its time limit times the slowdown measured among them, or alone with
+      # its time limit as it was when none is measured. The second try gives the status.
+      class Schedule
+        @isolation: _Isolation
+
+        @slowdown: Slowdown
+
+        # - `isolation`: started.
+        def initialize: (_Isolation isolation, Slowdown slowdown) -> void
+
+        # Runs `runs`, then each that timed out again, and yields each red rabbit's
+        # result once.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult result) -> void } -> void
+
+        private
+
+        def again: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult result) -> void } -> void
+
+        def beside: (Array[SharedKernel::Verification::RedRabbitTest] runs, Float factor) { (RedRabbitResult result) -> void } -> void
+
+        def alone: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult result) -> void } -> void
+      end
+    end
+  end
+end

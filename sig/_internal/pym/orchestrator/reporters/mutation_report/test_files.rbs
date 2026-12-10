@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class MutationReport
+        # The report's `testFiles`: each test file with its poka-yokes. A poka-yoke
+        # whose file has no text in `texts`, as a file outside the root, goes under
+        # the empty name without a source, so the report never quotes a file outside
+        # the root.
+        class TestFiles
+          @poka_yokes: Array[SharedKernel::Verification::PokaYoke]
+
+          @texts: Hash[String, String]
+
+          # - `texts`: each test file's text inside the root.
+          def initialize: (Array[SharedKernel::Verification::PokaYoke] poka_yokes, Hash[String, String] texts) -> void
+
+          # The test files by name. It reads `texts` alone.
+          def to_h: () -> Hash[String, ReportSchema::report_value]
+
+          private
+
+          def inside: (String? file) -> String?
+        end
+      end
+    end
+  end
+end

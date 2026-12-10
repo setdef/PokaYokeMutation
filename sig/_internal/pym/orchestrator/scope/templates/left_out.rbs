@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      module Templates
+        # What a verification does with the ERB templates that `scope` selects.
+        class LeftOut
+          @config: Configure::Config
+
+          @root: String
+
+          def initialize: (Configure::Config config, String root) -> void
+
+          # The config to verify with. When the user gave `scope`, it is the same
+          # config, and a template it selects stops the verification later. When the
+          # default selects templates, it is a config whose patterns end with
+          # PokaYokeMutation::Orchestrator::Scope::Templates::LEAVE_OUT, and `log` gets one
+          # warning at `warn`. Otherwise it is the same config.
+          def config: (Log log) -> Configure::Config
+
+          private
+
+          def templates: () -> Integer
+
+          def patterns: () -> Array[String]
+        end
+      end
+    end
+  end
+end

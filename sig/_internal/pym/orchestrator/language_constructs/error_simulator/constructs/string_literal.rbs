@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of emptying a string, or filling an empty one. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module StringLiteral
+            def self.name: () -> String
+
+            # The edits at `node`: one for a string literal or an interpolated
+            # string, and none for any other node, or for a string that the class
+            # description lists.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   to its parent. The errors read them to tell a key, a part, a word,
+            #   a string inside an interpolation, and the argument of `Regexp.new`
+            #   from a string.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+            EMPTIED: String
+
+            FILLER: String
+          end
+        end
+      end
+    end
+  end
+end

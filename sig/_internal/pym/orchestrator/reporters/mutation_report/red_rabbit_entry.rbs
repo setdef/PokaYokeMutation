@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class MutationReport
+        # One red rabbit, as a reporter reads it. `to_h` is the schema's
+        # `MutantResult`.
+        class RedRabbitEntry
+          @result: ReportSchema::_Outcome
+
+          @file: ReportSchema::ProjectFile
+
+          MISSES: Array[String]
+
+          def initialize: (ReportSchema::_Outcome result, ReportSchema::ProjectFile file) -> void
+
+          # The file's path, with each byte that isn't valid UTF-8 as an escape.
+          def display_path: () -> String
+
+          # In the model's words.
+          def status: () -> String
+
+          def falsely_accepted?: () -> bool
+
+          # Whether the status is `FalselyAccepted` or `NoControls`.
+          def missed?: () -> bool
+
+          def construct_name: () -> String
+
+          # The range that the change replaces, in UTF-16 code units.
+          def location: () -> SharedKernel::Verification::Location
+
+          # The lines that the change touches, before and after it.
+          def excerpt: () -> RedRabbitExcerpt
+
+          def controls: () -> Array[String]
+
+          def rejected_by: () -> Array[String]
+
+          def static?: () -> bool
+
+          # Or 0 when it ran through none.
+          def poka_yokes_completed: () -> Integer
+
+          # The entry, with the schema's keys as Symbols.
+          def to_h: () -> Hash[Symbol, ReportSchema::report_value]
+
+          private
+
+          def red_rabbit: () -> SharedKernel::Verification::RedRabbit
+        end
+      end
+    end
+  end
+end

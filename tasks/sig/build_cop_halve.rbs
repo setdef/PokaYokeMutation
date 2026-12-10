@@ -1,0 +1,15 @@
+class BuildCopHalve
+  @runs: CommitRuns
+
+  def initialize: (CommitRuns runs) -> void
+
+  def call: (Array[String] commits, Array[CommitRuns::Verdict] verdicts, Array[String] failed, Range[Integer] range) -> BuildCopStep
+
+  private
+
+  def unsettled: (String commit, GitHubAPI::Run run, Array[String] failed) -> BuildCopStep
+
+  def pending: (Array[CommitRuns::Verdict] verdicts, Range[Integer] range) -> Integer?
+
+  def between: (Array[String] commits, Array[String] failed, Range[Integer] range) -> String
+end

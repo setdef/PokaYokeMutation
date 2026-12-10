@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # The checks of one setting each. Each gives the lines that say what is
+      # wrong, or none.
+      module Checks
+        # The check that the setting's name is an option. Its line suggests the
+        # nearest option.
+        class UnknownOption
+          @setting: Setting
+          @name: String
+
+          def initialize: (Setting setting) -> void
+
+          # The line for a name that is no option, or none.
+          def to_a: () -> Array[String]
+
+          private
+
+          def suggestion: () -> String
+        end
+      end
+    end
+  end
+end

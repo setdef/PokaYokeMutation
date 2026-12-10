@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # The channel `socket`: listens on every address of a name that the computer
+        # has, on one port, says where on standard error whatever the log level,
+        # serves the first client alone, and closes the listening sockets once it
+        # connects.
+        class SocketChannel
+          # The addresses of a host name, each once, in the system's order. Raises
+          # SocketError for a name the system can't resolve.
+          HOST_ADDRESSES: ^(String name) -> Array[String]
+
+          @address: String
+
+          @port: Integer
+
+          @stderr: Terminal::Output
+
+          @resolver: ^(String name) -> Array[String]
+
+          # Listens only when `open` runs.
+          #
+          # - `port`: 0 to 65535. With 0, the system chooses one.
+          # - `resolver`: gives the addresses of a name.
+          def initialize: (address: String, port: Integer, stderr: Terminal::Output, ?resolver: ^(String name) -> Array[String]) -> void
+
+          # Listens, writes the line, waits for a client, and hands the block its
+          # connection, as PokaYokeMutation::Orchestrator::CLI::Serve::Connection#serve does.
+          # Raises PokaYokeMutation::Orchestrator::CLI::Serve::NotListening when it can't
+          # listen. A signal ends the wait.
+          def open: [T] () { (IO input, Terminal::Output output) -> T } -> T
+
+          private
+
+          def accepted: () -> TCPSocket
+
+          def listening: () -> Listeners
+        end
+      end
+    end
+  end
+end

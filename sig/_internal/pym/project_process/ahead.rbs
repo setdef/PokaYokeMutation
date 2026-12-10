@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The mode `"ahead"`: a fresh process that loads the project's poka-yokes
+    # with no red rabbit active, waits for the line that releases its red rabbit
+    # test, and then runs that red rabbit test as `RuntimeRedRabbitTest` does.
+    #
+    # When the poka-yokes raise while they load, it writes `{"load_error":...}`
+    # and ends without waiting. When standard input ends before the release, its
+    # results hold the error, and no poka-yoke runs.
+    class Ahead
+      @runner: SharedKernel::Protocol::_TestRunner
+
+      @run_path: String
+
+      @results_path: String
+
+      # - `details`: the path of the file that holds the red rabbit test, as the
+      #   fork parent gets it on a line, and the path of the file for the
+      #   results.
+      def self.build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details) -> Ahead
+
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, String run_path, String results_path) -> void
+
+      # Takes the release's pipe off `input`, which reads the null device from
+      # then on, loads the poka-yokes, waits for the release, runs the red
+      # rabbit test, writes each poka-yoke's start and result to the results
+      # file as it happens, and ends the process.
+      #
+      # - `runtime`: for tests.
+      def call: (?IO input, ?Finisher finisher, ?singleton(Runtime) runtime) -> void
+
+      private
+
+      def serve: (ReleaseWait release, RunReport report, singleton(Runtime) runtime) -> Array[SharedKernel::Verification::PokaYokeResult]
+    end
+  end
+end

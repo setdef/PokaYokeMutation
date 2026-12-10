@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The method `mutationTest`: a verification of the request's target, whose
+      # client gets each result as a `reportMutationTestProgress` notification. It
+      # answers once the verification ends, without the results. A request that
+      # comes meanwhile waits.
+      class MutationTest
+        @configuration: Configuration
+
+        @runs: _Runs
+
+        @client: Client
+
+        def initialize: (Configuration configuration, _Runs runs, Client client) -> void
+
+        # Raises what reading the configuration and the verification raise, and the
+        # signal's exception when the input ends during the verification.
+        def call: (Hash[Symbol, input] params) -> Hash[Symbol, json]
+      end
+    end
+  end
+end

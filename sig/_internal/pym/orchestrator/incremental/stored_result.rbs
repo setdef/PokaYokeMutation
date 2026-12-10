@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # A stored result of one red rabbit test, with when its verification stored
+      # it.
+      class StoredResult < Data
+        include SharedKernel::Protocol::JsonValue
+        extend SharedKernel::Protocol::JsonValue::Reading[StoredResult]
+
+        REUSED: String
+
+        ONE: String
+
+        SEVERAL: String
+
+        # In ISO 8601 and UTC.
+        attr_reader stored_at: String
+
+        attr_reader result: RedRabbitResult
+
+        def self.new: (stored_at: String, result: RedRabbitResult) -> instance
+                    | (String stored_at, RedRabbitResult result) -> instance
+
+        # The verifications that stored `stored`, as words: `the verification of`
+        # one time, or `the verifications of` the earliest `to` the latest, or of
+        # `otherwise` when there are none.
+        def self.origin: (Array[StoredResult] stored, String otherwise) -> String
+
+        def self.readers: () -> Hash[Symbol, Proc]
+
+        # Whether the result's red rabbit is of one of `files`, compared as bytes.
+        def of?: (Array[String] files) -> bool
+
+        # The result, its reason starting with when it was stored and reused.
+        def marked: () -> RedRabbitResult
+
+        # When the result was stored, such as `2026-12-01 09:14:03 UTC`.
+        def shown_at: () -> String
+      end
+    end
+  end
+end

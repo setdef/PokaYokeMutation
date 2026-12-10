@@ -1,0 +1,52 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What a forked child does to its streams, as `ForkedStreams` does.
+    interface _ForkedStreams
+      def call: (IO errors) -> nil
+    end
+
+    # Forks a child from the parent that loaded the project's code, with a pipe
+    # for its lines and one for its standard error, in a new process
+    # group. It needs `fork`, which Windows lacks.
+    class Forking
+      @streams: _ForkedStreams
+
+      @process: singleton(::Process)
+
+      @system: SharedKernel::Generic::Processes::ProcessGroup::system
+
+      @finisher: Finisher
+
+      # - `streams`: what each child does to its streams.
+      # - `process`, `system`: for tests.
+      def initialize: (_ForkedStreams streams, ?singleton(::Process) process, ?SharedKernel::Generic::Processes::ProcessGroup::system system) -> void
+
+      # Starts the keeper of a new process group, forks a child that joins the
+      # group and does `work` through `child`, and returns the child, the read
+      # end of its pipe of lines, and its pipe of standard error. The child is
+      # in the group when this returns, so a kill of the group ends it.
+      def start: (_ForkedWork work) -> [SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe]
+
+      # What the child runs right after the fork: it joins the process group, as
+      # `GroupJoin` does, does what `ForkedStreams` does to its streams, does
+      # its work writing to its pipe, and ends with `exit!` through `Finisher`.
+      # When any of these raises, the error is written to the pipe as the work's
+      # error, and the process ends the same way.
+      def child: (ChildStart start) -> void
+
+      private
+
+      def settle: (ChildStart start) -> void
+
+      def forked: (_ForkedWork work, IO writer) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
+
+      def started: (_ForkedWork work, IO writer, IO errors) -> SharedKernel::Generic::Processes::ChildProcess
+
+      def forked_into: (ChildStart start) -> Integer
+
+      # Puts the child `pid` in the process group `group`, and returns `pid`,
+      # also when the child has ended already.
+      def grouped: (Integer pid, Integer group) -> Integer
+    end
+  end
+end

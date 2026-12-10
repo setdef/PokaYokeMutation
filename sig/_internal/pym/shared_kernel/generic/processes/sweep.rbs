@@ -1,0 +1,46 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # Kills a process group until nothing in it runs, for a system where a
+        # child forked during a kill of its group can escape the kill. A kill
+        # can't reach another group only while a member, such as its keeper,
+        # keeps the group's ID.
+        module Sweep
+          PAUSE_SECONDS: Float
+
+          interface _Processes
+            def kill: (Symbol | Integer signal, Integer target) -> Integer
+
+            def getpgrp: () -> Integer
+
+            def fork: () { () -> void } -> Integer
+
+            def setpgid: (Integer pid, Integer group) -> Integer
+
+            def wait2: (Integer pid) -> [Integer, ::Process::Status]?
+          end
+
+          # Sends KILL to `target` until nothing in the group runs, and returns
+          # nil.
+          #
+          # - `target`: the group's negative ID.
+          # - `process`: for tests.
+          def self.kill: (Integer target, ?_Processes process) -> nil
+
+          # What a keeper runs once its holder has ended: kills this process's
+          # group until nothing in it runs, from outside the group, and returns
+          # nil. When this process can't leave the group, it kills the group
+          # once, itself included.
+          #
+          # - `process`: for tests.
+          def self.own_group: (?_Processes process) -> nil
+
+          def self.from_outside: (Integer group, _Processes process) -> nil
+
+          def self.left: (_Processes process) -> Integer
+        end
+      end
+    end
+  end
+end

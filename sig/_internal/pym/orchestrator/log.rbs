@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module Orchestrator
+    # Where a verification writes its lines to standard error. A log message has a
+    # level and is written only at or above the log's level; a line written with
+    # `puts` is written whatever the level. The log also shows the status of the
+    # working stage, which no level hides, and writes each line below it.
+    class Log
+      # The levels, lowest first. At `off`, no log message is written.
+      LEVELS: Array[String]
+
+      # The level of a log built without one.
+      DEFAULT: String
+
+      @stream: _Warnings
+
+      @least: Integer
+
+      @status: _StatusLine
+
+      # - `level`: one of `LEVELS`. Raises ArgumentError for any other.
+      # - `status`: where the status shows. By default, nowhere.
+      def initialize: (_Warnings stream, ?String level, ?status: _StatusLine) -> void
+
+      # Writes `line` whatever the level.
+      def puts: (String line) -> void
+
+      # Shows `text` as the status, in place of the one before, until the next
+      # status or `hide_status`.
+      def show_status: (String text) -> void
+
+      # Shows `text` as the status while the block runs, takes it away, and gives
+      # the block's value. When the block raises, the status stays.
+      def working: [T] (String text) { () -> T } -> T
+
+      # Takes the status away, if one is shown.
+      def hide_status: () -> void
+
+      # Writes `line` at `warn`.
+      def warn: (String line) -> void
+
+      # Writes `line` at `info`.
+      def info: (String line) -> void
+
+      private
+
+      def write: (String level, String line) -> void
+
+      def rank: (String level) -> Integer
+    end
+  end
+end

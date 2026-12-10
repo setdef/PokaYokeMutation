@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Events
+      # Published for each red rabbit's result: one that runs through no poka-yoke,
+      # one whose red rabbit test ended, and one whose stored result is reused.
+      class RedRabbitTestCompleted < Data
+        attr_reader result: RedRabbitResult
+
+        def self.new: (result: RedRabbitResult) -> instance
+                    | (RedRabbitResult result) -> instance
+      end
+    end
+  end
+end

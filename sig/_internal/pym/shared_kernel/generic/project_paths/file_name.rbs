@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        # A file's name, which can hold any bytes, as a String that Ruby's
+        # operations accept.
+        module FileName
+          MARKED: Array[String]
+
+          # The bytes of `bytes` tagged UTF-8 when they are valid UTF-8, and
+          # binary when they aren't. Leaves `bytes` as it is.
+          def self.of: (String bytes) -> String
+
+          # The name as text to show: each byte that isn't valid UTF-8, and each
+          # byte of a control character, as `\xE9`, each backslash as `\\`, and
+          # each single quote as `\'`. A shell's `$'...'` reads it back as the
+          # name's bytes, and no two names show alike. A name with none of
+          # these shows as it is.
+          def self.shown: (String bytes) -> String
+
+          def self.spelled: (String char) -> String
+
+          def self.escaped: (String bytes) -> String
+
+          # Whether the bytes are valid UTF-8, which a JSON text needs.
+          def self.utf8?: (String bytes) -> bool
+        end
+      end
+    end
+  end
+end

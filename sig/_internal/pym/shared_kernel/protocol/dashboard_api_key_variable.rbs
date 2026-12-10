@@ -1,0 +1,13 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # The environment variable that holds the Stryker Dashboard's API key.
+      # Loading this file doesn't load any other, so code that starts
+      # processes can unset it without loading the dashboard reporter.
+      module DashboardApiKeyVariable
+        # `"STRYKER_DASHBOARD_API_KEY"`.
+        NAME: String
+      end
+    end
+  end
+end

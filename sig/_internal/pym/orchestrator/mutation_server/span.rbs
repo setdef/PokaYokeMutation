@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The protocol's ranges and locations: `start` and `end`, each with whole
+      # numbers `line` and `column`, from 1, with the end left out.
+      module Span
+        SHAPE: String
+
+        # The location of `range`. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.invalid_params` for
+        # any other shape.
+        def self.location: (input range) -> SharedKernel::Verification::Location
+
+        def self.position: (input range, Symbol edge) -> SharedKernel::Verification::Position
+
+        def self.numbers: (input point) -> [Integer, Integer]
+      end
+    end
+  end
+end

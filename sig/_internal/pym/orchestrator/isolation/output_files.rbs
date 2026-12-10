@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The files in a folder that a process's output goes to.
+      class OutputFiles
+        @folder: String
+
+        def initialize: (String folder) -> void
+
+        # The paths of the standard output and the standard error of the process
+        # `name`.
+        def paths: (String | Integer name) -> [String, String]
+
+        # The end of the standard error of the process `name`, as
+        # PokaYokeMutation::SharedKernel::Generic::Processes::Tail gives it, or an empty
+        # String when there is no file. A file of any size costs the same.
+        def tail: (String | Integer name) -> String
+      end
+    end
+  end
+end

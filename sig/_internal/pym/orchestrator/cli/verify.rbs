@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # What `pym verify` does: reading its flags, assembling a verification
+      # from the configuration, running it, and pulling the andon cord when the
+      # miss rate is too high.
+      module Verify
+      end
+    end
+  end
+end

@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The fork parent's temporary folder, which holds its standard error.
+      class ParentFolder
+        GONE: String
+
+        @path: String
+
+        @folders: Cleanup::TemporaryFolders
+
+        def initialize: (String path, ?Cleanup::TemporaryFolders folders) -> void
+
+        # The error for a red rabbit test or the green rabbit test given to a parent
+        # that ended, with the end of its
+        # standard error.
+        def gone: () -> SharedKernel::Protocol::RunMessages::Error
+
+        # The end of the parent's standard error, or an empty String.
+        def tail: () -> String
+
+        # Deletes the folder, if it is there.
+        def remove: () -> nil
+      end
+    end
+  end
+end

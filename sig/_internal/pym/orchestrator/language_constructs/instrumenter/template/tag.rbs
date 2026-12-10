@@ -1,0 +1,57 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Template
+          # The byte range of the Ruby in one code tag of a template.
+          class Tag < Data
+            LINE_BREAK: Regexp
+
+            # What the template's Ruby holds in the first byte of each tag's
+            # closing.
+            END_OF_TAG: String
+
+            attr_reader start_offset: Integer
+
+            # The offset of the first byte of the tag's closing.
+            attr_reader end_offset: Integer
+
+            def self.new: (start_offset: Integer, end_offset: Integer) -> instance
+                        | (Integer start_offset, Integer end_offset) -> instance
+
+            # The tag whose Ruby lies at `range`, which may exclude its end or
+            # include it.
+            def self.of: (Range[Integer] range) -> Tag
+
+            # The offset where the next tag's Ruby may start: the byte after
+            # this tag's closing byte. Raises ArgumentError, giving the tag's
+            # bytes, when the tag starts before `after`, 0 for the first tag,
+            # ends at or past the end of `bytes`, the template's text, or is
+            # followed by a line break.
+            def checked: (String bytes, Integer after) -> Integer
+
+            # Writes the tag's Ruby from `bytes` into `ruby` at its offsets, and
+            # a `;` after it.
+            def copy: (String bytes, String ruby) -> void
+
+            # Whether `stretch` lies inside the tag's Ruby.
+            def holds?: (_Stretch stretch) -> bool
+
+            # A stretch of the text, by byte offsets, such as a
+            # `Prism::Location`.
+            interface _Stretch
+              def start_offset: () -> Integer
+
+              def end_offset: () -> Integer
+            end
+
+            private
+
+            # What is wrong with the tag, as the end of a sentence, or nil.
+            def fault: (String bytes, Integer after) -> String?
+          end
+        end
+      end
+    end
+  end
+end

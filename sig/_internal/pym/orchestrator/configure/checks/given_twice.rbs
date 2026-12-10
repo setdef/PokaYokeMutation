@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Checks
+        # The check of a group of settings that give one option from one place. Its
+        # line names the option and each key that gave it, or how many times, when
+        # every key is written alike.
+        class GivenTwice
+          @settings: Array[Setting]
+
+          # - `settings`: two or more with the same name and origin.
+          def initialize: (Array[Setting] settings) -> void
+
+          def to_a: () -> Array[String]
+
+          private
+
+          def times: () -> String
+        end
+      end
+    end
+  end
+end

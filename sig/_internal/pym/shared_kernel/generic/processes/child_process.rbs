@@ -1,0 +1,82 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # A child process started in a `KeptGroup`, which nothing kills by its
+        # ID once it has been reaped.
+        #
+        # Ruby can lose a child, after which every wait for it raises
+        # `Errno::ECHILD`. A lost child counts as reaped, and its status is
+        # `LostStatus`.
+        class ChildProcess
+          # The status of a child that Ruby lost: its exit status and its
+          # signal are both nil.
+          module LostStatus
+            def self.exitstatus: () -> nil
+
+            def self.termsig: () -> nil
+          end
+
+          # The longest wait, in seconds, for a child to be reapable once its
+          # pipe has ended.
+          ENDING_SECONDS: Float
+
+          PAUSE_SECONDS: Float
+
+          attr_reader pid: Integer
+
+          @process: singleton(::Process)
+
+          @group: KeptGroup
+
+          @status: Ending::_Status?
+
+          # Keeps a group, yields it to the block, which starts the child with
+          # the group's `spawn_options` and returns its ID, and holds the child.
+          # When the block raises, kills the group, releases it, and raises the
+          # error again.
+          #
+          # - `keeper_environment`: as `KeptGroup.new` takes it.
+          # - `process`, `system`: for tests.
+          def self.started: (Hash[String, String?] keeper_environment, ?singleton(::Process) process, ?ProcessGroup::system system) { (KeptGroup group) -> Integer } -> ChildProcess
+
+          # Holds the child `pid`, not yet reaped, that started in `group`.
+          #
+          # - `process`: for tests.
+          def initialize: (Integer pid, KeptGroup group, ?singleton(::Process) process) -> void
+
+          # Reaps the child if it has ended, without blocking. With `seconds`,
+          # asks again until the child has been reaped or `seconds` have passed.
+          def reap: (?(Integer | Float) seconds) -> nil
+
+          # Whether the child has been reaped. Asks the system nothing.
+          def reaped?: () -> bool
+
+          # Whether the child still runs. Reaps it if it has ended.
+          def running?: () -> bool
+
+          # Kills the child and its group if the child still runs, waits until
+          # it has been reaped, and releases the group. Reaps an ended child and
+          # leaves its group alone.
+          def end_now: () -> nil
+
+          # A `Process::Status`, or `LostStatus`. Waits until the child has
+          # ended.
+          def status: () -> Ending::_Status
+
+          # Kills what the child left running in its group, once, as
+          # `KeptGroup#kill_rest` does.
+          def kill_rest: () -> nil
+
+          # Does what `end_now` does for a child that still runs, and what
+          # `kill_rest` does for one that has ended.
+          def stop: () -> nil
+
+          private
+
+          def reap_now: () -> nil
+        end
+      end
+    end
+  end
+end

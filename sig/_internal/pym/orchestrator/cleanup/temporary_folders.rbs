@@ -1,0 +1,40 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Cleanup
+      # The temporary folders that a verification makes, and which of them are left,
+      # so that `pym` can say which ones a stopped verification left behind.
+      class TemporaryFolders
+        @limit: Limit::Countdown
+
+        @paths: Set[String]
+
+        # - `limit`: the time their deletion may take after a signal. By default,
+        #   PokaYokeMutation::Orchestrator::Cleanup::Limit::SYSTEM.
+        def initialize: (?Limit::Countdown limit) -> void
+
+        # Makes a folder in the system's temporary folder, its name starting with
+        # `prefix`, and gives its path.
+        def make: (String prefix) -> String
+
+        # Deletes the folder at `path` within the limit. Raises SystemCallError when
+        # the system refuses; what wasn't deleted stays left. When the limit has
+        # passed, or passes during the deletion, what is left stays, and nothing is
+        # raised.
+        def remove: (String path) -> nil
+
+        # Deletes the folder as `remove` does, without raising.
+        def remove_quietly: (String path) -> nil
+
+        # Stops counting the folder at `path` as left, whether or not it is there.
+        def forget: (String path) -> nil
+
+        # The folders made and neither removed nor forgotten that are still there.
+        def left: () -> Array[String]
+
+        private
+
+        def deleting: (String path, bool force) -> nil
+      end
+    end
+  end
+end

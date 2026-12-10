@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The params of one request, each member checked for the protocol's kind.
+      class Params
+        @params: Hash[Symbol, input]
+
+        def initialize: (Hash[Symbol, input] params) -> void
+
+        # The string `name`, or nil when it is missing or null. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.invalid_params` for
+        # any other kind.
+        def text: (Symbol name) -> String?
+      end
+    end
+  end
+end

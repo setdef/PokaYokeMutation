@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # How the fork parent is ended: its standard input is closed, at which it ends
+      # its children and itself; it has `grace` seconds; then it and its group are
+      # killed if it still runs.
+      class ParentEnd
+        @child: SharedKernel::Generic::Processes::ChildProcess
+
+        @pipes: ParentPipes
+
+        @grace: Integer | Float
+
+        def initialize: (SharedKernel::Generic::Processes::ChildProcess child, ParentPipes pipes, Integer | Float grace) -> void
+
+        # Ends the parent, kills its group, and closes the results' pipe, whatever
+        # happens on the way. A signal cuts the grace short, even inside
+        # PokaYokeMutation::Orchestrator::ProcessControl::Deferred.signals, and its exception
+        # reaches the caller once the parent has ended. When closing a pipe raises,
+        # the first error reaches the caller once every step has run.
+        def bring_about: () -> nil
+
+        private
+
+        def given_grace: () -> void
+
+        def wait_out_grace: () -> void
+      end
+    end
+  end
+end

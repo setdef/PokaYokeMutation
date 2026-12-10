@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # The lines that the orchestrator writes to a parse worker, each one
+          # JSON object, with bytes in Base64: one with a file's source, and one
+          # with the patches that make each of some plain red rabbits of it. The
+          # worker answers a line of plain red rabbits with a line that
+          # `SharedKernel::Protocol::ParseReply` reads, and a line with a source
+          # with nothing. `ParseWorker::RequestReader` reads the lines.
+          module Request
+            # The line that gives a worker a file's source, in any encoding.
+            def self.source: (String source) -> String
+
+            # The line that asks a worker about each of `plains`, plain red
+            # rabbits of the source it has, in order.
+            def self.plains: (Array[PlainRedRabbit] plains) -> String
+
+            private def self.patches: (PlainRedRabbit plain) -> Array[[Integer, Integer, String]]
+          end
+        end
+      end
+    end
+  end
+end

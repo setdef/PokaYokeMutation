@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # The listening sockets of `pym serve socket`.
+        class Listeners
+          @servers: Array[TCPServer]
+
+          def initialize: (Array[TCPServer] servers) -> void
+
+          # The address and port of each socket, in order.
+          def addresses: () -> Array[ListeningAddress]
+
+          # Waits until a client connects to any socket, and gives its connection. A
+          # signal ends the wait.
+          def accept: () -> TCPSocket
+
+          # Closes every socket.
+          def close: () -> void
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    # A status line that shows nothing, for a stream that isn't a terminal.
+    class NoStatusLine
+      def show: (String text) -> void
+
+      def hide: () -> void
+
+      def shown?: () -> bool
+
+      def beside: [T] () { () -> T } -> T
+    end
+  end
+end

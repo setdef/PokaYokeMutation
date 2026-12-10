@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # Hands each event to every reporter, in order, as a reporter does. When a
+      # reporter raises, even a signal, the others still hear the event, and the
+      # first error leaves once the last has heard it.
+      class Broadcast
+        @reporters: Array[_Reporter]
+
+        def initialize: (Array[_Reporter] reporters) -> void
+
+        def call: (event event) -> nil
+      end
+    end
+  end
+end

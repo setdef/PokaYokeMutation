@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The line, for `info`, that the green rabbit test passed: how many
+      # poka-yokes accepted the unchanged code, how long they took from the start of
+      # the first to the end of the last, and the milliseconds inside and outside
+      # them, the outside never below 0.
+      class GreenRabbitTestLine
+        @result: SharedKernel::Verification::GreenRabbitTestResult
+
+        @results: Array[SharedKernel::Verification::PokaYokeResult]
+
+        # - `result`: of a green rabbit test that found a poka-yoke.
+        def initialize: (SharedKernel::Verification::GreenRabbitTestResult result) -> void
+
+        # The line, with no line break.
+        def to_s: () -> String
+
+        private
+
+        def times: () -> String
+      end
+    end
+  end
+end

@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # The host name or address of `--address`, `localhost` without one, with the
+        # brackets of an IPv6 address taken off.
+        class ListenAddress
+          DEFAULT: String
+
+          BRACKETS: Regexp
+
+          EMPTY: String
+
+          @given: Object?
+
+          # - `given`: the flag's value, or nil.
+          def initialize: (Object? given) -> void
+
+          # Raises PokaYokeMutation::Orchestrator::CLI::Mistake for an empty address.
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

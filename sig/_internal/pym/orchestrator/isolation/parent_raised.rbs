@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Tells the line in which the fork parent says it raised an error from a line
+      # about a red rabbit test or the green rabbit test.
+      module ParentRaised
+        RAISED: String
+
+        BACKTRACE: String
+
+        # `said`, unless it is the parent's error. Then it raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error with the error, the end
+        # of the parent's standard error, and the backtrace the parent wrote.
+        def self.check: (Hash[String, SharedKernel::Protocol::JsonValue::json_value] said, ParentFolder folder) -> Hash[String, SharedKernel::Protocol::JsonValue::json_value]
+
+        def self.raised: (Hash[String, SharedKernel::Protocol::JsonValue::json_value] said, ParentFolder folder) -> SharedKernel::Protocol::RunMessages::Error
+      end
+    end
+  end
+end

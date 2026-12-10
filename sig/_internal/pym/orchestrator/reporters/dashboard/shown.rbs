@@ -1,0 +1,15 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # Text from the network as a message shows it.
+        module Shown
+          LIMIT: Integer
+
+          # `text` cut to `LIMIT` bytes, with each control character as an escape.
+          def self.text: (Object? text) -> String
+        end
+      end
+    end
+  end
+end

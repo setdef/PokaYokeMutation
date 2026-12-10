@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # What refract writes for a node: Ruby that means what the node means,
+        # without comments and with heredocs as string literals.
+        class RefractText
+          @node: Prism::node
+
+          # Writes nothing until `to_s`.
+          def initialize: (Prism::node node) -> void
+
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

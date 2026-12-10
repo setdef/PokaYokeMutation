@@ -1,0 +1,38 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # Progress on a terminal: each update draws the line over the last, and
+        # `finish` ends it.
+        class Animated
+          # The part of a stream that the progress reporters use.
+          interface _Writer
+            def write: (String text) -> Integer
+          end
+
+          @io: _Writer
+
+          @columns: Integer
+
+          @ink: Ink
+
+          @drawn: bool
+
+          REDRAW: String
+
+          CLEAR_REST_OF_LINE: String
+
+          def initialize: (_Writer io, Integer columns, Ink ink) -> void
+
+          # Draws the bar form of the line.
+          #
+          # - `elapsed`: the seconds since the plan was ready.
+          def update: (Tally tally, Float elapsed) -> void
+
+          # Ends the line it drew, if it drew one and hasn't ended it.
+          def finish: () -> void
+        end
+      end
+    end
+  end
+end

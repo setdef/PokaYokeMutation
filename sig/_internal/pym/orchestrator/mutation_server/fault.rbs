@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # A JSON-RPC 2.0 error that the server answers with. A method raises one for
+      # params that it refuses.
+      class Fault < StandardError
+        attr_reader code: Integer
+
+        # The ID of the request it answers, or nil.
+        attr_reader id: (String | Integer)?
+
+        # -32700: the bytes aren't a message, by their framing, UTF-8, or JSON.
+        def self.parse: (String message) -> Fault
+
+        # -32600: the message isn't a JSON-RPC 2.0 request.
+        def self.invalid_request: (String message, (String | Integer)? id) -> Fault
+
+        # -32601: the server has no method of that name.
+        def self.no_method: (String message) -> Fault
+
+        # -32602: the method refuses the params.
+        def self.invalid_params: (String message, ?(String | Integer)? id) -> Fault
+
+        # -32603: a bug in `pym`, with its bug report.
+        def self.internal: (String message) -> Fault
+
+        # -32000: the work stopped as `pym verify` stops with status 2, with its
+        # message.
+        def self.unfinished: (String message) -> Fault
+
+        def initialize: (Integer code, String message, ?(String | Integer)? id) -> void
+
+        # The same error for the request `id`.
+        def for: ((String | Integer)? id) -> Fault
+
+        # The response, as PokaYokeMutation::Orchestrator::MutationServer::Body#answer gives
+        # one.
+        def answer: (Hash[String, _Method] _methods) -> Hash[Symbol, json]
+
+        # The response, with each byte of the message that isn't UTF-8 as U+FFFD.
+        def reply: () -> Hash[Symbol, json]
+      end
+    end
+  end
+end

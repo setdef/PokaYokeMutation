@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # What `pym verify` and `pym serve` hand a checked config to.
+      interface _Pipeline
+        # Runs a verification as `config` says and gives its miss rate, or nil when no
+        # red rabbit was detected or missed.
+        #
+        # - `color`: which stream may have color.
+        def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> MissRate?
+
+        # What does the work of the mutation server's requests, writing every line to
+        # `stderr`.
+        def served: (Terminal::Output stderr) -> MutationServer::_Runs
+      end
+    end
+  end
+end

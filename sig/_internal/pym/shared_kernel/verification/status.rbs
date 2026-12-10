@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # The check of a status against a fixed list of Strings.
+      module Status
+        # Raises ArgumentError, naming `kind`, `status`, and `allowed`, unless
+        # `status` is one of `allowed`, so a Symbol is refused too.
+        #
+        # - `kind`: what has the status, such as `"poka-yoke"`.
+        def self.check: (Object? status, Array[String] allowed, String kind) -> void
+      end
+    end
+  end
+end

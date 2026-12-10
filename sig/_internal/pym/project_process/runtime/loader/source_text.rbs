@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Loader
+        # The bytes of Ruby source with each CRLF turned into a LF, untagged, so
+        # `File.read` and `File.binread` of one file give the same text on
+        # Windows, whatever the encoding. A value.
+        #
+        # ```ruby
+        # require "pym/project_process/runtime/loader/source_text"
+        #
+        # PokaYokeMutation::ProjectProcess::Runtime::Loader::SourceText.of("RATE = 10\r\n") == PokaYokeMutation::ProjectProcess::Runtime::Loader::SourceText.of("RATE = 10\n")
+        # # => true
+        # ```
+        class SourceText < Data
+          # The bytes, binary, frozen.
+          attr_reader bytes: String
+
+          # Builds the text from `bytes`, binary with no CRLF. Call `of`
+          # instead.
+          def self.new: (bytes: String) -> instance
+                      | (String bytes) -> instance
+
+          # The text of `text`, Ruby source in any encoding.
+          def self.of: (String text) -> SourceText
+
+          # The text of the file at `path`, or nil when it can't be read.
+          def self.read: (String path) -> SourceText?
+
+          # The sizes in bytes that the text of the file at `path` can come in:
+          # the file's size, and its text's size when it holds a CRLF. Empty
+          # when the file can't be read. Reads the whole file.
+          def self.sizes: (String path) -> Array[Integer]
+
+          def size: () -> Integer
+
+          CRLF: String
+
+          LF: String
+        end
+      end
+    end
+  end
+end

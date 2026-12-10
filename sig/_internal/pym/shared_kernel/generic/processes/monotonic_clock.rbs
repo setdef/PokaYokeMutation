@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The system's monotonic clock, which a change to the system's time
+        # doesn't move. A reading means something only when subtracted from
+        # another.
+        module MonotonicClock
+          def self.seconds: () -> Float
+
+          # The seconds from `reading`, an earlier `seconds`, to now.
+          def self.since: (Float reading) -> Float
+
+          def self.milliseconds: () -> Float
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # How the clear-text log colors a miss rate by its zone.
+        class ZoneStyle
+          @yellow: Numeric
+
+          @red: Numeric
+
+          # - `yellow`: the miss rate over which the yellow zone starts.
+          # - `red`: the miss rate over which the red zone starts.
+          def initialize: (yellow: Numeric, red: Numeric) -> void
+
+          # The zone of `miss_rate`, or `:grey` for nil.
+          def color: (MissRate? miss_rate) -> Symbol
+
+          # `:green` at or below `yellow`, `:yellow` at or below `red`, and `:red`
+          # over it, compared exactly.
+          def zone: (MissRate miss_rate) -> Symbol
+        end
+      end
+    end
+  end
+end

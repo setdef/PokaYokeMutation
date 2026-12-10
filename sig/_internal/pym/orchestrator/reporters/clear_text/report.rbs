@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The `clear-text` reporter, which writes the summary of
+        # PokaYokeMutation::Orchestrator::Reporters::ClearText::Summary to its stream in one
+        # write when the verification completes.
+        class Report < WholeRun
+          # The part of a stream that it uses.
+          interface _Writer
+            def write: (String text) -> Integer
+          end
+
+          @io: _Writer
+
+          @ink: Ink
+
+          @zones: ZoneStyle
+
+          # - `config`: whose zones color the miss rates.
+          # - `color`: whether to paint the text.
+          def initialize: (config: Configure::Config, root: String, io: _Writer, color: bool) -> void
+        end
+      end
+    end
+  end
+end

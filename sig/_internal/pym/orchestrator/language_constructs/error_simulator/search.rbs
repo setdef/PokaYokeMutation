@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Finds the candidates that the language constructs' errors give in a
+        # parsed file. When a language construct's errors can't read a site, it
+        # writes a warning with the file and the line to the log, as a line at
+        # every level, and skips the site.
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator"
+        # require "pym/orchestrator/language_constructs/error_simulator/search"
+        # require "pym/orchestrator/log"
+        #
+        # search = PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Search.new(
+        #   Prism.parse("x = 1 + 2"), "lib/a.rb", [PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Constructs::ArithmeticOperator], PokaYokeMutation::Orchestrator::Log.new($stderr)
+        # )
+        # search.candidates.size
+        # # => 1
+        # ```
+        class Search
+          # Raises ArgumentError when `result` has errors.
+          #
+          # - `file`: the file's path, for a warning and the error.
+          # - `simulated_errors`: the errors to ask at every node, in the order
+          #   of `ErrorSimulator::ALL`.
+          def initialize: (Prism::ParseResult result, String file, Array[_LanguageConstructErrors] simulated_errors, Orchestrator::Log log) -> void
+
+          # The candidates of each language construct's errors in turn, in the
+          # order of `simulated_errors`, each by where its site starts, and the
+          # edits of one site in the order the errors give them.
+          def candidates: () -> Array[Candidate]
+
+          private
+
+          @tree: Prism::ProgramNode
+          @file: String
+          @simulated_errors: Array[_LanguageConstructErrors]
+          @log: Orchestrator::Log
+
+          def candidates_of: (_LanguageConstructErrors construct_errors) -> Array[Candidate]
+
+          def candidates_at: (_LanguageConstructErrors construct_errors, Prism::node node, Array[Prism::node] ancestors) -> Array[Candidate]
+        end
+      end
+    end
+  end
+end

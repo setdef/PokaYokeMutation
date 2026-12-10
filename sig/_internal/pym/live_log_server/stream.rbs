@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # The live HTML log's events, as mutation-testing-elements's
+    # `<mutation-test-report-app>` reads them over server-sent events: a
+    # `mutant-tested` event for each red rabbit's result, and one `finished`
+    # event at the end. It keeps every event, so a page that connects late, or
+    # again after a reload, hears every earlier one first.
+    class Stream
+      HEAD: String
+
+      FINISHED: String
+
+      @frames: Array[String]
+
+      @listeners: Array[_Listener]
+
+      @finished: bool
+
+      # What listens to the events.
+      interface _Listener
+        # Waits to write `bytes` to the page.
+        def queue: (String bytes) -> nil
+
+        # Keeps the page's connection open.
+        def listen: () -> nil
+      end
+
+      def initialize: () -> void
+
+      # Sends each listener a `mutant-tested` event with `data`, a red rabbit's
+      # result as JSON on one line, and keeps it.
+      def add: (String data) -> nil
+
+      # Sends each listener the `finished` event, and keeps it, once.
+      def finish: () -> nil
+
+      # Sends `listener` the answer's head and every event so far, and then each
+      # event that comes.
+      def join: (_Listener listener) -> nil
+
+      # Stops sending `listener` events.
+      def leave: (_Listener listener) -> nil
+
+      private
+
+      def push: (String frame) -> nil
+    end
+  end
+end

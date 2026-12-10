@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The change that one red rabbit makes to a source file: the bytes from
+        # `start_offset` up to `end_offset` give way to `replacement`. The
+        # offsets count bytes, as Prism's do. A value, which nothing checks
+        # against the file.
+        #
+        # ```ruby
+        # require "pym/orchestrator/language_constructs/error_simulator/edit"
+        #
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Edit.new(start_offset: 0, end_offset: 5, replacement: "a - b")
+        # # => #<data PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Edit start_offset=0, end_offset=5, replacement="a - b", description=nil>
+        # ```
+        class Edit < Data
+          # The offset of the first byte the edit replaces.
+          attr_reader start_offset: Integer
+
+          # The offset of the byte just after the last one the edit replaces.
+          attr_reader end_offset: Integer
+
+          # The text that takes the place of the replaced bytes.
+          attr_reader replacement: String
+
+          # A sentence that says what the edit changes, for the logs, or nil.
+          attr_reader description: String?
+
+          def self.new: (start_offset: Integer, end_offset: Integer, replacement: String, ?description: String?) -> instance
+                      | (Integer start_offset, Integer end_offset, String replacement, ?String? description) -> instance
+
+          def initialize: (?description: String?, **Object members) -> void
+
+          # The edit that replaces all of `span`, such as a `Prism::Location`,
+          # with `replacement`.
+          def self.over: (SharedKernel::Generic::_Span span, String replacement, ?String? description) -> Edit
+
+          def to_h: () -> { start_offset: Integer, end_offset: Integer, replacement: String, description: String? }
+        end
+      end
+    end
+  end
+end

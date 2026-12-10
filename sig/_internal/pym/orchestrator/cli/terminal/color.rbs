@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Terminal
+        # Whether a stream may have color: not with `--no-color`, a `NO_COLOR` with a
+        # value, or a `TERM` of `dumb`, and only on a terminal.
+        class Color
+          @off: bool
+
+          # - `no_color_flag`: whether `--no-color` was given.
+          def self.from: (SharedKernel::Generic::_Environment env, bool no_color_flag) -> Color
+
+          def initialize: (bool off) -> void
+
+          # Whether `stream` may have color.
+          def enabled_for?: (Terminal::Output stream) -> bool
+        end
+      end
+    end
+  end
+end

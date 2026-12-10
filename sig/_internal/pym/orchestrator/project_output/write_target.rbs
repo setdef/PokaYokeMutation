@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProjectOutput
+      # The real path where a write to a path lands, with every symbolic link
+      # resolved, also for a path that doesn't exist yet and a link that leads to
+      # nothing.
+      class WriteTarget
+        HOPS: Integer
+
+        @path: String
+
+        @hops: Integer
+
+        # Reads nothing from the disk.
+        #
+        # - `path`: an absolute path, in any bytes.
+        # - `hops`: how many links the caller has followed.
+        def initialize: (String path, ?Integer hops) -> void
+
+        # The real path. Raises Errno::ELOOP when links lead back to themselves or
+        # are too many, and Errno::EACCES for a folder on the way that the account
+        # can't search.
+        def to_s: () -> String
+
+        private
+
+        def lands: () -> String
+
+        def leading_to: (String path, Integer hops) -> String
+      end
+    end
+  end
+end

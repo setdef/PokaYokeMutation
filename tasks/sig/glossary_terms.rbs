@@ -1,0 +1,39 @@
+# The terms of `docs/reference/glossary.md`, one under each of its second-level
+# headings, and the link to each heading from a page, whose anchor GitHub
+# makes from the heading. A term matches in either case of
+# letters and with `s` or `es` after it, longest term first; a term that the
+# glossary writes in code font matches only as written.
+class GlossaryTerms
+  OTHER_SENSES: Regexp
+
+  @links: Hash[String, String]
+
+  @code_terms: Array[String]
+
+  @words: Regexp
+
+  # The terms of the glossary at `path`.
+  def self.read: (String path, String link) -> GlossaryTerms
+
+  # - `headings`: each heading's text, with a term in code font in backticks.
+  # - `link`: the glossary's path from the page that links it.
+  def initialize: (Array[String] headings, String link) -> void
+
+  # The terms in code font, such as `Timeout`, as whole words.
+  def code: () -> Regexp
+
+  # `text` with the first use of each term that `linked` doesn't hold linked
+  # to its heading. Each term it links is added to `linked`, which the caller
+  # keeps for the whole page.
+  def link: (String text, Array[String] linked) -> String
+
+  # `literal` in code font, and linked when it is a term in code font that
+  # `linked` doesn't hold, which it then adds.
+  def link_code: (String literal, Array[String] linked) -> String
+
+  private
+
+  def first_use?: (String term, Array[String] linked) -> bool
+
+  def anchor: (String heading) -> String
+end

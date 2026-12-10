@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # A node that could hold a red rabbit's switch, with the red rabbit's
+        # `PlainRedRabbit` for a switch there.
+        class Holding < Data
+          %a{pure} attr_reader node: Prism::node
+
+          # The red rabbit's plain red rabbit with its switch on the node.
+          %a{pure} attr_reader plain: PlainRedRabbit
+
+          def self.new: (node: Prism::node, plain: PlainRedRabbit) -> instance
+                      | (Prism::node node, PlainRedRabbit plain) -> instance
+
+          # The holding of each of `nodes`, in order.
+          #
+          # - `red_rabbit`: an edit inside each node, or inside the body of a
+          #   heredoc whose opener each node holds.
+          # - `heredocs`: every heredoc in the file.
+          def self.all: (SharedKernel::Verification::RedRabbit red_rabbit, Array[Prism::node] nodes, Array[SourceCode::Heredocs::node] heredocs) -> Array[Holding]
+
+          # The red rabbit's outcome with its switch on the node: with its text
+          # when `valid`, the plain red rabbit parses, and without otherwise.
+          def outcome: (String source, bool valid, SharedKernel::LanguageConstructs::Syntax syntax) -> Outcome
+
+          # The outcome, after parsing the plain red rabbit in this process.
+          def parsed_outcome: (String source, SharedKernel::LanguageConstructs::Syntax syntax) -> Outcome
+        end
+      end
+    end
+  end
+end

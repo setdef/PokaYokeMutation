@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      # The part of `pym` that simulates errors: the errors of each language
+      # construct, and `Walk`, which runs a list of them over a parsed file.
+      # [Mutators](../../../../../docs/contributors/design/mutators.md) explains how
+      # the language constructs were chosen.
+      module ErrorSimulator
+        # The errors of each language construct, by its name.
+        BY_NAME: Hash[String, _LanguageConstructErrors]
+
+        # The errors of every language construct, in the order of `NAMES`. Of
+        # two red rabbits that give the same file, a walk keeps the one whose
+        # errors come first.
+        ALL: Array[_LanguageConstructErrors]
+
+        # The errors in `ALL` whose red rabbit a walk makes only where no other
+        # live red rabbit is, on its site or inside it: `CallExpression`.
+        FALLBACKS: Array[_LanguageConstructErrors]
+      end
+    end
+  end
+end

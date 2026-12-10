@@ -1,0 +1,19 @@
+class RunAttempts
+  COUNTED: Array[String]
+
+  @latest: Hash[Integer, GitHubAPI::Run]
+  @github: GitHubAPI
+  @jobs: Hash[[Integer, Integer], Array[GitHubAPI::Job]]
+
+  def initialize: (Array[GitHubAPI::Run] runs, GitHubAPI github) -> void
+
+  def count: (GitHubAPI::Run run) -> Integer
+
+  def judging: (GitHubAPI::Run run) -> GitHubAPI::Run
+
+  def jobs: (GitHubAPI::Run run) -> Array[GitHubAPI::Job]
+
+  private
+
+  def read: (GitHubAPI::Run run) -> Array[GitHubAPI::Job]
+end

@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # Bytes in any encoding as text that a JSON string can hold, and back:
+      # Base64 with no line breaks.
+      module Packing
+        def self.pack: (String bytes) -> String
+
+        # The bytes that `pack` made `text` of, binary.
+        def self.unpack: (String text) -> String
+      end
+    end
+  end
+end

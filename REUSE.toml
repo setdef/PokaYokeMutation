@@ -1,0 +1,70 @@
+version = 1
+
+[[annotations]]
+path = "**"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "2026 setdef"
+SPDX-License-Identifier = "Apache-2.0"
+
+# The report schema is copied, unchanged, from mutation-testing-report-schema
+# 3.9.0, which the Stryker tools share. The tests validate reports against it.
+[[annotations]]
+path = "test/fixtures/mutation-testing-report-schema.json"
+precedence = "aggregate"
+SPDX-FileCopyrightText = "Stryker Mutator contributors"
+SPDX-License-Identifier = "Apache-2.0"
+
+# .rubocop_baseline.yml is a copy of a file from Kerrick/ruby_quality, under MIT,
+# and keeps its own SPDX header. The last table that matches a file is the only
+# one REUSE uses for it, so this table, with no license or copyright of its own,
+# leaves the header as the file's only information instead of adding setdef's
+# copyright and Apache-2.0 to it, as the table for "**" would.
+[[annotations]]
+path = ".rubocop_baseline.yml"
+precedence = "closest"
+
+# The HTML reporter embeds mutation-test-elements.js, copied from the
+# mutation-testing-elements 3.9.0 package on npm (its
+# dist/mutation-test-elements.js, whose sha512 integrity in the registry is
+# 3G4GhBO8Wc/ZrqOJ5uT8AbM1h/ew9kfX0MIlpy59gWu/amMZyKH3TreKAOMwwXNibhZMOL7A3n5nFvhYWLdtYQ==
+# for the package's tarball), with a license comment added at its start. The
+# file bundles the other projects' code that the copyrights and licenses below
+# name: lit, @lit-labs/observers, prismjs, prism-svelte, anser, tailwindcss,
+# @tailwindcss/forms, fuzziersort, rxjs, and tslib.
+[[annotations]]
+path = "lib/pym/orchestrator/reporters/mutation-test-elements.js"
+precedence = "override"
+SPDX-FileCopyrightText = [
+  "Stryker Mutator contributors",
+  "2017 Google LLC",
+  "2021 Google LLC",
+  "2015-2018 Google, Inc., Netflix, Inc., Microsoft Corp. and contributors",
+  "Microsoft Corporation",
+  "2012 Lea Verou",
+  "pngwn",
+  "2012-25 Ionică Bizău <bizauionica@gmail.com> (https://ionicabizau.net)",
+  "Tailwind Labs, Inc.",
+  "2018 Stephen Kamenar",
+]
+SPDX-License-Identifier = "Apache-2.0 AND 0BSD AND BSD-3-Clause AND MIT"
+
+# The gems of ferro-kdl and ferro-usage_lib that Bundler installs from
+# vendor/cache, and that Fledge takes from packaging/app/vendor/cache for pym's
+# app, unchanged, as setdef/Ferro's releases serve them, each matching the
+# sha256 that its release's SHA256SUMS and the CHECKSUMS of Gemfile.lock or
+# packaging/app/Gemfile.lock list. Each gem holds the texts of its licenses
+# in its LICENSES folder, and the licenses below are those of every version
+# in either folder. Each precompiled gem also holds LICENSE-DEPENDENCIES.md,
+# which gives the license and the notices of each crate that its compiled
+# extension links.
+[[annotations]]
+path = ["vendor/cache/ferro-kdl-*.gem", "packaging/app/vendor/cache/ferro-kdl-*.gem"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kerrick Long", "2020 Kat Marchán", "2021-2023 Matthew Sadler"]
+SPDX-License-Identifier = "Apache-2.0 AND MIT AND MIT-0 AND CC-BY-4.0 AND CC0-1.0"
+
+[[annotations]]
+path = ["vendor/cache/ferro-usage_lib-*.gem", "packaging/app/vendor/cache/ferro-usage_lib-*.gem"]
+precedence = "override"
+SPDX-FileCopyrightText = ["2026 Kerrick Long", "2021-2023 Matthew Sadler"]
+SPDX-License-Identifier = "Apache-2.0 AND MIT AND MIT-0 AND CC-BY-4.0 AND CC0-1.0"

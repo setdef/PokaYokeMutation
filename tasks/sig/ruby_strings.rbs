@@ -1,0 +1,21 @@
+class RubyStrings < Prism::Visitor
+  @texts: Array[String]
+
+  def self.in_source: (String source) -> Array[String]
+
+  def initialize: () -> void
+
+  def to_a: () -> Array[String]
+
+  def visit_string_node: (Prism::StringNode node) -> void
+
+  def visit_x_string_node: (Prism::XStringNode node) -> void
+
+  def visit_interpolated_string_node: (Prism::InterpolatedStringNode node) -> void
+
+  def visit_interpolated_x_string_node: (Prism::InterpolatedXStringNode node) -> void
+
+  private
+
+  def pattern: (Prism::InterpolatedStringNode | Prism::InterpolatedXStringNode node) -> String
+end

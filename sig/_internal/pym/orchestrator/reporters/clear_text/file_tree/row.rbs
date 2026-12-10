@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        class FileTree
+          # One row of the table.
+          class Row < Data
+            # The file's or folder's name, or `All files`.
+            attr_reader name: String
+
+            # How many folders it is inside.
+            attr_reader depth: Integer
+
+            # Nil for a folder and for `All files`.
+            attr_reader file: MutationReport::FileEntry?
+
+            attr_reader metrics: Metrics
+
+            def self.new: (name: String, depth: Integer, file: MutationReport::FileEntry?, metrics: Metrics) -> instance
+                        | (String name, Integer depth, MutationReport::FileEntry? file, Metrics metrics) -> instance
+
+            def count: (Symbol member) -> Integer
+
+            # The miss rate `kind` with two decimals, or `n/a`.
+            def rate_text: (Symbol kind) -> String
+
+            def miss_rate: (Symbol kind) -> MissRate?
+          end
+        end
+      end
+    end
+  end
+end

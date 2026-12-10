@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # A SHA-256 digest of a list of parts by their bytes, which tells apart lists
+      # whose parts join to the same bytes.
+      module Fingerprint
+        # 64 hexadecimal digits.
+        def self.of: (Array[String] parts) -> String
+      end
+    end
+  end
+end

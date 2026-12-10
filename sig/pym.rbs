@@ -1,0 +1,19 @@
+# Poka-Yoke Mutation: error-proofing verification for Ruby.
+#
+# Your poka-yokes, your automated tests, accept your code, but would they
+# reject it if it had a defect? `pym` simulates errors: it makes red rabbits,
+# each your code with one known defect, and runs each red rabbit through your
+# poka-yokes. A red rabbit that your poka-yokes falsely accept, or whose code
+# none of them runs, is a miss, and calls for a countermeasure.
+#
+# This module is the gem's namespace. Its public surface is
+# PokaYokeMutation.main, PokaYokeMutation::VERSION, and
+# PokaYokeMutation::Active; every other module, class, and constant of the gem
+# is inside it and private.
+module PokaYokeMutation
+  # Runs the `pym` command with the words in `argv`, as `pym`'s Fledge app
+  # runs it, reading the words as `pym.usage.kdl` gives them, with this
+  # process's handlers for the signals that stop a verification in place
+  # while it runs, and returns its exit status.
+  def self.main: (Array[String] argv) -> Integer
+end

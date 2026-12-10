@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # A red rabbit test in a fresh process whose red rabbit was active before
+    # anything loaded: it loads the project's poka-yokes and runs the red rabbit
+    # test's poka-yokes, stopping at the first that fails. When the poka-yokes
+    # raise while they load, it writes `{"load_error":...}` before the error that
+    # ends the red rabbit test.
+    class FreshRedRabbitTest
+      attr_reader run: SharedKernel::Verification::RedRabbitTest
+
+      @runner: SharedKernel::Protocol::_TestRunner
+
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, SharedKernel::Verification::RedRabbitTest run) -> void
+
+      # Loads the poka-yokes, runs the red rabbit test's poka-yokes with `report`
+      # as the observer, and returns their results.
+      def call: (RunReport report) -> Array[SharedKernel::Verification::PokaYokeResult]
+    end
+  end
+end

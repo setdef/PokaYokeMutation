@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ReportSchema
+      # One red rabbit's change, as the schema's `MutantResult` starts and the
+      # Mutation Server Protocol's `DiscoveredMutant` holds it.
+      class DiscoveredRedRabbit
+        @red_rabbit: SharedKernel::Verification::RedRabbit
+
+        @location: SharedKernel::Verification::Location
+
+        # - `location`: the range that the change replaces.
+        def initialize: (SharedKernel::Verification::RedRabbit red_rabbit, SharedKernel::Verification::Location location) -> void
+
+        # The document, with the schema's keys as Symbols, without `description` when
+        # the red rabbit has none.
+        def to_h: () -> Hash[Symbol, report_value]
+      end
+    end
+  end
+end

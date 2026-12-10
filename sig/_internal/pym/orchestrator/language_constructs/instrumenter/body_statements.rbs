@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Whether a node is the statements of a body that can hold a switch
+        # where they stand, from the node, its parent, and its grandparent;
+        # `Lineage` adds what the nodes further up allow. A body is the
+        # statements of a node that `SourceCode::Bodies` lists, and they mean
+        # the same in parentheses, unless `Unwrappable` says otherwise.
+        module BodyStatements
+          # Whether `node` is such statements. `parent` is nil at the root, and
+          # `grandparent` at the root and its children.
+          def self.holds?: (Prism::node node, Prism::node? parent, Prism::node? grandparent) -> bool
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Starts the fresh process of one red rabbit test, with its red rabbit
+      # active, or of the green rabbit test, with none, and with its slot from its
+      # start.
+      class FreshLaunch
+        @spawn: FreshSpawn
+
+        # - `ruby`: the path of the project's Ruby. By default, the running one.
+        def initialize: (String directory, String root, ?singleton(::Process) process, ?ruby: String) -> void
+
+        # None: each process starts for its red rabbit test.
+        def ahead: (Integer window) -> Integer
+
+        # Itself.
+        def for_green_rabbit_test: () -> FreshLaunch
+
+        # Writes `slotted.run` into `folder`, starts its process, and gives the stage
+        # that holds it, with its time limit starting now. When the system
+        # refuses to start it, the error reaches the caller and the pipe is closed.
+        def call: (FreshFolder folder, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> FreshRun::Running
+
+        private
+
+        def started: (FreshFolder folder, SlottedRun slotted, Array[String] words) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
+      end
+
+      # What starts the process of each red rabbit test, and of the green rabbit
+      # test, of a PokaYokeMutation::Orchestrator::Isolation::FreshProcesses.
+      interface _FreshLaunch
+        # How many processes may start ahead while `window` red rabbit tests run.
+        def ahead: (Integer window) -> Integer
+
+        # What starts the green rabbit test's process.
+        def for_green_rabbit_test: () -> _FreshLaunch
+
+        # Starts the process of `slotted.run` in `folder`, and gives the stage that
+        # holds it.
+        def call: (FreshFolder folder, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> FreshRun::Stage
+      end
+    end
+  end
+end

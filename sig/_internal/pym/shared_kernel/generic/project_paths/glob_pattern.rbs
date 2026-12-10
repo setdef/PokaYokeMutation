@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        # A glob pattern of `scope`, `minitest.testFiles`, or
+        # `rspec.testFiles`, with no leading `!`. A pattern, or an
+        # alternative of a `{a,b}` group, whose last segment is `**` stands for
+        # every file below its folder, at any depth; every other `**` reads as
+        # `Dir.glob` reads it.
+        class GlobPattern
+          LAST_SEGMENT: Regexp
+
+          @pattern: String
+
+          @alternatives: Array[String]
+
+          # Reads nothing from the disk.
+          def initialize: (String pattern) -> void
+
+          # The paths from `base` that the pattern matches: what `Dir.glob`
+          # lists for `as_written`, files and folders alike, and the files
+          # below the folders of `below_folders`, with each symbolic link that
+          # leads to nothing, and no folder.
+          def listed: (String base) -> Array[String]
+
+          # The patterns to give `Dir.glob` as they are: the pattern itself when
+          # no alternative ends in `**`, else each alternative that doesn't, or
+          # none. Each has the pattern's encoding.
+          def as_written: () -> Array[String]
+
+          # The patterns to give `Dir.glob` for what is below the folder of each
+          # alternative that ends in `**`: each with `/*` added. Each has the
+          # pattern's encoding.
+          def below_folders: () -> Array[String]
+
+          private
+
+          def tagged: (Array[String] names) -> Array[String]
+
+          def files_below: (String base) -> Array[String]
+        end
+      end
+    end
+  end
+end

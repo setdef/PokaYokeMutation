@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The poka-yokes of a red rabbit test that timed out, run with no red rabbit
+      # active, and the time they took in the green rabbit test.
+      class Baseline < Data
+        # `held`, with the red rabbit ID `-number`, which no switch holds, and its
+        # time limit `width` times as long.
+        #
+        # - `number`: 1 or more, among the baselines that run at once.
+        # - `width`: the most baselines that run at once.
+        def self.on_unchanged_code: (SharedKernel::Verification::RedRabbitTest held, Integer number, Integer width) -> SharedKernel::Verification::RedRabbitTest
+
+        attr_reader run: SharedKernel::Verification::RedRabbitTest
+
+        # The time that the poka-yokes of `run` took in the green rabbit test.
+        attr_reader alone_ms: Float
+
+        def self.new: (run: SharedKernel::Verification::RedRabbitTest, alone_ms: Float) -> instance
+                    | (SharedKernel::Verification::RedRabbitTest run, Float alone_ms) -> instance
+
+        # The time of `run` in `result` against `alone_ms`, as the one item, or none
+        # when the result isn't `FalselyAccepted` or `alone_ms` is 0.
+        def slowdown: (RedRabbitResult result) -> Array[Float]
+      end
+    end
+  end
+end

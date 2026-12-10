@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The source of a file before an error is simulated in it, which tells
+        # whether two edits give the same file: they do exactly when they make
+        # the same change. In `x = 11`, taking out either `1` gives `x = 1`, and
+        # so does replacing `11` with `1`.
+        #
+        # ```ruby
+        # require "pym/orchestrator/language_constructs/error_simulator/edit"
+        # require "pym/orchestrator/language_constructs/error_simulator/original"
+        #
+        # original = PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Original.new("x = 11\n")
+        # original.change(PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Edit.new(4, 5, "")) == original.change(PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Edit.new(4, 6, "1"))
+        # # => true
+        # ```
+        class Original
+          # - `source`: the file's source, read as bytes.
+          def initialize: (String source) -> void
+
+          # The change that `edit` makes, as the edit that keeps the most bytes
+          # of the file's start and then of its end unchanged, with no
+          # description and its replacement binary, or nil when `edit` gives the
+          # file as it was. Its time grows with the edit's range and
+          # replacement, not with the file, except across a stretch of the file
+          # that repeats, which it reads to the stretch's end.
+          def change: (Edit edit) -> Edit?
+
+          # How many of `text`'s first bytes the file holds from `offset` on.
+          def holding: (String text, Integer offset) -> Integer
+
+          # The reading of the file's bytes backward from just before `offset`.
+          def before: (Integer offset) -> ByteReading
+
+          # How many of the file's bytes from `offset` on agree with those from
+          # `other` on, up to the end of the file for whichever reaches it
+          # first.
+          def repeating: (Integer offset, Integer other) -> Integer
+
+          # `text`, binary, followed by `length` of the file's bytes from
+          # `offset`, or by none for a `length` of 0 or less.
+          def spliced: (String text, Integer offset, Integer length) -> String
+
+          private
+
+          @bytes: String
+
+          def from: (Integer offset) -> ByteReading
+        end
+      end
+    end
+  end
+end

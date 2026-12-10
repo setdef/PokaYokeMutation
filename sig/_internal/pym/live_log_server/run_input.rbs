@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # The pipe from `pym`'s process to the server, read a line at a time without
+    # waiting. `IO.select` waits on it by its pipe.
+    class RunInput
+      @input: IO
+
+      @buffer: String
+
+      def initialize: (IO input) -> void
+
+      def to_io: () -> IO
+
+      # Each whole line that came since the last read, without its line feed, or
+      # an empty Array when the pipe holds nothing; nil once the pipe has ended.
+      # A line that hasn't ended waits for the next read.
+      def read: () -> Array[String]?
+
+      private
+
+      def lines: (String chunk) -> Array[String]
+    end
+  end
+end

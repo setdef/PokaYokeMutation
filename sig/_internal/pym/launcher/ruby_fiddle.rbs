@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  class Launcher
+    # The Fiddle that Ruby installed with itself, loaded from where Ruby
+    # installed it, so a process inside a bundle that doesn't hold Fiddle can
+    # load it. Ruby 4.0 installs Fiddle as a bundled gem, which such a process
+    # can't `require`, and a Fiddle that Bundler built into a `BUNDLE_PATH` on
+    # Windows can fail to load.
+    module RubyFiddle
+      # The folders of the newest gem named `fiddle`, not `fiddle-` and more,
+      # among the gems that Ruby installed, or none when Ruby installed Fiddle
+      # as a default gem, or not at all.
+      #
+      # - `directory`: the folder of the gems that Ruby installed,
+      #   `Gem.default_dir` by default, taken as it is, also when its name holds
+      #   a character that a glob reads.
+      def self.require_paths: (?String directory) -> Array[String]
+
+      def self.fiddles: (String folder) -> Array[Gem::Specification]
+
+      # Puts each of `paths` that the load path lacks first on it, and requires
+      # Fiddle without a warning, with `$VERBOSE` as it was afterwards, also
+      # when the require raises. A Fiddle that the process loaded already stays.
+      #
+      # - `paths`: `require_paths` by default.
+      def self.load: (?Array[String] paths) -> bool
+    end
+  end
+end

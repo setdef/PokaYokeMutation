@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Loader
+        # The loader's hook on `RubyVM::InstructionSequence.load_iseq`, which
+        # CRuby calls before it compiles a file it loads from disk, and runs
+        # what that returns in place of the file. The loader prepends copies of
+        # it, from `copy`, and never the module itself. [The `load_iseq`
+        # hook](../../../../../../docs/contributors/design/loading-and-isolation.md#the-load_iseq-hook)
+        # says how a served file differs from the same file under plain Ruby.
+        module Hook : _LoadIseq
+          # The instrumented source of the file at `path`, as `Loader.serve`
+          # gives it, or what the next `load_iseq` behind this one returns, or
+          # nil when none is behind it. Either way it first calls
+          # `::PokaYokeMutation::Active.load_began` with `path` made absolute.
+          def load_iseq: (String path) -> RubyVM::InstructionSequence?
+
+          # A new copy of this module, which no class has among its ancestors
+          # yet.
+          def self.copy: () -> Module
+
+          # Whether `mod` is this module or a copy of it. Raises NameError when
+          # `mod` has no `load_iseq`.
+          def self.copy?: (Module mod) -> bool
+
+          # Whether prepending `mod` would put a `load_iseq` that isn't the
+          # hook's in front of the hook: `mod`, or a module it includes, defines
+          # one, publicly or privately, and `mod` isn't a copy of the hook.
+          def self.rival?: (Module mod) -> bool
+
+          # The module whose `load_iseq` Ruby calls first for `iseq_class`, when
+          # that isn't a copy of the hook, or nil: the first of the singleton
+          # class's ancestors that defines `load_iseq` itself.
+          #
+          # - `iseq_class`: `RubyVM::InstructionSequence`, or a stand-in in
+          #   tests.
+          def self.ahead: (Class iseq_class) -> Module?
+
+          private def self.defines?: (Module mod, bool inherit) -> bool
+        end
+
+        # What the hook calls through `super`: a `load_iseq` further down the
+        # ancestors, such as Bootsnap's.
+        interface _LoadIseq
+          # The instruction sequence for the file at `path`, or nil.
+          def load_iseq: (String path) -> RubyVM::InstructionSequence?
+        end
+      end
+    end
+  end
+end

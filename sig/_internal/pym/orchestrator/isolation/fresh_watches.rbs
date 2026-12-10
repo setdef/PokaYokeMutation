@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The fresh runs that run at once, and the one wait for all of them.
+      class FreshWatches
+        @watches: SharedKernel::Generic::Processes::Watches[FreshRun, nil]
+
+        def initialize: (?singleton(IO) io) -> void
+
+        def add: (FreshRun watch) -> nil
+
+        def empty?: () -> bool
+
+        # Calls the block for each of `runs`, in order, with its slot, whenever there
+        # is room, releases the processes that started ahead as room allows, and
+        # finishes the fresh runs, until every one has finished. The block adds its
+        # fresh run to the set and starts it. At most `window` red rabbit tests run at
+        # once, and at most `ahead` processes wait.
+        def run: [R] (Array[R] runs, Integer window, ?Integer ahead) { (R run, Integer slot) -> void } -> void
+
+        # Waits until a process writes or ends, or a fresh run needs a look, then has
+        # each take what happened and finishes each that is done. An empty set waits
+        # for nothing.
+        def finish: () -> nil
+
+        # Stops every fresh run and empties the set. One that raises leaves the
+        # others stopped, and the first error reaches the caller once all have
+        # stopped. A signal ends the stop at once, and leaves the set empty.
+        def stop: () -> nil
+      end
+    end
+  end
+end

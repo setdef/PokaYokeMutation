@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # The names that one option may take, and the error for one it may not.
+      class Choice
+        # `names` quoted, with `conjunction` before the last: `"a"`, `"a" or "b"`,
+        # `"a", "b", or "c"`.
+        def self.listed: (Array[String] names, String conjunction) -> String
+
+        @option: String
+
+        @what: String
+
+        @known: Array[String]
+
+        # - `option`: the option's name, such as `"reporters"`.
+        # - `what`: what each name stands for, such as `"reporter"`.
+        # - `known`: the names that the option may take.
+        def initialize: (String option, String what, Array[String] known) -> void
+
+        # Raises PokaYokeMutation::Orchestrator::Configure::Error, listing each unknown
+        # name and every known one, unless every one of `names` is known.
+        def check: (Array[String] names) -> nil
+      end
+    end
+  end
+end

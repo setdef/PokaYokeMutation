@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The baselines that run at once to measure a slowdown.
+      class Baselines
+        STRANGER: String
+
+        @by_red_rabbit: Hash[SharedKernel::Verification::RedRabbit, Baseline]
+
+        def initialize: (Array[Baseline] baselines) -> void
+
+        # Runs every baseline at once through `isolation`, started, and gives the
+        # largest slowdown measured, from 1 to the number of baselines, or nil when
+        # none measured one. Raises ArgumentError for a result that no baseline gave.
+        def measured: (_Isolation isolation) -> Float?
+
+        private
+
+        def slowdown: (RedRabbitResult result) -> Array[Float]
+      end
+    end
+  end
+end

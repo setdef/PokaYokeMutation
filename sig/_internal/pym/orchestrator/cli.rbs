@@ -1,0 +1,50 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The `pym` command: runs the words of a command line and returns the exit
+    # status. It writes only to the streams it is given and never exits the
+    # process. When the reader of standard output or standard error has gone, it
+    # writes nothing more and returns 141, as `SIGPIPE` would.
+    class CLI
+      @streams: Terminal::Streams
+      @exit_status: Terminal::ExitStatus
+      @information: Information
+      @commands: Commands
+
+      # Builds a CLI from `settings`, the keywords of `new`, and calls it with
+      # `argv`.
+      def self.call: (Array[String] argv, **Object settings) -> Integer
+
+      # Each keyword has the default that PokaYokeMutation::Orchestrator::CLI::Settings
+      # gives it.
+      #
+      # - `stdin`: where `pym init` reads its answers. It asks only when this is a
+      #   terminal.
+      # - `stdout`: where help, the version, and the clear-text log go.
+      # - `stderr`: where errors, progress, and the log go. Pass the output that
+      #   PokaYokeMutation::Orchestrator::CLI::Terminal::Signals#watching yields, so that
+      #   the line of a signal and the status line share one stream.
+      # - `env`: the command's environment. The command never changes it.
+      # - `root`: the project's root.
+      # - `pipeline`: what `pym verify` and `pym serve` hand their config to.
+      # - `flags`: what reads the words of each command.
+      def self.new: (?stdin: IO | StringIO, ?stdout: IO | StringIO | Terminal::Output, ?stderr: IO | StringIO | Terminal::Output, ?env: SharedKernel::Generic::_Environment, ?root: String, ?pipeline: _Pipeline, ?flags: _FlagSets) -> instance
+
+      def initialize: (**Object settings) -> void
+
+      # Runs the words after `pym` and returns the exit status: 0 when the command
+      # did what was asked, 2 for no command or an unknown one, and for `verify`
+      # the statuses that PokaYokeMutation::Orchestrator::CLI::Verify::Run gives. An
+      # error that ends the command becomes a status as
+      # PokaYokeMutation::Orchestrator::CLI::Terminal::ExitStatus#guard says.
+      def call: (Array[String] argv) -> Integer
+
+      private
+
+      def dispatch: (?String? command, *String rest) -> Integer
+
+      def information: (String? word, String? topic) -> Integer
+
+      def help: (String? topic) -> Integer
+    end
+  end
+end

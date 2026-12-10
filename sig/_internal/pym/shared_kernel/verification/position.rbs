@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # A place in a source file, as the
+      # [mutation testing report schema](https://github.com/stryker-mutator/mutation-testing-elements/tree/master/packages/report-schema)
+      # gives it: a line and a column, each from 1. Nothing checks either
+      # number. It converts to and from JSON, as `Protocol::JsonValue` says.
+      class Position < Data
+        include Protocol::JsonValue
+        extend Protocol::JsonValue::Reading[Position]
+
+        attr_reader line: Integer
+
+        attr_reader column: Integer
+
+        def self.new: (line: Integer, column: Integer) -> instance
+                    | (Integer line, Integer column) -> instance
+
+        include Comparable
+
+        # By line, then by column.
+        def <=>: (Position other) -> Integer?
+      end
+    end
+  end
+end

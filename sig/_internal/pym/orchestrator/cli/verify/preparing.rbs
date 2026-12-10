@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # What a verification is prepared from, for one project and one log.
+        class Preparing
+          @project: SharedKernel::Verification::Project
+
+          @log: Log
+
+          @advice: _TestRunnerAdvice
+
+          @parser: String
+
+          attr_reader project: SharedKernel::Verification::Project
+
+          attr_reader advice: _TestRunnerAdvice
+
+          # The parser's name and version, such as `"Prism 2.1.0"`.
+          attr_reader parser: String
+
+          # - `log`: where the instrumentation's warnings and status, and the line
+          #   about reused results, go.
+          # - `parser`: the parser's name and version, which the evidence of stored
+          #   results holds.
+          def initialize: (SharedKernel::Verification::Project project, Log log, advice: _TestRunnerAdvice, parser: String) -> void
+
+          # Writes one line to the log, whatever its level, when the project's
+          # Ruby is older than 4.0, as `Verification::OlderRuby.notify` does.
+          def notify_older_ruby: () -> nil
+
+          # The stage that makes the red rabbits of the files that `config` selects and
+          # `target` keeps.
+          def instrumenting: (Configure::Config config, Scope::_Target target) -> Verification::Instrumenting
+
+          # PokaYokeMutation::Orchestrator::Incremental::On, with a store in the project's
+          # root, when `config` has `incremental`, and otherwise
+          # PokaYokeMutation::Orchestrator::Incremental::Off.
+          def incremental: (Configure::Config config) -> Incremental::_Mode
+        end
+      end
+    end
+  end
+end

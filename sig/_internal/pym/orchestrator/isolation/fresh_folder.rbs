@@ -1,0 +1,59 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The temporary folder of one fresh process: the file of its red rabbit test
+      # or green rabbit test, and the file of its messages. No name that the
+      # project chose is part of a path.
+      class FreshFolder
+        attr_reader path: String
+
+        @log: Log
+
+        @folders: Cleanup::TemporaryFolders
+
+        # A new folder.
+        #
+        # - `log`: where `remove` warns of a folder it can't delete.
+        # - `folders`: the set it is made in and removed from.
+        def self.made: (?log: Log, ?folders: Cleanup::TemporaryFolders) -> FreshFolder
+
+        def initialize: (String path, ?log: Log, ?folders: Cleanup::TemporaryFolders) -> void
+
+        # Writes `run` to its file and gives its path and the messages' path.
+        def paths: (SharedKernel::Protocol::RunMessages::forked run) -> [String, String]
+
+        # The `Process.spawn` options that put standard input and standard output on
+        # the null device and standard error on `errors`.
+        def output_options: (IO errors) -> Hash[Symbol, String | IO]
+
+        # Opens the pipe of the process's standard error and yields the streams to
+        # the block, which starts the process and gives it. Gives the process and the
+        # pipe. When the block raises, the pipe is closed.
+        #
+        # - `input`: the process's standard input.
+        def started: (?(String | IO) input) { (Hash[Symbol, String | IO] streams) -> SharedKernel::Generic::Processes::ChildProcess } -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
+
+        # Whether the messages begin with a whole line for a poka-yoke that started.
+        def started?: () -> bool
+
+        # True: only a look shows that the first poka-yoke started.
+        def polled?: () -> true
+
+        # The messages, up to the last whole line.
+        def messages: () -> Messages
+
+        # Deletes the folder. One that can't be deleted stays, with a warning that
+        # gives the folder and why, and nothing is raised.
+        def remove: () -> void
+
+        private
+
+        def report_left: () -> void
+
+        def results_path: () -> String
+
+        def results_text: () -> String
+      end
+    end
+  end
+end

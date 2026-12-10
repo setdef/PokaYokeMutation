@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # The dashboard's address from `dashboard.baseUrl`, without a user, a
+        # password, or a last slash.
+        class BaseUrl
+          @address: URI::Generic
+
+          # - `text`: an `http` or `https` address that the option's check accepted.
+          def initialize: (String text) -> void
+
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

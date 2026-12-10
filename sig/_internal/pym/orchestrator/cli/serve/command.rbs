@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # `pym serve`: its channel and the channel's flags, then the flags of
+        # `pym verify` after `--`, which may not name a configuration file.
+        class Command < CLI::Command
+          WORDS: String
+
+          FILE: String
+
+          CLEANUP: String
+
+          @serve: Run
+
+          @channels: Channels
+
+          @verify: _CommandFlags
+
+          @signals: Terminal::Signals
+
+          def initialize: (serve: Run, channels: Channels, information: Information, signals: Terminal::Signals, flags: _FlagSets) -> void
+
+          private
+
+          def execute: (Array[String] words) -> Integer
+
+          def served: (Array[String] words, _Channel channel) -> Integer
+        end
+      end
+    end
+  end
+end

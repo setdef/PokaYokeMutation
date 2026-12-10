@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module SharedKernel
+    module LanguageConstructs
+      # A change to a source: the bytes from `start_offset` up to `end_offset`
+      # replaced by `text`. Equal offsets insert `text`.
+      class Patch < Data
+        attr_reader start_offset: Integer
+
+        # The offset of the byte just after the last one replaced.
+        attr_reader end_offset: Integer
+
+        # Goes in as its bytes, whatever its encoding.
+        attr_reader text: String
+
+        def self.new: (start_offset: Integer, end_offset: Integer, text: String) -> instance
+                    | (Integer start_offset, Integer end_offset, String text) -> instance
+
+        def self.insert: (Integer offset, String text) -> Patch
+
+        # The patch that puts `text` in place of the bytes of `span`.
+        def self.replace: (Generic::_Span span, String text) -> Patch
+
+        def self.remove: (Generic::_Span span) -> Patch
+
+        # The bytes it adds less the bytes it replaces.
+        def growth: () -> Integer
+
+        # Whether the bytes it replaces lie inside `span`, or are its bytes.
+        def within?: (Generic::_Span span) -> bool
+
+        # `bytes`, the source whose offsets the patch has, with the patch made,
+        # binary.
+        def splice: (String bytes) -> String
+      end
+    end
+  end
+end

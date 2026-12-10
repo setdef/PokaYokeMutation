@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The method that `Constructs::MethodExpression` puts in place of
+        # another, such as `last` for `first`.
+        #
+        # ```ruby
+        # require "pym/orchestrator/language_constructs/error_simulator/method_swaps"
+        #
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::MethodSwaps.for(:first)
+        # # => :last
+        # ```
+        module MethodSwaps
+          # The name of the method that takes the place of `name`, or nil when
+          # none does.
+          def self.for: (Symbol name) -> Symbol?
+
+          BOTH_WAYS: Array[Array[Symbol]]
+
+          ONE_WAY: Hash[Symbol, Symbol]
+
+          PAIRS: Hash[Symbol, Symbol]
+        end
+      end
+    end
+  end
+end

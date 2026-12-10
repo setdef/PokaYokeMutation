@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The check that a file is the script that runs, `__FILE__ == $0` or
+        # `__FILE__ == $PROGRAM_NAME`, either way round or with `!=`, and the
+        # nodes whose result depends on it. With a red rabbit there, the file's
+        # script code would run in the process that runs the poka-yokes. `Sites`
+        # leaves such conditions and operands out of every walk; the errors that
+        # change the node around them, such as the keyword of an `unless`, leave
+        # that node alone themselves.
+        module ScriptGuard
+          # Whether `node` is the check, with any parentheses around it ignored.
+          def self.check?: (Prism::node node) -> bool
+
+          # Whether `node` is the check or has it anywhere inside.
+          def self.holds?: (Prism::node node) -> bool
+
+          # Whether `node`'s result depends on the check: it is an `if`,
+          # `unless`, `while`, `until`, or ternary whose condition holds it, an
+          # `&&`, `||`, `and`, or `or` with an operand that holds it, or a `!`
+          # or `not` whose operand holds it. A check in a body doesn't count.
+          def self.decided_by?: (Prism::node node) -> bool
+
+          # The conditions and operands of `node`, as `decided_by?` reads them,
+          # that hold the check, or none.
+          def self.guarded: (Prism::node node) -> Array[Prism::node]
+
+          CHECKS: Array[Symbol]
+
+          NEGATION: Array[Symbol]
+
+          private def self.deciders: (Prism::node node) -> Array[Prism::node]
+
+          private def self.negated: (Prism::node node) -> Array[Prism::node]
+
+          private def self.unparenthesized: (Prism::node node) -> Prism::node
+        end
+      end
+    end
+  end
+end

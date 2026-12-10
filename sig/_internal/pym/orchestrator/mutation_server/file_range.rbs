@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # One `FileRange` of a request's `files`: a `path`, and maybe a `range`.
+      class FileRange
+        SHAPE: String
+
+        @json: Hash[Symbol, input]
+
+        # - `json`: the range's JSON, of any kind.
+        def initialize: (input json) -> void
+
+        # The part of a target that it is. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.invalid_params` for
+        # no `path` string, or a `range` of another shape.
+        def area: (Places places) -> Scope::Area
+
+        private
+
+        def range: () -> (SharedKernel::Verification::Location | Scope::Anywhere)
+      end
+    end
+  end
+end

@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module Cache
+        # A template as the orchestrator gives it to `Cache.write`: its text,
+        # as read from its file, and the instrumented template made from that
+        # text.
+        class TemplateText < Data
+          attr_reader text: String
+
+          attr_reader instrumented: String
+
+          def self.new: (text: String, instrumented: String) -> instance
+                      | (String text, String instrumented) -> instance
+
+          # The text, binary, that `write` wrote beside the instrumented
+          # template in `file`.
+          def self.original: (String file) -> String
+
+          # The file beside `file` that holds the text: `file` with `.text` in
+          # place of its extension.
+          def self.beside: (String file) -> String
+
+          # Writes the instrumented template to `file` and the text `beside`
+          # it, each byte for byte. Returns nil.
+          def write: (String file) -> nil
+
+          TEXT: String
+        end
+      end
+    end
+  end
+end

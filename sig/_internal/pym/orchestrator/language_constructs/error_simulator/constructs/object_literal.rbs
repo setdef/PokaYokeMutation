@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The error of emptying a hash literal. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module ObjectLiteral
+            def self.name: () -> String
+
+            # The edits at `node`: one for a hash literal with at least one element,
+            # and none for any other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+          end
+        end
+      end
+    end
+  end
+end

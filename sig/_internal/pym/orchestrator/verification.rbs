@@ -1,0 +1,70 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The stages of a verification after Configure: find the files, make and
+    # instrument the red rabbits, run the green rabbit test, plan, and run the
+    # red rabbit tests, handing each domain event to every reporter as it
+    # happens.
+    #
+    # Every process it starts has ended, and the isolations are closed, before
+    # `call` returns or raises. When a stage raises, or a signal or a reporter
+    # hearing PokaYokeMutation::Orchestrator::Events::RunCompleted does, every reporter
+    # then hears PokaYokeMutation::Orchestrator::Events::RunAborted, and the exception
+    # that ended the verification leaves, never one a reporter raised on hearing
+    # that event. A second signal ends the cleanup at once.
+    class Verification
+      # What a verification is prepared from.
+      interface _Preparing
+        # Writes the line about an unsupported Ruby, when the project's Ruby
+        # is one, as `OlderRuby.notify` does.
+        def notify_older_ruby: () -> nil
+
+        # The stage that makes the red rabbits of the files that `config` selects and
+        # `target` keeps.
+        def instrumenting: (Configure::Config config, Scope::_Target target) -> Instrumenting
+
+        # The mode of the `incremental` option of `config`.
+        def incremental: (Configure::Config config) -> Incremental::_Mode
+
+        # What names the likeliest cause when the green rabbit test finds no
+        # poka-yoke.
+        def advice: () -> _TestRunnerAdvice
+      end
+
+      @log: Log
+
+      @isolations: _Isolations
+
+      @preparing: _Preparing
+
+      @broadcast: Broadcast
+
+      # - `reporters`: they hear each event in this order.
+      # - `log`: where the stages write their warnings and status.
+      def initialize: (_Isolations isolations, Array[_Reporter] reporters, preparing: _Preparing, log: Log) -> void
+
+      # Runs a verification as `config` says, and gives the miss rate of the red
+      # rabbits that `target` keeps, or nil when none was detected or missed. When
+      # the green rabbit test doesn't find a poka-yoke and `allow_empty` is true,
+      # it says so at `info`, doesn't run a red rabbit, and doesn't publish
+      # PokaYokeMutation::Orchestrator::Events::RunCompleted. Before anything
+      # else, on a project's Ruby older than 4.0, it writes one line about that
+      # Ruby whatever the log level, as `OlderRuby.notify` does. Raises what a
+      # stage raises.
+      def call: (Configure::Config config, ?Scope::_Target target) -> MissRate?
+
+      # The red rabbits of the files that `config` selects and `target` keeps. It
+      # doesn't start a process or tell a reporter anything.
+      def discover: (Configure::Config config, ?Scope::_Target target) -> Instrumentation::Result
+
+      private
+
+      def run_stages: (Configure::Config config, Instrumenting instrumenting) -> Outcome::_Told
+
+      def showing: [T] () { () -> T } -> T
+
+      def trial: (Configure::Config config) -> Trial
+
+      def trying: (Configure::Config config, Isolations isolations, Instrumentation::Result instrumented) -> Outcome::_Told
+    end
+  end
+end

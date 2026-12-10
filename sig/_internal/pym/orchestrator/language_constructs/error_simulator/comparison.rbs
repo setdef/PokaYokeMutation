@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # An operation that compares its operands, such as `a < b` or `a <=> b`.
+        class Comparison < Operation
+          # The comparison that `node` is, among the operator names `names`, as
+          # `Operation.of` reads an operation.
+          def self.of: (Prism::node node, Array[Symbol] names) -> Comparison?
+
+          # The edits that `pairs` lists for `node`, as `Operation.edits` makes
+          # them, or none when the block is true of the comparison.
+          def self.edits: (Prism::node node, Hash[Symbol, Array[String]] pairs) { (Comparison) -> boolish } -> Array[Edit]
+
+          # The edit that covers the whole call and swaps its operands, keeping
+          # the text between them, or nil when the operands have the same text
+          # or one holds a heredoc opener, whose body would then follow the
+          # other opener. A right operand that binds looser than `<=>` goes in
+          # parentheses, as `Operand.left_text` writes it.
+          def swapped: () -> Edit?
+
+          # Whether the comparison is `==` or `!=` between `__FILE__` and `$0`
+          # or `$PROGRAM_NAME`, in either order, by the operands' text.
+          def script_check?: () -> bool
+
+          PROGRAM_NAMES: Array[String]
+
+          private def holds_heredoc?: () -> bool
+
+          private def operand_swap: () -> Array[[Prism::Location, String]]
+        end
+      end
+    end
+  end
+end

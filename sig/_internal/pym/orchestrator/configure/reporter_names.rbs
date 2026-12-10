@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # The reporters that a value of `reporters` names, where `none` alone names
+      # none, on the command line and in the configuration file alike.
+      module ReporterNames
+        # The reporters that `value` names: an empty Array for `none` alone, and
+        # otherwise `value` as an Array of Strings.
+        def self.of: (Object? value) -> Array[String]
+
+        # Whether `value` holds `none` and nothing else.
+        def self.none_alone?: (Object? value) -> bool
+      end
+    end
+  end
+end

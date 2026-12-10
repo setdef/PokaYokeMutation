@@ -1,0 +1,40 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Tells a call of `new` on a core class from other nodes, for the errors
+        # that treat such a call as a site.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/construction"
+        #
+        # node = Prism.parse("Regexp.new('a+')").value.statements.body.first
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Construction.of?(node, :Regexp)
+        # # => true
+        # ```
+        module Construction
+          # Whether `node`, which may be nil, is a call of `new` on the class
+          # named `class_name` with no module in front, such as `Regexp.new` or
+          # `::Regexp.new`.
+          def self.of?: (Prism::node? node, Symbol class_name) -> bool
+
+          # Whether `node` is the first argument of such a call.
+          #
+          # - `ancestors`: the nodes above `node`, from the root to its parent.
+          def self.first_argument?: (Prism::node node, Array[Prism::node] ancestors, Symbol class_name) -> bool
+
+          # The arguments of the call that `node` is the first argument of, when
+          # the call is such a call, or nil.
+          #
+          # - `ancestors`: the nodes above `node`, from the root to its parent.
+          def self.arguments_given_first: (Prism::node node, Array[Prism::node] ancestors, Symbol class_name) -> Prism::ArgumentsNode?
+
+          private def self.named?: (Prism::node? receiver, Symbol class_name) -> bool
+        end
+      end
+    end
+  end
+end

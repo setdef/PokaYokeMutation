@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # A value outside a flag's choices.
+        class OutsideChoices < Data
+          TEXT: Regexp
+
+          attr_reader flag: String
+
+          attr_reader value: String
+
+          attr_reader choices: Array[String]
+
+          # The refusal in ferro-usage_lib's `message`, with the value as `line` typed
+          # it, or nil for another message.
+          def self.of: (String message, TypedLine line) -> OutsideChoices?
+
+          def self.new: (String flag, String value, Array[String] choices) -> instance
+
+          # The sentence, which names the choices, and the nearest one when one is near.
+          def to_s: () -> String
+
+          private
+
+          def hint: () -> String?
+        end
+      end
+    end
+  end
+end

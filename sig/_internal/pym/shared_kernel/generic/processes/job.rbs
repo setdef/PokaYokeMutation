@@ -1,0 +1,75 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # What ends every process that this one starts once this one ends,
+        # however it ends. Only Windows needs one; elsewhere each process
+        # group's keeper does it.
+        module Job
+          interface _Joining
+            # Puts this process in the job and returns nil.
+            def join: () -> nil
+          end
+
+          # The calls into Windows that a join makes.
+          interface _Windows
+            # A new job's handle, or 0.
+            def create_job: () -> Integer
+
+            # Nonzero once `job` ends its processes when it closes.
+            def kill_on_close: (Integer job) -> Integer
+
+            # Nonzero once the process that calls it is in `job`.
+            def assign_this_process: (Integer job) -> Integer
+
+            # The error of the last call that failed.
+            def last_error: () -> Integer
+          end
+
+          # Raised when Windows refuses a step of a join. The message gives the
+          # step and Windows' error code.
+          class Refused < StandardError
+          end
+
+          # The job of a system whose keepers end the process groups: joining
+          # it does nothing.
+          module Unneeded
+            def self.for_this_process: () -> singleton(Unneeded)
+
+            def self.join: () -> nil
+          end
+
+          # A Windows job object that ends every process in it when this
+          # process ends.
+          class KillOnClose
+            @windows: _Windows
+
+            @handle: Integer?
+
+            # A job for this process, not yet joined. Loads Fiddle.
+            def self.for_this_process: () -> KillOnClose
+
+            def initialize: (_Windows windows) -> void
+
+            # Makes the job and puts this process in it, so that every process
+            # that this one starts from then on is in it too. A second join
+            # keeps the first's job. Raises `Refused` when Windows refuses a
+            # step.
+            def join: () -> nil
+
+            private
+
+            def joined: () -> Integer
+
+            def refused: (String what) -> bot
+          end
+
+          # This system's job: `Unneeded` where `Process.setpgid` exists, and
+          # otherwise one `KillOnClose`, made when this file loads, so loading
+          # this file on Windows loads Fiddle.
+          SYSTEM: _Joining
+        end
+      end
+    end
+  end
+end

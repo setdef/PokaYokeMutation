@@ -1,0 +1,16 @@
+# A value as KDL 2 writes it, for the parts of `pym.usage.kdl` that
+# `rake usage:settings` writes.
+module KdlLiteral
+  # A number as Ruby writes it, `true` and `false` as `#true` and `#false`,
+  # and a String as `string` writes it.
+  def self.value: (Integer | Float | bool | String value) -> String
+
+  # The text quoted: as a raw string, `#"..."#`, when it holds a quote or a
+  # backslash, with one hash more than the longest run of hashes after a
+  # quote in it; as a multi-line raw string, `#"""` and `"""#` on lines of
+  # their own around its lines, when it holds a line feed; and otherwise in
+  # plain quotes.
+  def self.string: (String text) -> String
+
+  def self.raw: (String text, String quotes, String line_feed) -> String
+end

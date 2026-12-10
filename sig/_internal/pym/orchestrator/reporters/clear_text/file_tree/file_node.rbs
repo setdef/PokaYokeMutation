@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        class FileTree
+          class FileNode
+            @name: String
+
+            @leaf: Leaf
+
+            def initialize: (String name, Leaf leaf) -> void
+
+            attr_reader name: String
+
+            def file: () -> MutationReport::FileEntry
+
+            def children: () -> Array[Folder | FileNode]
+
+            # `parent` and `name` with a slash between, or `parent` when `name` is empty.
+            def self.joined_name: (String parent, String name) -> String
+
+            def joined: () -> FileNode
+
+            # The file as one node with its folder `parent`.
+            def under: (String parent) -> FileNode
+
+            def statuses: () -> Array[String]
+
+            # - `depth`: how many folders the file is inside.
+            def rows: (Integer depth) -> Array[Row]
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,110 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The part of Poka-Yoke Mutation that loads in a process that runs the
+    # project's code: the holder of the active red rabbit's ID,
+    # `PokaYokeMutation::Active`, and the hit recorder. It loads only the
+    # standard library.
+    # [Coverage](../../../../docs/contributors/design/coverage.md) explains how it
+    # learns each red rabbit's controls.
+    #
+    # Requiring `pym/project_process/runtime` starts the runtime from `ENV`, as
+    # `start` does, before any of the project's code loads.
+    module Runtime
+      # What reaches the recorder from a holder: the IDs of the red rabbits at
+      # one switch, for a hit, or the path of a file whose load began.
+      type message = Array[Integer] | String
+
+      # Where a `Recorder` sends the hits of the processes that its process
+      # forks: `Forks::Parent` in the process that runs the green rabbit test,
+      # `Forks::Child` in a forked child, and `Forks::None` everywhere else.
+      interface _Forks
+        # The path of the file where a process about to be forked writes its
+        # hits.
+        def path: () -> String
+
+        # Puts what the forked processes wrote in `buckets`.
+        def drain: (Buckets buckets) -> nil
+
+        # Writes that the red rabbits with `ids` went in `bucket`, in a forked
+        # child.
+        def recorded: (Array[Integer] ids, (:poka_yoke | :static) bucket) -> nil
+
+        # Writes that the file at `path` began to load, in a forked child.
+        def load_began: (String path) -> nil
+      end
+
+      # What `PokaYokeMutation::Active` holds, which every switch and the
+      # loader's hook call.
+      interface _Holder
+        # The active red rabbit's ID, or nil when none is active.
+        def id: () -> Integer?
+
+        # Records that the code at the sites of the red rabbits with `ids` ran,
+        # while no red rabbit is active.
+        def hit: (*Integer ids) -> nil
+
+        # Records that the file at `path` began to load, while no red rabbit is
+        # active.
+        def load_began: (String path) -> nil
+      end
+
+      # Where `start` reads the active red rabbit's ID: `ENV`, or a Hash.
+      interface _Environment
+        def fetch: (String name, nil default) -> String?
+      end
+
+      PROCESS_COLLECTOR: ProcessCollector
+
+      # This process's hit recorder, which takes every hit made with no red
+      # rabbit active.
+      RECORDER: Recorder
+
+      # Makes the red rabbit whose ID `PYM_ACTIVE_RED_RABBIT` holds in
+      # `environment` active, as `activate_red_rabbit` does; without one,
+      # readies the process to record hits, as `start_green_rabbit_test` does,
+      # with a collector from `FirstRactor.prepare`. Raises ArgumentError when
+      # the variable holds anything but a decimal integer, an empty string
+      # included.
+      #
+      # - `namespace`, `process_collector`: for tests.
+      def self.start: (?_Environment environment, ?Module namespace, ?ProcessCollector process_collector) -> _Holder
+
+      # Makes `holder` shareable and makes it `namespace`'s `Active`, replacing
+      # the holder there, so code compiled before, a forked child's included,
+      # reads the new holder in every Ractor. Call it before the first poka-yoke
+      # starts: a switch that runs on another thread meanwhile can raise
+      # NameError.
+      #
+      # - `namespace`: for tests.
+      def self.activate: (_Holder holder, ?Module namespace) -> _Holder
+
+      # Makes the red rabbit with `id` active, empties the process collector,
+      # and stops the watch of evaluations. A forked child, or a process started
+      # ahead of its red rabbit test, calls it before its first poka-yoke. A
+      # static red rabbit made active this way doesn't take effect: its switch
+      # ran while its file loaded.
+      #
+      # - `namespace`, `process_collector`: for tests.
+      def self.activate_red_rabbit: (Integer id, ?Module namespace, ?ProcessCollector process_collector) -> _Holder
+
+      # Readies the process to record hits, with a new collector whose Ractor
+      # starts at the process's first `Ractor.new`. The green rabbit test's
+      # forked child calls it again before its first poka-yoke, because it can't
+      # use the collector of its parent. Raises RuntimeError on a second call in
+      # one process.
+      #
+      # Call it with no arguments; they are for tests.
+      def self.start_green_rabbit_test: (?Collector collector, ?Module namespace, ?ProcessCollector process_collector) -> _Holder
+
+      # Makes the hits of each process that this one forks during a poka-yoke
+      # reach that poka-yoke's bucket, or the static bucket, as the child's
+      # stack shows. Each fork gets a file in `folder`, which must exist and
+      # which the caller deletes. A child's hits are lost when it writes them
+      # after its poka-yoke's last drain, and when a C extension forks it with
+      # `fork(2)`.
+      #
+      # - `recorder`, `process`: for tests.
+      def self.record_forks: (String folder, ?Recorder recorder, ?singleton(::Process) process) -> nil
+    end
+  end
+end

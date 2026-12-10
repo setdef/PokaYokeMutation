@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # A red rabbit that an editor found before: the part of a target that keeps
+      # the red rabbit of its file, location, language construct, and replacement.
+      # Its ID isn't part of it, because another walk of the files numbers red
+      # rabbits otherwise.
+      class Named < Data
+        # The file's whole real path.
+        attr_reader place: String
+
+        attr_reader location: SharedKernel::Verification::Location
+
+        attr_reader construct_name: String
+
+        attr_reader replacement: String
+
+        def self.new: (place: String, location: SharedKernel::Verification::Location, construct_name: String, replacement: String) -> instance
+
+        # Whether `path`, a whole real path, is the place.
+        def holds?: (String path, SharedKernel::Generic::ProjectPaths::Boundary::PathContainment containment) -> bool
+
+        # Whether `spot` is the named red rabbit's, with the replacement compared
+        # byte for byte.
+        def selects?: (Spot spot, SharedKernel::Generic::ProjectPaths::Boundary::PathContainment containment) -> bool
+      end
+    end
+  end
+end

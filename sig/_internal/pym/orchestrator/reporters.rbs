@@ -1,0 +1,7 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The adapters of PokaYokeMutation::Orchestrator::_Reporter.
+    module Reporters
+    end
+  end
+end

@@ -1,0 +1,64 @@
+# The options of the configuration file in `pym.usage.kdl`, as
+# `rake usage:settings` writes them and as the test that compares the two
+# reads them: after `HEADER`, the flagset `options`, with the flag of each
+# option, which `pym verify` uses, and the config block, with each option. The
+# code gives each one's flag, type, default, and choices, and
+# `tasks/usage_settings.yml` its prose. The KDL file is a source of the kind
+# `kdl` rather than a `file`, which Usage would read as TOML, JSON, or YAML.
+class UsageSettings
+  # The spec's path, relative to the repository's root.
+  PATH: String
+
+  # The absolute path of `tasks/usage_settings.yml`.
+  PROSE: String
+
+  # The comment that starts the part of the spec that the task writes.
+  HEADER: Array[String]
+
+  MARK: String
+
+  FILE: String
+
+  # The facts that the code holds about each option.
+  class Facts
+    @config: untyped
+    @configure: untyped
+    @types: untyped
+    @cli: untyped
+    @runners: untyped
+    @levels: untyped
+
+    # Takes the gem's namespace, `PokaYokeMutation` unless given.
+    def initialize: (?untyped pym) -> void
+
+    # The options' names, in the order of `PokaYokeMutation::Orchestrator::Configure::Config::OPTIONS`.
+    def names: () -> Array[String]
+
+    # The setting of the option with `name`, with its entry of `prose`, which
+    # holds an entry for each option by its name in the file.
+    def setting: (String name, Hash[Symbol, untyped] prose) -> UsageSetting
+
+    private
+
+    def values: (String name) -> [untyped, untyped, Array[String]]
+
+    def defaults: () -> Hash[Symbol, Array[String]]
+
+    def choices: () -> Hash[Symbol, Array[String]]
+  end
+
+  @settings: Array[UsageSetting]
+
+  # The options of `pym`, with the prose of `PROSE`.
+  def self.of_pym: (?Facts facts) -> UsageSettings
+
+  # - `settings`: Array of UsageSetting, in the order the spec lists them.
+  def initialize: (Array[UsageSetting] settings) -> void
+
+  # `text`, a spec, up to the line that starts `HEADER`, followed by the
+  # settings. Raises `ArgumentError` when `text` has no such line.
+  def spec: (String text) -> String
+
+  # The settings as the spec writes them, with a line feed after each line.
+  def to_s: () -> String
+end

@@ -1,0 +1,83 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # One red rabbit test or the green rabbit test in a fresh process, from when
+      # its folder exists until it lands: the
+      # one owner of its folder, process, and time limit. Each stage holds what
+      # exists then, and `stop` ends it:
+      #
+      # | Stage | What exists | What `stop` does |
+      # | - | - | - |
+      # | `Made` | The folder | Deletes it |
+      # | `Ahead` | The folder, the process started ahead, its pipe, and the pipe that releases it | Closes the release, then does what `Running` does |
+      # | `Running` | The folder, the process, its pipe, and the time limit | Kills the process and its group, reaps it, closes the pipe, and deletes the folder |
+      # | `Reaped` | The folder, and how the process ended | Deletes the folder |
+      #
+      # A second `stop` does nothing. When it lands, it hands the process's messages
+      # and ending to the block it was built with.
+      class FreshRun
+        @slotted: SlottedRun
+
+        @landing: ^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void
+
+        @stage: Stage
+
+        # The fresh run of `run` in `folder` and `slot`, which yields the red rabbit's
+        # result, as PokaYokeMutation::Orchestrator::Verdict gives it, when it lands.
+        def self.judged: (SharedKernel::Verification::RedRabbitTest run, FreshFolder folder, Integer slot) { (RedRabbitResult result) -> void } -> FreshRun
+
+        # - `run`: a red rabbit test, or the green rabbit test.
+        def initialize: (SharedKernel::Protocol::RunMessages::forked run, FreshFolder folder, Integer slot) { (Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void } -> void
+
+        def run: () -> SharedKernel::Protocol::RunMessages::forked
+
+        # Held in `PYM_WORKER` by its process, and by no other fresh run of the set
+        # while this one is in it.
+        def slot: () -> Integer
+
+        # Starts the process with `launch`. A signal that arrives meanwhile raises
+        # once the fresh run holds the process, so `stop` ends it. When the launch
+        # raises, the fresh run holds its folder alone.
+        def launch: (_FreshLaunch launch, SharedKernel::Protocol::TestRunnerRecipe recipe) -> nil
+
+        # The read end of the process's standard error, for `IO.select`, until it has
+        # ended.
+        def outputs: () -> Array[IO]
+
+        # Looks at the process, as PokaYokeMutation::SharedKernel::Generic::Processes::Watch#take
+        # says.
+        def take: (Array[IO] ready) -> nil
+
+        # The seconds until the fresh run needs a look whatever its pipe does, or nil
+        # while its process waits for its release.
+        def wake_in: () -> Float?
+
+        # Whether the process has been reaped or its time is up. Never while it waits
+        # for its release.
+        def done?: () -> bool
+
+        # Whether the process started ahead and waits for its release.
+        def ahead?: () -> bool
+
+        # Releases the red rabbit test of a process that started ahead: its red
+        # rabbit becomes active and its time limit starts now. Raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error for a process that
+        # didn't start ahead.
+        def release: () -> nil
+
+        # Ends the process if it still runs, reaps it, and lands, which deletes the
+        # folder. When a signal arrives before the process is reaped, `stop` ends
+        # what is left.
+        def finish: () -> nil
+
+        # Ends whatever exists, as its stage says. When ending the process raises, the
+        # folder is still deleted and the error reaches the caller.
+        def stop: () -> nil
+
+        private
+
+        def hand_over: () { () -> Stage } -> nil
+      end
+    end
+  end
+end

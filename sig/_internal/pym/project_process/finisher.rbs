@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What `Finisher` runs its block through: a writer of lines that writes how
+    # the block ended.
+    interface _Report
+      # Runs the block, writes whether it finished or why it didn't, and returns
+      # 0 when it finished and 1 when it raised.
+      def conclude: () { () -> void } -> Integer
+    end
+
+    # Ends a project process once its work is done, with `exit!`, so no
+    # `at_exit` block runs, the project's included.
+    class Finisher
+      @process: singleton(::Process)
+
+      # - `process`: for tests.
+      def initialize: (?singleton(::Process) process) -> void
+
+      # Runs the block through `report.conclude`, and then ends the process with
+      # `exit!`: with status 0 when the block finished, and 1 when it raised or
+      # when `conclude` let an exception through.
+      def call: (_Report report) { () -> void } -> void
+    end
+  end
+end

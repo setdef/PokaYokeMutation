@@ -1,0 +1,7 @@
+# RBS's signature of TCPServer#initialize puts an optional host before the
+# port, and Steep then takes a call with both for one with too many. This
+# covers the call that the report's server makes.
+class TCPServer
+  def initialize: (String host, Integer port) -> void
+                | ...
+end

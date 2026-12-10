@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The method `discover`: the red rabbits of the request's target, without
+      # running any, as the protocol's mutants, by file, each in the order of their
+      # IDs. A red rabbit's ID numbers this request's walk of the files alone.
+      class Discover
+        @configuration: Configuration
+
+        @runs: _Runs
+
+        def initialize: (Configuration configuration, _Runs runs) -> void
+
+        # Raises what reading the configuration and making the red rabbits raise, and
+        # PokaYokeMutation::SharedKernel::Generic::UnsupportedError for a file whose name
+        # isn't valid UTF-8.
+        def call: (Hash[Symbol, input] params) -> Hash[Symbol, json]
+      end
+    end
+  end
+end

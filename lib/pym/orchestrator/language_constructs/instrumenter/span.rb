@@ -1,0 +1,33 @@
+# frozen_string_literal: true
+
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        class Span < Data.define(:start_offset, :end_offset)
+          def self.grown(span, growth)
+            new(start_offset: span.start_offset, end_offset: span.end_offset + growth)
+          end
+
+          def self.of(span)
+            new(start_offset: span.start_offset, end_offset: span.end_offset)
+          end
+
+          def shifted(bytes)
+            Span.new(start_offset: start_offset + bytes, end_offset: end_offset + bytes)
+          end
+
+          def same?(other)
+            other.start_offset == start_offset && other.end_offset == end_offset
+          end
+
+          def within?(other)
+            other.start_offset <= start_offset && end_offset <= other.end_offset
+          end
+
+          # @dynamic start_offset, end_offset
+        end
+      end
+    end
+  end
+end

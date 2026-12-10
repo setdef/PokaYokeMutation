@@ -1,0 +1,6 @@
+module PokaYokeMutation
+  # Code that only the orchestrator loads: the program that each `pym`
+  # command runs, which starts the other programs.
+  module Orchestrator
+  end
+end

@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # What a language construct's errors raise for a site they can't read,
+          # which the walk skips with a warning. The message is what the warning
+          # says after the file and the line, with the parser's reason as
+          # `String#inspect` writes it, so a control or invalid byte shows as an
+          # escape.
+          class Unreadable < StandardError
+          end
+        end
+      end
+    end
+  end
+end

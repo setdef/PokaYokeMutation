@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # The PokaYokeMutation::Orchestrator::MutationServer::_Runs of `pym serve`. Its
+        # verifications are put together as `pym verify`'s are, without color and
+        # with every line on standard error.
+        class ServedRuns
+          QUIET: Terminal::Color
+
+          @assembly: Assembly
+
+          @stderr: Terminal::Output
+
+          def initialize: (Assembly assembly, Terminal::Output stderr) -> void
+
+          # The red rabbits of the files that `config` selects and `target` keeps, as
+          # PokaYokeMutation::Orchestrator::Verification#discover gives them. It refuses and
+          # leaves out what `pym verify` does.
+          def discover: (Configure::Config config, Scope::_Target target) -> Instrumentation::Result
+
+          # Runs a verification of the red rabbits that `target` keeps, with
+          # `reporters` alone, and gives their miss rate, as
+          # PokaYokeMutation::Orchestrator::Verification#call does.
+          def verify: (Configure::Config config, Scope::_Target target, Array[_Reporter] reporters) -> MissRate?
+
+          private
+
+          def started: (Configure::Config config) -> Log
+
+          def checked: (Configure::Config config, Log log) -> Configure::Config
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # The page that the browser opens from a file, which sends it on to the live
+        # HTML log with the token, sends no `Referer`, and links to the log for a
+        # browser that doesn't follow its refresh.
+        module LaunchPage
+          TEXT: String
+
+          # The page for the server at `port` with `token`, of letters, digits, `-`, and
+          # `_` alone.
+          def self.for: (Integer port, String token) -> String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The part of the project that a verification is for, when an editor asks for
+    # less than every file in `scope`. A target keeps some of those files and
+    # some of their red rabbits; it never adds a file that `scope` leaves out.
+    module Scope
+      # The target that keeps every file and every red rabbit.
+      EVERY: Every
+
+      # The range of a whole file.
+      ANYWHERE: Anywhere
+
+      # What a target keeps.
+      interface _Target
+        # Those of `names`, paths from the root, that the target keeps, in order.
+        def files: (Array[String] names) -> Array[String]
+
+        # `result` with only the red rabbits that the target keeps.
+        def limit: (Instrumentation::Result result) -> Instrumentation::Result
+      end
+
+      # One part of a target: a place, by its whole real path, and what it keeps
+      # there.
+      interface _Part
+        # Whether the file at the whole real path `path` is in the place.
+        def holds?: (String path, SharedKernel::Generic::ProjectPaths::Boundary::PathContainment containment) -> bool
+
+        # Whether the part keeps the red rabbit at `spot`.
+        def selects?: (Spot spot, SharedKernel::Generic::ProjectPaths::Boundary::PathContainment containment) -> bool
+      end
+    end
+  end
+end

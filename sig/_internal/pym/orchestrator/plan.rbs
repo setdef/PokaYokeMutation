@@ -1,0 +1,52 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The stage that plans each red rabbit from what the green rabbit test found:
+    # a red rabbit without controls gets `NoControls`, a red rabbit of a file that
+    # loaded before the loader's hook gets `Ignored`, and every other red rabbit
+    # gets a red rabbit test. A static red rabbit runs through every poka-yoke
+    # that passed, any other through its controls. A skipped poka-yoke is never a
+    # control.
+    #
+    # A red rabbit test's time limit is `timeoutFactor` times the green rabbit
+    # test's time for its poka-yokes, plus `timeoutMS`, plus the green rabbit
+    # test's time outside the poka-yokes, rounded up to a whole millisecond.
+    class Plan
+      LOADED_BEFORE_HOOK: String
+
+      def self.ids: (Array[SharedKernel::Verification::PokaYokeResult] results) -> Array[String]
+
+      def self.no_controls: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> Array[RedRabbitResult]
+
+      # The result `NoControls` of `red_rabbit`.
+      def self.no_controls_of: (SharedKernel::Verification::RedRabbit red_rabbit) -> RedRabbitResult
+
+      # The result `Ignored`, with its reason, of each of `red_rabbits`, in order.
+      def self.loaded_before_hook: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> Array[RedRabbitResult]
+
+      @map: Map
+
+      @time_limit: TimeLimit
+
+      @before_hook: BeforeHook
+
+      # Raises PokaYokeMutation::Orchestrator::Plan::Error when `green_rabbit_test` holds
+      # a bucket for a poka-yoke it has no result for.
+      #
+      # - `green_rabbit_test`: from a green rabbit test that passed.
+      def initialize: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test, Configure::Config config) -> void
+
+      # The plan of `red_rabbits`: a red rabbit test for each that runs, and the
+      # results of the others, `Ignored` before `NoControls`, each in the order of
+      # `red_rabbits`.
+      #
+      # - `paths`: each instrumented file's absolute path, by the name that its red
+      #   rabbits give it. A red rabbit whose file isn't a key didn't load before the
+      #   hook.
+      def call: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, Hash[String, String] paths) -> Events::PlanReady
+
+      def runs: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> Array[SharedKernel::Verification::RedRabbitTest]
+
+      def run: (SharedKernel::Verification::RedRabbit red_rabbit) -> SharedKernel::Verification::RedRabbitTest
+    end
+  end
+end

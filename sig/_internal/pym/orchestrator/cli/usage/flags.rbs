@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The flags of each command that reads options, named in kebab-case with
+        # their dots kept.
+        module Flags
+          # The flag of each option of `pym verify`.
+          VERIFY: Array[Flag]
+
+          NO_COLOR: PlainFlag
+
+          NO_INPUT: PlainFlag
+
+          # The flags of the channel `socket` of `pym serve`.
+          SERVE: Array[Flag]
+
+          # The flags of `testRunner` and `reporters`.
+          INIT: Array[Flag]
+
+          # `--config-file`, which sets the entry `configFile` of the options, which no
+          # config has.
+          def self.config_file: () -> Flag
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,60 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # A regular expression's pattern in the source, which
+          # `Constructs::Regex` changes: a regexp literal, or the string given
+          # as the first argument of `Regexp.new`, with the pattern's text and
+          # flags.
+          #
+          # ```ruby
+          # require "prism"
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/site"
+          #
+          # site = PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Patterns::Site.at(Prism.parse("/^a/i").value.statements.body.first, []).first
+          # [site.text, site.edits.first.replacement]
+          # # => ["^a", "/a/i"]
+          # ```
+          class Site < Data
+            # The node: a regexp literal, a `Prism::MatchLastLineNode` for one
+            # that stands as a condition, or the string given to `Regexp.new`,
+            # an interpolated string for a heredoc of several lines.
+            attr_reader node: Prism::RegularExpressionNode | Prism::MatchLastLineNode | Prism::StringNode | Prism::InterpolatedStringNode
+
+            # The pattern's text, with no delimiters: for a string, as Ruby
+            # reads its escapes, and for a heredoc, its body with the
+            # indentation of a `<<~` heredoc taken off.
+            attr_reader text: String
+
+            # The flags that the pattern is read with, as `Regexp.new` takes them.
+            attr_reader options: Integer
+
+            def self.new: (node: Prism::RegularExpressionNode | Prism::MatchLastLineNode | Prism::StringNode | Prism::InterpolatedStringNode, text: String, options: Integer) -> instance
+                        | (Prism::RegularExpressionNode | Prism::MatchLastLineNode | Prism::StringNode | Prism::InterpolatedStringNode node, String text, Integer options) -> instance
+
+            # The site that `node` is, in an Array, or an empty Array when it
+            # isn't one: a regexp literal or a string, a heredoc included, with
+            # no interpolation and not adjacent strings, given first to
+            # `Regexp.new` with flags that the source shows.
+            #
+            # - `ancestors`: the nodes above `node`, from the root to its
+            #   parent.
+            def self.at: (Prism::node node, Array[Prism::node] ancestors) -> Array[Site]
+
+            # The edit of each change that Ruby accepts, in the order of the
+            # pattern's tree, as `Literal.of` writes it. Raises `Unreadable` for
+            # a pattern that regexp_parser can't read.
+            def edits: () -> Array[Edit]
+
+            private def self.argument: (Prism::StringNode | Prism::InterpolatedStringNode node, Array[Prism::node] ancestors) -> Array[Site]
+
+            private def edit: (String changed, String description) -> Edit?
+
+            private def self.plain_text: (Prism::StringNode | Prism::InterpolatedStringNode node) -> String?
+          end
+        end
+      end
+    end
+  end
+end

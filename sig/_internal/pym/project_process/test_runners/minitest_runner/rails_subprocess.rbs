@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # Tells a test class that Rails' `ActiveSupport::Testing::Isolation`
+        # runs in a new Ruby process, as it does where Ruby has no fork or
+        # `NO_FORK` is set. That process loads the project's code without any
+        # red rabbit in it, so `pym` can't run a red rabbit through the class's
+        # poka-yokes.
+        module RailsSubprocess
+          # The module that `ActiveSupport::Testing::Isolation` includes where
+          # it runs a test in a new Ruby process.
+          MODULE: String
+
+          NO_FORK: String
+
+          # Raises `SharedKernel::Generic::UnsupportedError` when `klass` is
+          # such a class, and does nothing otherwise, also when the project
+          # never loaded Rails' module.
+          #
+          # - `name`: the class's name, for the message.
+          def self.refuse: (singleton(::Minitest::Runnable) klass, String name) -> void
+        end
+      end
+    end
+  end
+end

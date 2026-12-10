@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # What the instrumenter found for one red rabbit: the node its switch
+        # wraps and the text of its branch, either of which can be missing, and
+        # whether it is valid Ruby.
+        class Outcome < Data
+          %a{pure} attr_reader red_rabbit: SharedKernel::Verification::RedRabbit
+
+          # The node the red rabbit's switch wraps, or nil when no node around
+          # its site can hold a switch.
+          %a{pure} attr_reader node: Prism::node?
+
+          # The text of the red rabbit's branch, or nil when it doesn't have one
+          # on one line.
+          %a{pure} attr_reader text: String?
+
+          # Whether the red rabbit's plain red rabbit parses: false without one,
+          # when no node can hold its switch.
+          %a{pure} attr_reader valid: bool
+
+          def self.new: (red_rabbit: SharedKernel::Verification::RedRabbit, node: Prism::node?, text: String?, valid: bool) -> instance
+                      | (SharedKernel::Verification::RedRabbit red_rabbit, Prism::node? node, String? text, bool valid) -> instance
+
+          # The site of the red rabbit's switch, with its one branch, or nil
+          # when it doesn't get a switch.
+          def site: () -> Site?
+
+          # The red rabbit with the reason it doesn't get a switch, or nil when it
+          # gets one.
+          def skip: () -> Skip?
+
+          # This outcome when the red rabbit gets a switch, or else the outcome
+          # that the block gives.
+          def or_else: () { () -> Outcome } -> Outcome
+
+          private
+
+          def reason: () -> Skip::reason
+        end
+      end
+    end
+  end
+end

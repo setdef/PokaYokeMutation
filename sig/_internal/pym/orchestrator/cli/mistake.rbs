@@ -1,0 +1,10 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # Raised for a mistake in a command's words. Its message is the usage error,
+      # which the command writes with a pointer to its help, ending with status 2.
+      class Mistake < StandardError
+      end
+    end
+  end
+end

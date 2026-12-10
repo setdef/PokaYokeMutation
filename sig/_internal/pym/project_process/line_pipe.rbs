@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The read end of a forked child's pipe of lines, as
+    # `SharedKernel::Generic::Processes::Watch` reads it. It hands each whole
+    # line to the block it was built with, and tells when the child's first
+    # poka-yoke started from the line that says so.
+    class LinePipe
+      @reader: SharedKernel::Generic::Processes::LineReader
+
+      @lines: ^(String line) -> void
+
+      @started: bool
+
+      def initialize: (IO io) { (String line) -> void } -> void
+
+      # The pipe while it is open, or nil once it has been closed.
+      def io: () -> IO?
+
+      # Reads what the pipe holds, if `ready` holds it, hands each whole line to
+      # the block, and closes the pipe and yields when every writer has closed
+      # it.
+      def take: (Array[IO] ready) { () -> void } -> nil
+
+      # Hands on each line still in the pipe, without waiting for more, and
+      # closes it.
+      def finish: () -> nil
+
+      def close: () -> nil
+
+      # Whether a line read so far says that the child's first poka-yoke
+      # started.
+      def started?: () -> bool
+
+      # False: the line that says a poka-yoke started wakes the wait.
+      def polled?: () -> false
+
+      private
+
+      def closed_on_read?: (Array[IO] ready) -> bool
+
+      def hand_on: (String line) -> void
+    end
+  end
+end

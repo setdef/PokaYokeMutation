@@ -1,0 +1,41 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # Writes messages to a pipe or a file, one JSON object per line, each line
+    # in one write under a lock and at once, so a line survives the process's
+    # `exit!`. A write to a pipe whose reader has gone does nothing.
+    class LineWriter
+      @io: IO
+
+      @lock: Thread::Mutex
+
+      def initialize: (IO io) -> void
+
+      # Runs the block, and then writes `{"ended":true}` and returns 0. When the
+      # block raises a StandardError, a ScriptError, or SystemExit, it writes
+      # `{"error":...}` with the exception's class and message instead, such as
+      # `"SystemExit: exit"`, and returns 1. It lets any other exception
+      # through.
+      def conclude: () { () -> void } -> Integer
+
+      # Writes `{"load_error":...}` with the class and message of what the
+      # project's poka-yokes raised while they loaded, such as `"NameError:
+      # uninitialized constant Shop"`.
+      def unloaded: (Exception error) -> nil
+
+      # Writes `{"bundle_error":...}` with the message of `error`.
+      def unbundled: (BundleSetupError error) -> nil
+
+      # Writes `{"unsupported":...}` with the message of `error` alone, which
+      # says why `pym` can't run the project's poka-yokes.
+      def unsupported: (SharedKernel::Generic::UnsupportedError error) -> nil
+
+      private
+
+      def failed: (Exception error, **SharedKernel::Protocol::JsonValue::member detail) -> nil
+
+      # Writes `message` as one line of JSON, as
+      # `SharedKernel::Protocol::JsonValue.plain` converts it.
+      def write: (Hash[Symbol | String, SharedKernel::Protocol::JsonValue::member] message) -> nil
+    end
+  end
+end

@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The error of leaving out a call that stands as a statement: the call
+          # becomes `nil`. It is a fallback (`ErrorSimulator::FALLBACKS`).
+          # [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module CallExpression
+            def self.name: () -> String
+
+            # The edits at `node`: one for a call that stands as a statement, and
+            # none for any other node.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   of the file to its parent. The errors read them to tell a
+            #   statement from a call whose value something reads.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+            KEPT: Array[Symbol]
+
+            LOAD_TIME: Array[singleton(Prism::Node)]
+
+            private def self.removable?: (Prism::CallNode call) -> bool
+
+            private def self.statement?: (Prism::CallNode node, Array[Prism::node] ancestors) -> bool
+          end
+        end
+      end
+    end
+  end
+end

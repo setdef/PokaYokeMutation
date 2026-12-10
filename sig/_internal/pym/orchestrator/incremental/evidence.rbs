@@ -1,0 +1,65 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # What a verification's results rest on, each part a fingerprint, apart from
+      # its poka-yokes, which `suite` holds.
+      # PokaYokeMutation::Orchestrator::Incremental::Witness gathers it.
+      class Evidence < Data
+        include SharedKernel::Protocol::JsonValue
+        extend SharedKernel::Protocol::JsonValue::Reading[Evidence]
+
+        # The fields of a config that no result rests on.
+        AFTER_THE_RESULTS: Array[Symbol]
+
+        REACHED: String
+
+        CHANGES: Hash[Symbol, String]
+
+        # The Ruby that runs `pym` and the parser it parses with.
+        attr_reader tools: String
+
+        # The project's Ruby: its path and version.
+        attr_reader ruby: String
+
+        # Every field of the config but `AFTER_THE_RESULTS`.
+        attr_reader options: String
+
+        # Each instrumented file's path and text.
+        attr_reader scope: String
+
+        # The files that the poka-yokes loaded, but their own.
+        attr_reader loaded: String
+
+        # What the green rabbit test found apart from each poka-yoke.
+        attr_reader green_rabbit_test: String
+
+        attr_reader suite: Suite
+
+        def self.new: (tools: String, ruby: String, options: String, scope: String, loaded: String, green_rabbit_test: String, suite: Suite) -> instance
+                    | (String tools, String ruby, String options, String scope, String loaded, String green_rabbit_test, Suite suite) -> instance
+
+        def self.readers: () -> Hash[Symbol, Proc]
+
+        # What changed since `earlier`, for the first member that differs, as words
+        # before "changed", such as `the files in scope`, or nil. Of the suites, only
+        # the poka-yokes of unchanged files must be alike.
+        def change_since: (Evidence earlier) -> String?
+
+        def same_options?: (Evidence other) -> bool
+
+        def nearby: (Array[StoredRun] runs) -> Array[StoredRun]
+
+        # Whether `other` has other options and rests on the same tools, Ruby, and
+        # loaded files, so that a store keeps its results beside this one's.
+        def beside?: (Evidence other) -> bool
+
+        # The test files, and so the poka-yokes, that changed since `earlier`.
+        def poka_yokes_since: (Evidence earlier) -> PokaYokeChanges
+
+        private
+
+        def alike?: (Symbol member, Evidence earlier) -> bool
+      end
+    end
+  end
+end

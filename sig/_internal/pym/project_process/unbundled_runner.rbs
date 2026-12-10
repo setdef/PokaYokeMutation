@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # Stands in for the test runner adapter in a project process whose bundle
+    # couldn't be set up: each of its methods raises the setup's failure, which
+    # `LoadedPokaYokes` writes on its line.
+    class UnbundledRunner
+      @failure: BundleSetupError
+
+      def initialize: (BundleSetupError failure) -> void
+
+      def load_poka_yokes: () -> bot
+
+      def loaded_files: () -> bot
+
+      def run: (?) -> bot
+    end
+  end
+end

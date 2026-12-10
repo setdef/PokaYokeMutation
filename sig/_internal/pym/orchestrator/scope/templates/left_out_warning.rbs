@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      module Templates
+        # The warning that the default `scope` patterns select ERB templates, which
+        # `pym` leaves out.
+        class LeftOutWarning
+          @count: Integer
+
+          # - `count`: how many templates, 1 or more.
+          def initialize: (Integer count) -> void
+
+          # The warning, on one line.
+          def to_s: () -> String
+        end
+      end
+    end
+  end
+end

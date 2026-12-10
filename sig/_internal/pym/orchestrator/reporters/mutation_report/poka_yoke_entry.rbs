@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class MutationReport
+        # One poka-yoke: the schema's `TestDefinition`, with its location when the
+        # test runner gave one.
+        class PokaYokeEntry
+          @poka_yoke: SharedKernel::Verification::PokaYoke
+
+          def initialize: (SharedKernel::Verification::PokaYoke poka_yoke) -> void
+
+          # The entry, with the schema's keys as Symbols.
+          def to_h: () -> Hash[Symbol, ReportSchema::report_value]
+
+          private
+
+          def span: () -> Hash[Symbol, ReportSchema::report_value]?
+        end
+      end
+    end
+  end
+end

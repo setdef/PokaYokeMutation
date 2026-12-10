@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # Paints text with an ANSI color, or leaves it when color is off.
+      class Ink
+        @enabled: bool
+
+        CODES: Hash[Symbol, Integer]
+
+        def initialize: (enabled: bool) -> void
+
+        # `text` painted `color`, or as it is. Raises ArgumentError for a color it
+        # doesn't have, even when color is off.
+        def paint: (Symbol color, String text) -> String
+      end
+    end
+  end
+end

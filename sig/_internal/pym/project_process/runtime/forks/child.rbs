@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Forks
+        # The `Runtime::_Forks` of a forked child: a file where the child, and
+        # any child of the child, appends each hit and each load it records, one
+        # line each, as `Lines` reads them. Each write opens and closes the
+        # file, so a child that ends with `exit!` has lost nothing it recorded.
+        class Child
+          # - `path`: the file's path, as `Parent#path` gave it.
+          def initialize: (String path) -> void
+
+          # The file's path, for a process about to be forked from the child.
+          def path: () -> String
+
+          # Does nothing: the process that forked the child reads the file.
+          def drain: (Buckets buckets) -> nil
+
+          # Writes that the red rabbits with `ids` went in `bucket`.
+          def recorded: (Array[Integer] ids, (:poka_yoke | :static) bucket) -> nil
+
+          # Writes that the file at `path`, in any encoding, began to load.
+          def load_began: (String path) -> nil
+
+          private
+
+          @path: String
+
+          def write: (String line) -> nil
+        end
+      end
+    end
+  end
+end

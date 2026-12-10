@@ -1,0 +1,11 @@
+# frozen_string_literal: true
+
+# The bundle of the gate's check of lib/'s layout (rake architecture), apart
+# from the one that Gemfile.lock locks. ArchUnitRuby 1.2.0 needs Prism below
+# 2.0 and json below 3.0, and that lock has Prism 2.1.0 and json 3.2.0, so
+# Bundler can't resolve it there. In prism_1_7.gemfile's bundle it would
+# change json, and so what that bundle's tests check.
+source "https://rubygems.org"
+
+# Checks each require_relative of lib/ against the rules in .archunit.rb.
+gem "archunit", "1.2.0"

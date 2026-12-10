@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # The text of the KDL file of `pym init`: a line for each option, its name as
+        # the origin spells it and then its values.
+        class ConfigText
+          @options: Hash[Symbol, String | Array[String]]
+          @origin: Configure::Origin
+
+          def initialize: (Hash[Symbol, String | Array[String]] options, Configure::Origin origin) -> void
+
+          # The lines, each with a line feed after it. An option with an empty list is
+          # its name alone.
+          def to_s: () -> String
+
+          private
+
+          def line: (Symbol name, String | Array[String] value) -> String
+        end
+      end
+    end
+  end
+end

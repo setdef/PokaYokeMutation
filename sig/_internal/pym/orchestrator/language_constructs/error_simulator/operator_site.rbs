@@ -1,0 +1,73 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # What a class that includes `OperatorSite` has.
+        interface _OperatorSite
+          def call: () -> Prism::CallNode
+
+          # The call's receiver: the left operand of `a + b`, or the operand of
+          # `-a`.
+          def receiver: () -> Prism::node
+
+          def operator_loc: () -> Prism::Location
+        end
+
+        # A call written as an operator, as `OperatorCall` tells, for a class
+        # that wraps one, such as `Operation` or `Prefix`. The class defines
+        # `written`, and gets the class methods `of` and `edits`.
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator"
+        # require "pym/orchestrator/language_constructs/error_simulator/operation"
+        #
+        # node = Prism.parse("a.+(b)").value.statements.body.first
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Operation.of(node, [:+])
+        # # => nil
+        # ```
+        module OperatorSite : _OperatorSite
+          def self.included: (Module base) -> void
+
+          # The operator's method name, such as `:+` or `:-@`.
+          def operator: () -> Symbol
+
+          # The edits that `table` lists for this call, in order, each covering
+          # the whole call, or none when the block is true of the site.
+          #
+          # - `table`: for each operator name, what each edit does: a String
+          #   replaces the operator and keeps the text around it, and nil drops
+          #   the operator, leaving the receiver's source.
+          def edits: [T < String?] (Hash[Symbol, Array[T]] table) { (self) -> boolish } -> Array[Edit]
+
+          private def dropped: () -> Edit
+
+          private def with_operator: (String replacement) -> Edit
+
+          # The class methods of a class that includes `OperatorSite`.
+          module Reading[S < _Edits] : _Written[S]
+            # The site that `node` is, or nil when it isn't a call named one of
+            # `names` and written with no dot, or when the class finds the call
+            # lacks a part it needs.
+            def of: (Prism::node node, Array[Symbol] names) -> S?
+
+            # The edits that `table` lists for `node`, as the instance method
+            # gives them, or none when `node` isn't such a site.
+            def edits: [T < String?] (Prism::node node, Hash[Symbol, Array[T]] table) { (S) -> boolish } -> Array[Edit]
+          end
+
+          # What a class that includes `OperatorSite` defines.
+          interface _Written[S]
+            # The site for `call`, or nil when `call` lacks a part the class
+            # needs.
+            def written: (Prism::CallNode call) -> S?
+          end
+
+          interface _Edits
+            def edits: [T < String?] (Hash[Symbol, Array[T]] table) { (self) -> boolish } -> Array[Edit]
+          end
+        end
+      end
+    end
+  end
+end

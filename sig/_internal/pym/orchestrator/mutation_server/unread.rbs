@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The client's bytes that aren't a message yet. Bytes to drop are dropped as
+      # they come, so that no client makes the server hold more than its limits.
+      class Unread
+        @framing: Framing
+
+        @bytes: String
+
+        @drop: Integer
+
+        def initialize: (Integer head_limit, Integer body_limit) -> void
+
+        def add: (String chunk) -> void
+
+        # The first whole message or fault, or nil.
+        def take: () -> (Body | Fault)?
+
+        private
+
+        def drop: () -> void
+
+        def taken: (Cut cut) -> (Body | Fault)
+      end
+    end
+  end
+end

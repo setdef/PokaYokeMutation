@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # Tells, from the call stack, whether the code that is running runs while
+      # a file loads. [Static hits inside a
+      # poka-yoke](../../../../../docs/contributors/design/coverage.md#static-hits-inside-a-poka-yoke)
+      # explains the rule.
+      module Stack
+        # Whether the stack holds the top-level frame of a file at one of
+        # `paths`: a frame whose `absolute_path` is the file's, labelled
+        # `<compiled>`, `<top (required)>`, or `<main>`. A class body, a module
+        # body, or a block that runs while the file loads has that frame beneath
+        # it; a method run after the load doesn't. It reads the stack down to
+        # the first such frame, so it costs more on a deep stack. A frame with
+        # no path never matches.
+        #
+        # - `paths`: the files' paths, as
+        #   `SharedKernel::Protocol::Cache::PathKey.of_file` gives them with the
+        #   same `separator`.
+        # - `separator`: `File::ALT_SEPARATOR` by default.
+        def self.loading?: (Set[String] paths, ?String? separator) -> bool
+
+        TOP_LEVEL_LABELS: Set[String]
+      end
+    end
+  end
+end

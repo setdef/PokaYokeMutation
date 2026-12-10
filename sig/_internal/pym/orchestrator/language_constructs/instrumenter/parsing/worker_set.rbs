@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # The parse workers that a `Pool` started, all from one command, kept
+          # from one file to the next.
+          class WorkerSet
+            # Makes the set without starting a worker.
+            def initialize: (WorkerCommand::command command) -> void
+
+            # The first `count` workers, after starting those that the set
+            # lacks. Raises SystemCallError when the command can't start.
+            def first: (Integer count) -> Array[WorkerProcess]
+
+            # Ends every worker. The set starts new ones when next asked.
+            def stop: () -> void
+
+            private
+
+            @command: WorkerCommand::command
+            @workers: Array[WorkerProcess]
+          end
+        end
+      end
+    end
+  end
+end

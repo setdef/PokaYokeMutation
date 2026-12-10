@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The change that `Constructs::Regex` makes at a quantified expression: it
+          # removes the quantifier, `+`, `?`, `*`, or `{2,4}`, with a lazy or
+          # possessive mark that follows it.
+          #
+          # ## Examples
+          #
+          # ```ruby
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/changes"
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/quantifier"
+          #
+          # tree = Regexp::Parser.parse("ab+")
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Patterns::Quantifier.of(tree.expressions.last).map(&:description)
+          # # => ["Quantifier \"+\" was removed at offset 2."]
+          # ```
+          module Quantifier
+            # The change at `expression`, a node of regexp_parser's tree, or
+            # none when it has no quantifier.
+            def self.of: (Regexp::Expression::Base expression) -> Array[Change]
+          end
+        end
+      end
+    end
+  end
+end

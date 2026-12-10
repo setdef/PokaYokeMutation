@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # What the orchestrator gives a project process to run, what the process
+      # writes back, and the failures those lines report.
+      module RunMessages
+        # What the parent that forks runs in a child.
+        type forked = Verification::RedRabbitTest | GreenRabbitTest
+      end
+    end
+  end
+end

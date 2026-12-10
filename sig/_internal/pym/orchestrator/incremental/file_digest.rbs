@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The digest of a file's bytes, by its path. A path that isn't absolute or
+      # isn't a regular file gives a fixed text, and a file that can't be read a
+      # digest unlike any other.
+      class FileDigest
+        NO_FILE: String
+
+        SHA256: ^(String path) -> String
+
+        @read: ^(String path) -> String
+
+        # - `read`: gives a file's digest, raising SystemCallError when the system
+        #   refuses. By default, SHA-256.
+        def initialize: (?^(String path) -> String read) -> void
+
+        def of: (String path) -> String
+      end
+    end
+  end
+end

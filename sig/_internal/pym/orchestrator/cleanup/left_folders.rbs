@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Cleanup
+      # The reporter that, when a signal ends a verification, writes a line for each
+      # folder of `folders` that is still there, at any log level, so that the
+      # person who stopped it can delete them. Give it after every other reporter.
+      class LeftFolders
+        LEFT: String
+
+        @folders: TemporaryFolders
+
+        @log: Log
+
+        def initialize: (TemporaryFolders folders, Log log) -> void
+
+        def call: (event event) -> void
+      end
+    end
+  end
+end

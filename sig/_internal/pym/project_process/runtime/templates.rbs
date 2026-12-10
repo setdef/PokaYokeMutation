@@ -1,0 +1,66 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The template hooks: they give each library that renders an ERB template
+      # the instrumented template in place of the template's text, in a project
+      # process. A hook goes into a library only once the library has loaded,
+      # and none loads a library. The targets are `ERB.new`,
+      # `Erubi::Engine.new`, `Herb::Engine.new`,
+      # `Tilt::Template#read_template_file`, and the handler that ActionView
+      # registers for `.erb`. [ERB
+      # templates](../../../../../docs/contributors/design/erb-templates.md) says
+      # why these, and what they miss.
+      #
+      # Start the hooks and install them with `Loader.hook`. They stay installed
+      # until the process ends.
+      module Templates
+        # Where each hook goes.
+        TARGETS: Array[Target]
+
+        # The templates of the cache, none until `start` reads a cache. Only the
+        # main Ractor touches it.
+        CACHED: Cached
+
+        # Reads the templates of the cache in `directory` into `CACHED`,
+        # replacing what it held.
+        #
+        # - `separator`: for tests.
+        def self.start: (String directory, ?String? separator) -> nil
+
+        # Whether `CACHED` holds a template.
+        def self.any?: () -> bool
+
+        # The instrumented template that a hook gives an engine in place of
+        # `given`, as `Cached#text` finds it, or nil to leave `given` as it is.
+        # Nil for anything but a String, in a Ractor other than the main one,
+        # and for text without a `path` inside `named`.
+        #
+        # - `path`: the template's path, when the library gives one.
+        # - `way`: how the library is rendering, for the record of a text that
+        #   two templates share.
+        def self.text: (Object given, String? path, String way) -> String?
+
+        # Runs the block, during which text without a path doesn't get an
+        # instrumented template in this fiber, and returns what the block returns. A library
+        # that gave the template's path has already chosen what its engine gets.
+        # Calls nest.
+        def self.named: [T] () { () -> T } -> T
+
+        NAMED: Symbol
+
+        # Hooks each library of `targets` that has loaded, and watches `root`
+        # for each that loads later, as `MethodWatch` does.
+        #
+        # - `root`, `targets`: for tests.
+        def self.install: (?Module root, ?Array[Target] targets) -> nil
+
+        # Hooks `mod` with the hook of each target whose library is `mod`, by
+        # name, and whose method is `method`. Does nothing for nil or any other
+        # module or method.
+        #
+        # - `targets`: for tests.
+        def self.added: (Module? mod, Symbol method, ?Array[Target] targets) -> nil
+      end
+    end
+  end
+end

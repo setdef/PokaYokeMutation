@@ -1,0 +1,41 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # Why the process of a red rabbit test or the green rabbit test didn't end
+      # well, when no poka-yoke failed and the poka-yokes kept within their limit:
+      # the error it wrote, or else how it ended and during which poka-yoke, or
+      # that it didn't start a poka-yoke in time; then the end of its standard
+      # error.
+      class ProcessEnding < Data
+        UNSTARTED: String
+
+        attr_reader messages: Messages
+
+        attr_reader ending: SharedKernel::Generic::Processes::Ending
+
+        attr_reader subject: String
+
+        attr_reader consequence: String
+
+        attr_reader progress: String
+
+        def self.new: (messages: Messages, ending: SharedKernel::Generic::Processes::Ending, subject: String, consequence: String, progress: String) -> instance
+                    | (Messages messages, SharedKernel::Generic::Processes::Ending ending, String subject, String consequence, String progress) -> instance
+
+        def self.of_green_rabbit_test: (Messages messages, SharedKernel::Generic::Processes::Ending ending) -> ProcessEnding
+
+        # For the red rabbit test `run`, saying how many of its controls finished.
+        def self.of_run: (SharedKernel::Verification::RedRabbitTest run, Messages messages, SharedKernel::Generic::Processes::Ending ending) -> ProcessEnding
+
+        # The reason, and the end of standard error, on separate lines.
+        def to_s: () -> String
+
+        private
+
+        def ended: () -> String
+
+        def unstarted: () -> String
+      end
+    end
+  end
+end

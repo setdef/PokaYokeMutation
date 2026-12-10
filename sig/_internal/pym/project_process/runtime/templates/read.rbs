@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # One way that a library can read a template's file: with or without the
+        # byte order mark that a read with `"bom|utf-8"` leaves out, and with or
+        # without the carriage returns that a read in text mode on Windows takes
+        # out of each CRLF. A value.
+        #
+        # ```ruby
+        # require "pym/project_process/runtime/templates/read"
+        #
+        # PokaYokeMutation::ProjectProcess::Runtime::Templates::Read.new(bom: true, crlf: false).call("<p>\r\n</p>\r\n".b)
+        # # => "<p>\n</p>\n"
+        # ```
+        class Read < Data
+          # Whether the read keeps a byte order mark at the start.
+          attr_reader bom: bool
+
+          # Whether the read keeps each CRLF.
+          attr_reader crlf: bool
+
+          def self.new: (bom: bool, crlf: bool) -> instance
+                      | (bool bom, bool crlf) -> instance
+
+          # The four reads, the one that keeps every byte first, so a text that
+          # is one template's bytes counts as that template's, whatever another
+          # template's text reads as.
+          ALL: Array[Read]
+
+          # The first read in `ALL` that gives `bytes` for a file of `original`,
+          # or nil. Both strings are binary.
+          def self.of: (String original, String bytes) -> Read?
+
+          # The read's place in `ALL`, from 0.
+          def rank: () -> Integer
+
+          # What this read gives for a file of `bytes`, or for a text made from
+          # them in the same way, such as an instrumented template.
+          def call: (String bytes) -> String
+
+          BOM: String
+
+          CRLF: String
+
+          LF: String
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # Every change that `Constructs::Regex` makes to a pattern, in the
+          # order of regexp_parser's tree, and at one expression in the order of
+          # `KINDS`, which puts the quantifier's last.
+          module Changes
+            # The changes of `pattern`, with no delimiters, read with the flags
+            # `options`, as `Regexp.new` takes them. Raises `Unreadable` for a
+            # pattern that regexp_parser can't parse.
+            def self.of: (String pattern, Integer options) -> Array[Change]
+
+            KINDS: Array[singleton(Anchor) | singleton(CharacterClass) | singleton(Shorthand) | singleton(Property) | singleton(Lookaround) | singleton(Quantifier)]
+
+            UNREADABLE: String
+
+            private def self.at: (Regexp::Expression::Base expression) -> Array[Change]
+          end
+        end
+      end
+    end
+  end
+end

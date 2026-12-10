@@ -1,0 +1,56 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The isolation adapter for the green rabbit test and the runtime red rabbits
+      # on systems with `fork`. A fork parent loads the project once and runs no
+      # poka-yoke; each red rabbit test, and the green rabbit test, runs in a child
+      # of it. It can't run a static red rabbit.
+      class ForkPerRun
+        UNSTARTED: String
+
+        LOST_STATUS: String
+
+        @launch: ParentLaunch
+
+        @advice: _TestRunnerAdvice
+
+        @flights: Flights?
+
+        # - `root`: the project's root.
+        # - `launch`: what starts the parent.
+        # - `advice`: what to check when the parent doesn't load in time.
+        def initialize: (String directory, ?String root, ?ParentLaunch launch, advice: _TestRunnerAdvice) -> void
+
+        # Starts the parent and waits up to
+        # PokaYokeMutation::Orchestrator::Isolation::ParentProcess::LOAD_SECONDS for it to load
+        # the poka-yokes. Raises what
+        # PokaYokeMutation::Orchestrator::Isolation::ParentProcess#await_ready raises, with
+        # the advice for the test runner, having ended the parent.
+        def start: (Configure::Config config) -> nil
+
+        # As PokaYokeMutation::Orchestrator::_Isolation#run_all says. Raises ArgumentError,
+        # before any red rabbit test starts, for a static red rabbit or two red rabbit
+        # tests of one red rabbit, and
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error when the parent
+        # ends, writes what no parent writes, or hasn't started.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult result) -> void } -> void
+
+        # As PokaYokeMutation::Orchestrator::_GreenRabbitTestIsolation#green_rabbit_test says,
+        # in a child that starts from what the parent loaded. When it raises, it stops
+        # the adapter, so no red rabbit runs after a green rabbit test that failed.
+        def green_rabbit_test: (Configure::Config config) -> SharedKernel::Verification::GreenRabbitTestResult
+
+        # Ends the parent, its children, and what the project started in its group,
+        # and deletes the parent's folder. A signal during the stop doesn't keep it
+        # from ending them; its exception reaches the caller once they have ended.
+        def stop: () -> nil
+
+        private
+
+        def hold: (ParentProcess parent, Configure::Config config) -> ParentProcess
+
+        def fly: (Array[Flight] list) -> void
+      end
+    end
+  end
+end

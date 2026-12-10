@@ -1,0 +1,40 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # The parsing that one file's plain red rabbits need: the file's size
+          # in bytes times the number of plain red rabbits.
+          #
+          # ```text
+          # work = Work.new(source:, plains:)
+          # work.workers(8, Pool::WORK_PER_WORKER)
+          # # => 3, for 120 million bytes of work
+          # ```
+          class Work < Data
+            # The file's source, which each plain red rabbit is an edit on.
+            attr_reader source: String
+
+            attr_reader plains: Array[PlainRedRabbit]
+
+            def self.new: (source: String, plains: Array[PlainRedRabbit]) -> instance
+                        | (String source, Array[PlainRedRabbit] plains) -> instance
+
+            # How many workers the work pays for: one for each `per_worker`
+            # bytes, and at most `concurrency`.
+            def workers: (Integer concurrency, Integer per_worker) -> Integer
+
+            # The plain red rabbits split among `count` workers: runs in order,
+            # none more than one longer than another, and none empty, so fewer
+            # plain red rabbits than workers make fewer runs.
+            def shares: (Integer count) -> Array[Array[PlainRedRabbit]]
+
+            # Whether each plain red rabbit parses with `syntax`, in order,
+            # parsed in this process.
+            def valid_here: (SharedKernel::LanguageConstructs::Syntax syntax) -> Array[bool]
+          end
+        end
+      end
+    end
+  end
+end

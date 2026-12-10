@@ -1,0 +1,31 @@
+# A file that the usage command, which `mise.toml` pins, writes from
+# `pym.usage.kdl` with `usage generate`, and that the gem ships: the man
+# page, and the completion script of each shell that usage has one for.
+# `rake docs:usage_files` writes each file, and a test fails when a file
+# differs from what the task writes now.
+class UsageFile < Data
+  # The man page, `man/pym.1`.
+  MAN: UsageFile
+
+  # The completion scripts of `pym`, one for each of bash, zsh, fish, nu,
+  # and PowerShell, in `completions/`. Each script gives the spec to the
+  # `usage` command, which has to be on the user's `PATH` when a user presses
+  # Tab.
+  COMPLETIONS: Array[UsageFile]
+
+  # Every file that `rake docs:usage_files` writes.
+  ALL: Array[UsageFile]
+
+  # The file's path, relative to the repository's root.
+  attr_reader path: String
+
+  # The arguments that follow `usage generate`, and that come before the spec.
+  attr_reader arguments: Array[String]
+
+  def self.new: (String path, Array[String] arguments) -> instance
+              | (path: String, arguments: Array[String]) -> instance
+
+  # The file's text, as the usage command writes it from the spec now.
+  # Raises UsageGeneration::Unwritten when the usage command fails.
+  def text: () -> String
+end

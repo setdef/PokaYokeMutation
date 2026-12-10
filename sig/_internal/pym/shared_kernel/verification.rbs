@@ -1,0 +1,8 @@
+module PokaYokeMutation
+  module SharedKernel
+    # The values of a verification that the orchestrator and a project
+    # process both hold.
+    module Verification
+    end
+  end
+end

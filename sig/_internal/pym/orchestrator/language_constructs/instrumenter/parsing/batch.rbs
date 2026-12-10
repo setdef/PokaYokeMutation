@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # One file's plain red rabbits, parsed by a pool's workers at once:
+          # each worker gets the source and its share in a line each before any
+          # verdict is read, and then its verdicts are read in turn, each
+          # waiting at most the time limit that `Limit` gives for one parse of
+          # the file. When a worker ends or answers with anything but its
+          # verdicts, the worker stops and the batch raises
+          # `Instrumenter::Error`, leaving the other workers running.
+          class Batch
+            # - `shares`: one share of the file's plain red rabbits for each
+            #   worker that has one, none empty.
+            # - `workers`: started and not stopped, at least as many as the
+            #   shares; one past the last share isn't asked.
+            # - `syntax`: what the workers parse with, which the time limit's
+            #   parse here uses too.
+            def initialize: (String source, Array[Array[PlainRedRabbit]] shares, Array[WorkerProcess] workers, SharedKernel::LanguageConstructs::Syntax syntax) -> void
+
+            # Whether each plain red rabbit parses, in the order of the shares.
+            def run: () -> Array[bool]
+
+            private
+
+            @source: String
+            @seconds: Float
+            @asked: Array[[WorkerProcess, Array[PlainRedRabbit]]]
+          end
+        end
+      end
+    end
+  end
+end

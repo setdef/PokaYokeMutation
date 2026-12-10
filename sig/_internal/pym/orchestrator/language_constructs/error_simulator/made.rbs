@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The red rabbits of one file, in the order of `Walk`: the live ones,
+        # which get a switch, and the ignored ones, which don't. They share the
+        # file's IDs.
+        class Made < Data
+          # The live red rabbits.
+          attr_reader red_rabbits: Array[SharedKernel::Verification::RedRabbit]
+
+          # Each ignored red rabbit, with its reason.
+          attr_reader ignored: Array[Ignored]
+
+          def self.new: (red_rabbits: Array[SharedKernel::Verification::RedRabbit], ignored: Array[Ignored]) -> instance
+                      | (Array[SharedKernel::Verification::RedRabbit] red_rabbits, Array[Ignored] ignored) -> instance
+
+          # How many IDs the red rabbits use.
+          def size: () -> Integer
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # A string literal that `Constructs::StringLiteral` changes, with the
+        # nodes above it, which decide whether it is one, as `StringContext`
+        # reads them.
+        class StringSite < Data
+          # The node: a string literal when `mutable?` is true.
+          attr_reader node: Prism::node
+
+          # The nodes above the literal, from the root of the file to its parent.
+          attr_reader ancestors: Array[Prism::node]
+
+          def self.new: (node: Prism::node, ancestors: Array[Prism::node]) -> instance
+                      | (Prism::node node, Array[Prism::node] ancestors) -> instance
+
+          # The site that `node` is, or nil when it isn't a string literal or is
+          # one for which `StringContext#mutable?` is false. A backtick or `%x`
+          # command isn't a string literal here.
+          #
+          # - `ancestors`: the nodes above `node`, from the root to its parent.
+          #   The site keeps a copy.
+          def self.of: (Prism::node node, Array[Prism::node] ancestors) -> StringSite?
+
+          # Whether `node` is empty, without text or interpolation: `""`,
+          # `%q()`, an empty heredoc, or adjacent literals that are all empty.
+          def self.empty?: (Prism::node node) -> bool
+
+          # Whether the site is a string literal that
+          # `Constructs::StringLiteral` empties or fills.
+          def mutable?: () -> bool
+
+          # Whether the literal is empty, as `StringSite.empty?` defines it.
+          def empty?: () -> bool
+
+          LITERALS: Array[singleton(Prism::Node)]
+        end
+      end
+    end
+  end
+end

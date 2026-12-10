@@ -1,0 +1,47 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class RSpecRunner
+        # The RSpec adapter's poka-yokes, by ID: one `ChosenExample` for each
+        # example that the project's filters let run.
+        class Catalog
+          # Requires `rspec/core`, sets RSpec up with `args` as the `rspec`
+          # command does, which loads the spec files, and returns the catalog of
+          # the groups that the files defined. Raises `NonExampleFailure` when
+          # RSpec reports an error while it loads a file, and
+          # `SharedKernel::Generic::UnsupportedError` for an rspec-core that the
+          # adapter doesn't take.
+          #
+          # - `files`: the whole paths of the spec files to load in place of
+          #   those that the options choose, as `Options.read` takes them, or
+          #   nil.
+          def self.load: (Root root, Array[String] args, ?Array[String]? files) -> Catalog
+
+          # The absolute paths of the spec files that RSpec loaded, whether or
+          # not they define an example.
+          attr_reader loaded_files: Array[String]
+
+          # The catalog of the examples in the top-level `groups` and the groups
+          # inside them, with each poka-yoke's file from `root`.
+          def initialize: (Array[singleton(::RSpec::Core::ExampleGroup)] groups, Root root, Array[String] loaded_files) -> void
+
+          # Every poka-yoke, in the order of the groups, each group's examples
+          # before those of its inner groups.
+          def poka_yokes: () -> Array[SharedKernel::Verification::PokaYoke]
+
+          # The examples with `ids`, in the same order. Raises ArgumentError,
+          # naming the first ID that no example has.
+          def chosen: (Array[String] ids) -> Array[ChosenExample]
+
+          private
+
+          @examples: Index[ChosenExample]
+
+          def self.require_rspec: () -> nil
+
+          def self.load_specs: (Array[String] args, Array[String]? files) -> nil
+        end
+      end
+    end
+  end
+end

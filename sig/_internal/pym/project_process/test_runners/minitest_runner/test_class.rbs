@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # One of the classes in Minitest's list, with its tests.
+        class TestClass
+          # - `root`: which each poka-yoke's file is named from.
+          def initialize: (singleton(::Minitest::Runnable) klass, Root root) -> void
+
+          # Its tests, by method name, each with the ID of the class's name and
+          # the method's name, and the method's file from the root, or nil when
+          # Ruby gives none. Empty for a class whose `runnable_methods` returns
+          # none, such as `Minitest::Test`. Raises
+          # `SharedKernel::Generic::UnsupportedError` for a class with tests and
+          # no name, naming the tests, and for a class that `RailsSubprocess`
+          # refuses.
+          def runnable_methods: () -> Array[RunnableMethod]
+
+          private
+
+          ANONYMOUS: String
+
+          @klass: singleton(::Minitest::Runnable)
+          @root: Root
+
+          def name: (Array[String] methods) -> String
+
+          def runnable: (String id, String name) -> RunnableMethod
+        end
+      end
+    end
+  end
+end

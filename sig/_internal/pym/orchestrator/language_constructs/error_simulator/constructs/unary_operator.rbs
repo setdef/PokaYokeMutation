@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of leaving the sign off a number, or writing the wrong
+          # unary operator. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module UnaryOperator
+            def self.name: () -> String
+
+            # The edits at `node`: one for a `-`, `+`, or `~` call, or for a signed
+            # number literal, and none for any other node.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   to its parent. The errors read the parent, to leave out the number
+            #   inside an imaginary literal.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+            PREFIXES: Hash[Symbol, Array[String?]]
+          end
+        end
+      end
+    end
+  end
+end

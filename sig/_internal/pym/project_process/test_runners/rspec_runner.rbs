@@ -1,0 +1,102 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      # The `SharedKernel::Protocol::_TestRunner` adapter for rspec-core 3.13
+      # and later 3.x releases, whatever release the project's bundle has. It
+      # needs rspec-core alone, and loads only the standard library until
+      # `load_poka_yokes` runs. [Test
+      # runners](../../../../../docs/contributors/design/test-runners.md#rspec)
+      # explains how it runs a chosen example, and which of RSpec's internals it
+      # depends on.
+      #
+      # RSpec reads its options from `.rspec`, `.rspec-local`, `~/.rspec`, and
+      # `SPEC_OPTS`, and finds the spec files from the current folder, as the
+      # `rspec` command does, so build the adapter in the project's root. The
+      # adapter drops every `--format` and `--out`, so no formatter writes a
+      # file, and turns `--dry-run` off.
+      #
+      # Each poka-yoke is one example. Its ID is the example's `id`, such as
+      # `"./spec/shop/discount_spec.rb[1:2]"`, and its name the example's full
+      # description.
+      #
+      # Each example runs as `rspec` runs it when given its ID: inside the
+      # example groups around it, with their `before(:context)` and
+      # `after(:context)` hooks, which run again for each chosen example of a
+      # group. The observer hears the example start after the context hooks
+      # before it and finish before those after it. The suite's hooks run once
+      # around each call to `run`. A result is `"failed"` when the example
+      # failed, with the exception's class and message, an error in a
+      # `before(:context)` hook included; `"skipped"` when it was pending or
+      # skipped; and `"passed"` otherwise. An exception that RSpec lets through,
+      # such as SystemExit, leaves `run` after the observer heard the example
+      # start and before it hears it finish.
+      #
+      # ```ruby
+      # require "pym/project_process/test_runners"
+      # require "tmpdir"
+      #
+      # Dir.mktmpdir do |root|
+      #   Dir.mkdir(File.join(root, "spec"))
+      #   File.write(File.join(root, "spec", "cart_spec.rb"), "RSpec.describe('Cart') { it('adds') { expect(1 + 1).to eq(2) } }\n")
+      #   Dir.chdir(root) { PokaYokeMutation::ProjectProcess::TestRunners::RSpecRunner.new(root).load_poka_yokes.map(&:id) }
+      # end
+      # # => ["./spec/cart_spec.rb[1:1]"]
+      # ```
+      class RSpecRunner
+        # Builds the adapter for the project at `root`, without loading a file.
+        #
+        # - `args`: the arguments as the `rspec` command takes them, such as a
+        #   folder of specs or `--tag`. None by default, as for a bare `rspec`.
+        # - `files`: glob patterns from the root, as `Root#files` reads them,
+        #   that choose the spec files in place of those that the arguments, the
+        #   options files, `SPEC_OPTS`, and the default path name. The files
+        #   load once each, in the order of their paths, whatever `--pattern`
+        #   and `--exclude-pattern` say, and every other option still applies.
+        #   With an empty list, the adapter doesn't load a
+        #   spec file. Nil, by default, leaves the choice
+        #   to RSpec. The patterns come from the `rspec.test-files` option.
+        def initialize: (String root, ?args: Array[String], ?files: Array[String]?) -> void
+
+        # Requires `rspec/core`, sets RSpec up as the `rspec` command does,
+        # which loads the spec files, and returns every example that the
+        # project's filters let run, in the order of the groups' definitions and
+        # each group's examples before those of its inner groups, without
+        # running an example or a hook. Loads the files the first time only.
+        # Each poka-yoke's file is its example's file from the root, and its
+        # location is nil.
+        #
+        # Raises `NonExampleFailure` when RSpec reports an error while it loads
+        # a file, LoadError when a pattern of `files` matches a folder, and
+        # `SharedKernel::Generic::UnsupportedError`, naming both releases, for
+        # an rspec-core that the adapter doesn't take.
+        def load_poka_yokes: () -> Array[SharedKernel::Verification::PokaYoke]
+
+        # Every spec file that RSpec loaded, as absolute paths, whether or not
+        # it defines an example. Loads the poka-yokes first when needed.
+        def loaded_files: () -> Array[String]
+
+        # Runs the poka-yokes with `poka_yoke_ids` as
+        # `SharedKernel::Protocol::_TestRunner#run` says, loading them first
+        # when needed. The project's `fail_fast` has no effect. Each result's
+        # time runs on the monotonic clock, in milliseconds, from when the
+        # observer hears the example start.
+        #
+        # Raises `NonExampleFailure` when RSpec reports an error outside any
+        # example, as in a `before(:suite)` or `after(:context)` hook; one in
+        # `before(:suite)` raises before any example starts.
+        def run: (Array[String] poka_yoke_ids, bail: bool, observer: SharedKernel::Protocol::_TestObserver) -> Array[SharedKernel::Verification::PokaYokeResult]
+
+        private
+
+        @root: Root
+        @args: Array[String]
+        @files: Array[String]?
+        @catalog: Catalog?
+
+        def catalog: () -> Catalog
+
+        def spec_files: () -> Array[String]?
+      end
+    end
+  end
+end

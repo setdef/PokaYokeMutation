@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # Raised when the input ends before an answer, as at Ctrl-D. It isn't a
+        # configuration error, so no question is asked again.
+        class InputEnded < SharedKernel::Generic::PlainFailure
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      # A command's environment variables: `ENV`, or a stand-in such as a Hash
+      # of String to String. Read the environment through one, never through
+      # `ENV` itself, so that a test can give another.
+      interface _Environment
+        # The value of `name`, or nil when it has none.
+        def []: (String name) -> String?
+
+        # The value of `name`. For a variable that has none, `default` or the
+        # block's value, as for a Hash; without either, raises KeyError.
+        def fetch: (String name) -> String
+                 | (String name, String default) -> String
+                 | (String name, nil default) -> String?
+                 | (String name) { (String name) -> String } -> String
+      end
+    end
+  end
+end

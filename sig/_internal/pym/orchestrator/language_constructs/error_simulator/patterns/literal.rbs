@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The edit that writes a changed pattern back into the source: a
+          # regexp literal keeps its delimiters and flags, a string becomes a
+          # double-quoted string, and a heredoc keeps its opener and closing
+          # line, as `Heredoc.edit` writes it.
+          module Literal
+            # The edit of `node`, the node that `Site` holds, for `changed`, the
+            # pattern with one change applied, or nil for a heredoc that can't hold it.
+            def self.of: (Prism::RegularExpressionNode | Prism::MatchLastLineNode | Prism::StringNode | Prism::InterpolatedStringNode node, String changed, String description) -> Edit?
+          end
+        end
+      end
+    end
+  end
+end

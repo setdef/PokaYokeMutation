@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The pipe on which the orchestrator writes one line to release a fresh
+    # process started ahead of its red rabbit test, as
+    # `Orchestrator::Isolation::ReleasePipe` says.
+    class ReleaseWait
+      UNRELEASED: String
+
+      @io: IO
+
+      # Takes the pipe off `input`, which reads the null device from then on, so
+      # the project's code can't read the line, and returns the wait on it.
+      def self.taken: (IO input) -> ReleaseWait
+
+      def initialize: (IO io) -> void
+
+      # Waits for the line that releases the red rabbit test, and closes the pipe. Raises
+      # `SharedKernel::Protocol::RunMessages::Error` when the pipe ends without
+      # the line, and closes it all the same.
+      def await: () -> nil
+    end
+  end
+end

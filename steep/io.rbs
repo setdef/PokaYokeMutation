@@ -1,0 +1,14 @@
+# RBS's core signature of IO.select takes a timeout whose divmod gives an
+# Integer, which rules out a Float, though Ruby takes one. This covers the
+# call the isolation adapters make.
+class IO
+  def self.select: (Array[IO] read_array, Array[IO]? write_array, Array[IO]? error_array, Float? timeout) -> [Array[IO], Array[IO], Array[IO]]?
+                 | ...
+end
+
+# The report's server waits on sockets and on the connections that hold them,
+# which `IO.select` takes by their `to_io` and gives back as they were given.
+class IO
+  def self.select: [R, W] (Array[R & _ToIO] read_array, Array[W & _ToIO]? write_array, nil error_array, Float? timeout) -> [Array[R], Array[W], Array[untyped]]?
+                 | ...
+end

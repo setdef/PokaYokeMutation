@@ -1,0 +1,64 @@
+module PokaYokeMutation
+  module Orchestrator
+    # Makes the red rabbits of the files in scope, and instruments each file.
+    # See [the
+    # pipeline](../../../../docs/contributors/design/architecture.md#the-pipeline)
+    # for where it runs.
+    #
+    # The red rabbits of a verification have the IDs 1, 2, 3, and so on, in the
+    # order of the files and, in each file, in the order of
+    # `LanguageConstructs::ErrorSimulator::Walk`. A red rabbit that can't go
+    # behind a switch gets a result instead, as `Result#unrun` says. Every other
+    # red rabbit has its switch in its file's instrumented source.
+    #
+    # It loads Prism and refract, so only the orchestrator loads it.
+    class Instrumentation
+      TEMPLATES: String
+
+      @root: String
+
+      @policy: LanguageConstructs::ErrorSimulator::Policy
+
+      @simulated_errors: Array[LanguageConstructs::_LanguageConstructErrors]
+
+      @pool: LanguageConstructs::Instrumenter::Parsing::Pool
+
+      # - `project`: whose root the paths start from, and whose Ruby's version
+      #   gives the syntax that each file is parsed with.
+      # - `config`: whose `permit` lists the language constructs whose red
+      #   rabbits are `Ignored`, and whose `concurrency` is the most parse
+      #   workers that run at once.
+      # - `simulated_errors`: the errors to simulate,
+      #   `LanguageConstructs::ErrorSimulator::ALL` by default.
+      # - `log`: where a warning about a file goes.
+      def initialize: (SharedKernel::Verification::Project project, Configure::Config config, ?Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, log: Log) -> void
+
+      # The red rabbits of the files at `paths`, paths from the root, and each
+      # file's instrumented source. Every parse worker it starts has ended when
+      # it returns or raises.
+      #
+      # Raises `SharedKernel::Generic::UnsupportedError`, before it reads any
+      # file, when a path is an ERB template. Raises
+      # `LanguageConstructs::SourceCode::Unparsable` for a file that doesn't
+      # parse, `LanguageConstructs::Instrumenter::Error` when the instrumenter
+      # or a parse worker fails, and
+      # `SharedKernel::LanguageConstructs::UnknownSyntaxError` when the
+      # installed Prism doesn't know the syntax of the project's Ruby.
+      #
+      # ```text
+      # result = Instrumentation.new(project, config, log:).call(["lib/cart.rb"])
+      # result.red_rabbits.map { |red_rabbit| [red_rabbit.id, red_rabbit.replacement] }
+      # # => [[1, "a - b"]]
+      # result.sources.keys
+      # # => ["/home/dev/shop/lib/cart.rb"]
+      # ```
+      def call: (Array[String] paths) -> Result
+
+      private
+
+      def message: (String template) -> String
+
+      def instrument: (Array[String] paths, LanguageConstructs::Instrumenter::Parsing::Pool pool) -> Result
+    end
+  end
+end

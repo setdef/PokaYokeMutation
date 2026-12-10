@@ -1,0 +1,8 @@
+module PokaYokeMutation
+  module SharedKernel
+    # What two of `pym`'s programs pass between them, and the formats and
+    # names they agree on.
+    module Protocol
+    end
+  end
+end

@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The target of a request's params: its `mutants`, or else its `files`, or
+      # else everything. A path that leads nowhere keeps nothing, and no path keeps a
+      # file that `scope` leaves out.
+      class Requested
+        FILES: String
+
+        @params: Hash[Symbol, input]
+
+        @root: String
+
+        @places: Places
+
+        def initialize: (Hash[Symbol, input] params, String root) -> void
+
+        # Raises PokaYokeMutation::Orchestrator::MutationServer::Fault from
+        # `Fault.invalid_params` for `files` or `mutants` of another shape, and for a
+        # path with a NUL byte.
+        def target: () -> Scope::_Target
+
+        private
+
+        def areas: (input files) -> Scope::Areas
+
+        def named: (input red_rabbits) -> Scope::Areas
+      end
+    end
+  end
+end

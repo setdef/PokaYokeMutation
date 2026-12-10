@@ -1,0 +1,71 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module Cache
+        # The shareable table, from each instrumented file's path to the file
+        # in the cache that holds its instrumented source, that the loader's
+        # hook searches in any Ractor. A file is found by the key of its path
+        # as given and by the key of its real path, as `PathKey.of_file` gives
+        # them.
+        class LookupTable < Data
+          # Each key of each instrumented file, with its file in the cache. Only
+          # the table reads it.
+          attr_reader files: Hash[String, String]
+
+          # The folded base name of each key in `files`. Only the table reads
+          # it.
+          attr_reader names: Set[String]
+
+          # The separator that the keys were made with, or nil.
+          attr_reader separator: String?
+
+          # Each instrumented file's path as `of` was given it, for a caller
+          # that reads the file, which a key, folded on Windows, can't stand
+          # in for.
+          attr_reader paths: Array[String]
+
+          private def self.new: (files: Hash[String, String], names: Set[String], separator: String?, paths: Array[String]) -> instance
+
+          # The table of `paths`, each instrumented file's path, in any
+          # encoding, with its file in the cache. Resolves each real path once.
+          #
+          # - `separator`: as `PathKey.of` takes it.
+          def self.of: (Hash[String, String] paths, String? separator) -> LookupTable
+
+          # The file in the cache for `path`, as Ruby gives it to the hook, or
+          # nil when the file at `path` isn't instrumented. Compares the key of
+          # `path` without reading the disk. Only when that fails and an
+          # instrumented file has the same folded base name does it resolve
+          # the real path of `path`, from the working directory when relative,
+          # and compare that key.
+          def file: (String path) -> String?
+
+          # Whether the file at `path`, as `$LOADED_FEATURES` gives it, is
+          # instrumented, by its key or its real path's key. Resolves the real
+          # path of every absolute `path`, and never of a relative one. Says
+          # nothing of whether the hook served the file.
+          def instrumented?: (String path) -> bool
+
+          # The key that the table compares `path` by, as given. Reads nothing
+          # from the disk.
+          def key: (String path) -> String
+
+          # Each of `features`, in order, that is instrumented and whose `key`
+          # `served` doesn't hold: an instrumented file that loaded without the
+          # hook under that path.
+          #
+          # - `features`: paths as `$LOADED_FEATURES` gives them.
+          def unserved: (Array[String] features, _Served served) -> Array[String]
+
+          # The record of the files that the loader's hook served.
+          interface _Served
+            # Whether the hook served a file under `key`, as `key` gives it.
+            def include?: (String key) -> bool
+          end
+
+          private def resolved: (String path, String own) -> String?
+        end
+      end
+    end
+  end
+end

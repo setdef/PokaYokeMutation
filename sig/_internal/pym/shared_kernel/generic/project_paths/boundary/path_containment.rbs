@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        class Boundary
+          # Whether a path is a folder or inside it, by their text alone.
+          class PathContainment
+            @case_sensitive: bool
+
+            # - `case_sensitive`: whether two paths that differ only in the case
+            #   of an ASCII letter are two paths.
+            def initialize: (bool case_sensitive) -> void
+
+            # Whether `path` is `root` or inside it. Both are whole paths with
+            # their dots resolved. Reads nothing from the disk.
+            def inside?: (String path, String root) -> bool
+
+            private
+
+            def fold: (String name) -> String
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The words on a project process's command line, in the order that
+    # `Orchestrator::Isolation::Command.for` writes them: the mode, the cache's
+    # directory, the two words of the test runner's recipe, and the words that
+    # the mode needs.
+    class Words
+      # The cache's directory, or nil when there were no words.
+      attr_reader directory: String?
+
+      @mode: String?
+
+      @recipe_words: Array[String]
+
+      @details: Array[String]
+
+      # Takes every word out of `argv`, so none is left for the project's code,
+      # and keeps them unread.
+      def self.take: (Array[String] argv) -> Words
+
+      def initialize: (Array[String] words) -> void
+
+      # Loads the mode that `modes` holds for its name, and builds it with the
+      # test runner adapter built in `root` from the recipe, and the mode's
+      # words. Raises ArgumentError for a mode that `modes` lacks, a test runner
+      # that no adapter has, or options that aren't a JSON object, checking in
+      # that order. With a `failure`, the mode gets an `UnbundledRunner`, and
+      # the recipe isn't read.
+      #
+      # - `failure`: what the setup of the project's bundle raised, or nil.
+      def build: (Hash[String, ^() -> ProjectProcess::_Mode] modes, String root, ?BundleSetupError? failure) -> ProjectProcess::_Work
+
+      private def runner: (String root, BundleSetupError? failure) -> SharedKernel::Protocol::_TestRunner
+    end
+  end
+end

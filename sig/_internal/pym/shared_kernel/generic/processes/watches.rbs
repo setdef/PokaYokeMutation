@@ -1,0 +1,69 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # What a `Watches` holds: the watch of a red rabbit test's or the green
+        # rabbit test's process.
+        interface _Watched[R]
+          # The read ends of the process's open pipes.
+          def outputs: () -> Array[IO]
+
+          # As `Watch#take`.
+          def take: (Array[IO] ready) -> nil
+
+          # The seconds until the process needs a look whatever its pipes do,
+          # or nil when it needs none.
+          def wake_in: () -> Float?
+
+          def done?: () -> bool
+
+          def finish: () -> R
+
+          # Ends whatever exists of the process.
+          def stop: () -> void
+        end
+
+        # The watches that one thread waits on at once, with `IO.select`.
+        class Watches[W < _Watched[R], R]
+          include Enumerable[W]
+
+          @io: singleton(IO)
+
+          @watches: Array[W]
+
+          # - `io`: for tests.
+          def initialize: (?singleton(IO) io) -> void
+
+          def add: (W watch) -> nil
+
+          # Yields each watch, oldest first.
+          def each: () { (W watch) -> void } -> void
+
+          def size: () -> Integer
+
+          def empty?: () -> bool
+
+          # Waits until one of `inputs` or a watch's pipe can be read, or until
+          # the soonest look that a watch needs; has every watch take a look;
+          # and finishes and drops each watch that is done. Returns the inputs
+          # that can be read and what each finished watch returned. Doesn't
+          # wait when there is neither an input nor a watch that needs a look.
+          # A watch whose finish raises stays in the set for `stop`.
+          def wait: (Array[IO] inputs) -> [Array[IO], Array[R]]
+
+          # Stops every watch and empties the set, as
+          # `CleanupSteps.stop_all` does.
+          def stop: () -> nil
+
+          private
+
+          def readable: (Array[IO] inputs) -> Array[IO]
+
+          def ended: () -> Array[R]
+
+          def finished: (W watch) -> R
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # What the orchestrator and the live HTML log's server agree on.
+      module LiveLogLink
+        # `"127.0.0.1"`, where the server listens.
+        LOOPBACK: String
+      end
+    end
+  end
+end

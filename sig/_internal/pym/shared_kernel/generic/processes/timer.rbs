@@ -1,0 +1,53 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The time limit of one red rabbit test or of the green rabbit test, on
+        # the monotonic clock: `START_SECONDS` until the first poka-yoke starts,
+        # and from then on the poka-yokes' limit.
+        # [Time limits and kills](../../../../../../docs/contributors/design/loading-and-isolation.md#time-limits-and-kills)
+        # explains why.
+        class Timer
+          # The seconds that a process has to start and to load the poka-yokes:
+          # 300.
+          START_SECONDS: Integer
+
+          # The longest wait, in seconds, between looks at a process while only
+          # a look can show what changed: before a fresh process's first
+          # poka-yoke starts, and after a pipe ends but before its process can
+          # be reaped.
+          POLL_SECONDS: Float
+
+          @awaiting_poka_yoke: Array[Integer]
+
+          @deadline: Float
+
+          @started: Float
+
+          @clock: ^() -> Float
+
+          def self.now: () -> Float
+
+          # Starts the limit for starting.
+          #
+          # - `milliseconds`: the poka-yokes' limit.
+          # - `clock`: for tests.
+          def initialize: (Integer milliseconds, ?(Integer | Float) start_seconds, ?clock: ^() -> Float) -> void
+
+          # Starts the poka-yokes' limit from now. Later calls do nothing.
+          def poka_yokes_started: () -> nil
+
+          def poka_yokes_started?: () -> bool
+
+          # The seconds left, or 0.0 once none are.
+          def left: () -> Float
+
+          def over?: () -> bool
+
+          # The milliseconds since the timer was made.
+          def elapsed_ms: () -> Float
+        end
+      end
+    end
+  end
+end

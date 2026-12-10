@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The commands of the spec that a command line names.
+        class CommandPath
+          PROGRAM: String
+
+          COMMAND: singleton(Ferro::UsageLib::Parse::TokenRole::Command)
+
+          @spec: Ferro::UsageLib::Spec
+          @command: String
+          @texts: Array[String]
+
+          def initialize: (Ferro::UsageLib::Spec spec, TypedLine line) -> void
+
+          # The commands from below the root to the deepest that the words name, or the
+          # command alone for words that ferro-usage_lib refuses.
+          def commands: () -> Array[Ferro::UsageLib::SpecCommand]
+
+          private
+
+          def names: () -> Array[String]
+        end
+      end
+    end
+  end
+end

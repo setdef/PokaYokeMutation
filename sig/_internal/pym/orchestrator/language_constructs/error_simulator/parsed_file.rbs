@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # A file as `Walk` walks it: its path, its parse, and its comments.
+        class ParsedFile < Data
+          # The file's path, which each of its red rabbits holds.
+          attr_reader path: String
+
+          attr_reader result: Prism::ParseResult
+
+          # The file's comments, in order, which the permit comments are read
+          # from.
+          attr_reader comments: Array[Permits::CommentText]
+
+          def self.new: (path: String, result: Prism::ParseResult, comments: Array[Permits::CommentText]) -> instance
+                      | (String path, Prism::ParseResult result, Array[Permits::CommentText] comments) -> instance
+
+          # The file at `path`, with the comments that Prism found in `result`.
+          def self.of: (String path, Prism::ParseResult result) -> ParsedFile
+        end
+      end
+    end
+  end
+end

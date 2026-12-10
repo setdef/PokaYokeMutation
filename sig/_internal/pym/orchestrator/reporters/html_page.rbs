@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The page of the HTML log: the mutation-testing-elements component and the
+      # report, which shows in a browser without a network. Text of the project
+      # can't end the page's script.
+      class HtmlPage
+        BUNDLE: String
+
+        TEMPLATE: String
+
+        @events: String
+
+        # - `events`: the address of the server-sent events that update the page, or
+        #   nil for a page that nothing updates.
+        def initialize: (?events: String?) -> void
+
+        # The page for `report`.
+        def call: (MutationReport report) -> String
+      end
+    end
+  end
+end

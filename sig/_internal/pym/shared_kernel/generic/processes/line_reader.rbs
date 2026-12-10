@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # Reads whole lines from a pipe without waiting, for a thread that reads
+        # many pipes as `IO.select` finds them ready. A line without its line
+        # break is never yielded.
+        class LineReader
+          attr_reader io: IO
+
+          @pending: String
+
+          def initialize: (IO io) -> void
+
+          # Reads what the pipe holds now and yields each whole line, with its
+          # line break. Returns `:more` when it read something, `:idle` when the
+          # pipe was empty, and `:closed` when every writer has closed it.
+          def read: () { (String line) -> void } -> (:more | :idle | :closed)
+
+          # The pipe while it is open, or nil.
+          def open_io: () -> IO?
+
+          # Reads and yields lines until the pipe is empty or has ended, without
+          # waiting, and closes it. A closed pipe yields nothing.
+          def finish: () { (String line) -> void } -> nil
+
+          def close: () -> nil
+
+          private
+
+          def add: (String chunk) { (String line) -> void } -> void
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The mode with `incremental`.
+      class On
+        @store: Store
+
+        @config: Configure::Config
+
+        @log: Log
+
+        @evidence: ^(Observed) -> Evidence
+
+        # - `evidence`: gives the verification's evidence from what `pym` observed.
+        def initialize: (Store store, Configure::Config config, Log log, ^(Observed) -> Evidence evidence) -> void
+
+        # Writes the line, whatever the log level, that says what it reuses and runs
+        # and why, and gives what does so: with `force`, it runs every red rabbit
+        # test; otherwise as PokaYokeMutation::Orchestrator::Incremental::Store#recall says.
+        # The results are stored once the last arrives. Raises
+        # PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError, before any
+        # red rabbit runs, when the store's file is outside the root.
+        def recall: (Array[SharedKernel::Verification::RedRabbitTest] runs, Observed observed) -> (Reused | Partial | Rerun)
+
+        private
+
+        def recalled: (Array[SharedKernel::Verification::RedRabbitTest] runs, Observed observed) -> (Reused | Partial | Rerun)
+      end
+    end
+  end
+end

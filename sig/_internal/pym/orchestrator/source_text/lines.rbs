@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module SourceText
+      # Where each line of a text starts, in bytes. Only `"\n"` ends a line, and a
+      # text that ends with one has an empty last line.
+      class Lines
+        NEWLINE: Integer
+
+        @starts: Array[Integer]
+
+        # The lines of `text`, in any encoding. Reads the text once.
+        def self.of: (String text) -> Lines
+
+        # - `starts`: the byte offset where each line starts, in order, from 0.
+        def initialize: (Array[Integer] starts) -> void
+
+        # The line, from 1, that byte offset `offset` is on. An offset just after a
+        # `"\n"` is on the next line. Takes time in the logarithm of the line count.
+        def number: (Integer offset) -> Integer
+
+        # The byte offset where line `number` starts.
+        def start: (Integer number) -> Integer
+      end
+    end
+  end
+end

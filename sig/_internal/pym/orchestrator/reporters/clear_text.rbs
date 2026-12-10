@@ -1,0 +1,9 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The `clear-text` reporter and its parts.
+      module ClearText
+      end
+    end
+  end
+end

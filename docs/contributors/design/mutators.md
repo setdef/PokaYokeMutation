@@ -1,0 +1,77 @@
+# Language constructs and their errors
+
+The [error simulator](../glossary.md#error-simulator) chooses which errors `pym` simulates in each language construct. The errors of each construct, and the sites each skips, are in the doc comments of `lib/pym/orchestrator/language_constructs/error_simulator/constructs/`, and the comments there give the reason for each departure from StrykerJS. Where each red rabbit's switch goes is in [Red rabbit placement](mutant-placement.md).
+
+Every rule here serves one aim: each miss should be worth a countermeasure. A red rabbit that the poka-yokes falsely accept shows that no poka-yoke would catch a mistake at its site, and its reader then implements or strengthens a poka-yoke, or removes the code. People who meet misses they can't act on learn to ignore the log, so the error simulator leaves out errors whose misses would show nothing.
+
+## Names
+
+Each Stryker tool reports the same names, so a log from `pym` reads like one from StrykerJS and the Stryker Dashboard can compare them. A construct whose errors match a Stryker mutator's takes the name as StrykerJS spells it in the `mutatorName` it reports. The other sources don't fit: the shared supported-mutators page uses titles with spaces and per-pair names that no tool reports, Stryker.NET reports one name and accepts another in its configuration, and Stryker4s spells `Regex` as `RegularExpression`.
+
+A construct that no Stryker tool mutates follows the organization's naming rule from [stryker-handbook#11](https://github.com/stryker-mutator/stryker-handbook/issues/11): named for the construct, language-neutral, singular, and ending in Operator, Literal, Expression, Statement, or Declaration. `RangeOperator` is the one such name. Every name is letters only, because StrykerJS's grammar for disabling mutators, which deviation permit comments follow, accepts only letters, commas, and spaces in its list. The swap of the operands of `<=>` sits under `EqualityOperator`, because the same thread merged the proposed "Compare Operator" group into it.
+
+Where the sources disagree on the pairs, the errors follow StrykerJS's code, because the name is StrykerJS's: someone who knows what StrykerJS's `EqualityOperator` makes finds the same pairs here. An edit covers the whole node it changes, as StrykerJS's edits do, so the log's `replacement` reads as code by itself: `a + b` becomes `a - b`, not `-`.
+
+## The fallback
+
+`CallExpression`'s errors make a red rabbit of a call only where no other construct's errors make a live one on the call or anywhere inside it: its receiver, its arguments, or its block. StrykerJS keeps its call removal under the same condition, and Stryker.NET drops a block's removal when another mutant lies inside it. A red rabbit inside already shows whether any poka-yoke checks that code, so removing the call would add a second miss that shows the same thing, at the cost of another red rabbit test. Without the rule, `CallExpression` makes more than twice as many red rabbits.
+
+Only live red rabbits count, because an ignored one runs through no poka-yoke and shows nothing: with `StringLiteral` permitted, `notify("Saved")` keeps its removal.
+
+## Regular expressions
+
+The `Regex` errors are those of level 1 of [Weapon regeX](https://github.com/stryker-mutator/weapon-regex), which StrykerJS and Stryker4s run, with Ruby's string anchors `\A`, `\z`, and `\Z` added to anchor removal, and one error from level 2: a line anchor becomes a string anchor. In Ruby, `^` and `$` match at every line, so a pattern that validates input with them accepts a string with a newline in it, and a miss of `^` to `\A` shows that no poka-yoke sends one. A negation goes both ways, as Stryker.NET's does.
+
+Weapon regeX has no Ruby version, so the error simulator applies the same edits to the tree that the [regexp_parser](https://github.com/ammar/regexp_parser) gem gives, and relies on `to_s` giving the pattern back. A `Regex` red rabbit is the one kind with a `description`, as Stryker.NET and Stryker4s fill it, and it says only what changed in the pattern.
+
+## Constructs left without errors
+
+| Construct | Why |
+| - | - |
+| `UpdateOperator`, `ArrowFunction` | Ruby has no `++` or `--`, and a block or lambda always has a body of statements, which `BlockStatement` empties. |
+| Stryker.NET's C# and .NET mutators | The methods that matter in Ruby are in `MethodExpression`. |
+| `nil` | `nil` and `false` behave alike in a condition, and any other value raises at once. |
+| Symbols | A symbol nobody defines raises at the first poka-yoke that reaches it, which shows nothing that controls don't. |
+| Number literals | No Stryker tool changes them, and the boundary errors of `EqualityOperator` and `RangeOperator` cover the values where off-by-one mistakes matter. |
+| The shape of a `case`/`in` pattern, flip-flops, `defined?`, `yield`, `super` | No Stryker tool has a counterpart, and their red rabbits mostly raise or change nothing a poka-yoke sees. |
+
+## Permits and defaults
+
+The `permit` option and the `# pym permit` comment follow StrykerJS's `mutator.excludedMutations` and `// Stryker disable`, so that someone who knows StrykerJS writes the same thing. A name in `permit` that isn't a language construct's stops the verification, as Stryker.NET and Stryker4s stop theirs, because StrykerJS's silent acceptance leaves a misspelled name's errors running. A name in the option matches with its letter case, and a name in a comment without regard to it, as StrykerJS matches each.
+
+Every construct's errors are on when nothing is configured, as every StrykerJS and Stryker4s mutator is. The error simulator leaves out the errors whose misses wouldn't be worth acting on, so there is no second list of constructs that are off by default. Stryker.NET's mutation levels, which trade errors for time, have no counterpart, because StrykerJS, whose option names `pym` takes, has no levels.
+
+No site is left out by default: a call to a logger gets the same red rabbits as any other call, and so does code between SimpleCov's `# :nocov:` markers. StrykerJS ships only an Angular ignorer, a maintainer wrote in [stryker-js#1174](https://github.com/stryker-mutator/stryker-js/issues/1174) that an unchecked log statement shouldn't be swept under a rug, and only Stryker.NET honors a coverage exclusion. A project that doesn't want a red rabbit grants a deviation permit.
+
+## Sites that get no red rabbit
+
+At each of these sites, the listed constructs' errors never make a red rabbit; every other construct's errors still make theirs. The comments in `sites.rb`, `script_guard.rb`, and each construct's file give the details.
+
+| Site | Which errors leave it, and why |
+| - | - |
+| A receiverless `require`, `require_relative`, `load`, or `autoload`, and `autoload` on a module: its arguments, its removal, and the call as a condition | Every construct's. A changed path loads another file or raises `LoadError`, and a removed one raises `NameError` or changes nothing. Each such red rabbit is static, so it would cost a fresh process and every poka-yoke. StrykerJS's string-literal mutator skips `require()`'s argument the same way. |
+| The removal of `private`, `protected`, `public`, `module_function`, `private_constant`, `public_constant`, `private_class_method`, or `public_class_method` | `CallExpression`'s. No Stryker tool changes visibility, and only a poka-yoke that expects `NoMethodError` would reject it. |
+| `freeze`, and the `-` or `+` before a string literal | `CallExpression`'s, `MethodExpression`'s, and `UnaryOperator`'s. Only a poka-yoke that expects `FrozenError` would reject it, so it would be missed on every frozen constant. |
+| A condition or an operand of a logical operator that holds `__FILE__ == $0` or `__FILE__ != $0`, and everything inside it | Every construct's, because such a red rabbit runs the file's script code inside the poka-yokes' process. The body that the condition guards gets its red rabbits. |
+| A receiverless `sig` with a block, and everything inside it | Every construct's. It is a [Sorbet](https://sorbet.org) type signature, the counterpart of the type annotations that StrykerJS never changes. |
+
+### Where the script guard's rule lives
+
+The walk leaves out a condition that holds the script guard, with everything inside it, in `sites.rb`, where it already leaves out a `require`'s arguments and a `sig` block, so a construct's errors are never asked about a node there, and a construct added later keeps the rule without code for it. Nearly every construct's errors can make a red rabbit inside such a condition, such as an emptied block or an emptied array, and a rule kept in each construct is one that the next construct forgets, with nothing in its tests to show it. Four constructs, `EqualityOperator`, `ConditionalExpression`, `LogicalOperator`, and `BooleanLiteral`, still decide the nodes whose edit lies outside a condition, such as the keyword of an `unless`, which the walk's rule doesn't reach. Two other ways lost:
+
+- **Making each red rabbit inside the condition and marking it `Ignored`.** The log would list red rabbits that run through no poka-yoke, for code that the reference says gets none.
+- **Dropping each candidate inside the condition after every construct has made its edits.** It asks every construct about every node of the condition to throw the answers away.
+
+## Equivalent red rabbits
+
+An [equivalent red rabbit](../glossary.md#equivalent-red-rabbit) behaves like the original for every input, so no poka-yoke can reject it, and its miss wastes its reader's time. No Stryker tool detects them in general, and neither does `pym`. The walk leaves out those that the source text alone proves equivalent: an edit that gives the original file, the second of two edits that give the same file, and the ones whose equivalence the syntax shows, which each construct's doc comment lists. A deviation permit covers the rest.
+
+A red rabbit whose equivalence depends on a value's class or range at run time is made: `x > 0` and `x >= 1` agree for an `Integer` and differ for `0.5`, and leaving such a red rabbit out would hide every real mistake it stands for.
+
+### The same file from two edits
+
+Two edits with different ranges and replacements can give one file: in `x = 11`, taking out either `1`, or replacing `11` with `1`, all give `x = 1`. So whether two red rabbits give the same file can't be read from their edits as the constructs make them. `Original` reads it from each edit's change instead: the one edit that gives the same file and keeps the most bytes of the original at its start, then at its end. A file has exactly one change, so two edits give the same file exactly when their changes are equal, and an edit gives the original file exactly when it has no change. Finding the change never builds the file, so its cost follows the edit's length, not the file's, which on the largest files measured cut the time to tell candidates apart from about 25 seconds to under a tenth of a second. These lost:
+
+- **Comparing edits as the constructs make them.** It keeps both edits that take out a `1` of `x = 11`, which changes which red rabbits a verification makes, and their IDs.
+- **Trimming what the replacement shares with the bytes it replaces.** Taking out either `1` of `11` is trimmed already and still differs in its range, so the trimmed edit needs the change's slide anyway.
+- **A hash of the file, updated by each edit.** Two files would share a 64-bit hash far more often than a SHA-256 digest, and checking each match would build the files again.

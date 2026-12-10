@@ -1,0 +1,55 @@
+class GateImpact < Data
+  attr_reader changed: Array[String]
+
+  attr_reader green: String
+
+  attr_reader commented: Array[String]
+
+  def self.new: (Array[String] changed, String green, ?Array[String] commented) -> instance
+              | (changed: Array[String], green: String, ?commented: Array[String]) -> instance
+
+  MARKDOWN: String
+
+  READERS_TEST: String
+
+  SIGNATURES_TEST: String
+
+  RUBOCOP: String
+
+  NAMES: Hash[Symbol, String]
+
+  NARROW: String
+
+  WORDS: Array[String]
+
+  RUBOCOP_TARGETS: Array[String]
+
+  def self.since: (String green, ^(Array[String] command) -> String run, ?^(String path) -> String read) -> GateImpact
+
+  def self.commented_since: (String commit, ^(Array[String] command) -> String run, ^(String path) -> String read)
+                          -> Array[String]
+
+  def initialize: (changed: Array[String], green: String, ?commented: Array[String]) -> void
+
+  def whole?: () -> bool
+
+  def linted: (^(Array[String] command) -> String run) -> Array[String]
+
+  def checks: () -> Array[String]
+
+  def tests: () -> Array[String]
+
+  def refusal: (String word) -> String?
+
+  def to_s: () -> String
+
+  private
+
+  def kinds: () -> String
+
+  def runners: () -> String
+
+  def tests_note: () -> String
+
+  def reaching: () -> String?
+end

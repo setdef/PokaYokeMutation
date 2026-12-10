@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The edit of a pattern written as a heredoc given to `Regexp.new`.
+          # The edit covers the heredoc's body, every line of it, and leaves the
+          # opener and the closing line where they are.
+          module Heredoc
+            # The edit that replaces the body of `node`, a heredoc with no
+            # interpolation, with a body that Ruby reads back as `changed`, or
+            # nil when none does. The body is `changed` as it is when the opener
+            # quotes its terminator with `'`, and otherwise escaped as in a
+            # double-quoted string, a line at a time. When Ruby would take
+            # indentation off the lines of a `<<~` heredoc, the first space of
+            # each line is written as `\s`; a `<<~` heredoc that quotes its
+            # terminator can't hold that, so it gets nil.
+            def self.edit: (Prism::StringNode | Prism::InterpolatedStringNode node, String changed, String description) -> Edit?
+
+            # The offsets that the body of `node` covers, from the start of its
+            # first line to the end of its last.
+            def self.span: (Prism::StringNode | Prism::InterpolatedStringNode node) -> Range[Integer]
+
+            # The text to write in the body for `changed`, or nil when no body
+            # reads back as `changed`.
+            def self.body: (Prism::StringNode | Prism::InterpolatedStringNode node, String changed) -> String?
+
+            # The body for `changed` when the opener quotes its terminator:
+            # `changed` as it is, or nil when Ruby would take indentation off
+            # it.
+            def self.raw: (String opening, String changed) -> String?
+
+            # Whether Ruby takes indentation off the lines of a heredoc that
+            # opens with `opening` and has the body `written`: a `<<~` heredoc
+            # none of whose lines starts at the margin.
+            def self.takes_indentation_off?: (String opening, String written) -> bool
+
+            # `text` escaped as in a double-quoted string, a line at a time, without
+            # the quotes around it.
+            def self.escaped: (String text) -> String
+
+            # `written` with the first space of each line written as `\s`.
+            def self.spaced: (String written) -> String
+          end
+        end
+      end
+    end
+  end
+end

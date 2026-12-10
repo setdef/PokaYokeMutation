@@ -1,0 +1,3 @@
+scope "lib/**/*.rb"
+test-runner "minitest"
+reporters "json"

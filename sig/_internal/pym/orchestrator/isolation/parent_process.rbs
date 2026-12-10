@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The fork parent, as the orchestrator holds it: its process, its pipes, and
+      # its folder.
+      class ParentProcess
+        # How long the parent has to end by itself once `stop` closes its standard input.
+        GRACE_SECONDS: Integer
+
+        # How long the parent has to load the poka-yokes.
+        LOAD_SECONDS: Integer
+
+        @child: SharedKernel::Generic::Processes::ChildProcess
+
+        @link: ParentLink
+
+        @folder: ParentFolder
+
+        @grace: Integer | Float
+
+        # - `folder`: the folder of its output, which `stop` deletes.
+        # - `grace`: `GRACE_SECONDS`, unless a test passes another.
+        def initialize: (SharedKernel::Generic::Processes::ChildProcess child, ParentPipes pipes, String folder, ?(Integer | Float) grace, ?folders: Cleanup::TemporaryFolders) -> void
+
+        # Waits up to `seconds` for the parent to say that it loaded the poka-yokes.
+        # Raises, as PokaYokeMutation::Orchestrator::Isolation::NotReady#error gives it,
+        # when it says anything else or ends first, and
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error, with the limit and
+        # `advice`, when it says nothing in time. The parent isn't stopped.
+        def await_ready: (?(Integer | Float) seconds, advice: String) -> void
+
+        # Gives the parent `run` as a line of JSON, without waiting. Raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error, with the end of its
+        # standard error, when it has ended.
+        def give: (SharedKernel::Protocol::RunMessages::forked run) -> nil
+
+        # The parent's next line, parsed, or nil once its pipe has ended. Goes on
+        # giving the parent lines while it waits. Raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error when the parent has
+        # ended with lines still waiting for it, and when the line says the parent
+        # raised an error.
+        def receive: () -> Hash[String, SharedKernel::Protocol::JsonValue::json_value]?
+
+        # Ends the parent as PokaYokeMutation::Orchestrator::Isolation::ParentEnd#bring_about
+        # says, and deletes its folder.
+        def stop: () -> void
+
+        private
+
+        def load_error: (Integer | Float seconds, String advice) -> (SharedKernel::Protocol::RunMessages::Error | SharedKernel::Protocol::RunMessages::PokaYokesLoadError | SharedKernel::Generic::UnsupportedError)?
+      end
+    end
+  end
+end

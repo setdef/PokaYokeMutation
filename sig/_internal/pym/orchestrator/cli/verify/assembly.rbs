@@ -1,0 +1,58 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # What a verification of `pym verify` or `pym serve` is put together from: the
+        # reporters, the isolation adapters for this system, and the pipeline.
+        class Assembly
+          @project: SharedKernel::Verification::Project
+
+          @env: SharedKernel::Generic::_Environment
+
+          @forks: bool
+
+          @pipeline: singleton(Verification)?
+
+          # - `forks`: whether Ruby has `fork` here.
+          # - `pipeline`: the pipeline's class, or nil for
+          #   PokaYokeMutation::Orchestrator::Verification.
+          def initialize: (SharedKernel::Verification::Project project, env: SharedKernel::Generic::_Environment, forks: bool, pipeline: singleton(Verification)?) -> void
+
+          # Runs a verification as `config` says and gives its miss rate, or nil. It
+          # leaves out the ERB templates that only the default `scope` selects, with
+          # one warning; it never changes the environment, and no process of the
+          # verification gets the dashboard's API key. The log shows the status on standard error when it is a terminal, and the
+          # `clear-text` reporter writes to standard output. Raises
+          # PokaYokeMutation::SharedKernel::Generic::UnsupportedError, before the verification
+          # starts, as PokaYokeMutation::Orchestrator::Reporters::JsonScope#refuse does.
+          #
+          # - `color`: which stream may have color.
+          def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> MissRate?
+
+          # Loads the verification's stages, which `pym --version` and `pym help`
+          # never load, and joins PokaYokeMutation::SharedKernel::Generic::Processes::Job::SYSTEM.
+          # Raises PokaYokeMutation::Orchestrator::Configure::Error for a `testRunner` that
+          # no test runner has. Call it before `pipeline`.
+          def prepare: (Configure::Config config) -> void
+
+          # The reporters of `config`, whose dashboard reporter and live HTML log write
+          # to `log`, and whose live HTML log makes its folder in `folders`.
+          def reporting: (Configure::Config config, Log log, Cleanup::TemporaryFolders folders) -> Reporting
+
+          # The pipeline, which hands every event to `reporters`, then to a
+          # PokaYokeMutation::Orchestrator::Cleanup::LeftFolders of `set`, writes to `log`, and
+          # makes its folders in `set`.
+          def pipeline: (Array[_Reporter] reporters, Log log, Cleanup::TemporaryFolders set) -> Verification
+
+          def root: () -> String
+
+          private
+
+          def verify: (Configure::Config config, Verification verification) -> MissRate?
+
+          def dashboard: (Configure::Config config, Log log) -> Reporters::Dashboard::Report
+        end
+      end
+    end
+  end
+end

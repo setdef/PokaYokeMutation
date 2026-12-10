@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # The reporter to give `Minitest::Runnable.run_suite` for one test.
+        # `result` makes the poka-yoke's result from every result that Minitest
+        # recorded: the test's, and one for each hook around the whole class
+        # that failed.
+        class Outcome
+          # The reporter for the test with the method `name`, whose time starts
+          # now.
+          def initialize: (String name) -> void
+
+          # Does nothing. Minitest calls it before each test.
+          def prerecord: (singleton(::Minitest::Runnable) klass, String name) -> nil
+
+          # Notes `result`: as Minitest prints it, when it failed or raised, and
+          # its code, when it is the test's.
+          def record: (::Minitest::Result result) -> nil
+
+          # True, whatever Minitest recorded: Minitest's reporter API asks for
+          # it.
+          def passed?: () -> true
+
+          # The poka-yoke's result, with the time since the reporter was built:
+          # `"failed"` when any result failed or raised, with each as Minitest
+          # prints it; else `"passed"` when the test's result passed; else
+          # `"skipped"`, which also covers a test that Minitest never ran.
+          def result: (SharedKernel::Verification::PokaYoke poka_yoke) -> SharedKernel::Verification::PokaYokeResult
+
+          private
+
+          PASSED: String
+
+          SKIPPED: String
+
+          @name: String
+          @started: Float
+          @failures: Array[String]
+          @code: String?
+
+          def status: () -> String
+
+          def failure_message: () -> String?
+        end
+      end
+    end
+  end
+end

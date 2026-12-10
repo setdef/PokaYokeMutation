@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The holder while no red rabbit is active: its `id` is nil, and it
+      # records each hit and each file whose load began, through `RECORDER` from
+      # the main Ractor and through its collector from any other. Make it
+      # shareable before a constant holds it, as `Runtime.activate` does.
+      class Recording < Data
+        # Where a message from a Ractor other than the main one goes.
+        attr_reader collector: Collector
+
+        def self.new: (collector: Collector) -> instance
+                    | (Collector collector) -> instance
+
+        def id: () -> nil
+
+        # Records a hit for the red rabbits with `ids`.
+        def hit: (*Integer ids) -> nil
+
+        # Records that the file at `path` began to load.
+        def load_began: (String path) -> nil
+
+        # Yields when `ractor` is the main Ractor, so the block records
+        # `message`, and otherwise sends `message` to the collector. Public only
+        # for tests.
+        def deliver: (message message, Ractor ractor) { () -> void } -> nil
+      end
+    end
+  end
+end

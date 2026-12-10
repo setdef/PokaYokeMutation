@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The client's paths as places: from the root unless whole, by the real path
+      # when something is there, and as given otherwise. A `~` is a name, not the
+      # user's folder.
+      class Places
+        NUL: String
+
+        @root: String
+
+        def initialize: (String root) -> void
+
+        # The place of `path`. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.invalid_params` for
+        # a path with a NUL byte.
+        def of: (String path) -> String
+      end
+    end
+  end
+end

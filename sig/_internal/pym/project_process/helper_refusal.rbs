@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The refusals of `SharedKernel::Generic::ProjectPaths::Boundary::Refusal`
+    # for the test helper, which no pattern selects, so the messages name it as
+    # the test helper.
+    #
+    # ```ruby
+    # require "pym/project_process/helper_refusal"
+    #
+    # PokaYokeMutation::ProjectProcess::HelperRefusal.new("/work/shop").dangling("/work/shop/test/test_helper.rb").message
+    # # => "The test helper \"test/test_helper.rb\" is a symbolic link that leads to nothing. Make the link lead to a file inside the root."
+    # ```
+    class HelperRefusal < SharedKernel::Generic::ProjectPaths::Boundary::Refusal
+      # The messages for the test helper, by the kind of refusal.
+      HELPER: Hash[Symbol, String]
+
+      def initialize: (String root) -> void
+    end
+  end
+end

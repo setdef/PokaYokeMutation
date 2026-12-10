@@ -1,0 +1,38 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The collector that the process records hits with, from when a green
+      # rabbit test readies one until a red rabbit becomes active.
+      # `PROCESS_COLLECTOR` is this process's.
+      class ProcessCollector
+        SECOND_GREEN_RABBIT_TEST: String
+
+        def initialize: () -> void
+
+        # Makes it hold `collector`, or none for nil.
+        def use: (Collector? collector) -> nil
+
+        # Makes it hold `collector`, as `use` does, for the green rabbit test of
+        # the process `pid`. Raises RuntimeError when a green rabbit test was
+        # readied in that process already. A forked child, whose pid differs,
+        # may ready its own.
+        #
+        # - `pid`: for tests.
+        def green_rabbit_test_started: (Collector? collector, ?Integer pid) -> nil
+
+        # The collector it holds when that collector's Ractor hasn't started, or
+        # nil.
+        def unstarted: () -> Collector?
+
+        # What its collector was sent since the last drain, or an empty Array
+        # when it holds none. Call it only from the main Ractor.
+        def drain: () -> Array[message]
+
+        private
+
+        @collector: Collector?
+        @green_rabbit_test: Integer?
+      end
+    end
+  end
+end

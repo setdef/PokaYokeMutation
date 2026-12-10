@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Reads the stored verifications from the text of the store's file.
+      module StoredText
+        # The member of the file that holds the stored verifications of other
+        # options.
+        OTHERS: String
+
+        OTHER_VERSION: String
+
+        UNREADABLE: String
+
+        NOT_RUNS: String
+
+        # The stored verifications that `text` holds, the last first. Raises
+        # PokaYokeMutation::Orchestrator::Incremental::Unusable, with the reason, when the
+        # text isn't JSON, another version stored it, or a member can't be read.
+        def self.parse: (String text) -> Array[StoredRun]
+
+        def self.of: (Hash[String, SharedKernel::Protocol::JsonValue::json_value] object) -> Array[StoredRun]
+
+        def self.others: (SharedKernel::Protocol::JsonValue::json_value values) -> Array[StoredRun]
+
+        def self.not_runs: () -> bot
+
+        # Gives the block's value, and raises any other StandardError that the block
+        # raises as PokaYokeMutation::Orchestrator::Incremental::Unusable, with its class and
+        # the start of its message.
+        def self.reading: [T] () { () -> T } -> T
+
+        def self.described: (Exception? error) -> String
+      end
+    end
+  end
+end

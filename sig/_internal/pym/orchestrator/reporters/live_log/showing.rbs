@@ -1,0 +1,48 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # The live HTML log as a session shows it: its folder and its server.
+        class Showing
+          FOLDER: String
+
+          # What a session shows before it opens and after it closes: nothing.
+          module None
+            def self.tell: (String line) -> nil
+
+            def self.close: (Cleanup::TemporaryFolders folders) -> nil
+          end
+
+          @folder: String
+
+          @server: ServerProcess
+
+          attr_reader port: Integer
+
+          # The path of the file that leads the browser to the page.
+          attr_reader opener: String
+
+          # Makes a folder in `folders`, writes `page`, starts the server with a random
+          # token, and writes the file that leads to the page. Raises
+          # PokaYokeMutation::Orchestrator::Reporters::LiveLog::ServerProcess::Failure, having
+          # deleted the folder, when the server doesn't start.
+          def self.start: (Cleanup::TemporaryFolders folders, String page, singleton(ServerProcess) server) -> Showing
+
+          def initialize: (String folder, ServerProcess server) -> void
+
+          # Writes the file that leads to the page with `token`.
+          def lead: (SharedKernel::Protocol::LiveLogLink::Token token) -> nil
+
+          def tell: (String line) -> nil
+
+          # Stops the server and deletes the folder.
+          def close: (Cleanup::TemporaryFolders folders) -> void
+
+          def self.served: (String folder, String page, singleton(ServerProcess) server) -> Showing
+
+          def self.write: (String folder, String name, String text) -> String
+        end
+      end
+    end
+  end
+end

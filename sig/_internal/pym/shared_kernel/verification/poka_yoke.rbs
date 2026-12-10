@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # One of the project's poka-yokes, as a test runner adapter lists it.
+      # Nothing checks its members. It converts to and from JSON, as
+      # `Protocol::JsonValue` says.
+      class PokaYoke < Data
+        include Protocol::JsonValue
+        extend Protocol::JsonValue::Reading[PokaYoke]
+
+        # The ID that runs the poka-yoke and that the logs refer to it by,
+        # such as `"Shop::DiscountTest#test_rate"`.
+        attr_reader id: String
+
+        # The name that a reader of the logs knows it by.
+        attr_reader name: String
+
+        # The path of the file that defines it, or nil when the framework gives
+        # none.
+        attr_reader file: String?
+
+        # Where in `file` it is defined, or nil when the framework gives none.
+        attr_reader location: Location?
+
+        def self.new: (id: String, name: String, file: String?, location: Location?) -> instance
+                    | (String id, String name, String? file, Location? location) -> instance
+
+        # `file`.
+        def self.byte_members: () -> Array[Symbol]
+
+        def self.readers: () -> Hash[Symbol, Proc]
+      end
+    end
+  end
+end

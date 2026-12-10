@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # How many fresh runs may be in the set, and which that started ahead may go:
+      # at most `size` red rabbit tests run, and at most `ahead` processes wait.
+      class FreshWindow
+        @watches: SharedKernel::Generic::Processes::Watches[FreshRun, nil]
+
+        @size: Integer
+
+        @ahead: Integer
+
+        def initialize: (SharedKernel::Generic::Processes::Watches[FreshRun, nil] watches, Integer size, Integer ahead) -> void
+
+        # Whether another fresh run may start.
+        def room?: () -> bool
+
+        # The lowest slot that no fresh run of the set holds.
+        def slot: () -> Integer
+
+        # Releases the oldest processes that wait, while fewer than `size` run.
+        def release: () -> void
+      end
+    end
+  end
+end

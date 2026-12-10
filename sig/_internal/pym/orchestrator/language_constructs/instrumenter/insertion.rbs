@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Text that `Splice` inserts into the original bytes: the opening or the
+        # closing of a switch.
+        class Insertion < Data
+          # The offset, in the original bytes, where the text goes.
+          attr_reader offset: Integer
+
+          # The key that orders insertions: the offset, then 0 for a closing and
+          # 1 for an opening, then a number that opens an outer switch before an
+          # inner one and closes an inner one before an outer one.
+          attr_reader order: [Integer, Integer, Integer]
+
+          attr_reader text: String
+
+          def self.new: (offset: Integer, order: [Integer, Integer, Integer], text: String) -> instance
+                      | (Integer offset, [Integer, Integer, Integer] order, String text) -> instance
+        end
+      end
+    end
+  end
+end

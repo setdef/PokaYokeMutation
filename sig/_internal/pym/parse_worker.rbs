@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  # The program of one parse worker. It reads the lines that
+  # `Orchestrator::LanguageConstructs::Instrumenter::Parsing::Request` writes,
+  # keeps the latest source, and answers each line of plain red rabbits with one
+  # line that `SharedKernel::Protocol::ParseReply` reads, writing each verdict
+  # as soon as it has parsed that plain red rabbit. It loads Prism and the
+  # standard library's JSON, and none of refract or the project's code.
+  class ParseWorker
+    # Answers each line of `input` until `input` ends. Turns on `output`'s sync,
+    # so each verdict is written at once.
+    #
+    # - `syntax`: the words that `SharedKernel::LanguageConstructs::Syntax.read`
+    #   takes, such as `["4.0.2", "whole"]`.
+    def self.serve: (Array[String] | String syntax, ?IO input, ?IO output) -> void
+
+    def initialize: (SharedKernel::LanguageConstructs::Syntax syntax, IO output) -> void
+
+    # Answers each line of `input` until it ends, as `serve` says.
+    def answer: (IO input) -> void
+
+    private
+
+    @syntax: SharedKernel::LanguageConstructs::Syntax
+    @output: IO
+
+    def hear: ((String | Array[Array[SharedKernel::LanguageConstructs::Patch]]) message, String source) -> String
+
+    def verdict: (String source, Array[SharedKernel::LanguageConstructs::Patch] patches) -> String
+  end
+end

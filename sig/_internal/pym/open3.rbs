@@ -1,0 +1,7 @@
+# Adds to the standard library's signature of Open3.
+module Open3
+  # As the standard library's `popen2`, with the environment before the
+  # program and the `err` option, which its signature leaves out.
+  def self?.popen2: (*String | Hash[String, String?], ?err: IO) -> [IO, IO, Process::Waiter]
+                  | ...
+end

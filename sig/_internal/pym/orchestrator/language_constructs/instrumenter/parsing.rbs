@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # The parse workers, fresh `ruby` processes that tell whether each plain
+        # red rabbit of a large file parses, and the pool that hands them work.
+        module Parsing
+        end
+      end
+    end
+  end
+end

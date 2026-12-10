@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The stage that finds the files in `scope` and the target, makes their red
+      # rabbits with the syntax of the project's Ruby, and instruments them. Once it
+      # has the files, it shows its status on the log and leaves it shown.
+      class Instrumenting
+        @project: SharedKernel::Verification::Project
+
+        @config: Configure::Config
+
+        @log: Log
+
+        @target: Scope::_Target
+
+        # - `log`: for the instrumentation's warnings and the status.
+        def initialize: (SharedKernel::Verification::Project project, Configure::Config config, Log log, ?Scope::_Target target) -> void
+
+        # The red rabbits that the target keeps. Raises
+        # PokaYokeMutation::SharedKernel::Generic::UnsupportedError for an ERB template.
+        def call: () -> Instrumentation::Result
+      end
+    end
+  end
+end

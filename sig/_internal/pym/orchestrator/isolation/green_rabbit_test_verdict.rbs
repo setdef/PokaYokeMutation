@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # What the green rabbit test found, or the error that stops the verification.
+      # It passed when its process wrote what it found and that it ended, no
+      # poka-yoke failed, and the process exited with 0.
+      class GreenRabbitTestVerdict < Data
+        UNLANDED: String
+
+        # Yields the landing of `green_rabbit_test` to the block, which calls it when
+        # the process ends, and gives what it found. Raises what `result` raises, and
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error when the block never
+        # calls it.
+        #
+        # - `lost_status`: the words for a process whose status Ruby lost.
+        def self.awaited: (SharedKernel::Protocol::RunMessages::GreenRabbitTest green_rabbit_test, ?lost_status: String?) { (^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void landing) -> void } -> SharedKernel::Verification::GreenRabbitTestResult
+
+        attr_reader green_rabbit_test: SharedKernel::Protocol::RunMessages::GreenRabbitTest
+
+        attr_reader messages: Messages
+
+        attr_reader ending: SharedKernel::Generic::Processes::Ending
+
+        attr_reader lost_status: String?
+
+        def self.new: (green_rabbit_test: SharedKernel::Protocol::RunMessages::GreenRabbitTest, messages: Messages, ending: SharedKernel::Generic::Processes::Ending, ?lost_status: String?) -> instance
+                    | (SharedKernel::Protocol::RunMessages::GreenRabbitTest green_rabbit_test, Messages messages, SharedKernel::Generic::Processes::Ending ending, ?String? lost_status) -> instance
+
+        def initialize: (green_rabbit_test: SharedKernel::Protocol::RunMessages::GreenRabbitTest, messages: Messages, ending: SharedKernel::Generic::Processes::Ending, ?lost_status: String?) -> void
+
+        # What the green rabbit test found. Raises
+        # PokaYokeMutation::SharedKernel::Generic::UnsupportedError or
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::PokaYokesLoadError when the
+        # process said its poka-yokes can't run or failed to load, and
+        # PokaYokeMutation::Orchestrator::Isolation::GreenRabbitTestError when it didn't pass.
+        def result: () -> SharedKernel::Verification::GreenRabbitTestResult
+
+        private
+
+        def passed?: () -> bool
+      end
+    end
+  end
+end

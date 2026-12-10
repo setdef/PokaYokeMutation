@@ -1,0 +1,50 @@
+module PokaYokeMutation
+  module Orchestrator
+    # How many red rabbits have each status, and the miss rates of those counts.
+    # Red rabbits `Rejected` or with `Timeout` are detected, and those
+    # `FalselyAccepted` or with `NoControls` are misses. No other status counts
+    # toward a miss rate.
+    class Metrics < Data
+      attr_reader rejected: Integer
+
+      attr_reader timeout: Integer
+
+      attr_reader falsely_accepted: Integer
+
+      attr_reader no_controls: Integer
+
+      attr_reader runtime_errors: Integer
+
+      attr_reader compile_errors: Integer
+
+      attr_reader ignored: Integer
+
+      def self.new: (rejected: Integer, timeout: Integer, falsely_accepted: Integer, no_controls: Integer, runtime_errors: Integer, compile_errors: Integer, ignored: Integer) -> instance
+                  | (Integer rejected, Integer timeout, Integer falsely_accepted, Integer no_controls, Integer runtime_errors, Integer compile_errors, Integer ignored) -> instance
+
+      # Counts `statuses`. Raises ArgumentError for a status that isn't in
+      # PokaYokeMutation::Orchestrator::RedRabbitResult::STATUSES, `Pending` among them.
+      def self.count: (Array[String] statuses) -> Metrics
+
+      def self.tally_of: (Array[String] statuses) -> Hash[String, Integer]
+
+      def total: () -> Integer
+
+      # The misses out of the red rabbits detected or missed, or nil when there are
+      # none.
+      def miss_rate: () -> MissRate?
+
+      # The miss rate based on controlled red rabbits: those falsely accepted out of
+      # those detected or falsely accepted. When red rabbits were missed and none
+      # has controls, it is `miss_rate`; nil when no red rabbit was detected or
+      # missed.
+      def controlled_miss_rate: () -> MissRate?
+
+      private
+
+      def detected: () -> Integer
+
+      def rate_of: (Integer misses) -> MissRate?
+    end
+  end
+end

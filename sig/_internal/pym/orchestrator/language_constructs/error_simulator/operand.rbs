@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # How to write an operand on the left of an operator.
+        module Operand
+          # The text of `node` for the left of a binary operator: in parentheses
+          # when it binds looser than an operator, as a `defined?` or a `not`
+          # without parentheses, an `and`, an `or`, or an assignment, and its
+          # source text otherwise.
+          def self.left_text: (Prism::node node) -> String
+
+          private def self.loose?: (Prism::node node) -> bool
+
+          private def self.assignment?: (Prism::node node) -> bool
+        end
+      end
+    end
+  end
+end

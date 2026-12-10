@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of writing the opposite boolean: `true` and `false`, a
+          # negation, `unless`, and `until`. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module BooleanLiteral
+            def self.name: () -> String
+
+            # The edits at `node`: one for a `true`, a `false`, a negation, an
+            # `unless`, or an `until`, and none for any other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+
+            RESPELLINGS: Hash[Class, String]
+
+            NEGATIONS: Hash[Symbol, Array[String?]]
+          end
+        end
+      end
+    end
+  end
+end

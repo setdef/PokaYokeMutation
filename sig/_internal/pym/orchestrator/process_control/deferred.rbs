@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProcessControl
+      # Keeps a signal, such as Ctrl-C, from cutting a step in half. Inside
+      # `signals`, never wait for anything that takes long, except inside `lifted`:
+      # `pym` would ignore Ctrl-C meanwhile.
+      module Deferred
+        # Runs the block and gives its value. A signal that arrives meanwhile raises
+        # once the block has ended. An error that the block raises reaches the caller.
+        def self.signals: [T] () { () -> T } -> T
+
+        # Runs the block, a wait inside `signals`, and gives its value. A signal that
+        # was deferred raises as the block starts, and one that arrives during it
+        # raises at once.
+        def self.lifted: [T] () { () -> T } -> T
+      end
+    end
+  end
+end

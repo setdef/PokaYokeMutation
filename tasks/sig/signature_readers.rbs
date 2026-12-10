@@ -1,0 +1,35 @@
+class SignatureReaders
+  EXTENSION: String
+
+  CHECKS: Hash[Symbol, Symbol]
+
+  FILES: Hash[Symbol, String]
+
+  SKIPPED: Array[Symbol]
+
+  GLOB: Regexp
+
+  MATCH: Integer
+
+  def self.comments_alone?: (String before, String after) -> bool
+
+  def self.comment_checks: () -> Array[String]
+
+  def self.files: (^(Array[String] command) -> String run) -> Array[String]
+
+  def self.listed: () -> Array[String]
+
+  def self.faults: (Array[[String, String]] sources, Array[String] signatures) -> Array[String]
+
+  def self.declared: (String source) -> Array[[Symbol, String]]
+
+  def self.names?: (String source, Array[String] signatures) -> bool
+
+  def self.words: (String source) -> Array[String]
+
+  def self.pattern_names?: (String word, Array[String] signatures) -> bool
+
+  def self.path_names?: (String word, Array[String] paths) -> bool
+
+  def self.ancestors: (String path) -> Array[String]
+end

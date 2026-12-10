@@ -1,0 +1,8 @@
+module PokaYokeMutation
+  module Orchestrator
+    # A source file's text as lines and positions, as the mutation testing report
+    # schema counts them.
+    module SourceText
+    end
+  end
+end

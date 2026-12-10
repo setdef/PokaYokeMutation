@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # The slot of a process that runs poka-yokes.
+        module Slot
+          # The lowest whole number from 0 that `taken`, the slots of the
+          # processes still running, doesn't hold. A nil in `taken` is skipped.
+          def self.lowest_free: (Array[Integer?] taken) -> Integer
+        end
+      end
+    end
+  end
+end

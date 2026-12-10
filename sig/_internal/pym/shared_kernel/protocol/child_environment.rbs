@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # The environment of every process that a verification starts. Pass it
+      # to every spawn, so that no process inherits the dashboard's API key,
+      # the variables that hold the project's Ruby, or `PYM_WORKER`.
+      module ChildEnvironment
+        # Those variables unset, and `overrides` merged over them; nil in
+        # `overrides` unsets its name.
+        def self.with: (?Hash[String, String?] overrides) -> Hash[String, String?]
+      end
+    end
+  end
+end

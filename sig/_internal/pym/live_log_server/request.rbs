@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # The head of an HTTP request that a browser sent the server: its verb, its
+    # target, and its header fields.
+    class Request < Data
+      # The method of the request, such as `GET`.
+      attr_reader verb: String
+
+      # The path of the request, from its first `/`.
+      attr_reader target: String
+
+      # Each header field's value, trimmed, by its name in lowercase. A field
+      # that comes twice has its last value.
+      attr_reader fields: Hash[String, String]
+
+      # The request whose head is `head`, its lines ending in CRLF and without
+      # the blank line, or nil when its first line isn't a request line of
+      # HTTP/1.0 or HTTP/1.1 for a path.
+      def self.parse: (String head) -> Request?
+
+      def self.new: (verb: String, target: String, fields: Hash[String, String]) -> instance
+
+      # The value of the `Host` field, or nil.
+      def host: () -> String?
+
+      # The value of the `Origin` field, or nil.
+      def origin: () -> String?
+
+      # Why the request is refused, as an HTTP status, or nil: `405 Method Not
+      # Allowed` for a verb other than `GET`, and `403 Forbidden` for a host
+      # other than `address` or an origin other than `http://` and `address`,
+      # which a page of another site whose name a DNS answer points at `address`
+      # sends.
+      #
+      # - `address`: the address and port that the server listens on, such as
+      #   `127.0.0.1:4242`.
+      def refusal: (String address) -> String?
+
+      def self.fields_of: (Array[String] lines) -> Hash[String, String]
+
+      LINE: Regexp
+    end
+  end
+end

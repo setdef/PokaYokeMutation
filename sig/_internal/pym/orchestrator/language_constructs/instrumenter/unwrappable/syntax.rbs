@@ -1,0 +1,47 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Unwrappable
+          # Finds the nodes of a kind that `Holder` lists that can't stand in
+          # parentheses where they are, so a switch there wouldn't parse:
+          #
+          # - a word of a `%w[]`, `%i[]`, `%W[]`, or `%I[]` array;
+          # - a name in `alias` or `undef`;
+          # - a class or module name, and the constant path that an assignment
+          #   writes to, such as `A::B` in `A::B = 1`;
+          # - an `elsif`, which Prism makes an `IfNode` inside its `if`;
+          # - a label key in a hash, such as `a:`;
+          # - a part of an interpolated or adjacent string, symbol, or regexp,
+          #   and a variable interpolated without braces, such as `@x` in
+          #   `"#@x"`;
+          # - the bare right side of an assignment, such as `1, 2` in `a, b = 1,
+          #   2`;
+          # - a body with `rescue` or `ensure` and no `begin` keyword, such as a
+          #   `def`'s, which Prism makes a `BeginNode`.
+          module Syntax
+            # Whether `node` can't stand in parentheses where it is. `parent` is
+            # nil at the root.
+            def self.at?: (Prism::node node, Prism::node? parent) -> bool
+
+            COMPOUNDS: Array[singleton(Prism::Node)]
+
+            private def self.word?: (Prism::node? parent) -> bool
+
+            private def self.elsif?: (Prism::node node, Prism::node? parent) -> bool
+
+            private def self.interpolation_part?: (Prism::node? parent) -> bool
+
+            private def self.name?: (Prism::node node, Prism::node? parent) -> bool
+
+            private def self.label?: (Prism::node node) -> bool
+
+            private def self.bare_array?: (Prism::node node) -> bool
+
+            private def self.implicit_begin?: (Prism::node node) -> bool
+          end
+        end
+      end
+    end
+  end
+end

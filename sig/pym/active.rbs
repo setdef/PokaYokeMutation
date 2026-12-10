@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  # The holder of the active red rabbit's ID, which every switch in
+  # instrumented code reads. A switch calls `::PokaYokeMutation::Active.id` to
+  # choose its branch, and `::PokaYokeMutation::Active.hit` with the IDs of
+  # its red rabbits each time its unchanged branch runs.
+  #
+  # `require "pym/project_process/runtime"` sets it. In a process with no red rabbit active,
+  # it is a PokaYokeMutation::ProjectProcess::Runtime::Recording, which records hits. With a
+  # red rabbit active, it is a PokaYokeMutation::ProjectProcess::Runtime::ActiveRedRabbit,
+  # which ignores them. It is frozen and shareable, so a Ractor other than the
+  # main one can read it.
+  Active: _Active
+
+  # What the instrumented code calls on `PokaYokeMutation::Active`.
+  interface _Active
+    # The active red rabbit's ID, or nil when no red rabbit is active.
+    def id: () -> Integer?
+
+    # Records that the code at the sites of the red rabbits with `ids` ran,
+    # or, while a red rabbit is active, does nothing. Returns nil.
+    #
+    # - `ids`: Integer, each red rabbit's ID.
+    def hit: (*Integer ids) -> nil
+  end
+end

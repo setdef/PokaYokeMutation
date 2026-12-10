@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # An address and port that a socket listens on.
+        class ListeningAddress
+          @address: Addrinfo
+
+          def initialize: (Addrinfo address) -> void
+
+          # The address and port, an IPv6 address in brackets.
+          def to_s: () -> String
+
+          # Whether the address is a loopback address, an IPv4 one written as IPv6
+          # included.
+          def loopback?: () -> bool
+        end
+      end
+    end
+  end
+end

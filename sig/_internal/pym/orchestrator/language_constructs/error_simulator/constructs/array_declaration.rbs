@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of emptying an array, or filling an empty one, as a
+          # literal or a call of `Array.new`. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module ArrayDeclaration
+            def self.name: () -> String
+
+            # The edits at `node`: one for an array literal that has brackets, or
+            # for a call of `Array.new` with an argument other than `[]`, and none
+            # for any other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+
+            EMPTIED: String
+
+            FILLER: String
+
+            private def self.literal: (Prism::ArrayNode node) -> Array[Edit]
+          end
+        end
+      end
+    end
+  end
+end

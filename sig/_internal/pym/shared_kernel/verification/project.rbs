@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # The project whose poka-yokes `pym` verifies.
+      class Project < Data
+        # The folder where every pattern starts and every project process runs.
+        %a{pure} attr_reader root: String
+
+        %a{pure} attr_reader ruby: Project::Ruby
+
+        def self.new: (root: String, ruby: Project::Ruby) -> instance
+                    | (String root, Project::Ruby ruby) -> instance
+      end
+    end
+  end
+end

@@ -1,0 +1,59 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # The command that starts a parse worker: the environment of
+          # `SharedKernel::Protocol::ChildEnvironment.with`, then this process's
+          # Ruby, without RubyGems or `RUBYOPT`, so it doesn't set up the
+          # project's bundle, with the folders of the Prism that this process
+          # loaded first on its load path, and the words of the syntax that the
+          # worker parses with. The worker runs this process's Ruby, because the
+          # Prism it loads may hold a library compiled for it.
+          #
+          # ```ruby
+          # require "pym/orchestrator/language_constructs/instrumenter/parsing/worker_command"
+          # require "pym/shared_kernel/language_constructs/syntax"
+          #
+          # syntax = PokaYokeMutation::SharedKernel::LanguageConstructs::Syntax.new(ruby_version: "4.0.2")
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Parsing::WorkerCommand.build(syntax).last(5)
+          # # => ["-e", "module PokaYokeMutation; ParseWorker.serve(ARGV); end", "--", "4.0.2", "whole"]
+          # ```
+          module WorkerCommand
+            WORKER: String
+
+            SERVE: String
+
+            UNKNOWN: String
+
+            # A command that starts a process: the environment it starts with,
+            # then the program and its arguments.
+            type command = Array[String | Hash[String, String?]]
+
+            # The command for a worker that parses with `syntax`, the syntax of
+            # the Ruby that runs the project's code. Raises
+            # `Instrumenter::Error` when the load path can't resolve Prism.
+            #
+            # - `load_path`, `loaded`: for tests.
+            def self.build: (SharedKernel::LanguageConstructs::Syntax syntax, ?_LoadPath load_path, ?Array[String] loaded) -> command
+
+            # The folder of Prism's code on `load_path`.
+            def self.library: (_LoadPath load_path) -> String
+
+            # The folder of Prism's compiled library when this process loaded it
+            # from a folder, or none.
+            def self.extension: (_LoadPath load_path, Array[String] loaded) -> Array[String]
+
+            def self.resolving: () -> _LoadPath
+
+            # What resolves a feature as `$LOAD_PATH.resolve_feature_path` does.
+            interface _LoadPath
+              # The kind and path of the file that `feature` resolves to, or nil.
+              def resolve_feature_path: (String feature) -> [Symbol, String]?
+            end
+          end
+        end
+      end
+    end
+  end
+end

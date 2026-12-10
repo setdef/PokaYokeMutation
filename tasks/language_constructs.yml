@@ -1,0 +1,437 @@
+# The prose and the examples of docs/reference/language-constructs.md, one
+# entry for each language construct that pym simulates errors in. `rake
+# docs:language_constructs` writes the page from them, in the order of
+# PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::ALL. Each table's rows are the red
+# rabbits that the error simulator makes from the entry's examples, and the
+# task stops when pym makes a red rabbit of the entry's construct from the
+# code under something left alone. A test fails when the page differs from
+# what the task writes.
+#
+# - intro: the page's title and introduction, in Markdown. %<count>d stands
+#   for the number of language constructs.
+# - entries: one for each language construct, each with:
+#   - name: the language construct's name.
+#   - covers: a paragraph, in Markdown, on what it covers in Ruby's syntax.
+#   - examples: pieces of Ruby, in the shared sample domain of Acme's shop,
+#     each of whose red rabbits changes one line.
+#   - left_alone: what pym leaves alone where a reader might expect a change:
+#     a line of the list, in Markdown, and the pieces of Ruby that show it.
+intro: |-
+  # Language constructs
+
+  A [language construct](glossary.md#language-construct) is a part of your code that Ruby's syntax allows, such as an array literal or a `&&`. `pym` [simulates errors](glossary.md#error) in the %<count>d language constructs on this page, and each [red rabbit](glossary.md#red-rabbit)'s change lands in one of them.
+
+  Each entry's heading is the language construct's name. Write it in a [deviation permit comment](deviation-permit-comments.md) in any case of letters, or in the [`permit`](pym-config-kdl.md#permit) option in the case of letters that the heading shows. [How to grant a deviation permit for red rabbits](../how-to/grant-a-permit.md) has the steps.
+
+  Each entry says what the language construct covers in Ruby's syntax, shows the changes that `pym` makes in it, and lists what `pym` leaves alone where you might expect a change. In each table, a row is one red rabbit: a line of code as you wrote it, and the same line in the red rabbit. A red rabbit is your whole code with that one change, so a line that `pym` changes in two ways has two rows.
+entries:
+- name: ArithmeticOperator
+  covers: The arithmetic operators `+`, `-`, `*`, `/`, and `%`, written between two operands.
+  examples:
+  - total = subtotal + shipping
+  - total = subtotal - discount
+  - price = unit_price * quantity
+  - share = total / payers
+  - cents = amount % 100
+  left_alone:
+  - text: An operator with a string literal on either side, as in `"=" * 40`.
+    checks:
+    - '"=" * 40'
+    - 'label + ": "'
+  - text: An operator written as a method call, as in `subtotal.+(shipping)`.
+    checks:
+    - subtotal.+(shipping)
+  - text: Other operators, such as `**`, `<<`, and `&`.
+    checks:
+    - rate ** 2
+    - flags << 1
+    - mask & 1
+- name: ArrayDeclaration
+  covers: An array literal in brackets, including the `%w[]` and `%i[]` forms, and a call of `Array.new` with arguments.
+  examples:
+  - codes = ["SAVE10", "WELCOME"]
+  - line_items = []
+  - codes = %w[SAVE10 WELCOME]
+  - slots = Array.new(3, 0)
+  left_alone:
+  - text: An array written without brackets, as in `subtotal, discount = 100, 10`.
+    checks:
+    - subtotal, discount = 100, 10
+  - text: A call of `Array.new` with no arguments.
+    checks:
+    - slots = Array.new
+- name: AssignmentOperator
+  covers: An operator assignment with `+=`, `-=`, `*=`, `/=`, `%=`, `<<=`, `>>=`, `&=`, `|=`, `||=`, or `&&=`.
+  examples:
+  - total += shipping
+  - total -= discount
+  - total *= rate
+  - share /= payers
+  - cents %= 100
+  - flags <<= 1
+  - flags >>= 1
+  - mask &= other
+  - mask |= other
+  - "@total ||= subtotal - discount"
+  - valid &&= paid?
+  left_alone:
+  - text: An operator assignment other than `||=` and `&&=` whose right side is a string literal, as in `note += "!"`.
+    checks:
+    - note += "!"
+    - line *= "-"
+  - text: Other operator assignments, such as `**=` and `^=`.
+    checks:
+    - total **= 2
+    - mask ^= other
+- name: BlockStatement
+  covers: The body of a method, a block, a lambda, a branch of `if`, `unless`, `case`, or `case` with `in`, a loop, or a `begin`, `rescue`, or `ensure` clause. `pym` replaces the whole body with `nil`.
+  examples:
+  - |-
+    def total
+      subtotal - discount
+    end
+  - line_items.each { |item| sum += item.price }
+  - remind if overdue?(today)
+  left_alone:
+  - text: The body of a class, a module, or a singleton class, and the top level of a file.
+    checks:
+    - |-
+      class Invoice
+        attr_reader :total
+      end
+    - |-
+      module Pricing
+        RATE = 0.1
+      end
+    - puts total
+  - text: A body that holds only `nil`.
+    checks:
+    - |-
+      def total
+        nil
+      end
+  - text: A body that holds only calls of `require`, `require_relative`, `load`, or `autoload`.
+    checks:
+    - |-
+      def setup
+        require "json"
+      end
+- name: BooleanLiteral
+  covers: The literals `true` and `false`, the keywords `unless` and `until`, and the negations `!` and `not`.
+  examples:
+  - paid = true
+  - paid = false
+  - remind unless paid?
+  - remind until paid?
+  - remind if !paid?
+  - remind if not paid?
+  left_alone:
+  - text: A check of whether Ruby runs the file as a script, as in `main if __FILE__ == $0`.
+    checks:
+    - main if __FILE__ == $0
+    - main unless __FILE__ != $PROGRAM_NAME
+- name: CallExpression
+  covers: 'A method call that is a whole statement: in a body that `BlockStatement` covers, in the body of a class, a module, or a singleton class, or at the top level of a file. `pym` replaces the call with `nil`.'
+  examples:
+  - |-
+    def pay
+      send_receipt(customer)
+      self.status = :paid
+    end
+  - |-
+    class Invoice
+      attr_reader :total
+    end
+  left_alone:
+  - text: A call whose value is assigned, as in `receipt = send_receipt(customer)`.
+    checks:
+    - |-
+      def pay
+        receipt = send_receipt(customer)
+        receipt
+      end
+  - text: An attribute write, as in `self.status = :paid`.
+    checks:
+    - |-
+      def pay(status)
+        self.status = status
+        status
+      end
+  - text: A call of `freeze`, `private`, `protected`, `public`, `module_function`, `private_constant`, `public_constant`, `private_class_method`, or `public_class_method`.
+    checks:
+    - |-
+      class Invoice
+        freeze
+        RATE = 0.1
+      end
+    - |-
+      class Invoice
+        private
+        RATE = 0.1
+      end
+    - |-
+      class Invoice
+        protected
+        RATE = 0.1
+      end
+    - |-
+      class Invoice
+        public
+        RATE = 0.1
+      end
+    - |-
+      class Invoice
+        module_function
+        RATE = 0.1
+      end
+    - |-
+      class Invoice
+        private_constant
+        RATE = 0.1
+      end
+    - |-
+      class Invoice
+        public_constant
+        RATE = 0.1
+      end
+    - |-
+      class Invoice
+        private_class_method
+        RATE = 0.1
+      end
+    - |-
+      class Invoice
+        public_class_method
+        RATE = 0.1
+      end
+  - text: A call of `require`, `require_relative`, `load`, or `autoload`, and a `sig` block that gives a method's types.
+    checks:
+    - |-
+      require "json"
+      RATE = 0.1
+    - |-
+      class Invoice
+        sig { returns(Integer) }
+        RATE = 0.1
+      end
+  - text: A call that is the only statement of its body. Replacing it with `nil` is the same change as emptying the body, which `pym` makes once, as a `BlockStatement` red rabbit.
+    checks:
+    - |-
+      def pay
+        send_receipt(customer)
+      end
+  - text: A call that holds the change of another red rabbit, as in `send_receipt(total + fee)`, where `pym` changes the `+`.
+    checks:
+    - |-
+      def pay
+        send_receipt(total + fee)
+        nil
+      end
+- name: ConditionalExpression
+  covers: The condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`; an `&&`, an `||`, an `and`, or an `or`; and a comparison with `==`, `!=`, `<`, `<=`, `>`, or `>=`. A loop's condition becomes only the value that ends the loop at once. A comparison or one of those four operators that is an operand of an `&&` or an `and` becomes `true`, and one that is an operand of an `||` or an `or` becomes `false`.
+  examples:
+  - remind if overdue?(today)
+  - 'fee = subtotal >= threshold ? 0 : shipping'
+  - remind while overdue?(today)
+  - remind until paid?
+  - late = overdue?(today) && subtotal > 0
+  - free = member? || subtotal >= threshold
+  left_alone:
+  - text: The literals `true` and `false`, which `BooleanLiteral` covers.
+    checks:
+    - late = true
+    - remind if false
+  - text: A check of whether Ruby runs the file as a script, as in `main if __FILE__ == $0`.
+    checks:
+    - main if __FILE__ == $0
+- name: EqualityOperator
+  covers: The comparison operators `<`, `<=`, `>`, `>=`, `==`, and `!=`, and the operator `<=>`, whose operands `pym` swaps.
+  examples:
+  - discounted = subtotal < threshold
+  - discounted = subtotal <= threshold
+  - discounted = subtotal > threshold
+  - discounted = subtotal >= threshold
+  - settled = status == :paid
+  - open = status != :paid
+  - order = subtotal <=> other.subtotal
+  left_alone:
+  - text: The operator `===`, and the methods `eql?` and `equal?`.
+    checks:
+    - pattern === code
+    - subtotal.eql?(other)
+    - line_items.equal?(other)
+  - text: An operator `<=>` with the same code on both sides.
+    checks:
+    - order = total <=> total
+  - text: A check of whether Ruby runs the file as a script, as in `main if __FILE__ == $0`.
+    checks:
+    - main if __FILE__ == $0
+- name: LogicalOperator
+  covers: The operators `&&`, `||`, `and`, and `or`. Where Ruby would group the operands of an `||` the other way once it becomes `&&`, `pym` adds parentheses.
+  examples:
+  - late = overdue?(today) && !paid?
+  - free = member? || subtotal >= threshold
+  - paid? and send_receipt(customer)
+  - paid? or remind
+  - free = member? || coupon? || subtotal >= threshold
+  left_alone:
+  - text: A check of whether Ruby runs the file as a script, as in `main if __FILE__ == $0`.
+    checks:
+    - main if __FILE__ == $0 && ARGV.any?
+- name: MethodExpression
+  covers: 'A call, with a receiver, of a method in the table: `pym` swaps it for its counterpart, or removes the call and keeps its receiver. `pym` matches the method by its name alone, whatever the receiver''s class.'
+  examples:
+  - value.first
+  - value.last
+  - value.min
+  - value.max
+  - value.min_by
+  - value.max_by
+  - value.start_with?
+  - value.end_with?
+  - value.upcase
+  - value.downcase
+  - value.upcase!
+  - value.downcase!
+  - value.lstrip
+  - value.rstrip
+  - value.lstrip!
+  - value.rstrip!
+  - value.ljust
+  - value.rjust
+  - value.sub
+  - value.gsub
+  - value.sub!
+  - value.gsub!
+  - value.all?
+  - value.any?
+  - value.take
+  - value.drop
+  - value.take_while
+  - value.drop_while
+  - value.index
+  - value.rindex
+  - value.push
+  - value.unshift
+  - value.pop
+  - value.shift
+  - value.ceil
+  - value.floor
+  - value.even?
+  - value.odd?
+  - value.positive?
+  - value.negative?
+  - value.select
+  - value.filter
+  - value.select!
+  - value.reject
+  - value.reject!
+  - value.sort
+  - value.sort!
+  - value.sort_by
+  - value.sort_by!
+  - value.reverse
+  - value.reverse!
+  - value.uniq
+  - value.uniq!
+  - value.compact
+  - value.compact!
+  - value.flatten
+  - value.flatten!
+  - value.strip
+  - value.strip!
+  - value.chomp
+  - value.chomp!
+  left_alone:
+  - text: A call with no receiver, as in `first` in a class that defines it.
+    checks:
+    - def head = first
+- name: ObjectLiteral
+  covers: A hash literal in braces that isn't empty.
+  examples:
+  - rates = { "SAVE10" => 0.1, "WELCOME" => 0.05 }
+  - 'rates = { save10: 0.1 }'
+  left_alone:
+  - text: An empty hash, `{}`.
+    checks:
+    - rates = {}
+  - text: 'Keyword arguments written without braces, as in `Discount.new(rate: 0.1)`.'
+    checks:
+    - 'Discount.new(rate: 0.1)'
+- name: OptionalChaining
+  covers: The safe navigation operator `&.`, which `pym` replaces with `.`.
+  examples:
+  - email = customer&.email
+  - customer&.email ||= default_email
+  left_alone:
+  - text: An `&.` after a receiver that can't be `nil`, such as `self` or a literal.
+    checks:
+    - self&.total
+    - code = "save10"&.upcase
+- name: RangeOperator
+  covers: A range with an end, written with `..` or `...`.
+  examples:
+  - first_items = line_items[0..2]
+  - first_items = line_items[0...2]
+  - on_time = (..due_on).cover?(today)
+  left_alone:
+  - text: A range without an end, as in `line_items[1..]`.
+    checks:
+    - rest = line_items[1..]
+- name: Regex
+  covers: 'A regular expression literal, and a string literal given as the first argument of `Regexp.new`. `pym` changes one part of the pattern: it removes an anchor, or turns `^` into `\A` and `$` into `\z`; it negates a character class, a shorthand such as `\d`, a property such as `\p{Alpha}`, or a lookahead or lookbehind; or it removes a quantifier. `pym` keeps a change only when Ruby can compile the changed pattern.'
+  examples:
+  - valid = code.match?(/\A[A-Z]+\d{2}\z/)
+  - saving = code =~ /^SAVE/
+  - saving = code.match?(/SAVE$/)
+  - letters = code.match?(/\p{Alpha}\s/)
+  - saving = code.match?(/(?<=SAVE)\d/)
+  - pattern = Regexp.new("SAVE\\d+")
+  left_alone:
+  - text: A pattern with interpolation, as in `/#{prefix}\d/`.
+    checks:
+    - code.match?(/#{prefix}\d/)
+- name: StringLiteral
+  covers: A string literal, in quotes, as a heredoc, or as adjacent literals. `pym` replaces a string that has interpolation as a whole.
+  examples:
+  - note = "Thank you for your order."
+  - note = ""
+  - 'label = "Total: #{format("%.2f", total)}"'
+  left_alone:
+  - text: A hash key, as in `{ "SAVE10" => 0.1 }`.
+    checks:
+    - rates = { "SAVE10" => 0.1 }
+  - text: The words of `%w[]` and `%W[]`.
+    checks:
+    - codes = %w[SAVE10 WELCOME]
+    - codes = %W[SAVE10 WELCOME]
+  - text: The argument of `require`, `require_relative`, `load`, or `autoload`.
+    checks:
+    - require "json"
+    - require_relative "invoice"
+  - text: A plain string given first to `Regexp.new`, whose pattern `Regex` covers.
+    checks:
+    - pattern = Regexp.new("SAVE")
+  - text: A symbol, as in `:"SAVE10"`.
+    checks:
+    - code = :"SAVE10"
+- name: UnaryOperator
+  covers: The prefix operators `-`, `+`, and `~` before an operand, and the sign of a number literal.
+  examples:
+  - credit = -discount
+  - amount = +discount
+  - inverse = ~flags
+  - rate = -0.1
+  - rate = +0.1
+  left_alone:
+  - text: A zero with a sign, as in `-0` or `-0.0`.
+    checks:
+    - balance = -0
+    - balance = -0.0
+  - text: A `-` or `+` before a string literal, as in `-"SAVE10"`, which freezes or unfreezes the string.
+    checks:
+    - code = -"SAVE10"
+    - code = +"SAVE10"
+  - text: The negation `!`, which `BooleanLiteral` covers.
+    checks:
+    - remind if !paid?

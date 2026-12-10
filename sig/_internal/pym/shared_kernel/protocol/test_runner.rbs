@@ -1,0 +1,48 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # The port where `pym` meets a test framework in a project process: it
+      # lists the project's poka-yokes and runs a chosen set of them.
+      # [The ports](../../../../../docs/contributors/design/architecture.md#the-ports)
+      # shows where it fits, and
+      # [Test runners](../../../../../docs/contributors/design/test-runners.md)
+      # explains the adapters. Every adapter passes the same contract tests.
+      interface _TestRunner
+        # Loads the project's test helper and test files, and returns every
+        # poka-yoke they define, without running any. Every process that loads
+        # the same files gets the same poka-yokes, in the same order, with the
+        # same IDs.
+        def load_poka_yokes: () -> Array[SharedKernel::Verification::PokaYoke]
+
+        # The absolute paths of the files that `load_poka_yokes` loaded with
+        # `load` instead of `require`, which `$LOADED_FEATURES` leaves out.
+        def loaded_files: () -> Array[String]
+
+        # Runs the poka-yokes with `poka_yoke_ids`, in that order, one at a
+        # time, and returns the result of each that ran, in the same order.
+        # Calls `observer.poka_yoke_started` before each and
+        # `observer.poka_yoke_finished` after it. With `bail`, stops after the
+        # first that fails; one that skips doesn't stop it. Raises
+        # ArgumentError, before running any, for an ID that `load_poka_yokes`
+        # didn't return.
+        def run: (Array[String] poka_yoke_ids, bail: bool, observer: _TestObserver) -> Array[SharedKernel::Verification::PokaYokeResult]
+      end
+
+      # Hears each poka-yoke start and finish.
+      interface _TestObserver
+        # Called just before `poka_yoke` starts.
+        def poka_yoke_started: (SharedKernel::Verification::PokaYoke poka_yoke) -> void
+
+        # Called just after the poka-yoke of `result` finishes.
+        def poka_yoke_finished: (SharedKernel::Verification::PokaYokeResult result) -> void
+      end
+
+      # The class of a test runner adapter, which `TestRunnerRecipe` builds.
+      interface _TestRunnerClass
+        # Builds the adapter in the project's `root`, with the recipe's options
+        # as keywords.
+        def new: (String root, **Object? options) -> _TestRunner
+      end
+    end
+  end
+end

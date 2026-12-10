@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The errors of each language construct, one module each, as
+        # `_LanguageConstructErrors` says.
+        module Constructs
+        end
+      end
+    end
+  end
+end

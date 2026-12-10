@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The fork parent and the flights it holds, at most the window's number at once.
+      class Flights
+        ENDED: String
+
+        STRAY: String
+
+        @parent: ParentProcess
+
+        @window: Integer
+
+        @flights: Hash[Hash[String, SharedKernel::Protocol::JsonValue::json_value], Flight]
+
+        # - `parent`: ready.
+        # - `window`: how many flights the parent may hold at once.
+        def initialize: (ParentProcess parent, Integer window) -> void
+
+        # Gives the parent the `run` of each of `flights`, within the window, and lands
+        # each as the parent says how its child ended. Raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error when the parent ends
+        # or writes about a flight it doesn't hold. A flight leaves the set before it
+        # lands.
+        def run: (Array[Flight] flights) -> void
+
+        # Stops the parent; each child's keeper then kills the child's group.
+        def stop: () -> nil
+
+        private
+
+        def dispatch: (Flight flight) -> nil
+
+        def receive: () -> nil
+
+        def land: (Hash[String, SharedKernel::Protocol::JsonValue::json_value] key, Flight flight, SharedKernel::Generic::Processes::Ending ending) -> nil
+
+        def flight: (Hash[String, SharedKernel::Protocol::JsonValue::json_value] key) -> Flight
+      end
+    end
+  end
+end

@@ -1,0 +1,53 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # The server's listening socket and the connections it has taken.
+    # `IO.select` waits on it by its listening socket.
+    class Door
+      # The seconds that a connection has to send its whole head: 10.
+      HEARING: Integer
+
+      @listener: TCPServer
+
+      @clock: ^() -> Float
+
+      # The connections that are open, in the order they came.
+      attr_reader connections: Array[Connection]
+
+      # - `clock`: gives the time in seconds.
+      def initialize: (TCPServer listener, ^() -> Float clock) -> void
+
+      def to_io: () -> IO
+
+      def now: () -> Float
+
+      # Takes a connection, if one waits, with `HEARING` seconds to send its
+      # head.
+      def take: () -> nil
+
+      # What `IO.select` waits on to read: `others`, then each connection.
+      def readers: [T] (Array[T] others) -> Array[T | Connection]
+
+      # Each connection with something to write.
+      def writers: () -> Array[Connection]
+
+      # The seconds until `ending`, a clock's reading or nil, or a connection's
+      # deadline, whichever comes first; 0.0 once it has passed, or nil when
+      # there is neither.
+      def wait: (Float? ending) -> Float?
+
+      # Closes each connection past its deadline, and drops each closed
+      # connection from `site`'s events.
+      def sweep: (Site site) -> void
+
+      # Whether there is an `ending`, and either nothing waits to be written or
+      # `ending` has passed.
+      def settled?: (Float? ending) -> bool
+
+      # Closes the listening socket, once.
+      def shut: () -> nil
+
+      # Closes every connection and the listening socket.
+      def close: () -> nil
+    end
+  end
+end

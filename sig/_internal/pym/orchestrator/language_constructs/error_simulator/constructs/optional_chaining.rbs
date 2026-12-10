@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The error of forgetting the nil check of a safe navigation: `&.`
+          # becomes `.`. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module OptionalChaining
+            def self.name: () -> String
+
+            # The edits at `node`: one for a call or an attribute assignment written
+            # with `&.` whose receiver can be `nil`, and none for any other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+          end
+        end
+      end
+    end
+  end
+end

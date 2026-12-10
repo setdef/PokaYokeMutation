@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # The `dashboard` reporter. When the verification completes, it sends the log,
+        # or its mutation score alone, as `dashboard.reportType` says. Without a
+        # project and a version it sends nothing and says why at `warn`. It writes the
+        # log's address on success and the reason on failure whatever the log level;
+        # a failure leaves the exit status as it would be.
+        class Report < WholeRun
+          @delivery: Delivery
+
+          @log: Log
+
+          @json_names: JsonNames
+
+          @upload: _Upload
+
+          # What sends a request.
+          interface _Upload
+            # Puts `body` at `url` and gives the log's address. Raises
+            # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure when it fails.
+            def call: (String url, String body) -> String
+          end
+
+          NOT_SENT: String
+
+          # - `upload`: what sends the request.
+          def initialize: (config: Configure::Config, root: String, delivery: Delivery, log: Log, upload: _Upload) -> void
+
+          # Raises PokaYokeMutation::SharedKernel::Generic::UnsupportedError when the green
+          # rabbit test completes with a test file whose name isn't valid UTF-8 and the
+          # log is `full`.
+          def call: (event event) -> void
+
+          private
+
+          def quoting_test_files?: () -> bool
+
+          def publish: (MutationReport report) -> void
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # A call, or the assignment to an attribute, written with safe navigation:
+        # `order&.total`, `order&.total = 0`, `order&.total += 1`, or
+        # `order&.total ||= 0`. It holds the receiver and where the `&.` is
+        # written.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/safe_navigation"
+        #
+        # node = Prism.parse("order&.total").value.statements.body.first
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::SafeNavigation.of(node).nil_possible?
+        # # => true
+        # ```
+        class SafeNavigation < Data
+          # The receiver.
+          attr_reader receiver: Prism::node?
+
+          # Where the `&.` is written.
+          attr_reader operator_loc: Prism::Location
+
+          def self.new: (receiver: Prism::node?, operator_loc: Prism::Location) -> instance
+                      | (Prism::node? receiver, Prism::Location operator_loc) -> instance
+
+          # The safe navigation that `node` is, or nil when it isn't a call or an
+          # attribute assignment written with `&.`.
+          def self.of: (Prism::node node) -> SafeNavigation?
+
+          # Whether the receiver can be nil: it isn't `self`, nor a literal
+          # other than `nil`. A literal in parentheses counts as one that can.
+          def nil_possible?: () -> bool
+
+          NEVER_NIL: Array[singleton(Prism::Node)]
+        end
+      end
+    end
+  end
+end

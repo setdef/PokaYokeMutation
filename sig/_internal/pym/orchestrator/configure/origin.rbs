@@ -1,0 +1,62 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # Where a value came from: a configuration file, the command line, or an
+      # answer to a question. It spells an option's name, null, and a value as that
+      # origin does, for an error's message.
+      class Origin < Data
+        # Null on the command line.
+        NONE: String
+
+        # How the origin writes null.
+        attr_reader null: String
+
+        # The file's name, as written or as the default is called, or nil for the
+        # command line.
+        attr_reader label: String?
+
+        attr_reader spelling: ^(String name) -> String
+
+        attr_reader showing: ^(Object? value) -> String
+
+        KEBAB_CASE: ^(String name) -> String
+
+        FLAG: ^(String name) -> String
+
+        INSPECTED: ^(Object? value) -> String
+
+        # Without `null` and `showing`, the origin writes null as `null` and a value as
+        # Ruby does.
+        def initialize: (label: String?, spelling: ^(String name) -> String, ?null: String, ?showing: ^(Object? value) -> String) -> void
+
+        def self.new: (label: String?, spelling: ^(String name) -> String, ?null: String, ?showing: ^(Object? value) -> String) -> instance
+                    | (String? label, ^(String name) -> String spelling, ?String null, ?^(Object? value) -> String showing) -> instance
+
+        # The command line.
+        def self.flags: () -> Origin
+
+        # A KDL file named `label`.
+        def self.kdl: (String label) -> Origin
+
+        # An answer to a question of `pym init`, which spells names as a KDL file
+        # does.
+        #
+        # - `label`: what the message says the value came from, such as
+        #   `"your answer"`.
+        def self.answer: (String label) -> Origin
+
+        # `name` as this origin spells it: in kebab-case with its dots kept in a KDL file
+        # and an answer, and as a flag on the command line.
+        def spell: (String name) -> String
+
+        # `value` as this origin writes it.
+        def show: (Object? value) -> String
+
+        # The name in quotes and where it came from:
+        # `"timeout-ms" in .config/pym/config.kdl`, or
+        # `"--timeout-ms" on the command line`.
+        def mention: (String name) -> String
+      end
+    end
+  end
+end

@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # Raised when the green rabbit test doesn't find a poka-yoke and `allow-empty` is
+      # off. The message names the likeliest cause and how to accept the result.
+      class NoPokaYokeError < SharedKernel::Generic::PlainFailure
+        MESSAGE: String
+
+        # - `cause`: the likeliest cause, as a sentence.
+        def initialize: (String cause) -> void
+      end
+    end
+  end
+end

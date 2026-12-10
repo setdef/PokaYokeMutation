@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # What a project process said about poka-yokes it can't use.
+        module Unloaded
+          # The error that stops the verification for it.
+          #
+          # - `errors`: the end of the process's standard error, or an empty
+          #   String.
+          def error: (String errors) -> (PokaYokesLoadError | Generic::UnsupportedError)
+        end
+      end
+    end
+  end
+end

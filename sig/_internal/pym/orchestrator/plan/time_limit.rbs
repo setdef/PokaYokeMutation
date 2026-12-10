@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Plan
+      # A red rabbit test's time limit, as PokaYokeMutation::Orchestrator::Plan gives it.
+      class TimeLimit
+        # The green rabbit test's time outside its poka-yokes, never below 0.
+        def self.overhead: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test) -> Float
+
+        def self.total: (Array[SharedKernel::Verification::PokaYokeResult] results) -> Float
+
+        @factor: Float
+
+        @added: Numeric
+
+        def initialize: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test, Configure::Config config) -> void
+
+        # The time limit of a red rabbit test through the poka-yokes of `results`, in
+        # whole milliseconds, rounded up.
+        def of: (Array[SharedKernel::Verification::PokaYokeResult] results) -> Integer
+      end
+    end
+  end
+end

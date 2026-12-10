@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class MutationReport
+        # One test file: the schema's `TestFile`, with its poka-yokes and its source.
+        # An entry with a nil name has no source.
+        class TestFileEntry
+          @name: String?
+
+          @poka_yokes: Array[SharedKernel::Verification::PokaYoke]
+
+          @text: String?
+
+          # - `name`: the test file's path, or nil.
+          # - `text`: the file's text, or nil.
+          def initialize: (String? name, Array[SharedKernel::Verification::PokaYoke] poka_yokes, String? text) -> void
+
+          # The entry, with the schema's keys as Symbols.
+          def to_h: () -> Hash[Symbol, ReportSchema::report_value]
+
+          private
+
+          def source: () -> Hash[Symbol, String]
+        end
+      end
+    end
+  end
+end

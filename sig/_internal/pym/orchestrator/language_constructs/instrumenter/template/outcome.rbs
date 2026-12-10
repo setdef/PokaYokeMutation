@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Template
+          # What the instrumenter found for one red rabbit of a template's Ruby,
+          # which also leaves the red rabbit without a switch when its text
+          # holds `%>`, where an engine would end the tag.
+          class Outcome < Data
+            CLOSING: String
+
+            # What the instrumenter found in the template's Ruby.
+            attr_reader outcome: PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Outcome
+
+            def self.new: (outcome: PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Outcome) -> instance
+                        | (PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Outcome outcome) -> instance
+
+            # The site of the red rabbit's switch, as the instrumenter's outcome
+            # gives it, or nil when its text holds `%>`.
+            def site: () -> PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Site?
+
+            # Why the red rabbit doesn't get a switch, as the instrumenter's outcome
+            # gives it, or `:closes_tag` when its text holds `%>`; nil for a red
+            # rabbit with a switch.
+            def skip: () -> PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Skip?
+
+            private
+
+            def closes?: () -> bool
+          end
+        end
+      end
+    end
+  end
+end

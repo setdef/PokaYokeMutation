@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # Why `pym` can't run the project's poka-yokes, which loaded, as a
+        # project process's `"unsupported"` line gave it.
+        class Unsupported < Data
+          include Unloaded
+
+          # The message of the UnsupportedError that the process raised.
+          attr_reader reason: String
+
+          def self.new: (reason: String) -> instance
+                      | (String reason) -> instance
+
+          # An UnsupportedError whose message is `reason` alone.
+          def error: (String _errors) -> Generic::UnsupportedError
+        end
+      end
+    end
+  end
+end

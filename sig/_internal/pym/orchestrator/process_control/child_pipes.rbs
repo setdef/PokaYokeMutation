@@ -1,0 +1,41 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProcessControl
+      # The pipes to and from a child process that takes and gives lines, as a
+      # parse worker does.
+      class ChildPipes
+        # Raised by `read` when its time is up before a whole line has come.
+        class DeadlinePassed < StandardError
+        end
+
+        def initialize: (IO input, IO output) -> void
+
+        # Writes `line` and a line feed. Gives false when the child has ended or the
+        # pipe is closed.
+        def write: (String line) -> bool
+
+        # The child's next line, with its line feed, or nil once the child has ended
+        # and nothing is left. A carriage return before the line feed is dropped.
+        # Raises `DeadlinePassed` when `seconds` pass with nothing from the child;
+        # each piece of a line restarts the time.
+        def read: (Float seconds) -> String?
+
+        # Closes both pipes, raising nothing for a line that the child never read.
+        def close: () -> void
+
+        private
+
+        @input: IO
+        @output: IO
+        @buffer: String
+        @ended: bool
+
+        def take: () -> String?
+        def fill: (ReadDeadline deadline) -> ReadDeadline
+        def heard: (String chunk, ReadDeadline deadline) -> ReadDeadline
+        def ended: (ReadDeadline deadline) -> ReadDeadline
+        def close_input: () -> void
+      end
+    end
+  end
+end

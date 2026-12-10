@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # The names that `reporters` and `test-runner` take, which `pym verify` and
+      # `pym init` check alike.
+      module Choices
+        # Every reporter's name, in the order PokaYokeMutation::Orchestrator::CLI::Verify::Reporting
+        # builds them.
+        REPORTER_NAMES: Array[String]
+
+        REPORTERS: Choice
+
+        TEST_RUNNER_NAMES: Array[String]
+
+        TEST_RUNNERS: Choice
+      end
+    end
+  end
+end

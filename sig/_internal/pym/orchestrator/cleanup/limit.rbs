@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Cleanup
+      # The time that the cleanup of a verification may take once a signal has
+      # stopped it.
+      module Limit
+        # The seconds of `SYSTEM`.
+        SECONDS: Integer
+
+        # The countdown of the `pym` executable, which the first signal starts.
+        SYSTEM: Countdown
+
+        # A limit on cleanup that starts at the first signal. Before it starts, there
+        # is no limit.
+        class Countdown
+          MONOTONIC: ^() -> Float
+
+          @seconds: Integer | Float
+
+          @clock: ^() -> Float
+
+          @started: Float?
+
+          # - `seconds`: how long the cleanup may take after `start`.
+          # - `clock`: gives the time in seconds. By default, the monotonic clock.
+          def initialize: (Integer | Float seconds, ?clock: ^() -> Float) -> void
+
+          # Starts the time. A later call changes nothing.
+          def start: () -> nil
+
+          # Gives the block's value. Before `start`, the block runs with no limit. After
+          # it, the block is ended when the time passes, and `within` gives nil; it
+          # gives nil without running the block when the time had passed already. An
+          # error that the block raises reaches the caller.
+          def within: [T] () { () -> T } -> T?
+
+          private
+
+          def limited: [T] (Float started) { () -> T } -> T?
+        end
+      end
+    end
+  end
+end

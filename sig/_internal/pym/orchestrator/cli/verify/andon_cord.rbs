@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # Pulls the andon cord when a verification's miss rate is over `andon`.
+        class AndonCord
+          @andon: Numeric?
+
+          PULLED: String
+
+          # - `andon`: the ceiling, or nil for none.
+          def initialize: (Numeric? andon) -> void
+
+          # Writes the line that says the cord is pulled to `stream` and gives 1 when
+          # `miss_rate` is over `andon`, exactly as PokaYokeMutation::Orchestrator::MissRate#over?
+          # compares. Otherwise writes nothing and gives 0, also when either is nil.
+          def pull: (MissRate? miss_rate, Terminal::Output stream) -> Integer
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,9 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # Where the hits of the processes that a process forks go.
+      module Forks
+      end
+    end
+  end
+end

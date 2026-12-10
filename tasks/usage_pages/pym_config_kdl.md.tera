@@ -1,0 +1,53 @@
+{#- The reference page of the configuration file, docs/reference/pym-config-kdl.md, in place of the page that usage
+    generate markdown writes from a spec (tasks/usage_pages.rb). The page opens with the long help of pym verify's
+    --config-file, which describes the file, and has an entry for each option of the spec's config block, in the order
+    of pym verify's flags, which is the order of PokaYokeMutation::Orchestrator::Configure::Config::OPTIONS. Every fact on the page comes from
+    pym.usage.kdl; this template holds only the page's structure. usage names a value's type as Usage's grammar of
+    types does, and the page names it in words, as a KDL file writes it: a whole number, a number, #true or #false, a
+    string, #null, or a list of them. -#}
+<!-- rake docs:usage_pages writes this page from pym.usage.kdl, through tasks/usage_pages/pym_config_kdl.md.tera. Edit those, not this page: a test fails when the page differs from what the task writes. -->
+{%- set verify = spec.cmd.subcommands.verify %}
+{%- set file = verify.flags | filter(attribute="name", value="config-file") | first %}
+
+# The configuration file
+
+{{ file.help_long | escape_md }}
+
+The [`pym` command's page](pym-command.md#pym-verify) has the flags, and the [KDL Schema](../../schemas/pym.config.kdl-schema.kdl) describes the file's nodes.
+
+| Option | What it is |
+| - | - |
+{%- for flag in verify.flags %}
+{%- for prop in config.props | filter(attribute="key", value=flag.name) %}
+| [`{{ prop.key }}`](#{{ prop.key | replace(from=".", to="") }}) | {{ prop.help }} |
+{%- endfor %}
+{%- endfor %}
+{%- for flag in verify.flags %}
+{%- for prop in config.props | filter(attribute="key", value=flag.name) %}
+
+## `{{ prop.key }}`
+
+{{ prop.help_md | escape_md }}
+
+- Type: {% for type in prop.type_ | split(pat="|") %}{% if not loop.first %}, or {% endif %}{% if type == "uint" %}a whole number{% elif type == "float" %}a number{% elif type == "bool" %}#true or #false{% elif type == "url" %}a web address, as a string{% elif type == "option<float>" %}a number, or #null{% elif type == "list<string>" %}a list of strings{% else %}a {{ type }}{% endif %}{% endfor %}
+{%- if prop.default_note %}
+- Default: {{ prop.default_note }}
+{%- elif prop.default %}
+- Default: `{% if prop.type_ == "bool" %}#{% endif %}{{ prop.default }}`
+{%- endif %}
+- Flag: [`--{{ flag.name }}`](pym-command.md#pym-verify){% if flag.short %}, `-{{ flag.short | first }}`{% endif %}
+{%- if prop.choices %}
+
+Choices:
+{% for choice in prop.choices %}
+- `{{ choice.value }}`{% if choice.help %}: {{ choice.help }}{% endif %}
+{%- endfor %}
+{%- endif %}
+{%- for example in prop.examples %}
+
+```kdl
+{{ example }}
+```
+{%- endfor %}
+{%- endfor %}
+{%- endfor %}

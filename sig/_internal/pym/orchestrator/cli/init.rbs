@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # What `pym init` does: reading its flags, asking the questions that the
+      # flags leave open, checking each answer, and writing the configuration
+      # file.
+      module Init
+      end
+    end
+  end
+end

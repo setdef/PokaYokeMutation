@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # Raised when a project process couldn't load the project's poka-yokes,
+        # a fault of the project, not of `pym`. The message gives what was
+        # raised and the end of the process's standard error, when there is
+        # any.
+        class PokaYokesLoadError < SharedKernel::Generic::PlainFailure
+          FAILED: String
+
+          UNBUNDLED: String
+
+          ERRORS: String
+
+          ADVICE: String
+
+          # For poka-yokes that raised while they loaded.
+          #
+          # - `raised`: the exception's class and message, as the process wrote
+          #   them.
+          # - `errors`: the end of the process's standard error, or an empty
+          #   String.
+          def self.raised: (String raised, String errors) -> PokaYokesLoadError
+
+          # For a bundle that Bundler couldn't set up. The message ends with
+          # what to do.
+          #
+          # - `raised`, `errors`: as for `raised`.
+          def self.unbundled: (String raised, String errors) -> PokaYokesLoadError
+
+          private def self.with_errors: (String text, String errors) -> String
+        end
+      end
+    end
+  end
+end

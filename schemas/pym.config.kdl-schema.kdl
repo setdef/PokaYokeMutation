@@ -1,0 +1,227 @@
+// The KDL Schema of .config/pym/config.kdl, the configuration file of
+// Poka-Yoke Mutation. `rake config:schema` writes it from the options that
+// pym takes, and a test fails when the two differ.
+document {
+    info {
+        title "The configuration file of Poka-Yoke Mutation"
+    }
+    node scope {
+        max 1
+        value {
+            min 0
+            type "string"
+        }
+    }
+    node test-runner {
+        max 1
+        value {
+            min 1
+            max 1
+            type "string"
+        }
+    }
+    node reporters {
+        max 1
+        value {
+            min 0
+            type "string"
+        }
+    }
+    node concurrency {
+        max 1
+        value {
+            min 1
+            max 1
+            type "number" "string"
+            ">=" 1
+        }
+    }
+    node zone {
+        value {
+            max 0
+        }
+        children {
+            node yellow {
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "number"
+                    ">=" 0
+                    "<=" 100
+                }
+            }
+            node red {
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "number"
+                    ">=" 0
+                    "<=" 100
+                }
+            }
+        }
+    }
+    node andon {
+        max 1
+        value {
+            min 1
+            max 1
+            type "number" "null"
+            ">=" 0
+            "<=" 100
+        }
+    }
+    node timeout-ms {
+        max 1
+        value {
+            min 1
+            max 1
+            type "number"
+            ">=" 0
+        }
+    }
+    node timeout-factor {
+        max 1
+        value {
+            min 1
+            max 1
+            type "number"
+            ">=" 0
+        }
+    }
+    node green-rabbit-test-timeout-minutes {
+        max 1
+        value {
+            min 1
+            max 1
+            type "number"
+            ">=" 0
+        }
+    }
+    node permit {
+        max 1
+        value {
+            min 0
+            type "string"
+        }
+    }
+    node allow-empty {
+        max 1
+        value {
+            min 1
+            max 1
+            type "boolean"
+        }
+    }
+    node incremental {
+        max 1
+        value {
+            min 1
+            max 1
+            type "boolean"
+        }
+    }
+    node force {
+        max 1
+        value {
+            min 1
+            max 1
+            type "boolean"
+        }
+    }
+    node open-report {
+        max 1
+        value {
+            min 1
+            max 1
+            type "boolean"
+        }
+    }
+    node minitest {
+        value {
+            max 0
+        }
+        children {
+            node test-files {
+                max 1
+                value {
+                    min 0
+                    type "string"
+                }
+            }
+        }
+    }
+    node rspec {
+        value {
+            max 0
+        }
+        children {
+            node test-files {
+                max 1
+                value {
+                    min 0
+                    type "string"
+                }
+            }
+        }
+    }
+    node log-level {
+        max 1
+        value {
+            min 1
+            max 1
+            type "string"
+            enum "trace" "debug" "info" "warn" "error" "fatal" "off"
+        }
+    }
+    node dashboard {
+        value {
+            max 0
+        }
+        children {
+            node project {
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                }
+            }
+            node version {
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                }
+            }
+            node module {
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                }
+            }
+            node base-url {
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                }
+            }
+            node report-type {
+                max 1
+                value {
+                    min 1
+                    max 1
+                    type "string"
+                    enum "full" "mutationScore"
+                }
+            }
+        }
+    }
+}

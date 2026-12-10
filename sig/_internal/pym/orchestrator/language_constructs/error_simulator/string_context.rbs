@@ -1,0 +1,60 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Where a string literal stands: the nodes above it, which show whether
+        # it is a string or a part of something else, such as a hash key, an
+        # element of `%w[]`, or a piece of an interpolated literal.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/string_context"
+        #
+        # tree = Prism.parse("{ 'rate' => 0.1 }").value
+        # hash = tree.statements.body.first
+        # key = hash.elements.first.key
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::StringContext.new(node: key, ancestors: [tree, tree.statements, hash, hash.elements.first]).mutable?
+        # # => false
+        # ```
+        class StringContext < Data
+          # The string literal.
+          attr_reader node: Prism::node
+
+          # The nodes above the literal, from the root of the file to its parent.
+          attr_reader ancestors: Array[Prism::node]
+
+          def self.new: (node: Prism::node, ancestors: Array[Prism::node]) -> instance
+                      | (Prism::node node, Array[Prism::node] ancestors) -> instance
+
+          # Whether `node`, which may be nil, is a `%w[]` or `%W[]` array.
+          def self.word_array?: (Prism::node? node) -> bool
+
+          # Whether the literal is a string to change. It isn't when it is the
+          # key of a hash pair, an element of a `%w[]` or `%W[]` array, a part
+          # of an interpolated literal such as `"a" "b"`, inside an
+          # interpolation at any depth, or the first argument of `Regexp.new`
+          # when that is a string with no interpolation.
+          def mutable?: () -> bool
+
+          INTERPOLATED: Array[singleton(Prism::Node)]
+
+          WORD_ARRAYS: Array[String]
+
+          private def parent: () -> Prism::node?
+
+          private def part?: () -> bool
+
+          private def key?: () -> bool
+
+          private def word?: () -> bool
+
+          private def interpolated?: () -> bool
+
+          private def pattern?: () -> bool
+        end
+      end
+    end
+  end
+end

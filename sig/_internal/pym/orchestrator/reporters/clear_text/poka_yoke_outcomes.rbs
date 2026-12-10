@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # How each poka-yoke did against the red rabbits. A red rabbit that lists a
+        # poka-yoke twice counts twice.
+        class PokaYokeOutcomes
+          # How one poka-yoke did.
+          class Outcome < Data
+            # How often the red rabbits list it as rejecting them.
+            attr_reader rejected: Integer
+
+            # How often the red rabbits list it among their controls.
+            attr_reader control_of: Integer
+
+            def self.new: (rejected: Integer, control_of: Integer) -> instance
+                        | (Integer rejected, Integer control_of) -> instance
+
+            # The color of its mark, the mark, and the words: a green `✓` and
+            # `rejected N` when it rejected any, else a blue `~` and `control of N` when
+            # it controls any, else a red `✘` and `control of 0`.
+            def style: () -> [Symbol, String, String]
+          end
+
+          @rejected: Hash[String, Integer]
+
+          @controls: Hash[String, Integer]
+
+          # Reads each red rabbit once; `of` then takes the same time for any
+          # poka-yoke.
+          def initialize: (Array[MutationReport::RedRabbitEntry] red_rabbits) -> void
+
+          # How the poka-yoke `id` did.
+          def of: (String id) -> Outcome
+        end
+      end
+    end
+  end
+end

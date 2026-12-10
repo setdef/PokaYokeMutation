@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What a project process raises, and writes on its `"bundle_error"` line,
+    # when Bundler can't set up the project's bundle. The message is the class
+    # and message of what the setup raised.
+    #
+    # ```ruby
+    # require "bundler"
+    # require "pym/project_process/bundle_setup_error"
+    #
+    # PokaYokeMutation::ProjectProcess::BundleSetupError.raised(Bundler::GemNotFound.new("Could not find gem 'shop'")).message
+    # # => "Bundler::GemNotFound: Could not find gem 'shop'"
+    # ```
+    class BundleSetupError < StandardError
+      # The error for `error`, an exception that `bundler/setup` raised.
+      def self.raised: (Exception error) -> BundleSetupError
+    end
+  end
+end

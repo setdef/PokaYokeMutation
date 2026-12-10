@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # What `HandlerRegistry` needs of ActionView's registry of template
+        # handlers.
+        interface _Registry
+          # Registers `handler` for `extension`, or the last argument for each
+          # extension before it.
+          def register_template_handler: (Symbol | String extension, BasicObject handler) -> void
+                                       | (*(Symbol | String | BasicObject) arguments) -> void
+        end
+
+        # The hook on
+        # `ActionView::Template::Handlers#register_template_handler`: it
+        # registers each handler as ActionView does, and registers a handler for
+        # `.erb` again, wrapped in an `ErbHandler`, whoever registered it.
+        module HandlerRegistry : _Registry
+          # Registers `handler` for each of `extensions`, and again for `:erb`,
+          # wrapped, when one of them is `:erb`.
+          def register_template_handler: (*(Symbol | String) extensions, BasicObject handler) -> void
+
+          ERB: Symbol
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The descriptions of the red rabbits falsely accepted or with no controls.
+        class Misses
+          @poka_yoke_names: Hash[String, String]
+
+          @ink: Ink
+
+          # - `poka_yoke_names`: each poka-yoke's name by its ID.
+          def initialize: (Hash[String, String] poka_yoke_names, Ink ink) -> void
+
+          # The lines for the misses of `files`, in order.
+          def lines: (Array[MutationReport::FileEntry] files) -> Array[String]
+
+          private
+
+          def file_lines: (MutationReport::FileEntry file) -> Array[String]
+
+          def text: (MutationReport::RedRabbitEntry red_rabbit) -> Array[String]
+        end
+      end
+    end
+  end
+end

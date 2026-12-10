@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The words of one command as ferro-usage_lib reads them with the spec.
+        class Line
+          include Failures::Raised
+
+          PROGRAM: String
+
+          AFTER_SEPARATOR: singleton(Ferro::UsageLib::Error::UsageErr::ArgRequiresDoubleDash)
+
+          HELP: singleton(Ferro::UsageLib::Error::UsageErr::Help)
+
+          @spec: Ferro::UsageLib::Spec
+          @table: FlagTable
+
+          def initialize: (Ferro::UsageLib::Spec spec, FlagTable table) -> void
+
+          # A PokaYokeMutation::Orchestrator::CLI::Usage::Word for each word of `line`, in
+          # order. Raises PokaYokeMutation::Orchestrator::CLI::Mistake, with the sentence of
+          # PokaYokeMutation::Orchestrator::CLI::Usage::Refusal or ferro-usage_lib's message,
+          # for words that it refuses.
+          def words: (TypedLine line) -> Array[Word]
+
+          private
+
+          def explained: (TypedLine line) -> Ferro::UsageLib::Parse::ParseOutput
+
+          def fault_message: (Array[Ferro::UsageLib::Error::UsageErr] errors, TypedLine line) -> String?
+
+          def needless_help: (TypedLine line) -> String
+        end
+      end
+    end
+  end
+end

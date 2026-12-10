@@ -1,0 +1,13 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProjectOutput
+      class OutputFile
+        # Raised when `pym` can't write a file under the project's root: the system
+        # refuses, or a symbolic link leads it outside the root. The message names
+        # the file and what went wrong.
+        class WriteError < SharedKernel::Generic::PlainFailure
+        end
+      end
+    end
+  end
+end

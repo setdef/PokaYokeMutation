@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # Carries a request and brings back the response, within a time limit, with
+        # each way that can fail as
+        # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure.
+        class Wire
+          @limit: Numeric
+
+          TIMED_OUT: String
+
+          FAILED: String
+
+          # - `limit`: seconds, for connecting, sending, and waiting together.
+          def initialize: (Numeric limit) -> void
+
+          # The response, whatever its status. Raises
+          # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure when the request
+          # passes the limit or fails.
+          def call: (URI::Generic uri, Net::HTTPRequest request) -> Net::HTTPResponse
+
+          private
+
+          def failing_as: (URI::Generic uri) { () -> Net::HTTPResponse } -> Net::HTTPResponse
+
+          def send_to: (URI::Generic uri, Net::HTTPRequest request) -> Net::HTTPResponse
+        end
+      end
+    end
+  end
+end

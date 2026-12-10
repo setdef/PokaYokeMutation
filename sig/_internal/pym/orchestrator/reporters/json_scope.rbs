@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The refusal of a file in `scope` whose name isn't valid UTF-8, by the
+      # reporters that write the names as JSON: `json`, `html`, and `dashboard` with
+      # `full`.
+      class JsonScope
+        @root: String
+
+        @patterns: Array[String]
+
+        @files: singleton(Scope::Files)
+
+        @reporter: String?
+
+        NOT_UTF8: String
+
+        WRITES_JSON: Array[String]
+
+        # - `files`: what finds the files in `scope`.
+        def initialize: (Configure::Config config, String root, ?files: singleton(Scope::Files)) -> void
+
+        # Raises PokaYokeMutation::SharedKernel::Generic::UnsupportedError, naming the first
+        # such reporter, for the first such file. Doesn't look for files when `config` has
+        # none of those reporters.
+        def refuse: () -> void
+      end
+    end
+  end
+end

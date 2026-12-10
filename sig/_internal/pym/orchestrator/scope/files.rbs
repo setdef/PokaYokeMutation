@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # The files that the `scope` patterns select in a project's root.
+      #
+      # The patterns apply in order: a pattern selects the files it matches, and one
+      # that starts with `!` leaves out what the patterns before it selected. A
+      # pattern is a glob from the root, read as `Dir.glob` reads it, except that a
+      # `**` that ends it, or an alternative of it, matches every file below its
+      # folder. A folder is never selected.
+      class Files
+        LEAVE_OUT: String
+
+        @root: String
+
+        @names: Names
+
+        @patterns: Array[String]
+
+        def initialize: (String root, Array[String] patterns) -> void
+
+        # The path from the root of each file selected, with `/` between folders,
+        # each once, sorted. Raises PokaYokeMutation::SharedKernel::Generic::UnsupportedError,
+        # before any file is read, for the first selected file whose real path is
+        # outside the root, symbolic link that leads to nothing, or file that the
+        # account can't read.
+        def to_a: () -> Array[String]
+
+        private
+
+        def apply: (String pattern, Array[String] selected) -> void
+
+        def matches: (String pattern) -> Array[String]
+
+        def listed: (String pattern) -> Array[String]
+      end
+    end
+  end
+end

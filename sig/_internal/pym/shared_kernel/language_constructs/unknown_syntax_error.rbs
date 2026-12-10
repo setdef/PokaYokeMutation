@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module SharedKernel
+    module LanguageConstructs
+      # Raised when the Prism that `pym` loaded can't parse the syntax of the
+      # Ruby that runs the project's code, so `pym` can't parse any file as
+      # that Ruby would. The message has both versions and the two things the
+      # user can do: run the poka-yokes on a Ruby whose syntax that Prism
+      # parses, or install a release of `pym` whose Prism parses theirs. A
+      # prism gem the user installs can't help, since the orchestrator parses
+      # with the Prism that the app's lockfile lists.
+      class UnknownSyntaxError < SharedKernel::Generic::PlainFailure
+        # - `ruby_version`: the Ruby whose syntax Prism doesn't know.
+        def self.of: (String prism_version, String ruby_version) -> UnknownSyntaxError
+      end
+    end
+  end
+end

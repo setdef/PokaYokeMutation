@@ -1,0 +1,68 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # Where a holder in a Ractor other than the main one sends its messages,
+      # which the collector's Ractor keeps until the recorder drains them from
+      # the main Ractor.
+      # [Ractors](../../../../../docs/contributors/design/coverage.md#ractors)
+      # explains why.
+      #
+      # It is built without a Ractor; `FirstRactor` starts one at the project's
+      # first `Ractor.new`. It is a Module, so a frozen, shareable holder can
+      # hold it.
+      #
+      # ```ruby
+      # require "pym/project_process/runtime"
+      #
+      # collector = PokaYokeMutation::ProjectProcess::Runtime::Collector.new
+      # PokaYokeMutation::ProjectProcess::Runtime::PROCESS_COLLECTOR.use(collector)
+      # Ractor.new(collector) { |inbox| 3.times { inbox << [7] } }.join
+      # collector.drain
+      # # => [[7]]
+      # ```
+      class Collector < Module
+        # What the collector's Ractor runs: it keeps each message from `inbox`,
+        # and on each drain sends `reply` what it kept since the last: each path
+        # once, in the order they came, and then one Array of every red rabbit
+        # ID that a hit named, or none when no hit came. Public only for tests.
+        def self.serve: (singleton(Ractor) inbox, Ractor::Port[Array[message]] reply) -> void
+
+        private def self.batch: (singleton(Ractor) inbox, Set[Integer] ids, Set[String] paths) -> Array[message]
+
+        def initialize: () -> void
+
+        # Gives the collector its Ractor and the port that the Ractor answers
+        # on, and returns the collector.
+        #
+        # - `reply`: a port that the main Ractor owns.
+        def started: (Ractor ractor, Ractor::Port[Array[message]]? reply) -> self
+
+        def started?: () -> bool
+
+        def unstarted: () -> self?
+
+        # Sends `message`, a hit's IDs or a path, to the collector's Ractor,
+        # from any Ractor. Raises Ractor::ClosedError when that Ractor has
+        # ended, as one started before a fork has in the child, and
+        # `SharedKernel::Generic::UnsupportedError` when the collector has no
+        # Ractor, which only a Ractor started before the runtime loaded sends
+        # to.
+        def <<: (message message) -> self
+
+        # What was sent since the last drain, as `serve` gives it, or an empty
+        # Array when the collector has no Ractor. Every message whose send
+        # finished before the call is in it. Call it only from the main Ractor.
+        def drain: () -> Array[message]
+
+        DRAIN: :drain
+
+        NOT_STARTED: String
+
+        private
+
+        @ractor: Ractor?
+        @reply: Ractor::Port[Array[message]]?
+      end
+    end
+  end
+end

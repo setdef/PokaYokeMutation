@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # A command with flags. When its words ask for help or the version it writes
+      # that; otherwise its subclass's `execute` does the work. Words that the flags
+      # refuse, and a PokaYokeMutation::Orchestrator::CLI::Mistake that `execute` raises,
+      # become a usage error with status 2.
+      class Command
+        include Failures::Raised
+
+        @flags: _CommandFlags
+        @information: Information
+
+        # - `flags`: they read the command's words and give its name and help.
+        # - `information`: it writes the help, the version, and usage errors.
+        def initialize: (flags: _CommandFlags, information: Information) -> void
+
+        # Runs the command with the words after its name and gives the exit status.
+        # Help comes before the version, and either one is all it does.
+        def call: (Array[String] words) -> Integer
+
+        private
+
+        attr_reader flags: _CommandFlags
+
+        # Does the command's work with `words` and gives the exit status. A subclass
+        # defines it.
+        def execute: (Array[String] _words) -> Integer
+
+        def informing: (Array[String] words) -> Integer?
+
+        def usage_error: (String message) -> Integer
+      end
+    end
+  end
+end

@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # A flag that doesn't set an option, such as `--no-color`.
+        class PlainFlag < Data
+          attr_reader name: String
+
+          def self.new: (String name) -> instance
+        end
+      end
+    end
+  end
+end

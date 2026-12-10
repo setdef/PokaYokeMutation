@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The `incremental` option: a verification reuses the stored results that
+    # still hold, runs the other red rabbits through the poka-yokes, and stores
+    # the results.
+    # [Reusing results](../../../../docs/contributors/design/reusing-results.md)
+    # gives the rules.
+    module Incremental
+      # What runs a verification's red rabbit tests:
+      # PokaYokeMutation::Orchestrator::Incremental::Off or
+      # PokaYokeMutation::Orchestrator::Incremental::On.
+      interface _Mode
+        # Decides, before any red rabbit runs through the poka-yokes, which stored
+        # results replace which of `runs`, and gives what runs the rest.
+        def recall: (Array[SharedKernel::Verification::RedRabbitTest] runs, Observed observed) -> _Recall
+      end
+
+      # What a mode decided for a verification.
+      interface _Recall
+        # The IDs of the red rabbits whose stored result is reused.
+        def reused: () -> Array[Integer]
+
+        # Yields the result of each of `runs` once, as it arrives, from
+        # `red_rabbit_tests` or from a stored result.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs, _RedRabbitTests red_rabbit_tests) { (RedRabbitResult) -> void } -> void
+      end
+
+      # What runs red rabbit tests.
+      interface _RedRabbitTests
+        # Runs each of `runs` and yields each result once, as it arrives.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult) -> void } -> void
+      end
+
+      # The stored results to reuse, and the red rabbit tests to run instead of the
+      # others.
+      interface _Split
+        # The stored results to reuse, in the order of the red rabbit tests.
+        def kept: () -> Array[StoredResult]
+
+        # The red rabbit tests to run, in their order.
+        def rest: () -> Array[SharedKernel::Verification::RedRabbitTest]
+      end
+    end
+  end
+end

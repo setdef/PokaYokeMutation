@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of a condition that always holds or never does: a
+          # condition, a comparison, or a logical operator becomes `true` or
+          # `false`. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module ConditionalExpression
+            def self.name: () -> String
+
+            # The edits at `node`: `true` and `false`, or one of them, when `node` is
+            # a condition, or a comparison or a logical operator, and none for any
+            # other node.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   of the file to its parent. The errors read them to tell a condition
+            #   or an operand from other nodes.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+            COMPARISONS: Array[Symbol]
+
+            ANYWHERE: Array[String]
+
+            private def self.replacements: (Prism::node node, Array[Prism::node] ancestors) -> Array[String]
+
+            private def self.elsewhere: (Prism::node node) -> Array[String]
+
+            private def self.skipped?: (Prism::node node) -> bool
+
+            private def self.literal?: (Prism::node node) -> bool
+
+            private def self.parenthesized?: (Prism::node node) -> bool
+
+            private def self.operator?: (Prism::node node) -> bool
+          end
+        end
+      end
+    end
+  end
+end

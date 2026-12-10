@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The check of the members of a stored result that reading it leaves
+      # unchecked.
+      module ResultShape
+        KINDS: Hash[Symbol, Array[Module]]
+
+        WRONG: String
+
+        IMPOSSIBLE: String
+
+        # `result`, when each member is of its kind and its time can happen. Raises
+        # ArgumentError, naming the member, otherwise.
+        def self.check: (RedRabbitResult result) -> RedRabbitResult
+
+        def self.possible?: (Float? duration) -> bool
+
+        def self.of_kind?: (Object? value, Array[Module] kinds) -> bool
+      end
+    end
+  end
+end

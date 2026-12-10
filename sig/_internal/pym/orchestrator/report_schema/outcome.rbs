@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ReportSchema
+      # A red rabbit and its result so far, as a document of the schema holds it.
+      # PokaYokeMutation::Orchestrator::RedRabbitResult is one.
+      interface _Outcome
+        def red_rabbit: () -> SharedKernel::Verification::RedRabbit
+
+        # One of PokaYokeMutation::Orchestrator::RedRabbitResult::STATUSES, or `Pending`.
+        def status: () -> String
+
+        def status_reason: () -> String?
+
+        def rejected_by: () -> Array[String]
+
+        def controls: () -> Array[String]
+
+        def poka_yokes_completed: () -> Integer?
+
+        def duration_ms: () -> Numeric?
+
+        def static: () -> bool
+      end
+    end
+  end
+end

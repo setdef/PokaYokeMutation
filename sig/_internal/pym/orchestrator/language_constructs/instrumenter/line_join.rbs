@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Joins the lines of refract's output onto one line: a line break that
+        # ends a statement becomes `; `, and any other, with the tabs that
+        # indent the next line, a space.
+        module LineJoin
+          # `text`, code that refract wrote, on one line, or nil when a line
+          # break is inside a token, such as a regexp written over several
+          # lines. It doesn't check that the line means what `text` means.
+          #
+          # - `syntax`: what the tokens are lexed with.
+          def self.of: (String text, SharedKernel::LanguageConstructs::Syntax syntax) -> String?
+
+          LINE_BREAKS: Array[Symbol]
+          CLOSERS: Array[Symbol]
+
+          private def self.inner_line_break?: (Prism::Token token) -> bool
+
+          private def self.joined: (String text, Array[Prism::Token] tokens) -> String
+
+          private def self.separator: (Prism::Token line_break, Prism::Token following) -> String
+        end
+      end
+    end
+  end
+end

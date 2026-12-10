@@ -1,0 +1,47 @@
+module PokaYokeMutation
+  module Orchestrator
+    # Turns how one red rabbit test went into its result. The first row that holds
+    # gives the status:
+    #
+    # | What happened | Status | Reason |
+    # | - | - | - |
+    # | A poka-yoke failed | `Rejected` | The failure's message |
+    # | The process ran past its time limit after its first poka-yoke started | `Timeout` | The time limit |
+    # | The red rabbit test ended, every poka-yoke finished without failing, and the process exited with 0 | `FalselyAccepted` | None |
+    # | Anything else | `RuntimeError` | PokaYokeMutation::Orchestrator::Isolation::ProcessEnding |
+    #
+    # A poka-yoke that skipped finished without failing.
+    class Verdict
+      TIMED_OUT: String
+
+      @run: SharedKernel::Verification::RedRabbitTest
+
+      @messages: Isolation::Messages
+
+      @ending: SharedKernel::Generic::Processes::Ending
+
+      @failure: SharedKernel::Verification::PokaYokeResult?
+
+      def initialize: (SharedKernel::Verification::RedRabbitTest run, Isolation::Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void
+
+      # The red rabbit's result, with the failed poka-yoke in `rejected_by`, the
+      # poka-yokes that finished without skipping in `poka_yokes_completed`, and the
+      # red rabbit test's `controls`.
+      def result: () -> RedRabbitResult
+
+      private
+
+      def judged: () -> [String, String?]
+
+      def details: () -> { rejected_by: Array[String], controls: Array[String], poka_yokes_completed: Integer, duration_ms: Float, static: bool }
+
+      def poka_yokes_completed: () -> Integer
+
+      def rejected_by: () -> Array[String]
+
+      def timed_out?: () -> bool
+
+      def falsely_accepted?: () -> bool
+    end
+  end
+end

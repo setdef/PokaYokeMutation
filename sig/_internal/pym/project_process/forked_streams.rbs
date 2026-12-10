@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What a forked child does to its streams right after the fork.
+    module ForkedStreams
+      # Reopens `stdout` on the null device and `stderr` on `errors`, in sync
+      # mode, so what the child writes there survives its `exit!`.
+      #
+      # - `stdout`, `stderr`: for tests.
+      def self.call: (IO errors, ?IO stdout, ?IO stderr) -> nil
+    end
+  end
+end

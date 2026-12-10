@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # The check of how a node of a KDL configuration file is written.
+        class KdlNodeCheck
+          @node: Ferro::Kdl::KdlNode
+          @keys: Array[String]
+          @names: KdlNames
+
+          def initialize: (Ferro::Kdl::KdlNode node, Array[String] keys, KdlNames names) -> void
+
+          # A line for each fault: a name not in kebab-case, with the nearest option,
+          # a type annotation, and a property.
+          def to_a: () -> Array[String]
+
+          private
+
+          def mention: () -> String
+
+          def spelling: () -> String?
+
+          def annotations: () -> Array[String]
+
+          def properties: () -> Array[String]
+        end
+      end
+    end
+  end
+end

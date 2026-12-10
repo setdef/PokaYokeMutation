@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class RSpecRunner
+        # Narrows what RSpec runs in one top-level group's tree to one example.
+        class Selection
+          # - `tree`: the example's top-level group and every group inside it,
+          #   top-level group first.
+          def initialize: (::RSpec::Core::Example example, Array[singleton(::RSpec::Core::ExampleGroup)] tree) -> void
+
+          # Makes each group of the tree run only this example from now on, so
+          # only the groups around it run their context hooks.
+          def apply: () -> void
+
+          private
+
+          @example: ::RSpec::Core::Example
+          @tree: Array[singleton(::RSpec::Core::ExampleGroup)]
+
+          def examples_in: (singleton(::RSpec::Core::ExampleGroup) group) -> Array[::RSpec::Core::Example]
+        end
+      end
+    end
+  end
+end

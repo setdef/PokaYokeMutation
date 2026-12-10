@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Failures
+      # Catches what a block raises, and types the error that a rescue clause holds.
+      module Raised
+        # Runs the block and gives what it raised, or nil. It rescues
+        # `StandardError`, `ScriptError`, `NoMemoryError`, `SecurityError`,
+        # `SignalException`, `SystemExit`, and `SystemStackError`.
+        def self.by: () { () -> void } -> Exception?
+
+        private
+
+        # The error that the caller's rescue clause rescued, as the class `T` it
+        # names. Call it only inside a rescue clause.
+        def rescued: [T < Exception] () -> T
+      end
+    end
+  end
+end

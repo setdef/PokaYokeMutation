@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The stored verifications that the store's file holds: the last, and those of
+      # other options kept beside it.
+      class StoredRuns
+        NONE: String
+
+        NOT_A_FILE: String
+
+        @runs: Array[StoredRun]
+
+        # The stored verifications in the file at `path`. Raises
+        # PokaYokeMutation::Orchestrator::Incremental::Unusable when there is no file, the
+        # path isn't a file, or the file can't be read as stored verifications.
+        def self.at: (String path) -> StoredRuns
+
+        # As `at`, or none when `at` raises.
+        def self.found_at: (String path) -> StoredRuns
+
+        # - `runs`: the last stored first.
+        def initialize: (Array[StoredRun] runs) -> void
+
+        # The stored verification with the options of `evidence`, or else the last.
+        def of_options: (Evidence evidence) -> StoredRun
+
+        # Those of other options that `now` keeps beside its own, without the results
+        # of `files`, and without any left without results.
+        def beside: (Evidence now, Array[String] files) -> Array[StoredRun]
+
+        def holding_results: () -> Array[StoredRun]
+      end
+    end
+  end
+end

@@ -1,0 +1,62 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # One showing of a verification's live HTML log: its folder, which only the
+        # user can read, its server, the browser, and the lines that say what happens,
+        # which every log level writes. The token never goes to a line, a process's
+        # arguments, or another file.
+        class Session
+          SERVING: String
+
+          UNOPENED: String
+
+          UNSERVED: String
+
+          DROPPED: String
+
+          @folders: Cleanup::TemporaryFolders
+
+          @log: Log
+
+          @browser: Browser
+
+          @shown: Showing | singleton(Showing::None)
+
+          # The session of a command whose environment is `environment`, with the
+          # system's browser.
+          def self.for: (SharedKernel::Generic::_Environment environment, folders: Cleanup::TemporaryFolders, log: Log) -> Session
+
+          def initialize: (folders: Cleanup::TemporaryFolders, log: Log, browser: Browser) -> void
+
+          # Makes the folder, writes `page` there, starts the server, writes the file
+          # that leads the browser to the page, writes the line with the server's
+          # address and that file, and opens the file. A server that doesn't start, or a
+          # browser that doesn't open, gets a line in place of an error, and the
+          # verification goes on.
+          #
+          # - `page`: as HTML in UTF-8.
+          # - `server`: what starts the server.
+          def open: (String page, ?server: singleton(ServerProcess)) -> void
+
+          # Writes the line that says the live HTML log can't be shown because `why`.
+          def refuse: (String why) -> void
+
+          # Sends `line` to the page once it is open. A server that falls too far
+          # behind is ended, the session closes, and one line says so.
+          def tell: (String line) -> nil
+
+          # Ends the server, reaps the browser's program, and deletes the folder. A
+          # session that never opened, or closed, does nothing.
+          def close: () -> void
+
+          private
+
+          def drop: (String why) -> nil
+
+          def launch: (String path, Integer port) -> void
+        end
+      end
+    end
+  end
+end

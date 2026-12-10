@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # The green rabbit test, as the orchestrator gives it to a project
+        # process: every poka-yoke, once, with no red rabbit active, within a
+        # time limit.
+        class GreenRabbitTest < Data
+          # The key of its line and of its relay key.
+          KEY: String
+
+          # The poka-yokes' time limit in milliseconds, from the start of the
+          # first.
+          attr_reader timeout_ms: Integer
+
+          def self.new: (timeout_ms: Integer) -> instance
+                      | (Integer timeout_ms) -> instance
+
+          # The green rabbit test with a limit of `minutes`, in whole
+          # milliseconds, rounded up.
+          def self.within: (Numeric minutes) -> GreenRabbitTest
+
+          # The green rabbit test in `line`, as `to_json` writes it, or nil for
+          # any other JSON, such as a red rabbit test's. Raises
+          # `JSON::ParserError` for a line that isn't JSON, and ArgumentError
+          # or TypeError for a time limit that isn't a whole number.
+          def self.from_line: (String line) -> GreenRabbitTest?
+
+          # Nil: no red rabbit is active, as `RedRabbitTest#red_rabbit_id`
+          # gives a red rabbit test's.
+          def red_rabbit_id: () -> nil
+
+          # What the parent that forks puts on each line about the green rabbit test, as
+          # `RedRabbitTest#relay_key` does for a red rabbit test.
+          def relay_key: () -> Hash[String, bool]
+
+          # One line of JSON.
+          def to_json: (*Object) -> String
+        end
+      end
+    end
+  end
+end

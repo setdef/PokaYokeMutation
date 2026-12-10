@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # The lineages from the root of a file down to the innermost node around
+        # a red rabbit's edit, root first, as `Placement` finds them.
+        class Descent < Data
+          # The lineages, root first, each a child of the one before it.
+          %a{pure} attr_reader lineages: Array[Lineage]
+
+          def self.new: (lineages: Array[Lineage]) -> instance
+                      | (Array[Lineage] lineages) -> instance
+
+          # The nodes that can hold the switch, in the order to try them, or an
+          # empty Array: the innermost statements of a body that can hold one,
+          # below the innermost node of another kind that can, and then that
+          # node.
+          def holders: () -> Array[Prism::node]
+
+          private
+
+          def statements_below: (Integer holder) -> Lineage?
+        end
+      end
+    end
+  end
+end

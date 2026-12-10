@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Tells a call written as an operator, such as `a + b` or `!a`, from one
+        # written as a method call, such as `a.+(b)` or `a.!`, which differ only
+        # by the dot.
+        module OperatorCall
+          # `node` when it is a call named one of `names` and written with no
+          # dot, or nil.
+          def self.of: (Prism::node node, Array[Symbol] names) -> Prism::CallNode?
+        end
+      end
+    end
+  end
+end

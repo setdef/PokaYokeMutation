@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    # What the mutation testing report schema holds of a red rabbit and of a file,
+    # for the reporters and the mutation server.
+    module ReportSchema
+      # A value of a document: what JSON holds, with the schema's keys as Symbols
+      # and file names and poka-yoke IDs as Strings.
+      type report_value = String | Numeric | bool | nil | Array[report_value]
+                        | Hash[Symbol, report_value] | Hash[String, report_value]
+    end
+  end
+end

@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # An `&&`, `||`, `and`, or `or` that joins two operands: the node that
+        # Prism calls an `AndNode` or an `OrNode`.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/junction"
+        #
+        # node = Prism.parse("a && b").value.statements.body.first
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Junction.of(node).edit({ "&&": "||" }).replacement
+        # # => "a || b"
+        # ```
+        class Junction < Data
+          # The `AndNode` or `OrNode`.
+          attr_reader node: Prism::AndNode | Prism::OrNode
+
+          def self.new: (node: Prism::AndNode | Prism::OrNode) -> instance
+                      | (Prism::AndNode | Prism::OrNode node) -> instance
+
+          # The junction that `node` is, or nil when it isn't an `AndNode` or an
+          # `OrNode`.
+          def self.of: (Prism::node node) -> Junction?
+
+          # The edit that covers the whole node and replaces its operator with
+          # the one that `swaps` gives. When the last `||` of a chain becomes
+          # `&&`, the rest of the chain goes in parentheses: `a || b || c`
+          # becomes `(a || b) && c`, not `a || b && c`.
+          def edit: (Hash[Symbol, String] swaps) -> Edit
+
+          private def swap: (Hash[Symbol, String] swaps) -> [SharedKernel::Generic::_Span, String]
+
+          private def grouping: () -> Array[[SharedKernel::Generic::_Span, String]]
+        end
+      end
+    end
+  end
+end

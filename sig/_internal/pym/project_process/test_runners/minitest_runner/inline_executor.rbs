@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # A `Minitest.parallel_executor` that runs each test at once, in the
+        # thread that gives it, so a test of a class that calls
+        # `parallelize_me!` runs in its turn.
+        module InlineExecutor
+          # Makes itself `Minitest.parallel_executor` while the block runs, puts
+          # the one before it back afterwards, even when the block raises, and
+          # returns what the block returns.
+          def self.around: [T] () { () -> T } -> T
+
+          # Runs the job's test at once, and records its result in the job's
+          # reporter.
+          #
+          # - `job`: the test's class, its method's name, and the reporter, as a
+          #   `parallelize_me!` class hands them over.
+          def self.<<: ([singleton(::Minitest::Runnable), String, Outcome] job) -> void
+        end
+      end
+    end
+  end
+end

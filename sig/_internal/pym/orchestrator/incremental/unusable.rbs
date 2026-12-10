@@ -1,0 +1,10 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Raised when `pym` can't reuse the stored results. Its message says why, as
+      # the end of the line that says every red rabbit runs.
+      class Unusable < StandardError
+      end
+    end
+  end
+end

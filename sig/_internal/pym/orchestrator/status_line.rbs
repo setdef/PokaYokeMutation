@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module Orchestrator
+    # One line that shows what a stage is doing, changes in place, and goes
+    # away.
+    interface _StatusLine
+      # Shows `text` in place of the line before.
+      def show: (String text) -> void
+
+      # Takes the line away, if one is shown.
+      def hide: () -> void
+
+      # Whether a line is shown.
+      def shown?: () -> bool
+
+      # Runs the block with no line shown, so that what it writes starts on a line
+      # of its own, then shows the line again if one was shown. Gives the block's
+      # value.
+      def beside: [T] () { () -> T } -> T
+    end
+  end
+end
+
+module PokaYokeMutation
+  module Orchestrator
+    # The status line on a terminal. It cuts the text to the terminal's width,
+    # so the line never wraps, and paints it cyan when the ink is on.
+    class StatusLine
+      @io: Reporters::Progress::Animated::_Writer
+
+      @columns: Integer
+
+      @ink: Reporters::Ink
+
+      @text: String?
+
+      REDRAW: String
+
+      CLEAR_REST_OF_LINE: String
+
+      # - `columns`: the terminal's width.
+      def initialize: (Reporters::Progress::Animated::_Writer io, Integer columns, Reporters::Ink ink) -> void
+
+      def show: (String text) -> void
+
+      def hide: () -> void
+
+      def shown?: () -> bool
+
+      # As PokaYokeMutation::Orchestrator::_StatusLine#beside says. When the block raises,
+      # the line stays hidden.
+      def beside: [T] () { () -> T } -> T
+    end
+  end
+end

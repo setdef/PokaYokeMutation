@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of calling the wrong core method, or leaving out a call
+          # whose effect a poka-yoke should check, by the method's name alone
+          # (`ErrorSimulator::MethodSwaps`). [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module MethodExpression
+            def self.name: () -> String
+
+            # The edits at `node`: one for a call with a receiver to a method that
+            # the lists have, and none for any other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+
+            REMOVALS: Array[Symbol]
+
+            private def self.swapped: (Prism::CallNode call) -> Edit?
+
+            private def self.removed: (Prism::CallNode call, Prism::node receiver) -> Edit?
+          end
+        end
+      end
+    end
+  end
+end

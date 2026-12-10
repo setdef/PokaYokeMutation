@@ -1,0 +1,61 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # A verification's result as a document of the
+      # [mutation testing report schema](https://github.com/stryker-mutator/mutation-testing-elements/tree/master/packages/report-schema),
+      # in the schema's words. It quotes each file as `pym` read it and never reads a
+      # file. A poka-yoke whose file has no text in `test_texts` goes in without a
+      # source.
+      class MutationReport
+        @config: Configure::Config
+
+        @poka_yokes: Array[SharedKernel::Verification::PokaYoke]
+
+        @test_files: TestFiles
+
+        @file_entries: Array[FileEntry]
+
+        SCHEMA_VERSION: String
+
+        # - `results`: the result so far of every red rabbit.
+        # - `texts`: each instrumented file's text, by the name that its red rabbits
+        #   give it.
+        # - `test_texts`: each test file's text, inside the root.
+        def initialize: (config: Configure::Config, poka_yokes: Array[SharedKernel::Verification::PokaYoke], results: Array[ReportSchema::_Outcome], texts: Hash[String, String], test_texts: Hash[String, String]) -> void
+
+        # In the order of the results.
+        attr_reader file_entries: Array[FileEntry]
+
+        # In the order of the green rabbit test.
+        def poka_yokes: () -> Array[SharedKernel::Verification::PokaYoke]
+
+        # In the order of the results.
+        def red_rabbits: () -> Array[MutationReport::RedRabbitEntry]
+
+        # Each instrumented file's name, then each poka-yoke's file's.
+        def file_names: () -> Array[String]
+
+        # Each poka-yoke's name, by its ID.
+        def poka_yoke_names: () -> Hash[String, String]
+
+        def red_rabbit_count: () -> Integer
+
+        # In all red rabbit tests.
+        def poka_yokes_completed: () -> Integer
+
+        # Of all the red rabbits, or nil when none counts.
+        def miss_rate: () -> MissRate?
+
+        # The schema's `total` score, or nil.
+        def mutation_score: () -> Float?
+
+        # The document, with the schema's keys as Symbols and file names as Strings.
+        def to_h: () -> Hash[Symbol, ReportSchema::report_value]
+
+        private
+
+        def files: () -> Hash[String, ReportSchema::report_value]
+      end
+    end
+  end
+end

@@ -1,0 +1,31 @@
+# frozen_string_literal: true
+
+# The gems of pym's Fledge app, which build.rb gives the app's project. With
+# a Gemfile, the app's Bundler sets up only the gems that the Gemfile names,
+# so it names the two that the orchestrator loads from Ruby's own gems too.
+# Fledge ships each gem at the version that Gemfile.lock locks, and leaves
+# out a gem that the runtime holds at that version.
+source "https://rubygems.org"
+
+# Parses the project's files. The version that the repository's Gemfile.lock
+# locks, which the gate tests the orchestrator on.
+gem "prism", "2.1.0"
+# Writes a red rabbit that spans several lines on one line, and loads its
+# files with zeitwerk.
+gem "refract", "2.0.0"
+# Reads the regular expressions that pym simulates errors in.
+gem "regexp_parser", "2.13.4"
+# Makes the job object that ends a run's processes on Windows.
+gem "fiddle", "1.1.8", platforms: :windows
+# Reads the configuration file. RubyGems.org doesn't have it: Fledge takes
+# its gems from vendor/cache, as setdef/Ferro's release ferro-kdl/v0.4.0
+# serves them. The app takes the source gem on every platform, which Fledge
+# compiles for the app's Ruby: the precompiled gems hold extensions for other
+# snapshots of Ruby's master, which the app's Ruby refuses to load.
+gem "ferro-kdl", "0.4.0", force_ruby_platform: true
+# Reads the command line from pym.usage.kdl. Its gems come from vendor/cache
+# too, from setdef/Ferro's release ferro-usage_lib/v0.10.4.
+gem "ferro-usage_lib", "0.10.4", force_ruby_platform: true
+# Builds the ferro gems' extensions. Bundler finds no version of it for a
+# gem in vendor/cache that depends on it, unless the Gemfile names it too.
+gem "rb_sys", "~> 0.9.129"

@@ -1,0 +1,5 @@
+module ProjectsBundle
+  def self.command: (String ruby) -> Array[String]
+
+  def self.path: (String ruby, Hash[String, String] environment) -> Hash[String, String]
+end

@@ -1,0 +1,115 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      # The `SharedKernel::Protocol::_TestRunner` adapter for Minitest 6,
+      # whatever release of it the project's bundle has. It loads only the
+      # standard library until `load_poka_yokes` runs. [Test
+      # runners](../../../../../docs/contributors/design/test-runners.md#minitest)
+      # explains how it runs a chosen poka-yoke, and which of Minitest's
+      # internals it depends on.
+      #
+      # Each poka-yoke's ID is its test class's name and its method's name, as
+      # Minitest prints a test, such as `"Shop::DiscountTest#test_rate"`. Two
+      # tests with one class's name and one method's name in two files, as two
+      # `describe` blocks of one name with one `it` text make them, each have
+      # their file at the end of the ID, as `Namesakes` says.
+      #
+      # `load_poka_yokes` changes the process for good: it puts each of `libs`
+      # on `$LOAD_PATH`, takes every test class out of Minitest's list of
+      # classes to run, so `minitest/autorun`'s `at_exit` block doesn't
+      # run a test, and sets
+      # `Minitest.seed` to 0 when the project set none.
+      #
+      # Each poka-yoke runs as Minitest runs a test given with `--include`, so
+      # every hook of a plugin or the project runs, and a poka-yoke of a class
+      # that calls `parallelize_me!` runs at once, in its turn. Its result is
+      # `"failed"` when anything that Minitest recorded while it ran failed or
+      # raised, a hook around the whole class included, with each failure as
+      # Minitest prints it; `"skipped"` when the test skipped or Minitest ran
+      # nothing for it; and `"passed"` otherwise. An exception that Minitest
+      # lets through, such as SystemExit, leaves `run` after the observer heard
+      # the poka-yoke start and before it hears it finish.
+      #
+      # ```ruby
+      # require "pym/project_process/test_runners/minitest_runner"
+      # require "tmpdir"
+      #
+      # Dir.mktmpdir do |root|
+      #   Dir.mkdir(File.join(root, "test"))
+      #   File.write(File.join(root, "test", "cart_test.rb"), <<~RUBY)
+      #     require "minitest"
+      #     class CartTest < Minitest::Test
+      #       def test_total = assert_equal(3, 1 + 2)
+      #     end
+      #   RUBY
+      #   Dir.chdir(root) { PokaYokeMutation::ProjectProcess::TestRunners::MinitestRunner.new(Dir.pwd).load_poka_yokes.map(&:id) }
+      # end
+      # # => ["CartTest#test_total"]
+      # ```
+      class MinitestRunner
+        # The default patterns of the test files, Minitest::TestTask's defaults,
+        # which the `minitest.test-files` option replaces.
+        FILES: Array[String]
+
+        # The default folders to put on `$LOAD_PATH`, Minitest::TestTask's
+        # defaults.
+        LIBS: Array[String]
+
+        # Builds the adapter for the project at `root`, without loading a file.
+        # Every path is from `root`.
+        #
+        # - `helper`: the test helper, which `load_poka_yokes` loads first when
+        #   it exists.
+        # - `files`: glob patterns of the test files, as `Root#files` reads
+        #   them.
+        # - `libs`: folders to put on `$LOAD_PATH`.
+        def initialize: (String root, ?helper: String, ?files: Array[String], ?libs: Array[String]) -> void
+
+        # Requires the helper and then each test file in the order of their
+        # paths, and returns every test of every class in Minitest's list, in
+        # the order the classes were defined and each class's tests by name,
+        # without running any. Loads the files the first time only. Each
+        # poka-yoke's file is its method's file from the root, or nil when Ruby
+        # gives none, and its location is nil.
+        #
+        # Returns an empty Array when the files never load Minitest. Raises
+        # `SharedKernel::Generic::UnsupportedError`, naming what it refuses, for
+        # a test class with tests and no name, two poka-yokes with one ID even
+        # with their files, a class that Rails runs in a new Ruby process
+        # (`RailsSubprocess`), a Minitest that isn't Minitest 6, and, before any
+        # file loads, a helper or test file that `Root` refuses. Raises
+        # LoadError when a pattern of `files` matches a folder.
+        def load_poka_yokes: () -> Array[SharedKernel::Verification::PokaYoke]
+
+        # None: the adapter loads each file with `require`.
+        def loaded_files: () -> Array[String]
+
+        # Runs the poka-yokes with `poka_yoke_ids` as
+        # `SharedKernel::Protocol::_TestRunner#run` says, loading them first
+        # when needed. Each result's time runs on the monotonic clock, in
+        # milliseconds, from just after the observer hears the poka-yoke start.
+        def run: (Array[String] poka_yoke_ids, bail: bool, observer: SharedKernel::Protocol::_TestObserver) -> Array[SharedKernel::Verification::PokaYokeResult]
+
+        private
+
+        @root: Root
+        @helper: String
+        @files: Array[String]
+        @libs: Array[String]
+        @catalog: Catalog?
+
+        def catalog: () -> Catalog
+
+        def load_catalog: () -> Catalog
+
+        def load_files: () -> void
+
+        def paths: () -> Array[String]
+
+        # The helper's whole path, checked as a test file is, in an Array, or an
+        # empty Array when nothing is at its path.
+        def helper: () -> Array[String]
+      end
+    end
+  end
+end

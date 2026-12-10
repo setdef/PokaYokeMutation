@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # The green rabbit test of a trial, through the runtime adapter, with its
+      # status on the log while it runs. It publishes
+      # PokaYokeMutation::Orchestrator::Events::GreenRabbitTestCompleted, and writes
+      # PokaYokeMutation::Orchestrator::Verification::GreenRabbitTestLine at `info` when it
+      # found a poka-yoke.
+      class GreenRabbitTest
+        WORKING: String
+
+        @config: Configure::Config
+
+        @broadcast: Broadcast
+
+        @log: Log
+
+        @advice: _TestRunnerAdvice
+
+        def initialize: (Configure::Config config, Broadcast broadcast, Log log, _TestRunnerAdvice advice) -> void
+
+        # What the green rabbit test found. Raises
+        # PokaYokeMutation::Orchestrator::Verification::NoPokaYokeError, after publishing the
+        # event, when it found none, unless `allow_empty` is true.
+        #
+        # - `isolations`: both adapters, started.
+        def call: (Isolations isolations) -> SharedKernel::Verification::GreenRabbitTestResult
+
+        private
+
+        def judged: (SharedKernel::Verification::GreenRabbitTestResult found) -> void
+      end
+    end
+  end
+end

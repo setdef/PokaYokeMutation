@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Yields reused results, runs red rabbit tests, and stores both.
+      class StoringRedRabbitTests
+        UNSTORED: String
+
+        @store: Store
+
+        @evidence: Evidence
+
+        @kept: Array[StoredResult]
+
+        @results: Array[RedRabbitResult]
+
+        # - `kept`: the reused results, stored as they were.
+        def initialize: (Store store, Evidence evidence, ?Array[StoredResult] kept) -> void
+
+        # Raises PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError, before
+        # anything else, when the store can't write its file. Then yields each kept
+        # result, marked as reused, runs `runs`, yields each result as it arrives,
+        # and stores all of them, but those with `RuntimeError`, once the last has
+        # arrived. When a signal stops it, it keeps the results that came in, as
+        # PokaYokeMutation::Orchestrator::Incremental::Store#keep does, and raises the
+        # signal's exception again. Any other error stores nothing.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs, _RedRabbitTests red_rabbit_tests) { (RedRabbitResult) -> void } -> void
+
+        private
+
+        def each_result: (Array[SharedKernel::Verification::RedRabbitTest] runs, _RedRabbitTests red_rabbit_tests) { (RedRabbitResult) -> void } -> void
+      end
+    end
+  end
+end

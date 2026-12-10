@@ -1,0 +1,11 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# SPDX-SnippetBegin
+# SPDX-License-Identifier: MIT-0
+# SPDX-SnippetCopyrightText: 2026 setdef
+
+APP_PATH = File.expand_path("../config/application", __dir__)
+require_relative "../config/boot"
+require "rails/commands"
+# SPDX-SnippetEnd

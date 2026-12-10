@@ -1,0 +1,212 @@
+# Loading and isolation
+
+Instrumented code reaches a project process through a hook on Ruby's loader, and each red rabbit test runs in a clean process. [ADR 0012](../decisions/0012-every-red-rabbit-test-runs-in-a-clean-process.md) records why every red rabbit test gets a clean process, and [ADR 0013](../decisions/0013-red-rabbits-are-compiled-into-the-code-once-and-switched-on-at-run-time.md) why the red rabbits are compiled in once and loaded through a hook, with the ways of loading that lost. The doc comments of each class say what it does.
+
+## Terms
+
+- **Red rabbit test:** one run of a chosen set of poka-yokes with one red rabbit active.
+- **Runtime red rabbit:** a red rabbit whose switch runs while a poka-yoke runs, so making it active at any moment before the poka-yoke starts is enough. A [static red rabbit](../../reference/glossary.md#static-red-rabbit) takes effect only when it is active before its file loads.
+- **Orchestrator:** the program that each `pym` command runs, in the Fledge app.
+- **Project process:** a process that loads the project's code. It runs one of three modes: `fork-parent`, which loads the poka-yokes once and forks a child for each red rabbit test; `fresh`, a process for one red rabbit test or for the green rabbit test; and `ahead`, a fresh process started before its red rabbit test may start.
+- **Parse worker:** a fresh process that the orchestrator starts to parse plain red rabbits. It loads Prism and not the project's code.
+- **Slot:** the place that a red rabbit test takes among the tests that run at the same moment, which the project's poka-yokes read from `PYM_WORKER` ([The slot of each red rabbit test](#the-slot-of-each-red-rabbit-test)).
+
+## Two kinds of process
+
+The orchestrator never loads the project's code, and a project process never instruments, plans, or reports. `lib/` holds one folder for each program, the launcher, the orchestrator, the project process, the parse worker, and the live HTML log's server, and a shared kernel that more than one of them loads, and `rake architecture` fails a `require_relative` that crosses those lines ([Architecture](architecture.md#the-programs)). A project process loads only the runtime, the test runner adapters, and the code of its mode, all of which use nothing outside the standard library, so the project's bundle resolves nothing for `pym`.
+
+### The project's Ruby
+
+Every project process runs the project's Ruby: the Ruby that runs the launcher, which the user's version manager, `PATH`, or `bundle exec` chose, and for which the project installed its gems. The launcher passes its path and version to the app in `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION`, and the orchestrator reads them once, as a verification starts, and parses the project's files and plain red rabbits with that version's syntax, so a file reads as the Ruby that loads it reads it. Every process that the verification starts has both variables unset.
+
+Another Ruby fails without an error. In a probe, project processes on the app's Ruby ran a project without a Gemfile against the app's Minitest, and stopped a project with a Gemfile for lack of its gems. These lost:
+
+- **The first `ruby` on the `PATH`.** A gem's executable can start the `ruby` beside it, whatever the `PATH` holds, and `bundle exec ruby` runs the Ruby that the user typed.
+- **The Ruby that a version manager chooses from the project's files.** Each manager reads different files in a different order, and `pym` would repeat each one's rules.
+- **An option for the user to set.** Every verification already has the Ruby that ran the launcher, and a value set to another Ruby would run the poka-yokes against gems installed for another.
+
+When the app's Prism doesn't know the syntax of the project's Ruby, the first parse stops the verification with both versions, rather than parsing with another version's syntax.
+
+### The bundle
+
+The poka-yokes have to load the gem versions that the project locks, however `pym` started, so each project process sets up the project's bundle itself, before anything else loads, and the runtime loads inside the bundle with the default gems, such as `json`, that the bundle resolves. A process looks for a Gemfile as Bundler does for `bundle exec`, and loads `bundler/setup` only when it finds one: with no Gemfile, Bundler's setup still defines a partial `Bundler`, which libraries such as Bootsnap take as a sign of a bundle and then call methods that it lacks. `-rbundler/setup` on each command line lost for that reason, and `RUBYOPT` because Ruby loads the command line's `-r` libraries before those of `RUBYOPT`, so the runtime would load before the bundle.
+
+A Gemfile whose gems aren't installed, or that doesn't parse, is the project's to fix, so the verification stops with status 2 and Bundler's message, not a bug report. The runtime writes the protocol's lines, and it loads after the setup, so the setup can't write a line. Instead the process keeps what the setup raised, loads the runtime outside any bundle, and gives its mode a stand-in test runner whose loading of the poka-yokes raises the kept failure. The green rabbit test is the first project process of every verification, so it is the one that reports it. A probe in the orchestrator before the first project process lost, because it costs a Ruby start with the bundle's setup in every verification, and a bundle that broke after it would still reach a project process.
+
+### What a project process loads
+
+A project process loads the code of its one mode, and loads it while it builds its work, before the loader installs its hook, so no file of the gem comes through the hook. On Windows each file that `require` loads costs about half a millisecond, as the comment at `ProjectProcess::MODES` says. Joining the gem's files into one generated file lost: a project process would run a copy that the tests don't load.
+
+## Parse workers
+
+The instrumenter checks each red rabbit by parsing its plain red rabbit, one parse of the whole file for each red rabbit, and spreads those parses over a pool of parse workers when a file holds enough work to pay for their start. A worker is a fresh process: a forked worker would need a second way for Windows, and Ractors stopped scaling at 4 workers.
+
+A worker runs the app's Ruby, because the Prism it loads holds a library compiled for that Ruby, and parses with the syntax of the project's Ruby, which its command line gives it. It starts without RubyGems or `RUBYOPT`, with the folders of the orchestrator's Prism first on its load path, because RubyGems and the bundle's setup cost most of a start, most of all on Windows.
+
+The pool starts a worker for each share of work that `Pool::WORK_PER_WORKER` sets, one for each processor at most, and parses in the orchestrator when that comes to fewer than two, so a file with little to parse never pays for a worker's start. The comment in `Pool#valid` gives the measurements behind it.
+
+### How a worker gets its plain red rabbits
+
+The source goes to each worker once, and each plain red rabbit as the few patches that make it from the source. The pool splits a file's plain red rabbits into one share for each worker, writes every worker its share in one line before it reads any answer, and then reads one line of verdicts from each worker in turn. A round trip for each plain red rabbit lost: on Windows, Ruby looks at a pipe it waits on every 10 ms at most, while a parse of a mid-sized file takes about 2 ms, so the workers waited most of the time, and a pool needed 4 to 8 workers to beat one process.
+
+A worker writes each verdict as one character as soon as it has it, so the pool sees how far a worker has got. The read's time limit is on how long the worker writes nothing: 100 times the time of one parse of the file in the orchestrator, and at least 30 seconds. A healthy worker writes after every parse, so it never waits on anything that grows with its share, and the comment in `Parsing::Limit.seconds` gives the measurements behind the factor and the floor. A factor for a whole share lost, because it still grows with the share, and a ceiling lost, because no ceiling is both longer than every healthy share on the slowest computer and short enough to help.
+
+## Loading instrumented code
+
+The loader serves instrumented source to Ruby from a hook on `RubyVM::InstructionSequence.load_iseq`, which Ruby calls for every file that `require`, `require_relative`, or `load` loads. The doc comments of `Runtime::Loader` and of `SharedKernel::Protocol::Cache::LookupTable` say how it finds a file.
+
+### The `load_iseq` hook
+
+A file that the hook serves differs from the same file under plain Ruby in one way that a poka-yoke can see: the label of its top-level frames is `<compiled>`, where plain Ruby gives `<top (required)>`, because `RubyVM::InstructionSequence.compile` sets the label and no option changes it. Frames inside the file's classes and methods keep their labels.
+
+### Keeping the hook ahead of Bootsnap
+
+Bootsnap's compile cache prepends a module with a `load_iseq` that doesn't call `super`, and Ruby calls the module prepended last first, so a Bootsnap set up after the hook, as a Rails app's `config/boot.rb` sets it up from the test helper, would serve the original file, and every red rabbit in it would have no effect without an error. Turning Bootsnap's compile cache off doesn't help, because requiring `bootsnap` prepends the module anyway.
+
+So the loader overrides `prepend` on that singleton class, and prepends a new copy of the hook after each later prepend of a module with a `load_iseq`, because Ruby doesn't move a module already among the ancestors. The loading check catches what gets past the override. Three ways fell short:
+
+- **Stubbing `bootsnap/setup`** turns Bootsnap off for the whole project, and misses a project that calls `Bootsnap.setup` itself.
+- **Prepending the hook again after the test helper loads** is too late for a Rails app, which loads files while its helper loads.
+- **Wrapping Bootsnap's module** depends on a name inside Bootsnap, and misses every other library that prepends a `load_iseq`.
+
+### Code that the project evaluates
+
+A project can read a file and evaluate its text, as a host loads a plugin with `instance_eval(File.read(path), path)`. Ruby compiles the text given to `eval` and its kin without calling `load_iseq`, so the file's original code runs without its switches, never records a hit, and its red rabbits would have no controls while the poka-yokes pass.
+
+So the loader watches every evaluation, with a TracePoint on `script_compiled`, and compares each evaluated text with each instrumented file's text, and the loading check fails the green rabbit test for a file whose whole text an evaluation compiled. It compares texts, not file names: `class_eval(<<~RUBY, __FILE__, __LINE__ + 1)` gives a file's name with text that isn't the file's, and `instance_eval(File.read(path))` gives no name at all. Two texts count as the same once each CRLF is a LF, because `File.read` on Windows reads in text mode. The watch is on only while no red rabbit is active, because only the green rabbit test runs the loading check.
+
+Serving the instrumented source to the evaluation lost: it needs a wrapper around `eval` and its kin, and a wrapper written in Ruby runs the text in the wrapper's frame, where the caller's local variables are gone, which breaks every evaluation in the project. Code that the project compiles with `RubyVM::InstructionSequence.compile` and runs goes unnoticed.
+
+### Files that load before the hook
+
+A project process sets up the project's bundle before it installs the hook, and Bundler evaluates the Gemfile and each gemspec it names as it does. A project that `bundle gem` or `rails plugin new` lays out has a gemspec that requires `lib/NAME/version.rb`, which the default scope selects, so that file has loaded before the hook in every project process, and none of its red rabbits can ever take effect.
+
+The loader records `$LOADED_FEATURES` as it installs the hook, and the loading check gives each instrumented file in that record to the green rabbit test's result, under the path by which the orchestrator knows it, so the orchestrator repeats none of the rules for symbolic links or Windows paths. The plan gives each of that file's red rabbits `Ignored` with a reason, before it asks for their controls ([The plan](coverage.md#the-plan)). `Ignored` says what is true: no poka-yoke ran with the red rabbit, for a reason that isn't the user's choice, and it counts toward no miss rate, as the other Stryker tools keep a mutant that can't take effect and go on. These lost:
+
+- **An error that says to leave the file out of `scope`.** It stopped every project that `bundle gem` lays out, for advice that changes only the log.
+- **The hook installed before the bundle's setup.** A red rabbit of the version file would then take effect inside Bundler too, which in a probe rewrote the project's `Gemfile.lock`.
+- **Loading the file again through the hook.** It runs the file's code twice, redefining its constants.
+
+A file that loaded without the hook for any other reason, and a file that the project evaluates, still stop the green rabbit test: the first is a fault that can be fixed where it is, and for the second the poka-yokes can reach some of the file's code through the hook and some not.
+
+## Isolation
+
+The isolation adapter that runs a red rabbit test depends on the system and the kind of red rabbit:
+
+| Red rabbit | Linux and macOS | Windows |
+| - | - | - |
+| Runtime | A child forked from the loaded parent, by `ForkPerRun` | A process started ahead, which makes its red rabbit active once its test is released, by `FreshProcesses` with `AheadLaunch` |
+| Static | A fresh process with the red rabbit's ID in its environment, by `FreshProcesses` | The same |
+
+### What a fork costs
+
+The cost of a fork grows with the parent's heap: on Linux, the parent's `fork` call took about 0.2 ms at 14 MB and 16 ms at 1 GB, and a fork, `exit!`, and wait about twice that. That is still far less than a fresh start, which loads the project again.
+
+### Processes started ahead
+
+Where the system has no `fork`, every red rabbit test pays for a fresh process, and on Windows a Ruby start with the bundle's setup took 0.7 seconds alone and far longer many at once. A process started ahead loads the project while the tests before it run, so its test doesn't wait for the load. `AheadLaunch` starts one process ahead for each processor that the running tests leave free, and no more than `concurrency`, and the orchestrator releases the oldest waiting process with one byte on its standard input whenever fewer than `concurrency` tests run. Each process still runs one test and ends.
+
+A process started ahead loads as the fork parent does, with no red rabbit active, and makes its red rabbit active once its poka-yokes have loaded, so a runtime red rabbit's test starts from the same state on every system. It moves the pipe off its standard input before the project loads, so no code of the project's reads the release. Its time limits start at the release.
+
+A process that loads beside tests that keep every processor busy slows them more than it saves, as the comment in `AheadLaunch#ahead` measures, so no process starts ahead on a processor that a test uses. Sending the whole red rabbit test on standard input lost, because the orchestrator would wait on a full pipe of a process that is still loading.
+
+### The slot of each red rabbit test
+
+Every process that runs the project's poka-yokes has `PYM_WORKER` in its environment, as every StrykerJS worker has `STRYKER_MUTATOR_WORKER`, so that the poka-yokes can give each test that runs at once a separate database, file, or port. Its value is the lowest slot that no running test holds, so the slots stay below the number of tests at once, and the green rabbit test, which runs alone, has 0. StrykerJS numbers each worker, which runs many mutants in turn; here every test is a process, so the counterpart of a worker is the place a test takes, and a number for each process lost because it would grow past any range of ports. `ChildEnvironment` unsets an inherited value, which would give every process the same number.
+
+The fork parent loads the project once and never runs a poka-yoke, so it has no slot, and a value that the project reads while its files load is read once in the parent, and is the same, unset, in every child. The user documentation tells a project to read the variable while a poka-yoke runs. The fork parent chooses its children's slots, because it reaps each child before it reports its end. A fresh process, and a process started ahead, has its slot from its start, as StrykerJS's workers do. These lost:
+
+- **A fork parent for each slot.** Each would load and hold the project, `concurrency` times over, for projects that read the variable in the wrong place.
+- **Stopping the verification when the project reads the variable while it loads.** It would change `ENV` for the project's code, and miss a read through `ENV.to_h` or a C extension.
+- **The slot on the line that releases a process started ahead.** It would leave the variable unset while that process loads on Windows only.
+
+### The protocol
+
+Each message that crosses between processes is a line of JSON, as `SharedKernel::Protocol::JsonValue` says how a value converts. A forked child writes its lines to a separate pipe, which the fork parent relays to the orchestrator under the test's key, and a fresh process writes them to its test's results file. A process that can't use the project's poka-yokes says why in one line before it ends: they raised while they loaded, the bundle couldn't be set up, or `pym` can't run them, such as a Rails test class that needs a new Ruby process where Ruby has no `fork`. Each stops the verification with its own message.
+
+The orchestrator writes the fork parent's tests without waiting, and reads the parent's lines while a test's line is still on its way, because the parent doesn't read a test while it waits to write a line, and a few tests' lines, each holding the IDs of its controls, fill a pipe. A parent that relays without waiting lost, because it would keep what the orchestrator hasn't read in a project process, and a limit on the line's length would change which poka-yokes a test runs.
+
+### What a red rabbit test's output costs
+
+A red rabbit that loops while it writes can write hundreds of megabytes before its time limit. Nothing reads a test's standard output, and a message shows only the end of its standard error, so standard output goes to the null device, and standard error goes to a pipe that the waiting thread reads as it comes, keeping the last 8 KiB. Keeping files and reading their end lost, because the disk still fills, and `RLIMIT_FSIZE` lost because it limits every file that the poka-yokes write. The fork parent's standard error, which holds only what the project writes while it loads, goes to a file.
+
+### Time limits and kills
+
+| Red rabbit test | Who writes its messages | Who reads them | Who enforces the time limit |
+| - | - | - | - |
+| A forked child | The child, to a pipe | The fork parent, which relays them | The fork parent |
+| A fresh process | The process, to a file | The orchestrator | The orchestrator |
+
+A test's time limit counts from its first poka-yoke's start, because the plan computes it from the poka-yokes' times in the green rabbit test, and a process's start isn't a poka-yoke's. A process has a fixed limit for starting and loading its poka-yokes, and one that passes it hasn't run a poka-yoke, so its status is `RuntimeError`, never `Timeout`, which counts as detected. A process that `KILL` ends on Windows exits with status 0, so a test's `Timeout` comes from the record of its limit alone.
+
+A Ctrl-C at the terminal reaches every process on it in the terminal's process group, and a test process that got it would raise `Interrupt` in the project's code and run its `ensure` clauses with the red rabbit active. So each test's process starts in a separate group, and only the orchestrator ends it, with `KILL`: on Windows, a new process group is how Windows keeps a console's Ctrl-C out.
+
+No thread waits on a test's process, in the orchestrator or in the fork parent: one thread in each waits on every pipe at once with `IO.select` and reaps each process without waiting. A waiting thread lost for three reasons. A thread made where signals are deferred, as `Process.detach` makes one, takes neither `Thread#raise` nor `Thread#kill`, and Ruby waits for its threads as it exits, so `pym` would outlive a second Ctrl-C. A waiter for the fork parent, which ends only when its standard input ends, would keep `pym` running for good. And RuboCop's `ThreadSafety/NewThread` refuses a new thread in `lib`. Asking each process in turn lost, because it wakes the orchestrator for every process whether or not anything happened. The wait rests on two facts, checked on Linux, macOS, and Windows: `IO.select` returns when the process at a pipe's other end exits, and Ruby never closes a standard stream's descriptor, so only a poka-yoke that moves its standard error ends the pipe while the process runs on.
+
+Both adapters watch a process by the same rules, in `SharedKernel::Generic::Processes::Watch` and `Watches`, because when a finished test leaves its set and how a stop handles an error have to come out the same on both sides. The sides differ only in how they read a pipe.
+
+#### A process that Ruby no longer has
+
+Ruby can lose a child, so that every wait for it raises `Errno::ECHILD`. On Windows an interrupt that reaches a wait at the wrong moment makes Ruby close the child's handle without its status; on Linux and macOS, other code that reaps children, or a process that ignores `SIGCHLD`, as the project's code can make the fork parent do, has the same effect. A process that Ruby lost has ended, so `pym` counts it as reaped, with a status that has neither an exit status nor a signal, and kills nothing more by its ID, which may be another process's. Such a test is `Rejected` when a poka-yoke failed, `Timeout` when it ran past its limit, and `RuntimeError` otherwise. `FalselyAccepted` would be a guess without an exit status, and a bug report would end a whole verification for Ruby's fault.
+
+On Linux and macOS, a green rabbit test whose status the fork parent lost means that the project's code reaps children or ignores `SIGCHLD` in the parent, and then no red rabbit test's status can be learned either, so the verification stops there and says what to change. Resetting `SIGCHLD` in the parent lost, because it changes the project's behavior.
+
+#### What a verification left in its group
+
+On Linux and macOS, `pym` kills each test's process group as the test ends, so that what the poka-yokes started dies with the test. That kill can come only after the reap, and once a group has no member left, the system may give its ID to a new group. So a keeper leads each group: a shell script, `keeper.sh`, that starts before the test's process joins the group, stays unreaped until the group's last kill, and so keeps the ID the group's. The keeper's standard input is the lifeline of the process that started it, a pipe whose write end only that process holds, so the keeper kills its group once that process ends, however it ends, `KILL` included: nothing of a verification outlives `pym`, and nothing of a forked child outlives the fork parent.
+
+The keeper starts first, because a `KILL` that lands between the start of a test's process and its keeper's start left both running in probes. These lost:
+
+- **Asking whether a process has ended without reaping it.** Ruby has no `waitid`, and Fiddle, which could call it, is a bundled gem that a project's bundle needn't hold.
+- **Killing the group when the test's pipe ends.** It would kill a test whose poka-yoke moved its standard error.
+- **A keeper that starts the test's process as its child.** Only a process's parent can reap it.
+- **Linux's signal on a parent's death.** Ruby has no method for it, macOS lacks it, and it reaches only the one process.
+
+The orchestrator never signals the groups of the fork parent's children, because it doesn't reap them and can't know whether a child's ID is still its group's; each child's keeper watches the fork parent's lifeline instead.
+
+#### A child forked during the kill
+
+macOS lets a child that a group member forks while a kill of the group goes through escape the kill, which made a test of `pym`'s fail about one time in four in a probe. So on macOS the keeper, once its input ends, starts Ruby, which leaves the group and kills it again and again until a kill finds nothing in it that runs (`Processes::Sweep`). Only a running member can fork, and a child that escapes is in the group before its parent dies, so once nothing runs, nothing has escaped. Ruby can't do that from inside the group, and a shell can't leave its group, so the shell starts Ruby. In probes on Linux, no such child escaped, and a sweep there would never end, because Linux reports a kill as sent while a member waits to be reaped. Killing a fixed number of times, or a keeper that is Ruby from its start, lost: the first still lets a late child escape, and the second holds several times the memory for the whole test.
+
+### What a verification left on Windows
+
+Windows has no process groups to kill. There the orchestrator joins a job object before it starts any process, with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. Windows puts every process that a process in the job starts in the same job, and closes the orchestrator's handle as it ends, however it ends, and then ends every process in the job, never by a process ID. The handle stays open for as long as the orchestrator lives, because closing it would end the orchestrator too. The launcher joins a separate job as well, so that a `KILL` of the launcher ends the app's verification ([ADR 0014](../decisions/0014-the-orchestrator-ships-as-a-fledge-app-inside-platform-gems.md)).
+
+The calls go through Fiddle, which loads only on Windows and never in a project process. These lost:
+
+- **Assigning each process to the job after its start.** `Process.spawn` can't start a process suspended, so it could start others before it joined.
+- **A job for each project process.** Its calls would load Fiddle in a project process.
+- **`taskkill /T` once the orchestrator ends.** It finds a tree by parent process IDs, which miss a process whose parent has ended and can reach one whose recorded parent's ID Windows gave out again.
+
+## Stopping a verification
+
+A signal stops a verification through the exception that Ruby raises for it, and each frame's `ensure` ends the processes and deletes the files that the frame owns. The cleanup is therefore over before any code that rescues the exception runs, so what the person who pressed Ctrl-C sees has to come from the signal's handler.
+
+### The first signal
+
+`pym`'s handler on `INT`, `TERM`, and `HUP` starts the cleanup's time limit, writes one line that says what the command does now and what a second signal does, and raises the signal's exception with `Thread#raise`. The isolation adapters defer signals while they end a process or hold one they have just started, and a `raise` from the handler would raise at once even there; `Thread#raise` queues the exception until the deferral ends, while the line is still written at once. A command tells the handler what a stop does, because only the command knows; for a command with nothing to clean up, the handler writes only a line break. The program sets the handlers, not `Orchestrator::CLI`, so tests that run the command in parallel in one process never replace each other's.
+
+On a terminal, the line starts on a new line, because the terminal has echoed `^C` and the progress bar may still be on its line. Where the terminal shows a stage's status line instead, the handler erases it, and the line takes its place. Writing through the log lost, because the log doesn't exist before the command reads its configuration, and it would draw the status again below the line.
+
+### The time limit
+
+The cleanup may take 30 seconds from the first signal: 10 seconds of the fork parent's grace, which a stuck parent takes before it is killed, and 20 for deleting files. Past that, `pym` deletes no more folders, and lists those it left. `Cleanup::TemporaryFolders` applies the limit, because every folder of a verification is made and deleted there. The limit covers deletion and not the waits for processes, which end with the grace and `KILL`, and the wait for the fork parent runs where signals are deferred, where `Timeout`'s exception would wait too.
+
+### The folders a verification left
+
+When a signal ended the verification, `Cleanup::LeftFolders`, a reporter that the verification adds after the others, writes a line for each folder that is still there as it hears `RunAborted`, so the lines come after the progress bar and before `Stopped by INT.`. They go out at every log level, because a folder that stays is a fact the user can act on. Looking in the temporary folder for names that start with `pym-` lost, because it would find the folders of another verification running at the same time.
+
+## What this design doesn't do
+
+- It doesn't reuse a process for a second red rabbit test, or start a static red rabbit's process ahead.
+- It doesn't fork on Windows.
+- It doesn't give each forked child a separate value for what the project read from `PYM_WORKER` while the fork parent loaded it.
+- It doesn't make, empty, or delete a database, a file, or a port for a slot.
+- It doesn't run on Ruby implementations other than CRuby.
+- It doesn't turn Bootsnap off or change its settings.
+- It doesn't find an instrumented file that a `load` reaches through a symbolic link with a base name that no instrumented file has.
+- It doesn't notice an evaluation of part of a file's text, or one in another Ractor or in a forked child.
+- It doesn't keep the fork parent's pipe from a process that a C extension forks with `fork(2)`. While such a process lives, the orchestrator can't see the parent end, so a stop waits out the parent's grace.
+- It doesn't stop killing a group on macOS while anything in it still runs.
+- It doesn't end a process that a poka-yoke started and that left the test's group. On Windows, such a process outlives the test until `pym` ends.
+- It doesn't learn how a process ended once Ruby has lost it.

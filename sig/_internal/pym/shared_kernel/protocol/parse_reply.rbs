@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # The line that a parse worker writes for each line of plain red rabbits
+      # it reads: one verdict for each, in order, written as soon as the worker
+      # has parsed that plain red rabbit, and a line feed after the last.
+      module ParseReply
+        VALID: String
+
+        VERDICTS: Hash[bool, String]
+
+        LINE: Regexp
+
+        # The verdict to write for a plain red rabbit that parses or doesn't.
+        def self.verdict: (bool valid) -> String
+
+        # Whether each plain red rabbit parses, as `line` says. Raises
+        # ArgumentError when `line`, with or without its line feed, isn't a
+        # reply of `count` verdicts.
+        def self.read: (String line, Integer count) -> Array[bool]
+      end
+    end
+  end
+end

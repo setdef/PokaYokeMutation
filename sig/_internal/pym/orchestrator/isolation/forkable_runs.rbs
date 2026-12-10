@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The red rabbit tests that a fork parent can take.
+      class ForkableRuns
+        STATIC: String
+
+        REPEATED: String
+
+        @runs: Array[SharedKernel::Verification::RedRabbitTest]
+
+        def initialize: (Array[SharedKernel::Verification::RedRabbitTest] runs) -> void
+
+        # The red rabbit tests. Raises ArgumentError, naming the red rabbit, for a
+        # static one or two of one red rabbit, a bug in the caller.
+        def checked: () -> Array[SharedKernel::Verification::RedRabbitTest]
+
+        private
+
+        def refuse_repeats: () -> void
+      end
+    end
+  end
+end

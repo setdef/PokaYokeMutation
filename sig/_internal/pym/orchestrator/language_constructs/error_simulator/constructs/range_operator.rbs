@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The error of writing `..` for `...`, or the other way, in a range
+          # that has an end. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module RangeOperator
+            def self.name: () -> String
+
+            # The edits at `node`: one for a range that has an end, and none for any
+            # other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,5 @@
+module SteepCheck
+  ENVIRONMENT: Hash[String, String]
+
+  def self.command: (?Integer workers) -> Array[String]
+end

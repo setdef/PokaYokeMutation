@@ -1,0 +1,57 @@
+class MarkdownReaders
+  FILES: Hash[Symbol, String]
+
+  FOLDERS: Hash[Symbol, String]
+
+  CHECKS: Hash[Symbol, Symbol]
+
+  class Source
+    PATH: Regexp
+
+    ADDRESS: Regexp
+
+    GLOB: Regexp
+
+    EXTENSION: Regexp
+
+    MATCH: Integer
+
+    @path: String
+
+    @markdown: Array[String]
+
+    @texts: Array[String]
+
+    def initialize: (String path, String source, Array[String] markdown) -> void
+
+    def faults: () -> Array[String]
+
+    private
+
+    def path_faults: () -> Array[String]
+
+    def pattern_faults: () -> Array[String]
+
+    def patterns_in: (String text) -> Array[String]
+
+    def matching: (String glob) -> String?
+
+    def matched: (String glob) -> Array[String]
+
+    def bases: () -> Array[String]
+
+    def paths_in: (String text) -> Array[String]
+
+    def resolved: (String name) -> Array[String]
+
+    def ending: (String name) -> Array[String]
+  end
+
+  def self.files: (^(Array[String] command) -> String run) -> Array[String]
+
+  def self.listed: () -> Array[String]
+
+  def self.read?: (String path) -> bool
+
+  def self.faults: (Array[[String, String]] sources, Array[String] markdown) -> Array[String]
+end

@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What the fork parent's children do: the green rabbit test's child runs
+    # every poka-yoke that the parent loaded, and a red rabbit test's child runs
+    # the red rabbit test's poka-yokes with its red rabbit active.
+    class ForkedWorks
+      @runner: SharedKernel::Protocol::_TestRunner
+
+      @poka_yoke_ids: Array[String]
+
+      @folder: String
+
+      # - `poka_yokes`: the poka-yokes that the parent loaded.
+      # - `folder`: the parent's folder, as `ForkedGreenRabbitTest` takes it.
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, Array[SharedKernel::Verification::PokaYoke] poka_yokes, String folder) -> void
+
+      def green_rabbit_test: () -> ForkedGreenRabbitTest
+
+      def run: (SharedKernel::Verification::RedRabbitTest run) -> RuntimeRedRabbitTest
+    end
+  end
+end

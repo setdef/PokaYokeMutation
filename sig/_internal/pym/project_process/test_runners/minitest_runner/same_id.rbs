@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # The refusal of two poka-yokes that have one ID even with their files,
+        # as two tests of one class's name and one method's name in one file
+        # have.
+        class SameId
+          # - `earlier`: the poka-yoke added first.
+          # - `later`: the poka-yoke with the same ID.
+          def initialize: (SharedKernel::Verification::PokaYoke earlier, SharedKernel::Verification::PokaYoke later) -> void
+
+          # The message, which gives the ID, the files of the two once each, or
+          # none when neither has a file, and what to change.
+          def message: () -> String
+
+          private
+
+          MESSAGE: String
+
+          LOCATIONS: Array[String]
+
+          @poka_yokes: Array[SharedKernel::Verification::PokaYoke]
+
+          def where: () -> String
+        end
+      end
+    end
+  end
+end

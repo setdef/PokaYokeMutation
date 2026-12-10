@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The test files that each poka-yoke rests on: a change to any counts as a
+      # change to it. An RSpec example rests on its file and the file of its
+      # top-level group. A Minitest test rests on the files of every test of its
+      # class.
+      module RestsOn
+        BY_RUNNER: Hash[String, Symbol]
+
+        GROUP_FILE: Regexp
+
+        # The files of each of `poka_yokes`, by ID, by the rule of `test_runner`.
+        # Any test runner but `rspec` takes Minitest's rule.
+        def self.of: (String test_runner, Array[SharedKernel::Verification::PokaYoke] poka_yokes) -> Hash[String, Array[String]]
+
+        def self.examples: (Array[SharedKernel::Verification::PokaYoke] poka_yokes) -> Hash[String, Array[String]]
+
+        def self.classes: (Array[SharedKernel::Verification::PokaYoke] poka_yokes) -> Hash[String, Array[String]]
+
+        def self.class_name: (SharedKernel::Verification::PokaYoke poka_yoke) -> String
+
+        def self.example: (SharedKernel::Verification::PokaYoke poka_yoke) -> [String, Array[String]]
+
+        def self.shared: (Array[SharedKernel::Verification::PokaYoke] members) -> Array[[String, Array[String]]]
+      end
+    end
+  end
+end

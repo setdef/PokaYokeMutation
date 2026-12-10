@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Failures
+      # Raised by PokaYokeMutation::Orchestrator::CLI::Terminal::Output, and nothing
+      # else, when a write to the command's standard output or standard error fails
+      # because its reader has gone.
+      class OutputClosed < StandardError
+      end
+    end
+  end
+end

@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # One try at opening a socket on each address that the computer has, on one
+        # port. An address that the computer doesn't have is skipped.
+        class Opening
+          include Failures::Raised
+
+          # Raised when another program holds the port on an address.
+          class InUse < NotListening
+          end
+
+          @addresses: Array[String]
+
+          @port: Integer
+
+          @server: ^(String address, Integer port) -> TCPServer
+
+          @refusals: Refusals
+
+          # Opens nothing until `servers` runs.
+          #
+          # - `port`: with 0, the system chooses the first address's port.
+          def initialize: (addresses: Array[String], port: Integer, server: ^(String address, Integer port) -> TCPServer, refusals: Refusals) -> void
+
+          # The open sockets. Raises `InUse` when the port is in use, or else
+          # PokaYokeMutation::Orchestrator::CLI::Serve::NotListening when an address is
+          # refused, having closed what it opened.
+          def servers: () -> Array[TCPServer]
+
+          private
+
+          def collect: (Array[TCPServer] servers) -> Array[TCPServer]
+
+          def port_for: (Array[TCPServer] servers) -> Integer
+
+          def bind: (String address, Integer port) -> TCPServer?
+
+          def refusal: (String address, Integer port, StandardError error) -> NotListening
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,10 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      # Paths inside the project's root, the patterns that select them, and
+      # file names as `pym` shows them.
+      module ProjectPaths
+      end
+    end
+  end
+end

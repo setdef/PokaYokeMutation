@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      # The errors that the error simulator simulates in one language construct,
+      # such as array declarations: what each red rabbit changes at a site of
+      # the construct. Each language construct's errors are a module in
+      # `ErrorSimulator::Constructs`, and don't keep state between calls. A walk
+      # leaves out the sites where no errors give an edit, and the red rabbit of
+      # a fallback where another is, so each language construct's errors apply
+      # only their own rules.
+      interface _LanguageConstructErrors
+        # The language construct's name, as users write it and as the JSON log's
+        # `mutatorName` holds it, such as `"ArithmeticOperator"`.
+        def name: () -> String
+
+        # The edits of the red rabbits at `node`, in a fixed order, or an empty
+        # Array when `node` isn't a site of the language construct. Each edit
+        # covers the whole node that it changes.
+        #
+        # - `ancestors`: the nodes above `node`, from the root of the file to
+        #   its parent. The walk changes the Array after the call, so read it
+        #   only during the call.
+        def edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[ErrorSimulator::Edit]
+      end
+    end
+  end
+end

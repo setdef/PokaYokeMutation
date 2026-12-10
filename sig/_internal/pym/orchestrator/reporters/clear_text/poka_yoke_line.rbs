@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # A poka-yoke's line in the tree of poka-yokes: a mark, its name and line, and
+        # its outcome, as PokaYokeMutation::Orchestrator::Reporters::ClearText::PokaYokeOutcomes::Outcome#style
+        # gives them.
+        class PokaYokeLine
+          @poka_yoke: SharedKernel::Verification::PokaYoke
+
+          @outcomes: PokaYokeOutcomes
+
+          @ink: Ink
+
+          def initialize: (SharedKernel::Verification::PokaYoke poka_yoke, PokaYokeOutcomes outcomes, Ink ink) -> void
+
+          # The line, with no indent.
+          def to_s: () -> String
+
+          private
+
+          def label: () -> String
+        end
+      end
+    end
+  end
+end

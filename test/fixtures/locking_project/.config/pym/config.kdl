@@ -1,0 +1,5 @@
+scope "lib/**/*.rb"
+test-runner "minitest"
+reporters
+concurrency 1
+timeout-ms 600000

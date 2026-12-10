@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Wording
+      # A time in whole minutes and seconds: `3 minutes and 12 seconds`,
+      # `0 seconds`. The minutes are left out below a minute, and an hour or more
+      # is in minutes.
+      class Elapsed
+        MILLISECONDS_IN_SECOND: Integer
+
+        SECONDS_IN_MINUTE: Integer
+
+        @minutes: Integer
+
+        @seconds: Integer
+
+        # - `milliseconds`: 0 or more. A fraction of a second is dropped.
+        def initialize: (Float milliseconds) -> void
+
+        def to_s: () -> String
+      end
+    end
+  end
+end

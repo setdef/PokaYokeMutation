@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        class Boundary
+          # The real path of a file that a pattern selected.
+          class RealPath
+            @path: String
+
+            @whole: String
+
+            @refusal: Refusal
+
+            # Reads nothing from the disk.
+            #
+            # - `path`: the file as the pattern selected it, for a message.
+            # - `whole`: the same file's whole path.
+            def initialize: (String path, String whole, Refusal refusal) -> void
+
+            # The whole path with every symbolic link resolved. Raises
+            # UnsupportedError, as `refusal` words it, for a symbolic link
+            # whose target doesn't exist or whose links lead back to it, and for
+            # a folder on the way that the account can't search. Raises
+            # Errno::ENOENT for a path that doesn't exist and isn't a symbolic
+            # link.
+            def to_s: () -> String
+          end
+        end
+      end
+    end
+  end
+end

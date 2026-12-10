@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # How long the pool waits for a parse worker to write the next verdict
+          # of its share, after which it counts the worker stuck: `FACTOR` times
+          # the time that parsing the file takes in this process, and at least
+          # `FLOOR` seconds.
+          module Limit
+            FACTOR: Integer
+
+            FLOOR: Float
+
+            # The limit for the plain red rabbits of `source`. Parses `source`
+            # once in this process, for its time.
+            def self.seconds: (String source, SharedKernel::LanguageConstructs::Syntax syntax) -> Float
+          end
+        end
+      end
+    end
+  end
+end

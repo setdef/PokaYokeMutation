@@ -1,0 +1,113 @@
+class PrivateConstantDocs
+  class Hook < Data
+    class Body < Prism::Visitor
+      @symbols: Array[String]
+
+      @hides: bool
+
+      attr_reader symbols: Array[String]
+
+      attr_reader hides: bool
+
+      def initialize: () -> void
+
+      def visit_call_node: (Prism::CallNode node) -> void
+
+      def visit_symbol_node: (Prism::SymbolNode node) -> void
+    end
+
+    attr_reader scope: String
+
+    attr_reader public_names: Array[String]
+
+    def self.new: (scope: String, public_names: Array[String]) -> instance
+
+    def self.of: (Prism::DefNode node, Array[String] nesting) -> Hook?
+
+    def made_private: (Array[String] defined) -> Array[String]
+  end
+
+  class NamedCall < Data
+    attr_reader scope: String
+
+    attr_reader names: Array[String]
+
+    attr_reader line: Integer
+
+    def self.new: (scope: String, names: Array[String], line: Integer) -> instance
+
+    def to_s: () -> String
+  end
+
+  class Names < Prism::Visitor
+    @nesting: Array[String]
+
+    @private_names: Array[String]
+
+    @defined: Array[String]
+
+    @hooks: Array[Hook]
+
+    @named_calls: Array[NamedCall]
+
+    def self.in_source: (String source) -> Names
+
+    attr_reader private_names: Array[String]
+
+    attr_reader defined: Array[String]
+
+    attr_reader hooks: Array[Hook]
+
+    attr_reader named_calls: Array[NamedCall]
+
+    def initialize: () -> void
+
+    def visit_def_node: (Prism::DefNode node) -> void
+
+    def visit_class_node: (Prism::ClassNode node) -> void
+
+    def visit_module_node: (Prism::ModuleNode node) -> void
+
+    def visit_constant_write_node: (Prism::ConstantWriteNode node) -> void
+
+    def visit_call_node: (Prism::CallNode node) -> void
+
+    private
+
+    def took: (Prism::CallNode node, Array[String] scope, Array[String] names) -> void
+
+    def within: (Prism::ClassNode | Prism::ModuleNode node) { () -> void } -> void
+
+    def made_private: (Array[String] scope, Array[String] names) -> void
+
+    def owner: (Prism::node? receiver) -> Array[String]?
+
+    def symbols: (Prism::CallNode node) -> Array[String]
+  end
+
+  INTERNAL: String
+
+  type entry = [String, String, Integer, bool]
+
+  def self.in_sources: (Array[[String, String]] lib, Array[[String, String]] sig) -> Array[String]
+
+  def self.misfiled: (Array[Names] found, Array[entry] declared) -> Array[String]
+
+  def self.repeated: (Hash[String, Names] found) -> Array[String]
+
+  def self.hidden: (Array[Names] found, Array[String] defined) -> Array[String]
+
+  def self.declared_in: (String path, String source) -> Array[entry]
+
+  def self.misplaced: (entry entry, Array[String] private_names, Array[String] defined) -> String?
+
+  def self.undeclared: (Array[String] private_names, Array[entry] declared) -> Array[String]
+
+  def self.private?: (String name, Array[String] private_names) -> bool
+
+  type declared = RBS::AST::Declarations::Class | RBS::AST::Declarations::Module | RBS::AST::Declarations::Constant
+
+  def self.declarations: (Array[RBS::AST::Declarations::t | RBS::AST::Members::t] members, Array[String] nesting) -> Array[[String, Integer, bool]]
+
+  def self.entry: (declared declaration, Array[String] nesting) -> [String, Integer, bool]
+end

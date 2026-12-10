@@ -1,0 +1,55 @@
+module PokaYokeMutation
+  module Orchestrator
+    # What `pym` learned about one red rabbit: its status, why, the poka-yoke that
+    # rejected it, its controls, and its red rabbit test's time. Refuses a
+    # `status` that isn't in `STATUSES` with ArgumentError, and doesn't check
+    # the other members.
+    class RedRabbitResult < Data
+      include SharedKernel::Protocol::JsonValue
+      extend SharedKernel::Protocol::JsonValue::Reading[RedRabbitResult]
+
+      # Every status a result can have. `Pending` isn't one.
+      STATUSES: Array[String]
+
+      attr_reader red_rabbit: SharedKernel::Verification::RedRabbit
+
+      attr_reader status: String
+
+      # The reason for the status, or nil. It crosses JSON as valid UTF-8, with
+      # each invalid byte replaced by U+FFFD.
+      attr_reader status_reason: String?
+
+      # The ID of the poka-yoke that rejected the red rabbit, or none.
+      attr_reader rejected_by: Array[String]
+
+      # The IDs of the red rabbit's controls. For a static red rabbit, these are the
+      # poka-yokes that ran its code, not every poka-yoke it ran through.
+      attr_reader controls: Array[String]
+
+      # How many poka-yokes finished without skipping, or nil when the red rabbit
+      # ran through none.
+      attr_reader poka_yokes_completed: Integer?
+
+      # The red rabbit test's time, or nil when the red rabbit ran through no
+      # poka-yoke.
+      attr_reader duration_ms: Float?
+
+      # Whether the red rabbit was static. False for one that ran through no
+      # poka-yoke.
+      attr_reader static: bool
+
+      # Raises ArgumentError when `status` isn't in `STATUSES`.
+      def self.new: (red_rabbit: SharedKernel::Verification::RedRabbit, status: String, status_reason: String?, rejected_by: Array[String], controls: Array[String], poka_yokes_completed: Integer?, duration_ms: Float?, static: bool) -> instance
+                  | (SharedKernel::Verification::RedRabbit red_rabbit, String status, String? status_reason, Array[String] rejected_by, Array[String] controls, Integer? poka_yokes_completed, Float? duration_ms, bool static) -> instance
+
+      # The result of `red_rabbit` that ran through no poka-yoke: `status` and
+      # `reason`, with no controls and no time. Raises ArgumentError when `status`
+      # isn't in `STATUSES`.
+      def self.unrun: (SharedKernel::Verification::RedRabbit red_rabbit, String status, ?String? reason) -> RedRabbitResult
+
+      def self.readers: () -> Hash[Symbol, Proc]
+
+      def initialize: (status: String, **Object) -> void
+    end
+  end
+end

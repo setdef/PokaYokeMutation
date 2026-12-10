@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The fingerprint of the path and bytes of each file that the green rabbit
+      # test's process had loaded, but the poka-yokes' own files, inside the root
+      # or not.
+      class LoadedFiles
+        @green_rabbit_test: SharedKernel::Verification::GreenRabbitTestResult
+
+        @test_files: TestFiles
+
+        @digest: FileDigest
+
+        def initialize: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test, TestFiles test_files, ?FileDigest digest) -> void
+
+        # In the order of the paths' bytes, each path once.
+        def fingerprint: () -> String
+
+        private
+
+        def paths: () -> Array[String]
+      end
+    end
+  end
+end

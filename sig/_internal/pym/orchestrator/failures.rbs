@@ -1,0 +1,8 @@
+module PokaYokeMutation
+  module Orchestrator
+    # Catching and reading errors: so that work can go on before an error leaves,
+    # and so that a rescue clause gets its error typed.
+    module Failures
+    end
+  end
+end

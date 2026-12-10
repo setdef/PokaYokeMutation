@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Terminal
+        # Standard output, for the primary output, and standard error, for errors and
+        # progress.
+        class Streams < Data
+          attr_reader stdout: Output
+
+          attr_reader stderr: Output
+
+          def self.new: (Output stdout, Output stderr) -> instance
+
+          # Flushes both. Raises PokaYokeMutation::Orchestrator::Failures::OutputClosed when
+          # the reader of either has gone.
+          def flush: () -> void
+        end
+      end
+    end
+  end
+end

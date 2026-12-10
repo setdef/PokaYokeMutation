@@ -1,0 +1,46 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # The request that puts a report on the dashboard: a PUT of JSON with the API
+        # key in `X-Api-Key`. Before it sends, it writes a line, whatever the log
+        # level, with the URL, the size, and the time limit, and never the key. The
+        # request has `LIMIT` seconds in all, and doesn't follow a redirect.
+        class Upload
+          @key: ApiKey
+
+          @log: Log
+
+          @wire: Wire
+
+          # Seconds: 3 minutes.
+          LIMIT: Integer
+
+          HEADERS: Hash[Symbol, String]
+
+          ANNOUNCEMENT: String
+
+          # The upload with the key of `env`.
+          def self.from: (SharedKernel::Generic::_Environment env, log: Log) -> Upload
+
+          def initialize: (key: ApiKey, log: Log) -> void
+
+          # Puts `body` at `url` and gives the `href` of the answer. Raises
+          # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure, before sending, for
+          # a missing or unusable key or a `url` that isn't one, and after, for a
+          # request that fails or passes the limit, or an answer that isn't success or
+          # has no `href`.
+          #
+          # - `url`: its user and password are left out.
+          def call: (String url, String body) -> String
+
+          private
+
+          def address: (String url) -> URI::Generic
+
+          def request: (URI::Generic uri, String body) -> Net::HTTP::Put
+        end
+      end
+    end
+  end
+end

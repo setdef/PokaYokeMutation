@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # What the setup of the project's bundle raised in a project process, as
+        # its `"bundle_error"` line gave it.
+        class BundleFailure < RaisedFailure
+          # As `PokaYokesLoadError.unbundled` makes it.
+          def error: (String errors) -> PokaYokesLoadError
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verification
+      # What a trial came to: its red rabbits' results, or nothing because the green
+      # rabbit test didn't find a poka-yoke. An outcome tells its listener which.
+      module Outcome
+        # What hears an outcome.
+        interface _Listener
+          def completed: (Array[RedRabbitResult] results) -> void
+
+          def without_poka_yoke: () -> void
+        end
+
+        # What tells a listener.
+        interface _Told
+          # Tells `listener` and gives the results.
+          def tell: (_Listener listener) -> Array[RedRabbitResult]
+        end
+
+        class Completed
+          @results: Array[RedRabbitResult]
+
+          # - `results`: in the order of the IDs.
+          def initialize: (Array[RedRabbitResult] results) -> void
+
+          def tell: (_Listener listener) -> Array[RedRabbitResult]
+        end
+
+        class WithoutPokaYoke
+          @results: Array[RedRabbitResult]
+
+          def initialize: () -> void
+
+          def tell: (_Listener listener) -> Array[RedRabbitResult]
+        end
+
+        def self.completed: (Array[RedRabbitResult] results) -> Completed
+
+        def self.without_poka_yoke: () -> WithoutPokaYoke
+      end
+    end
+  end
+end

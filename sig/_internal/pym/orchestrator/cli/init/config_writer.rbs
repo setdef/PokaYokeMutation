@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # Writes the KDL configuration file of `pym init`.
+        class ConfigWriter
+          # The file's name in the project's root.
+          NAME: String
+
+          WRITER: ProjectOutput::OutputFile::Writer
+
+          @root: String
+          @file: ProjectOutput::OutputFile
+
+          def initialize: (String root) -> void
+
+          # Raises PokaYokeMutation::Orchestrator::Configure::Error, naming the file, when
+          # the project's root holds `.config/pym/config.kdl` already.
+          def refuse_existing: () -> nil
+
+          # Writes `answers` whole, as `test-runner` and `reporters` alone, and gives the
+          # file's name. Refuses as `refuse_existing` does, even for a file that
+          # appeared since. Raises
+          # PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError when it can't
+          # write the file.
+          def write: (Answers answers) -> String
+        end
+      end
+    end
+  end
+end

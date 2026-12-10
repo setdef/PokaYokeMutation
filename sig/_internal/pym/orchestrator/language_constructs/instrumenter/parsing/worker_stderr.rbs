@@ -1,0 +1,46 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # The temporary file, in the system's temporary directory, that holds
+          # one parse worker's standard error, which a pipe that nothing reads
+          # would leave the worker waiting on. `close` deletes it; on Windows
+          # the worker must have ended first.
+          class WorkerStderr
+            # The most lines that `last_lines` gives.
+            LINES: Integer
+
+            def self.open: () -> WorkerStderr
+
+            # - `file`: the file, in binary mode.
+            def initialize: (Tempfile file) -> void
+
+            # The file, open for writing, as a spawn's `err` option takes it.
+            def stream: () -> File
+
+            # Starts the process of `command`, which no shell reads, with its
+            # standard error in the file, and pipes to its standard input and
+            # from its standard output, as `Open3.popen2` does. Closes the file
+            # and raises when the command can't start.
+            def popen: (WorkerCommand::command command) -> [IO, IO, Process::Waiter]
+
+            # The last `LINES` lines of the last 8 KiB of the file, joined with
+            # line feeds, trimmed, with each byte that isn't valid UTF-8
+            # replaced, or an empty String.
+            def last_lines: () -> String
+
+            # Closes the file and deletes it. It may be called again.
+            def close: () -> void
+
+            private
+
+            TAIL_BYTES: Integer
+
+            @file: Tempfile
+          end
+        end
+      end
+    end
+  end
+end

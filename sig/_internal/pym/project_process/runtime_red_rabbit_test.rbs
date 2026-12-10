@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # A runtime red rabbit's red rabbit test in a process whose poka-yokes
+    # loaded with no red rabbit active: a forked child, or a fresh process
+    # started ahead of the red rabbit test. It makes the red rabbit active and
+    # runs the red rabbit test's poka-yokes, stopping at the first that fails.
+    class RuntimeRedRabbitTest
+      @runner: SharedKernel::Protocol::_TestRunner
+
+      @run: SharedKernel::Verification::RedRabbitTest
+
+      @runtime: singleton(Runtime)
+
+      # - `runner`: the test runner adapter, with its poka-yokes loaded.
+      # - `runtime`: for tests.
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, SharedKernel::Verification::RedRabbitTest run, ?singleton(Runtime) runtime) -> void
+
+      # Makes the red rabbit active, runs the red rabbit test's poka-yokes with
+      # `report` as the observer, stopping at the first that fails, and returns their
+      # results.
+      def call: (RunReport report) -> Array[SharedKernel::Verification::PokaYokeResult]
+    end
+  end
+end

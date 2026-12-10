@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # Every problem with a list of settings, a line of text each. A setting whose
+      # option doesn't exist, or whose value has the wrong type, gets that line
+      # alone; any other gets a line for each problem with its value. Settings that
+      # give one option twice, and a `zone.yellow` above `zone.red`, have lines too.
+      class Problems
+        SHAPE: Array[singleton(Checks::UnknownOption) | singleton(Checks::WrongType)]
+
+        @settings: Array[Setting]
+        @root: String
+
+        # - `settings`: every setting from the file and the command line, even one
+        #   that a later one replaces.
+        # - `root`: the project's root, which patterns must stay inside.
+        def initialize: (Array[Setting] settings, String root) -> void
+
+        # The lines, in the order of the settings, or none.
+        def to_a: () -> Array[String]
+
+        private
+
+        def among_settings: () -> Array[String]
+
+        def about: (Setting setting) -> Array[String]
+
+        def of_the_value: (Setting setting) -> Array[String]
+      end
+    end
+  end
+end

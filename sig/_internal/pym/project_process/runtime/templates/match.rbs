@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # A template whose text a library gave: the file in the cache that holds
+        # its instrumented template, and the `Read` that made the text from the
+        # template's file. A value.
+        class Match < Data
+          # The file in the cache that holds the instrumented template.
+          attr_reader file: String
+
+          # The read that made the text from the template's file.
+          attr_reader read: Read
+
+          def self.new: (file: String, read: Read) -> instance
+                      | (String file, Read read) -> instance
+
+          # The match of the template in `file`, whose text is `original`, for
+          # `bytes`, through the first read that makes `bytes` of `original`, or
+          # nil when none does. Both strings are binary.
+          def self.of: (String file, String original, String bytes) -> Match?
+
+          # The matches whose read comes first in `Read::ALL`.
+          def self.nearest: (Array[Match] matches) -> Array[Match]
+
+          def rank: () -> Integer
+
+          # The instrumented template, made by the match's read, in `given`'s
+          # encoding.
+          #
+          # - `cache`: `SharedKernel::Protocol::Cache`, which reads the file.
+          def text: (String given, singleton(SharedKernel::Protocol::Cache) cache) -> String
+        end
+      end
+    end
+  end
+end

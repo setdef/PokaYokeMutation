@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # A Git reference as `GITHUB_REF` gives it.
+        class GitReference
+          @kind: String?
+
+          @name: Array[String]
+
+          def initialize: (String text) -> void
+
+          # `PR-` and the number for `refs/pull/N/merge`, and otherwise the name after
+          # the kind, with its slashes, or an empty string.
+          def version: () -> String
+        end
+      end
+    end
+  end
+end

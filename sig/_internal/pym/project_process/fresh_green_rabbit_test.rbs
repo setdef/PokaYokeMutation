@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The green rabbit test in a fresh process with no red rabbit active: it
+    # loads the project's poka-yokes, runs each once through
+    # `Runtime::GreenRabbitTestPokaYokes`, and writes what the green rabbit test
+    # found. When the poka-yokes raise while they load, it writes
+    # `{"load_error":...}` before the error that ends the green rabbit test.
+    class FreshGreenRabbitTest
+      attr_reader run: SharedKernel::Protocol::RunMessages::GreenRabbitTest
+
+      @runner: SharedKernel::Protocol::_TestRunner
+
+      @poka_yokes: singleton(Runtime::GreenRabbitTestPokaYokes)
+
+      # - `poka_yokes`: `Runtime::GreenRabbitTestPokaYokes`, or a stand-in in
+      #   tests.
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, SharedKernel::Protocol::RunMessages::GreenRabbitTest run, singleton(Runtime::GreenRabbitTestPokaYokes) poka_yokes) -> void
+
+      def call: (RunReport report) -> nil
+    end
+  end
+end

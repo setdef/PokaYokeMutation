@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # What is wrong with text that ferro-kdl refused, as the end of a sentence
+        # that starts with the file's name: where it stopped, its message, and its
+        # help, or how KDL 2 writes a KDL 1 `true`, `false`, or `null`.
+        class KdlFault
+          KDL1_WORDS: Array[String]
+
+          @input: String
+          @span: Range[Integer]
+          @message: String
+          @help: String?
+
+          # The problem with the text that `error` refused.
+          def self.of: (Ferro::Kdl::KdlError error) -> String
+
+          def initialize: (String input, Ferro::Kdl::KdlDiagnostic diagnostic, String fallback) -> void
+
+          def to_s: () -> String
+
+          private
+
+          def hint: () -> String?
+        end
+      end
+    end
+  end
+end

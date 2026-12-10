@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Permits
+          # The lines of a parsed file that hold code, for a `next-line` permit
+          # comment: those that aren't blank, a comment alone, or in the data
+          # after `__END__`.
+          class CodeLines
+            CODE: Regexp
+
+            @source: Prism::Source
+            @lines: Array[String]
+            @last: Integer
+            @comments: Set[Integer]
+
+            def initialize: (Prism::ParseResult result) -> void
+
+            # The number of the first line after `line` that holds code, or nil.
+            def after: (Integer line) -> Integer?
+
+            private
+
+            def code?: (Integer number) -> bool
+
+            def lines_of: (Prism::Location location) -> Array[Integer]
+
+            def last_line: (Prism::Location location) -> Integer
+          end
+        end
+      end
+    end
+  end
+end

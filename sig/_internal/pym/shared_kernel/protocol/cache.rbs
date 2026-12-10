@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # The cache of instrumented source: a directory that the orchestrator
+      # writes and each project process reads.
+      module Cache
+        # Writes `sources` and `templates` to `directory`, which exists and is
+        # empty, each byte for byte, and returns nil. Raises ArgumentError,
+        # and writes nothing, when a path holds a NUL byte.
+        #
+        # - `sources`: each instrumented file's path, as Ruby will give it to
+        #   the loader's hook, in any encoding, with its instrumented source.
+        # - `templates`: each template's path, as a library will give it to a
+        #   template hook, with its text and instrumented template.
+        def self.write: (String directory, Hash[String, String] sources, ?Hash[String, TemplateText] templates) -> nil
+
+        # The shareable table of the instrumented files in `directory`. Reads
+        # no instrumented source. Raises SystemCallError when `directory` holds
+        # no cache.
+        #
+        # - `separator`: as `PathKey.of` takes it.
+        def self.read: (String directory, ?String? separator) -> LookupTable
+
+        # As `read`, for the templates.
+        def self.templates: (String directory, ?String? separator) -> LookupTable
+
+        # The text of the template whose instrumented template is in `file`,
+        # binary, as `TemplateText.original` reads it.
+        #
+        # - `file`: as `LookupTable#file` gives it for a template.
+        def self.original: (String file) -> String
+
+        # The instrumented source in `file`, its bytes tagged UTF-8, as Ruby
+        # reads a source file.
+        #
+        # - `file`: as `LookupTable#file` gives it.
+        def self.text: (String file) -> String
+
+        SOURCES: Index
+
+        TEMPLATES: Index
+      end
+    end
+  end
+end

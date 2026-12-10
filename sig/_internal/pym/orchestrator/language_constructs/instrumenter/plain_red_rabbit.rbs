@@ -1,0 +1,77 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # The plain red rabbit: the original file with the node that a red
+        # rabbit's switch wraps replaced by the red rabbit's text in
+        # parentheses, which is what the switch's branch runs. The red rabbit is
+        # valid Ruby when its plain red rabbit parses. It also leaves out the
+        # body of each heredoc whose opener the edit replaces, unless the
+        # replacement holds `<<`, so no body stays behind as code.
+        #
+        # It holds how to make the plain red rabbit, not the text, which is as
+        # large as the file: `patches` gives the changes, which
+        # `SharedKernel::LanguageConstructs::Patches` makes, in this process or
+        # in a parse worker.
+        #
+        # ```ruby
+        # require "pym/shared_kernel/verification/red_rabbit"
+        # require "pym/orchestrator/language_constructs/instrumenter"
+        # require "pym/orchestrator/language_constructs/instrumenter/plain_red_rabbit"
+        # require "pym/orchestrator/language_constructs/instrumenter/span"
+        #
+        # source = "total = a + b\n"
+        # red_rabbit = PokaYokeMutation::SharedKernel::Verification::RedRabbit.new(id: 1, file: "a.rb", construct_name: "Case",
+        #                              start_offset: 8, end_offset: 13, replacement: "a) + (b")
+        # node = PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Span.new(start_offset: 8, end_offset: 13)
+        # plain = PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::PlainRedRabbit.new(red_rabbit:, bodies: [], node:)
+        # syntax = PokaYokeMutation::SharedKernel::LanguageConstructs::Syntax.new(ruby_version: RUBY_VERSION)
+        # [plain.text(source), plain.valid?(source, syntax)]
+        # # => ["total = (a) + (b)\n", true]
+        # ```
+        class PlainRedRabbit < Data
+          %a{pure} attr_reader red_rabbit: SharedKernel::Verification::RedRabbit
+
+          # The heredoc bodies that the plain red rabbit leaves out, in the
+          # order of the file.
+          %a{pure} attr_reader bodies: Array[Span]
+
+          # The node of the original file that the red rabbit's switch wraps.
+          %a{pure} attr_reader node: Span
+
+          def self.new: (red_rabbit: SharedKernel::Verification::RedRabbit, bodies: Array[Span], node: Span) -> instance
+                      | (SharedKernel::Verification::RedRabbit red_rabbit, Array[Span] bodies, Span node) -> instance
+
+          # The plain red rabbit of `red_rabbit`, whose switch wraps the node at
+          # `location`.
+          #
+          # - `bodies`: the heredoc bodies to leave out, in the order of the
+          #   file.
+          def self.of: (SharedKernel::Verification::RedRabbit red_rabbit, Array[Span] bodies, Prism::Location location) -> PlainRedRabbit
+
+          # The changes to the original source that make the plain red rabbit:
+          # the bodies left out, the red rabbit's edit, and the parentheses
+          # around the node.
+          def patches: () -> Array[SharedKernel::LanguageConstructs::Patch]
+
+          # The plain red rabbit's text, in the encoding of `source`, the file's
+          # source.
+          def text: (String source) -> String
+
+          # What Prism makes of the text, with `syntax`.
+          def parse: (String source, SharedKernel::LanguageConstructs::Syntax syntax) -> Prism::ParseResult
+
+          # Whether the text parses with `syntax`, which is whether the red
+          # rabbit is valid Ruby for the Ruby that runs the project's code.
+          def valid?: (String source, SharedKernel::LanguageConstructs::Syntax syntax) -> bool
+
+          # Where the red rabbit's text lies in the plain red rabbit: inside the
+          # parentheses.
+          def inside: () -> Span
+
+          private def edits: () -> Array[SharedKernel::LanguageConstructs::Patch]
+        end
+      end
+    end
+  end
+end

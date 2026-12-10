@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The text of the test files that the green rabbit test lists, read once. A
+      # file outside the root, missing, or with a name that is no path, has no text.
+      class TestSources
+        @root: String
+
+        @boundary: _Boundary
+
+        # What says whether a file is inside the root.
+        interface _Boundary
+          def contains?: (String path) -> bool
+        end
+
+        def initialize: (String root, ?boundary: _Boundary) -> void
+
+        # The text of each poka-yoke's file inside the root, tagged UTF-8, by the name
+        # that the poka-yoke gives it.
+        def read: (Array[SharedKernel::Verification::PokaYoke] poka_yokes) -> Hash[String, String]
+
+        private
+
+        def inside?: (String name) -> bool
+
+        def text: (String name) -> String
+      end
+    end
+  end
+end

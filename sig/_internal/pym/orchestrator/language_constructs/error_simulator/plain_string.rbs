@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Tells a string literal that holds only text from one that holds an
+        # interpolation.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/plain_string"
+        #
+        # node = Prism.parse('"a" "b"').value.statements.body.first
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::PlainString.of?(node)
+        # # => true
+        # node = Prism.parse('"a" "b#{c}"').value.statements.body.first
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::PlainString.of?(node)
+        # # => false
+        # ```
+        module PlainString
+          # Whether `node` is a string literal with no interpolation: one
+          # literal, adjacent literals such as `"a" 'b'`, or a heredoc of any
+          # number of lines. Any other node, and a string with an interpolation
+          # anywhere in it, give false.
+          def self.of?: (Prism::node node) -> bool
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The help page of one command of the spec, or of `pym`: the page that
+        # ferro-usage_lib renders, then the command's environment variables, its exit
+        # statuses, and its `after_help`.
+        class HelpPage
+          @spec: Ferro::UsageLib::Spec
+          @path: Array[Ferro::UsageLib::SpecCommand]
+
+          # - `path`: the commands from below the root to the command whose page this
+          #   is, or none for the page of `pym`.
+          def initialize: (Ferro::UsageLib::Spec spec, Array[Ferro::UsageLib::SpecCommand] path) -> void
+
+          # The page. Its exit statuses are those that the command or a command above
+          # it declares, in order, with the help nearest the command. Its environment
+          # variables are the command's own. The page of `pym` ends with the spec's
+          # `after_help`.
+          def to_s: () -> String
+
+          private
+
+          def command: () -> Ferro::UsageLib::SpecCommand
+
+          def root_after_help: () -> String?
+
+          def environment: () -> HelpSection
+
+          def exits: () -> HelpSection
+        end
+      end
+    end
+  end
+end

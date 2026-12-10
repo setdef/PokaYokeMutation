@@ -1,0 +1,40 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # A reporter that writes the report to one file under the project's root,
+      # once the verification completes, replacing an earlier file. When the green
+      # rabbit test completes, before any red rabbit runs, it raises what it would
+      # meet at the end: PokaYokeMutation::SharedKernel::Generic::UnsupportedError for a
+      # test file whose name isn't valid UTF-8, and
+      # PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError for a file
+      # whose real path is outside the root. Writing raises the latter when the
+      # system refuses.
+      class ReportFile < WholeRun
+        # What makes the file's content from the report.
+        interface _Format
+          def call: (MutationReport report) -> String
+        end
+
+        @json_names: JsonNames
+
+        @file: ProjectOutput::OutputFile
+
+        @format: _Format
+
+        # - `name`: the reporter's name in the `reporters` option.
+        # - `file_name`: the file's path from `root`.
+        def initialize: (config: Configure::Config, root: String, name: String, file_name: String, format: _Format) -> void
+
+        def call: (event event) -> void
+
+        private
+
+        def refuse_before_any_red_rabbit_runs: (Events::GreenRabbitTestCompleted event) -> void
+
+        def quoting_test_files?: () -> bool
+
+        def publish: (MutationReport report) -> void
+      end
+    end
+  end
+end

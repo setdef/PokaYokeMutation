@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Loader
+        # The record of the instrumented files whose whole text an evaluation
+        # compiled in this process, such as a file read with `File.read` and
+        # given to `eval` or `instance_eval`. Text is a file's text when the two
+        # are the same `SourceText`. Any thread may call its methods.
+        #
+        # It reads every file at the first evaluation, to learn each one's
+        # sizes, and a file again only for text of its size. A file that can't
+        # be read is never recorded.
+        #
+        # ```ruby
+        # require "pym/project_process/runtime/loader/evaluated"
+        # require "tmpdir"
+        #
+        # Dir.mktmpdir do |folder|
+        #   discount = File.join(folder, "discount.rb")
+        #   File.write(discount, "RATE = 10\n")
+        #   evaluated = PokaYokeMutation::ProjectProcess::Runtime::Loader::Evaluated.new([discount])
+        #   evaluated.compiled(File.read(discount), "spec/discount_spec.rb:3")
+        #   evaluated.files.values
+        # end
+        # # => ["spec/discount_spec.rb:3"]
+        # ```
+        class Evaluated
+          # - `paths`: the path of each instrumented file.
+          def initialize: (Array[String] paths) -> void
+
+          # Records that an evaluation compiled `script` at `where`, such as
+          # `spec/discount_spec.rb:3`, when `script` is the whole text of one of
+          # the files. Only the first place for each file is kept.
+          def compiled: (String script, String where) -> nil
+
+          # A copy of the record: each file, by its path as `new` took it, with
+          # where it was first evaluated.
+          def files: () -> Hash[String, String]
+
+          private
+
+          @lock: Thread::Mutex
+          @paths: Array[String]
+          @files: Hash[String, String]
+          @sizes: Hash[Integer, Array[String]]?
+
+          def match: (String script) -> String?
+
+          def sizes: () -> Hash[Integer, Array[String]]
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Loader
+        # Keeps the loader's hook in front of a `load_iseq` prepended after it,
+        # such as Bootsnap's. `Loader.install` prepends it to the singleton
+        # class of `RubyVM::InstructionSequence`'s singleton class. A library
+        # that bypasses `prepend`, such as by calling `Module#prepend_features`,
+        # gets ahead of the hook, which the loading check catches. [Keeping the
+        # hook ahead of
+        # Bootsnap](../../../../../../docs/contributors/design/loading-and-isolation.md#keeping-the-hook-ahead-of-bootsnap)
+        # says why.
+        module KeepAhead : Module
+          # Prepends `modules`, as `Module#prepend` does, and then a new copy of
+          # the hook in front of them when any of them is a rival
+          # (`Hook.rival?`). Returns the singleton class.
+          def prepend: (*Module modules) -> self
+        end
+      end
+    end
+  end
+end

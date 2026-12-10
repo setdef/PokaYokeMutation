@@ -1,0 +1,87 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Loader
+        # The watch of evaluations: a TracePoint on `script_compiled` that
+        # records each instrumented file whose whole text `eval`,
+        # `instance_eval`, `class_eval`, or `module_eval` compiled, which the
+        # loader's hook can't serve. [Code that the project
+        # evaluates](../../../../../../docs/contributors/design/loading-and-isolation.md#code-that-the-project-evaluates)
+        # says what the watch costs and misses.
+        #
+        # The watch is on only while no red rabbit is active. A forked child
+        # inherits it, with the record.
+        module EvaluationWatch
+          # The record of evaluated files, for the files that `start` was last
+          # given. Only the main Ractor touches it.
+          EVALUATED: Evaluated
+
+          # The TracePoint, which calls `heard` for each compile of text for an
+          # evaluation, a load, or a require, in the Ractor where it was
+          # enabled.
+          TRACE: TracePoint
+
+          # Starts a new record for the instrumented files at `paths`, without
+          # reading them, and returns it.
+          def self.start: (Array[String] paths) -> Evaluated
+
+          # Turns the watch on when no red rabbit is active, and leaves it off
+          # when one is. From then on, each compile for an evaluation costs a
+          # Hash lookup, and one for a load or a require nothing more.
+          #
+          # - `trace`, `holder`: for tests.
+          def self.watch: (?_Switch trace, ?::PokaYokeMutation::_Active holder) -> nil
+
+          # Turns the watch off.
+          #
+          # - `trace`: for tests.
+          def self.stop: (?_Switch trace) -> nil
+
+          # Records in `EVALUATED` the text that `trace` says an evaluation
+          # compiled, with `trace`'s path and line, and, when `templates` holds
+          # a template, gives `templates` the code and the file name it was
+          # compiled under. A load or a require records nothing.
+          #
+          # - `templates`: for tests.
+          def self.heard: (_Trace trace, ?Templates::Cached templates) -> nil
+
+          # Each instrumented file whose whole text an evaluation compiled since
+          # the last `start`, with where it was first evaluated.
+          def self.files: () -> Hash[String, String]
+
+          # What the watch turns on and off: a TracePoint, or a stand-in in
+          # tests.
+          interface _Switch
+            def enable: () -> void
+
+            def disable: () -> void
+          end
+
+          # What the watch hears of one compile.
+          interface _Trace
+            # The text that an evaluation compiled, or nil for a load or a
+            # require.
+            def eval_script: () -> String?
+
+            # The path of the code that called the evaluation.
+            def path: () -> String
+
+            # The line of the code that called the evaluation.
+            def lineno: () -> Integer
+
+            # The code that the evaluation compiled. Asked for only when there
+            # is a template.
+            def instruction_sequence: () -> _Compiled
+          end
+
+          # What the watch reads of the code that an evaluation compiled.
+          interface _Compiled
+            # The file name that the evaluation gave, or one that Ruby made up,
+            # such as `(eval at app.rb:3)`.
+            def path: () -> String
+          end
+        end
+      end
+    end
+  end
+end

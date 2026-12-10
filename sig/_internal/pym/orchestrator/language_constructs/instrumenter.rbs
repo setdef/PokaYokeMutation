@@ -1,0 +1,88 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      # Turns a file's source into instrumented source: the source with each red
+      # rabbit behind a switch, as `Switch` writes it. With no red rabbit
+      # active, the instrumented source runs the original code; with one of its
+      # red rabbits active, it runs that red rabbit's text instead. [Red rabbit
+      # placement](../../../../../docs/contributors/design/mutant-placement.md)
+      # explains where a switch goes.
+      #
+      # The instrumenter splices each switch into the original bytes, so
+      # everything outside the switches stays as it was, and every line stays on
+      # its line. It skips a red rabbit that it can't put behind a switch, and
+      # the result says why, as `Skip` lists.
+      #
+      # It loads Prism and refract, so only the orchestrator loads it.
+      #
+      # ```ruby
+      # require "pym/orchestrator/language_constructs/instrumenter"
+      # require "pym/shared_kernel/verification/red_rabbit"
+      #
+      # pool = PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Parsing::Pool.new(1, PokaYokeMutation::SharedKernel::LanguageConstructs::Syntax.new(ruby_version: RUBY_VERSION))
+      # source = "total = a + b * c\n"
+      # red_rabbits = [
+      #   PokaYokeMutation::SharedKernel::Verification::RedRabbit.new(id: 7, file: "lib/invoice.rb", construct_name: "ArithmeticOperator",
+      #                       start_offset: 8, end_offset: 17, replacement: "a - b * c"),
+      #   PokaYokeMutation::SharedKernel::Verification::RedRabbit.new(id: 8, file: "lib/invoice.rb", construct_name: "ArithmeticOperator",
+      #                       start_offset: 12, end_offset: 17, replacement: "b / c"),
+      # ]
+      # PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter.new(source, pool).instrument(red_rabbits).source
+      # # => "total = (::PokaYokeMutation::Active.id == 7 ? (a - b * c) : (::PokaYokeMutation::Active.hit(7); (a + (::PokaYokeMutation::Active.id == 8 ? (b / c) : (::PokaYokeMutation::Active.hit(8); (b * c))))))\n"
+      # ```
+      class Instrumenter
+        ANYWHERE: ^(Prism::Location location) -> bool
+
+        # Says whether a switch may go around a node, given the node's location.
+        interface _Room
+          def call: (Prism::Location location) -> bool
+        end
+
+        # Parses `source` with the pool's syntax. Raises `Error` when it doesn't
+        # parse.
+        #
+        # - `pool`: parses the plain red rabbits, with the syntax of the Ruby
+        #   that runs the project's code, which every parse of the file uses.
+        #   Give every file of a verification the same pool, and stop it
+        #   yourself.
+        # - `room`: says which nodes may hold a switch; every node by default. A
+        #   switch goes only on a node that `room` allows, and doesn't move out
+        #   past a node that it refuses, so a red rabbit whose every node `room`
+        #   refuses is skipped with `:no_switch_site`.
+        def initialize: (String source, Parsing::Pool pool, ?_Room room) -> void
+
+        # The source with a switch for each of `red_rabbits`, edits on the
+        # source, and each red rabbit that it skipped. Red rabbits at one site
+        # share a switch, which tries them in the order of their IDs. With no
+        # red rabbits, the source comes back as it was.
+        #
+        # It parses the file once for each red rabbit with a node to hold its
+        # switch, in this process or in the pool's workers as the pool decides,
+        # and again for each red rabbit whose text it writes on one line. Raises
+        # `Error` when every plain red rabbit parses and the instrumented source
+        # doesn't, which is a fault in the instrumenter or in a language
+        # construct's errors, and when a parse worker fails.
+        def instrument: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> Result
+
+        # What `instrument` finds for each of `red_rabbits`, in their order,
+        # before it splices. Parses the plain red rabbits as `instrument` does.
+        def outcomes: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> Array[Outcome]
+
+        # The source with a switch at each of `sites`, from the outcomes. Raises
+        # `Error` when the result doesn't parse.
+        def spliced: (Array[Site] sites) -> String
+
+        private
+
+        @source: String
+        @tree: Prism::ProgramNode
+        @pool: Parsing::Pool
+        @room: _Room
+
+        def holders: (SharedKernel::Verification::RedRabbit red_rabbit, Array[[SourceCode::Heredocs::node, Span]] bodies) -> Array[Prism::node]
+
+        def parsed: (String output) -> String
+      end
+    end
+  end
+end

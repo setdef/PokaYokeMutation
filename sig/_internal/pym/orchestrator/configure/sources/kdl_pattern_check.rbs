@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # The check that each pattern of a KDL configuration file is in quotes, since
+        # KDL reads `/*` in a bare word as the start of a comment.
+        class KdlPatternCheck
+          WITHOUT_QUOTES: String
+
+          @node: Ferro::Kdl::KdlNode
+          @keys: Array[String]
+          @names: KdlNames
+
+          def initialize: (Ferro::Kdl::KdlNode node, Array[String] keys, KdlNames names) -> void
+
+          # The line that lists the patterns outside quotes, or none.
+          def to_a: () -> Array[String]
+
+          private
+
+          def message: (Array[SharedKernel::Protocol::JsonValue::json_value] words) -> String
+
+          def bare_words: () -> Array[SharedKernel::Protocol::JsonValue::json_value]
+        end
+      end
+    end
+  end
+end

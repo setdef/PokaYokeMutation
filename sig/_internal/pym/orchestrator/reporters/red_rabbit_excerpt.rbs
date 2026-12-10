@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The whole lines that a red rabbit's change touches, as they are and as they
+      # become.
+      class RedRabbitExcerpt
+        @lines: Array[String]
+
+        @from: Integer
+
+        @to: Integer
+
+        @replacement: String
+
+        # - `location`: the range that the change replaces, in UTF-16 code units.
+        def initialize: (String source, SharedKernel::Verification::Location location, String replacement) -> void
+
+        def original: () -> String
+
+        def changed: () -> String
+      end
+    end
+  end
+end

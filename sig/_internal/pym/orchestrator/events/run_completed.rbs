@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Events
+      # Published when the last result is in, with every red rabbit's result. Not
+      # published when the green rabbit test didn't find a poka-yoke and `allow_empty`
+      # is true.
+      class RunCompleted < Data
+        # In the order of the red rabbits' IDs.
+        attr_reader results: Array[RedRabbitResult]
+
+        def self.new: (results: Array[RedRabbitResult]) -> instance
+                    | (Array[RedRabbitResult] results) -> instance
+      end
+    end
+  end
+end

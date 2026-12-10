@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Wording
+      # Items as a list in a sentence: `a`, `a and b`, `a, b, and c`, with
+      # `conjunction` in place of `and`. No items give an empty string.
+      class SentenceList
+        @items: Array[String]
+        @conjunction: String
+
+        def initialize: (Array[String] items, ?String conjunction) -> void
+
+        def to_s: () -> String
+      end
+    end
+  end
+end

@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # A message's JSON, read as a JSON-RPC 2.0 request.
+      class Envelope
+        NOT_A_REQUEST: String
+
+        @message: Hash[Symbol, input]
+
+        # The request in `json`, or nil for a notification or a response. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.invalid_request`
+        # for JSON that isn't an object.
+        def self.request: (input json) -> Request?
+
+        def initialize: (Hash[Symbol, input] message) -> void
+
+        # The request, or nil for a notification or a response. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.invalid_request`,
+        # with the ID when it is valid, for an object that isn't a JSON-RPC 2.0
+        # request, and from `Fault.invalid_params` for params that aren't an object.
+        def request: () -> Request?
+
+        private
+
+        def id: () -> (String | Integer)?
+
+        def name: () -> String
+
+        def params: () -> Hash[Symbol, input]
+
+        def invalid: (String why, (String | Integer)? id) -> bot
+      end
+    end
+  end
+end

@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ReportSchema
+      # The model's statuses and numbers in the words of the
+      # [mutation testing report schema](https://github.com/stryker-mutator/mutation-testing-elements/tree/master/packages/report-schema),
+      # for every document that `pym` writes in it.
+      module Translation
+        STATUSES: Hash[String, String]
+
+        # The schema's status: `Killed` for `Rejected`, `Survived` for
+        # `FalselyAccepted`, `NoCoverage` for `NoControls`, and any other as it is.
+        def self.status: (String status) -> String
+
+        # The mutation score, 100 minus `miss_rate`, computed exactly from the counts,
+        # or nil for nil.
+        def self.score: (MissRate? miss_rate) -> Float?
+
+        # The schema's `high` and `low`: 100 minus `zone_yellow` and `zone_red`.
+        def self.thresholds: (Configure::Config config) -> { high: Integer, low: Integer }
+      end
+    end
+  end
+end

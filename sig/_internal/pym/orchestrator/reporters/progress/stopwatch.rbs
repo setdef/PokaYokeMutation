@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # The seconds since it started, on the clock it is given.
+        class Stopwatch
+          @clock: ^() -> Float
+
+          @started: Float
+
+          # Starts now.
+          #
+          # - `clock`: gives seconds that never go back.
+          def initialize: (^() -> Float clock) -> void
+
+          # Starts again from now.
+          def restart: () -> Float
+
+          def elapsed: () -> Float
+        end
+      end
+    end
+  end
+end

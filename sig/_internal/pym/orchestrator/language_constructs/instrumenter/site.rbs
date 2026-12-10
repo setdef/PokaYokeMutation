@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # A node that a switch wraps, by its byte range in the original source,
+        # with the red rabbits' branches.
+        class Site < Data
+          attr_reader start_offset: Integer
+
+          # The offset, in bytes, of the byte just after the node.
+          attr_reader end_offset: Integer
+
+          # The red rabbits' branches, in the order the switch tries them.
+          attr_reader branches: Array[Branch]
+
+          def self.new: (start_offset: Integer, end_offset: Integer, branches: Array[Branch]) -> instance
+                      | (Integer start_offset, Integer end_offset, Array[Branch] branches) -> instance
+
+          # The opening of the switch, before the node, and its closing, after
+          # it.
+          def insertions: () -> [Insertion, Insertion]
+        end
+      end
+    end
+  end
+end

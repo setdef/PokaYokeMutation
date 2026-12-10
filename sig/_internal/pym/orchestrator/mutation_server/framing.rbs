@@ -1,0 +1,38 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The protocol's framing: a header whose `Content-Length` gives the body's
+      # length in bytes, a blank line, and the body. A header past its limit or
+      # without one length, and a body past its limit, give a fault from
+      # `Fault.parse` in the message's place.
+      class Framing
+        SEPARATOR: String
+
+        @head_limit: Integer
+
+        @body_limit: Integer
+
+        def initialize: (Integer head_limit, Integer body_limit) -> void
+
+        # The cut of the first message in `bytes`, or nil while they hold neither a
+        # whole message nor a fault. A body past its limit, and a header past its
+        # limit, are dropped whole.
+        def cut: (String bytes) -> Cut?
+
+        private
+
+        def overlong: (String bytes) -> Cut?
+
+        def framed: (String bytes, Integer stop) -> Cut?
+
+        def skipped: (Integer start, Integer length, Integer head_size) -> Cut?
+
+        def refusal: (Integer head_size, Integer length) -> Fault?
+
+        def long_head: () -> Fault
+
+        def long_body: (Integer length) -> Fault
+      end
+    end
+  end
+end

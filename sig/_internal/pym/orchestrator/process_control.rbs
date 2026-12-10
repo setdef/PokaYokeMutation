@@ -1,0 +1,8 @@
+module PokaYokeMutation
+  module Orchestrator
+    # Talking to child processes, and keeping a signal from cutting a step in
+    # half.
+    module ProcessControl
+    end
+  end
+end

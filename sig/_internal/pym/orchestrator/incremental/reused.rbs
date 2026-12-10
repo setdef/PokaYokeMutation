@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Reuses every stored result, when nothing they rest on has changed.
+      class Reused
+        LINE: String
+
+        @results: Array[StoredResult]
+
+        @shown_at: String
+
+        # - `shown_at`: when the file was stored, as text, for a line without
+        #   results.
+        def initialize: (Array[StoredResult] results, String shown_at) -> void
+
+        def line: () -> String
+
+        def reused: () -> Array[Integer]
+
+        # Yields each result, marked as reused, and runs nothing.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs, _RedRabbitTests red_rabbit_tests) { (RedRabbitResult) -> void } -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The process group of one child, whose ID can't pass to another group
+        # until the group is released, so that a kill after the child has been
+        # reaped can't reach another group. Where the system has groups, a
+        # keeper leads the group and kills it if the process that holds the
+        # group ends first, however it ends.
+        class KeptGroup
+          @process: singleton(::Process)
+
+          @system: ProcessGroup::system
+
+          @keeper: Integer?
+
+          # Starts the group's keeper, where the system has groups.
+          #
+          # - `keeper_environment`: as `Process.spawn` takes it: a variable
+          #   given nil is unset, and the keeper inherits the rest.
+          # - `process`, `system`: for tests.
+          def initialize: (Hash[String, String?] keeper_environment, ?singleton(::Process) process, ?ProcessGroup::system system) -> void
+
+          # The group's ID until it is released, or nil where the system has no
+          # groups.
+          def id: () -> Integer?
+
+          # The `Process.spawn` options that start a process in the group, or,
+          # where the system has no groups, in a group of its own that a Ctrl-C
+          # at the console doesn't reach.
+          def spawn_options: () -> Hash[Symbol, Integer | bool]
+
+          # Kills the group, the child `pid` with it, as `ProcessGroup.kill`
+          # does, or the child alone where the system has no groups. Call it
+          # only while `pid` hasn't been reaped or the group hasn't been
+          # released.
+          def kill: (Integer pid) -> nil
+
+          # Kills what is left in the group, once, and releases it. Does
+          # nothing where the system has no groups, or once the group has been
+          # released.
+          def kill_rest: () -> nil
+
+          # Reaps the keeper, after which nothing kills the group again. Call
+          # it only after a kill of the group.
+          def release: () -> nil
+        end
+      end
+    end
+  end
+end

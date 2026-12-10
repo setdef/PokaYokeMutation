@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # A file as one edit leaves it, read without building it, for
+        # `Original#change`.
+        class EditedFile
+          # - `edit`: an edit of `original`.
+          def initialize: (Original original, Edit edit) -> void
+
+          # The change that the edit makes, as `Original#change` gives it, or
+          # nil when the file is the original.
+          def change: () -> Edit?
+
+          private
+
+          @original: Original
+          @start: Integer
+          @finish: Integer
+          @text: String
+
+          def kept_start: () -> Integer?
+
+          def kept_back: (Integer start) -> Integer
+        end
+      end
+    end
+  end
+end

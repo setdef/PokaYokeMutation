@@ -1,0 +1,48 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # One column of the table, as wide as its widest cell or its header, measured
+        # in UTF-16 code units, with a space each side of a cell.
+        class TableColumn
+          @header: String
+
+          @color: (^(FileTree::Row) -> Symbol?)?
+
+          @content: ^(FileTree::Row) -> String
+
+          @net: Integer
+
+          # The block gives each row's text.
+          #
+          # - `rows`: they set the width.
+          # - `color`: gives a row's color, or nil for none.
+          def initialize: (String header, Array[FileTree::Row] rows, ?color: (^(FileTree::Row) -> Symbol?)?) { (FileTree::Row) -> String } -> void
+
+          def gap: () -> Integer
+
+          # Makes the column `extra` characters wider.
+          def widen: (Integer extra) -> Integer
+
+          # With its spaces.
+          def width: () -> Integer
+
+          def line: () -> String
+
+          def heading: () -> String
+
+          # `text` aligned right in the column.
+          def pad: (String text) -> String
+
+          def cell: (FileTree::Row row) -> String
+
+          # The color of the cell of `row`, or nil.
+          def color: (FileTree::Row row) -> Symbol?
+
+          # An empty column of the same kind headed `name`, for a group's heading.
+          def label: (String name) -> TableColumn
+        end
+      end
+    end
+  end
+end

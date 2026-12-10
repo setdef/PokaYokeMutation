@@ -1,0 +1,60 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # What the instrumenter does with each red rabbit of one file: whether
+        # it is valid Ruby, from its plain red rabbit, which the pool parses for
+        # the whole file at once, and the text of its branch. A red rabbit can
+        # have several nodes that could hold its switch; the switch goes on the
+        # first where the red rabbit is valid and its text has a form on one
+        # line, parsing each node after the first in this process. When none has
+        # both, the outcome is the last node's.
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/shared_kernel/verification/red_rabbit"
+        # require "pym/orchestrator/language_constructs/instrumenter"
+        # require "pym/orchestrator/language_constructs/instrumenter/outcomes"
+        # require "pym/orchestrator/language_constructs/instrumenter/parsing/pool"
+        #
+        # source = "x = f\n"
+        # red_rabbit = PokaYokeMutation::SharedKernel::Verification::RedRabbit.new(id: 1, file: "a.rb", construct_name: "Case",
+        #                              start_offset: 4, end_offset: 5, replacement: "return")
+        # node = Prism.parse(source).value.statements.body.first.value
+        # pool = PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Parsing::Pool.new(1, PokaYokeMutation::SharedKernel::LanguageConstructs::Syntax.new(ruby_version: RUBY_VERSION))
+        # outcome = PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Outcomes.new(source, [], pool).all([red_rabbit]) { [node] }.first
+        # [outcome.valid, outcome.skip.reason]
+        # # => [false, :does_not_parse]
+        # ```
+        class Outcomes
+          # - `heredocs`: every heredoc in the file.
+          # - `pool`: parses the plain red rabbits, with the syntax that every
+          #   parse here uses.
+          def initialize: (String source, Array[SourceCode::Heredocs::node] heredocs, Parsing::Pool pool) -> void
+
+          # The outcome of each red rabbit, in order. A red rabbit without a
+          # node to hold its switch has no plain red rabbit, so its outcome is
+          # neither valid nor has a text.
+          #
+          # - `red_rabbits`: the file's red rabbits, each an edit inside the
+          #   node that holds its switch, or inside the body of a heredoc whose
+          #   opener that node holds.
+          # - the block: gives the nodes that could hold a red rabbit's switch,
+          #   in the order to try them, or an empty Array.
+          def all: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) { (SharedKernel::Verification::RedRabbit red_rabbit) -> Array[Prism::node] } -> Array[Outcome]
+
+          private
+
+          @source: String
+          @heredocs: Array[SourceCode::Heredocs::node]
+          @pool: Parsing::Pool
+          @syntax: SharedKernel::LanguageConstructs::Syntax
+
+          def held_for: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) { (SharedKernel::Verification::RedRabbit red_rabbit) -> Array[Prism::node] } -> Array[[SharedKernel::Verification::RedRabbit, Array[Holding]]]
+
+          def of: (SharedKernel::Verification::RedRabbit red_rabbit, Array[Holding] holdings, Enumerator[bool, void] verdicts) -> Outcome
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # Turns a flag's text into its option's value. Text that doesn't convert
+        # stays text, so that Configure refuses it and names the flag.
+        module FlagText
+          NUMBER: Regexp
+
+          WHOLE: Regexp
+
+          OUTSIDE_BRACES: Regexp
+
+          # The text as it is.
+          def self.text: (String word) -> String
+
+          # An Integer for whole-number text, a Float for decimal or exponent text, and
+          # any other text as it is.
+          def self.number: (String word) -> (Integer | Float | String)
+
+          # Nil for `none`, and otherwise as `number`.
+          def self.number_or_none: (String word) -> (Integer | Float | String)?
+
+          # The text split at each comma outside braces, without empty items.
+          def self.list: (String word) -> Array[String]
+        end
+      end
+    end
+  end
+end

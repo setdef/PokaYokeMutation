@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # What `pym` observed before any red rabbit runs, which the evidence rests
+      # on.
+      class Observed < Data
+        # Each file in `scope` as it was read, by its path from the root.
+        attr_reader texts: Hash[String, String]
+
+        attr_reader green_rabbit_test: SharedKernel::Verification::GreenRabbitTestResult
+
+        def self.new: (texts: Hash[String, String], green_rabbit_test: SharedKernel::Verification::GreenRabbitTestResult) -> instance
+                    | (Hash[String, String] texts, SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test) -> instance
+      end
+    end
+  end
+end

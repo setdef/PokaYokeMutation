@@ -1,0 +1,10 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # The range of a whole file, which holds every location.
+      class Anywhere
+        def contains?: (SharedKernel::Verification::Location _location) -> bool
+      end
+    end
+  end
+end

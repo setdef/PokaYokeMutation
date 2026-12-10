@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The text of each file that a verification has read so far.
+      class ReadTexts < Data
+        # Each instrumented file's text, by the name that its red rabbits give it.
+        attr_reader texts: Hash[String, String]
+
+        # Each test file's text inside the root, by the name that its poka-yokes give
+        # it.
+        attr_reader test_texts: Hash[String, String]
+
+        # With nothing read.
+        def self.none: () -> ReadTexts
+
+        def self.new: (texts: Hash[String, String], test_texts: Hash[String, String]) -> instance
+                    | (Hash[String, String] texts, Hash[String, String] test_texts) -> instance
+      end
+    end
+  end
+end

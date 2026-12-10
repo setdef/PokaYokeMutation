@@ -1,0 +1,27 @@
+# frozen_string_literal: true
+
+require_relative "../ink"
+require_relative "../whole_run"
+require_relative "summary"
+require_relative "zone_style"
+
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        class Report < WholeRun
+          def initialize(config:, root:, io:, color:)
+            super(config:, root:)
+            @io = io
+            @ink = Ink.new(enabled: color)
+            @zones = ZoneStyle.new(yellow: config.zone_yellow, red: config.zone_red)
+          end
+
+          private def publish(report)
+            @io.write(Summary.new(report, ink: @ink, zones: @zones).to_s)
+          end
+        end
+      end
+    end
+  end
+end

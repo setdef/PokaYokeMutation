@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # What the framing takes from the front of the client's bytes: how many bytes
+      # it drops, and the message or fault that they held.
+      class Cut < Data
+        # Can be more than have come, for a body that is dropped as it comes.
+        attr_reader dropped: Integer
+
+        attr_reader message: Body | Fault
+
+        def self.new: (dropped: Integer, message: Body | Fault) -> instance
+
+        # The cut of the body of `length` bytes from `start`, or nil while it hasn't
+        # all come.
+        def self.body: (String bytes, Integer start, Integer length) -> Cut?
+      end
+    end
+  end
+end

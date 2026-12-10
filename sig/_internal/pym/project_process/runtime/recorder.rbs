@@ -1,0 +1,99 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The hit recorder: it records which red rabbits' sites ran, by ID, in the
+      # static bucket or in the bucket of the poka-yoke that ran them. It is the
+      # green rabbit test's observer.
+      # [Hits](../../../../../docs/contributors/design/coverage.md#hits) explains
+      # what a hit means.
+      #
+      # - The static bucket is current until the first poka-yoke starts, and
+      #   between poka-yokes.
+      # - A poka-yoke's bucket is current while it runs, but a static hit, as
+      #   `PokaYokeRun` finds one, goes to the static bucket.
+      # - A poka-yoke's identity is the object given to `poka_yoke_started`, so
+      #   a poka-yoke started again adds to its bucket.
+      # - A hit from another Ractor arrives through the collector, which the
+      #   recorder drains when each poka-yoke starts and ends; a hit from a
+      #   Ractor still running when its poka-yoke ends lands in the bucket
+      #   current at the next drain.
+      # - Once `record_forks` is called, the hits of a forked process reach the
+      #   bucket the child chose, when the child wrote them before its poka-yoke
+      #   ended.
+      #
+      # Any thread of the main Ractor may call its methods, and each reader
+      # returns a copy.
+      #
+      # ```ruby
+      # require "pym/project_process/runtime/recorder"
+      #
+      # recorder = PokaYokeMutation::ProjectProcess::Runtime::Recorder.new
+      # recorder.record([1])
+      # recorder.poka_yoke_started("InvoiceTest#test_total")
+      # recorder.record([7, 8])
+      # recorder.poka_yoke_finished(:passed)
+      # [recorder.static.to_a, recorder.poka_yokes.transform_values(&:to_a)]
+      # # => [[1], {"InvoiceTest#test_total" => [7, 8]}]
+      # ```
+      class Recorder
+        # - `process_collector`: a new one by default.
+        # - `forks`: where the hits of forked processes go, `Forks::None` by
+        #   default, which ignores them.
+        def initialize: (?ProcessCollector process_collector, ?_Forks forks) -> void
+
+        # A copy of the static bucket.
+        def static: () -> Set[Integer]
+
+        # A copy of each poka-yoke's bucket, by poka-yoke, in the order they
+        # started.
+        def poka_yokes: () -> Hash[Object, Set[Integer]]
+
+        # The path of every file whose load began while a poka-yoke ran.
+        def loaded: () -> Set[String]
+
+        # Moves what the collector and the files of forked processes hold into
+        # the current bucket. A process that forks calls it before each fork, so
+        # its children inherit the static bucket whole. Call it only from the
+        # main Ractor of the process that started the collector.
+        def drain: () -> nil
+
+        # Drains into the current bucket, then makes `poka_yoke`'s bucket
+        # current. Raises RuntimeError, naming both, and drains nothing, when
+        # another poka-yoke is running.
+        def poka_yoke_started: (Object poka_yoke) -> nil
+
+        # Drains into the running poka-yoke's bucket, then makes the static
+        # bucket current. Raises RuntimeError, and drains nothing, when no
+        # poka-yoke is running. It ignores `result`.
+        def poka_yoke_finished: (Object result) -> nil
+
+        # Records a hit for the red rabbits with `ids`, as `Buckets#record`
+        # does, and in a forked child writes it to the fork's file.
+        def record: (Array[Integer] ids) -> nil
+
+        # Records that the file at `path` began to load, as `Buckets#load_began`
+        # does, and in a forked child writes it to the fork's file.
+        def load_began: (String path) -> nil
+
+        # Makes `forks` where the hits of the processes forked from this one go.
+        def record_forks: (_Forks forks) -> nil
+
+        # The path of the file for the hits of a process about to be forked.
+        def fork_path: () -> String
+
+        # Makes this process a forked child that writes each hit to the file at
+        # `path`, the path that `fork_path` gave before the fork.
+        def forked: (String path) -> nil
+
+        private
+
+        @lock: Thread::Mutex
+        @buckets: Buckets
+        @process_collector: ProcessCollector
+        @forks: _Forks
+
+        def drain_held: () -> nil
+      end
+    end
+  end
+end

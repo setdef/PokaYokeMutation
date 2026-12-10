@@ -1,0 +1,38 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The test files that changed between two suites, and so the poka-yokes: each
+      # that rests on a changed file in either suite.
+      class PokaYokeChanges
+        @now: Suite
+
+        @earlier: Suite
+
+        @files: Set[String]
+
+        @changed_poka_yokes: Set[String]?
+
+        def initialize: (Suite now, Suite earlier) -> void
+
+        def none?: () -> bool
+
+        # Whether the poka-yokes of unchanged files are the same in both suites, in
+        # order, with the same statuses and red rabbits reached.
+        def alike_elsewhere?: () -> bool
+
+        # Whether a changed poka-yoke is among `poka_yoke_ids`.
+        def reach?: (Array[String] poka_yoke_ids) -> bool
+
+        private
+
+        def elsewhere: (Suite suite) -> Array[Array[String]]
+
+        def changed_poka_yokes: () -> Set[String]
+
+        def in_changed_files: (Array[Array[String]] poka_yokes) -> Set[String]
+
+        def changed?: (Array[String] files) -> bool
+      end
+    end
+  end
+end

@@ -1,0 +1,90 @@
+# The gates (see gates.yml) for every push to trunk and every pushed tag:
+# the gate on Linux, macOS, and Windows, the tests with the projects they
+# verify on Ruby's master, the tests on the oldest Prism the orchestrator
+# parses with, and the platform gem's build on each system. Cutter's
+# release job (see its comment below) comes after them. A run ends when the
+# last job of it does. Nothing in a run on trunk waits for a runner behind
+# another job but the release job, which needs the gates, and no job of a run
+# on trunk is skipped, which the build cop reads as a run that isn't green. In
+# the run that a pushed tag `vX.Y.Z` starts, Cutter releases the platform gems.
+#
+# It runs on a push to a branch bisect/SHA too, which only the build cop
+# writes: each push is one trial of a commit, and a push made with the build
+# cop's App token sends a workflow_run to the cop when the run ends. The
+# gates upload only gems that built and passed their check, which no job on a
+# branch publishes.
+name: CI
+
+on:
+  push:
+    branches: [trunk, "bisect/**"]
+    tags: ["v*"]
+  # Cutter starts this workflow on trunk by hand after it records a release
+  # there, since a push made with its token starts none. The build cop starts
+  # it on a bisect branch the same way, for a commit whose copy of this file
+  # doesn't run on a push to one.
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# A push never cancels a run in progress. GitHub keeps one run going and one
+# waiting in the group, and a newer push replaces only the waiting one, so
+# every run that starts finishes, and it covers every commit pushed since the
+# run before it started. A red run blames that whole batch, and fast.yml gives
+# each push a verdict of its own.
+#
+# A rerun and a run started by hand are the exception: on trunk each gets a
+# group named for its commit. Both join a group anew, and in the shared group
+# the next push replaced them while they waited. Agents push all day, so a red
+# run could never be put right. A group named for the commit keeps a push's
+# waiting run and these runs from replacing each other.
+concurrency:
+  group: >-
+    ${{ github.workflow }}-${{ github.ref }}${{
+    (github.ref == 'refs/heads/trunk'
+    && (github.event_name == 'workflow_dispatch' || github.run_attempt != '1'))
+    && format('-{0}', github.sha) || '' }}
+  cancel-in-progress: false
+
+jobs:
+  gates:
+    uses: ./.github/workflows/gates.yml
+
+  # Cutter's release workflow, pinned to the commit of its v0.3.0 tag. The
+  # gates job is every other job of this run, which Cutter requires in needs,
+  # and the gems it releases are the platform gems that the gates built and
+  # checked, one for each system, with the tag's version, in the artifact that
+  # the gates' gems job gathers them into.
+  # A tag run releases the artifact, and then records the release on trunk with
+  # a commit that dates CHANGELOG.md and raises the version, in the version
+  # file and in each lockfile that lists the gem, because Bundler refuses a
+  # frozen install when a lockfile and the gemspec disagree on the version.
+  # Cutter then starts this workflow on trunk by hand, and that run, which has
+  # no tag, publishes nothing and says in its summary what trunk would release
+  # as. When a record stopped, a run on trunk finishes it: it records the
+  # newest published release that trunk's changelog lacks, with the command
+  # below.
+  release:
+    needs: [gates]
+    uses: setdef/Cutter/.github/workflows/release.yml@4035b18fb5a91861a1b5955dd6b9e19d325ae5e7 # v0.3.0
+    permissions:
+      contents: write
+      actions: write
+      # Cutter files an issue for a release that stopped and left work for a
+      # person, and the job that calls it can't start without this.
+      issues: write
+    with:
+      artifact: release
+      title: Poka-Yoke Mutation
+      # Only a pushed tag releases. With the default, a run on trunk would
+      # release its own commit once a job of this run called Cutter's version
+      # workflow, and no job does.
+      release-without-tag: false
+      # The version goes into sed replacements, where a "/" or an "&" in it
+      # would change what sed does, so only three numbers separated by dots
+      # reach them.
+      record-command: |
+        printf '%s' "$CUTTER_VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::The version $CUTTER_VERSION is not three numbers separated by dots"; exit 1; }
+        sed -i "s/VERSION = \".*\"/VERSION = \"$CUTTER_VERSION\"/" lib/pym/version.rb
+        sed -i "s/^\( *\)pym ([^)]*)$/\1pym ($CUTTER_VERSION)/" Gemfile.lock gemfiles/*.lock

@@ -1,0 +1,254 @@
+# The jobs that test the project and build its gems, which ci.yml runs for
+# trunk and for a tag: the gate (`bundle exec rake`) on Linux, macOS, and
+# Windows, with the projects that the tests verify on Ruby 4.0, the oldest
+# Ruby the project supports, and the tests again with those projects on
+# Ruby's master, the tests on the oldest Prism the orchestrator parses with,
+# the orchestrator's build into an app and a platform gem for each platform, and
+# the artifact that gathers those gems for a release.
+# The jobs reach the network only to install pinned tools and gems.
+#
+# A call shows each job as "gates / NAME", and the build cop, which reads the
+# names of the jobs that failed in a run of ci.yml, finds them by that name.
+name: Gates
+
+on:
+  workflow_call:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Install exactly what Gemfile.lock locks, or fail.
+  BUNDLE_FROZEN: "true"
+
+jobs:
+  # The gate (`bundle exec rake`) on each system, on the Rubies that mise.toml
+  # pins, as a contributor runs it: the tests, and the pym they start, on the
+  # Ruby of pym's Fledge app, and the projects that the tests verify on Ruby
+  # 4.0, the oldest Ruby the project supports, which mise.toml names in
+  # PYM_PROJECT_RUBY.
+  gate:
+    name: Gate, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    # On a build machine with nothing installed, mise compiled the Ruby in
+    # about 4 minutes on Linux and 8 on macOS, and the whole gate took 20
+    # minutes on Windows, where `bundle install` compiles the bundle's gems
+    # with C extensions, Nokogiri's among them. The limit starts when a
+    # runner starts the job. GitHub cancels a job that no macOS runner takes,
+    # after 20 to 40 minutes, and no limit here changes that.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 75 || 30 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # mise.toml pins the Rubies and the tools contributors use, and mise
+      # caches what it installs, keyed by mise.toml.
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+
+      - name: Install the bundle
+        run: mise x -- bundle install
+
+      - name: Run the gate
+        run: mise x -- bundle exec rake
+
+  # The tests with the projects on the Ruby that the tests run on, Ruby's
+  # master, where the gate runs them on Ruby 4.0. It is the command a
+  # contributor runs, which installs mise.toml's pins and the bundle itself.
+  projects-on-master:
+    name: Tests with the projects on Ruby's master, ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    # As the gate's, whose tests this job runs.
+    timeout-minutes: ${{ matrix.os == 'windows-latest' && 75 || 30 }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+
+      - name: Run the tests
+        run: mise run test:projects-on-master
+
+  # The orchestrator built into a Fledge app for each platform, as
+  # packaging/build.rb builds it, packed into the platform gem by
+  # packaging/gem.rb, and checked by packaging/check.rb, which installs the
+  # gem with Ruby 4.0 and runs it, with that Ruby as the project's Ruby.
+  # Fledge builds an app only for the platform it runs on, so each platform
+  # builds its own, on a runner of its processor. packaging/mise.toml and
+  # mise.toml pin the Ruby 4.1 that Fledge runs on, and the Rust that compiles
+  # the ferro gems from source on every platform, which mise installs here.
+  # Fledge builds a musl app only on a musl Linux, so the two musl platforms
+  # build and check in Alpine containers instead, which packaging/alpine.sh
+  # starts with the runner's Docker. Cutter publishes each platform's gem in
+  # a release: on a tag run the gem carries the tag's version, which Cutter's
+  # release job checks against CHANGELOG.md, so Cutter publishes the gem that
+  # this job checked.
+  #
+  # A compiled file needs the glibc it was compiled against or a newer one,
+  # and Fledge compiles the app's gems where it builds the app, so the two
+  # glibc Linux platforms run the job in PyPA's manylinux_2_28 image for
+  # their processor, AlmaLinux 8 with glibc 2.28, the oldest glibc that
+  # Fledge v0.19.0's runtime runs on. Each digest is the one that Fledge
+  # v0.19.0's runtime/sources.yml pins for the image it builds that Linux
+  # runtime in. GitHub runs every step of the job in the container, so
+  # check.rb runs the gem on glibc 2.28 too, and build.rb refuses an app that
+  # needs a newer glibc. On every other platform the expression gives an
+  # empty image, which GitHub reads as no container; the musl platforms
+  # start their Alpine containers from the runner itself.
+  app:
+    name: The app, ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container || '' }}
+    # A build that downloaded Fledge's runtime and the check together took
+    # about 3 minutes on a build machine of macOS, and 10 on one of x64
+    # Windows, which downloads LLVM's 276 MB and compiles both ferro gems'
+    # Rust, before any run here.
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: x86_64-linux
+            os: ubuntu-latest
+            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.08-1@sha256:7b5703aadd717d6713068e4b088f2112377b303ca887904d560361a1d1e753ad
+          - platform: aarch64-linux
+            os: ubuntu-24.04-arm
+            container: quay.io/pypa/manylinux_2_28_aarch64:2026.12.08-1@sha256:ad6bdfde3385d3777b359fa9a6e54a952336271dd0a96f428b62e09c9aaf853b
+          - { platform: arm64-darwin, os: macos-latest }
+          - { platform: x64-mingw-ucrt, os: windows-latest }
+          - { platform: aarch64-mingw-ucrt, os: windows-11-arm }
+          - { platform: x86_64-linux-musl, os: ubuntu-latest, alpine: true }
+          - { platform: aarch64-linux-musl, os: ubuntu-24.04-arm, alpine: true }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - if: ${{ !matrix.alpine }}
+        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+          working_directory: packaging
+
+      # build.rb gives the app this version, and gem.rb the gem. The tag's
+      # name goes into a sed replacement, where a "/" or an "&" in it would
+      # change what sed does, so only the form of a release's tag reaches it.
+      # macOS's sed edits a file in place only with a suffix for a backup,
+      # which GNU sed takes too.
+      - name: Write the tag's version into the gem
+        if: github.ref_type == 'tag'
+        run: |
+          printf '%s' "$GITHUB_REF_NAME" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::The tag $GITHUB_REF_NAME is not v and three numbers separated by dots"; exit 1; }
+          sed -i.orig "s/VERSION = \".*\"/VERSION = \"${GITHUB_REF_NAME#v}\"/" lib/pym/version.rb
+          rm lib/pym/version.rb.orig
+
+      - name: Build the app
+        if: ${{ !matrix.alpine }}
+        working-directory: packaging
+        run: mise x -- bundle install && mise x -- bundle exec ruby build.rb
+
+      - name: Pack the gem
+        if: ${{ !matrix.alpine }}
+        run: mise x ruby@4.0 -- ruby packaging/gem.rb
+
+      - name: Check the gem
+        if: ${{ !matrix.alpine }}
+        run: mise x ruby@4.0 -- ruby packaging/check.rb
+
+      - name: Build, pack, and check the gem in Alpine
+        if: ${{ matrix.alpine }}
+        run: sh packaging/alpine.sh
+
+      # sed leaves a VERSION line of another form as it was, and a release
+      # would publish that gem under the tag's version.
+      - name: Check the gem's version
+        if: github.ref_type == 'tag'
+        run: |
+          built=(tmp/app/gem/"pym-${GITHUB_REF_NAME#v}"-*.gem)
+          [ -f "${built[0]}" ] || { echo "::error::gem.rb packed no pym-${GITHUB_REF_NAME#v} gem: the tag's version didn't reach lib/pym/version.rb"; exit 1; }
+
+      # The gems job gathers each platform's gem into the artifact that Cutter
+      # publishes, so this one is kept only for that.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gem-${{ matrix.platform }}
+          path: tmp/app/gem/*.gem
+          if-no-files-found: error
+          retention-days: 1
+
+  # The platform gems for a release, gathered into the one artifact that
+  # Cutter's release job takes, since upload-artifact can't add several jobs'
+  # files to one artifact. On any other run it shows that every platform's gem
+  # is there.
+  gems:
+    name: The gems for a release
+    needs: [app]
+    runs-on: ubuntu-latest
+    # The merge copies the seven gems between GitHub's artifact storage and
+    # the runner. The gems for x86_64 Linux, macOS, and x64 Windows are 40 to
+    # 58 MB each.
+    timeout-minutes: 10
+    steps:
+      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          pattern: gem-*
+          retention-days: 14
+
+  # The orchestrator parses with Prism 1.7 or later, and the gate runs on the
+  # Prism that Gemfile.lock locks. This job runs the tests on Prism 1.7.0, which
+  # gemfiles/prism_1_7.gemfile pins with a lockfile of its own, on the Rubies
+  # that mise.toml pins, as the gate runs them: the bundle holds ferro-kdl and
+  # ferro-usage_lib, which install only on the tests' Ruby. Ruby 4.0, which
+  # the projects run on, is the oldest supported Ruby, and its syntax needs
+  # Prism 1.7. The job checks Prism's version, which is the same on every
+  # system, so one system is enough.
+  prism-floor:
+    name: Tests on Prism 1.7.0
+    runs-on: ubuntu-latest
+    # As the gate's on Linux, whose tests this job runs.
+    timeout-minutes: 30
+    env:
+      BUNDLE_GEMFILE: gemfiles/prism_1_7.gemfile
+      # Bundler looks for the gems that RubyGems.org lacks in vendor/cache
+      # beside the Gemfile, and they are in the repository's, one folder up.
+      BUNDLE_CACHE_PATH: ../vendor/cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+
+      - name: Install the bundle
+        run: mise x -- bundle install
+
+      # Prism is required inside the script: Ruby loads a library named with
+      # -r before Bundler's setup, which bundle exec passes in RUBYOPT, so
+      # -rprism activates the newest Prism installed for that Ruby, and Bundler
+      # then refuses the 1.7.0 that this Gemfile locks.
+      - name: Check the Prism version
+        run: |
+          mise x -- bundle exec ruby -e 'require "prism"; abort("Prism #{Prism::VERSION}, not 1.7.0") unless Prism::VERSION == "1.7.0"'
+
+      - name: Run the tests
+        run: mise x -- bundle exec rake test:ruby

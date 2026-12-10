@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # Tells whether Ruby accepts a pattern.
+          module Compilable
+            # Whether `Regexp.new` accepts `pattern` with `options`. Ruby's
+            # warnings about a valid but unusual pattern stay off standard
+            # error.
+            def self.pattern?: (String pattern, Integer options) -> bool
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # The heredoc bodies that a red rabbit's edit leaves in the plain red
+        # rabbit as code.
+        module RemovedBodies
+          # The bodies of the heredocs whose openers `red_rabbit`'s edit
+          # replaces and whose bodies lie after it, in the order of the file, or
+          # none when the replacement holds `<<`, which writes an opener to read
+          # them.
+          #
+          # - `heredocs`: every heredoc in the file.
+          def self.of: (Array[SourceCode::Heredocs::node] heredocs, SharedKernel::Verification::RedRabbit red_rabbit) -> Array[Span]
+
+          # The bodies of the heredocs whose openers lie inside `span` and whose
+          # bodies lie after it, in the order of the file.
+          #
+          # - `heredocs`: every heredoc in the file.
+          def self.after: (Array[SourceCode::Heredocs::node] heredocs, SharedKernel::Generic::_Span span) -> Array[Span]
+
+          private def self.bodies_of_covered: (Array[SourceCode::Heredocs::node] heredocs, SharedKernel::Generic::_Span span) -> Array[Span]
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Makes the edit that replaces a node with a fixed text, such as `true`
+        # with `false`. The edit covers the whole node, except for an `unless`
+        # or an `until`, whose edit covers only the keyword.
+        module Respelling
+          # The edit for `node`, or none when `replacements`, by the class of
+          # the node, doesn't list its class.
+          def self.edits: (Prism::node node, Hash[Class, String] replacements) -> Array[Edit]
+
+          private def self.span: (Prism::node node) -> Prism::Location
+        end
+      end
+    end
+  end
+end

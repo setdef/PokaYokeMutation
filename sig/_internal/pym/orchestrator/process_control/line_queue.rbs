@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProcessControl
+      # Lines for a child process, sent without waiting: what the pipe takes goes at
+      # once, and the rest waits in memory until the child reads it. A child that
+      # leaves more than `LIMIT` bytes unread is the caller's to end.
+      class LineQueue
+        # Raised by `add` when more than the limit waits.
+        class Overflow < StandardError
+        end
+
+        # The bytes that may wait: 64 MiB.
+        LIMIT: Integer
+
+        @input: IO
+
+        @limit: Integer
+
+        @waiting: String
+
+        @gone: bool
+
+        # - `input`: the pipe to the child, which the queue never closes.
+        def initialize: (IO input, ?Integer limit) -> void
+
+        # Queues `line` and a line feed, and sends what the pipe takes. Gives false
+        # when the reader has gone. Raises `Overflow`, after it forgets the queue,
+        # when more than the limit waits.
+        def add: (String line) -> bool
+
+        # Sends the queue, waiting for the reader until `deadline`. Gives true when
+        # the queue is empty, and false when the reader has gone or the time ran out.
+        def drain: (ReadDeadline deadline) -> bool
+
+        private
+
+        def flush: () -> bool
+
+        def write: () -> bool
+
+        def take: (Integer | Symbol | nil taken) -> void
+
+        def overflow: () -> bot
+
+        def leave: () -> bool
+      end
+    end
+  end
+end

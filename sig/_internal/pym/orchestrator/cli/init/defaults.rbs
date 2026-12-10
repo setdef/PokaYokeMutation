@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # What `pym init` writes for an answer that no flag or question gave.
+        class Defaults < Data
+          # Its `name` raises when the project's folders choose none.
+          attr_reader test_runner: Configure::TestRunnerChoice
+
+          # The default reporters of `pym verify`.
+          attr_reader reporters: Array[String]
+
+          def self.new: (Configure::TestRunnerChoice test_runner, Array[String] reporters) -> instance
+                      | (test_runner: Configure::TestRunnerChoice, reporters: Array[String]) -> instance
+        end
+      end
+    end
+  end
+end

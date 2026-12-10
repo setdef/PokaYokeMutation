@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Failures
+      # The text that reports an unexpected error as a bug in `pym`: its class,
+      # message, and backtrace, and where to report it.
+      class BugReport
+        # Where to report a bug.
+        FORUM: String
+
+        @error: Exception
+
+        def initialize: (Exception error) -> void
+
+        # The first line of the text.
+        def summary: () -> String
+
+        # The text, with no line break at its end.
+        def to_s: () -> String
+      end
+    end
+  end
+end

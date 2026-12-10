@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The work of a forked child, with the child's slot, which it puts in
+    # `PYM_WORKER` before the work starts, so the project's poka-yokes and every
+    # process that they start read it.
+    #
+    # ```ruby
+    # require "pym/project_process/slotted_work"
+    #
+    # environment = {}
+    # work = ->(_report) { environment["PYM_WORKER"] }
+    # PokaYokeMutation::ProjectProcess::SlottedWork.new(work, 2, environment).call(nil)
+    # # => "2"
+    # ```
+    class SlottedWork
+      @work: _ForkedWork
+
+      @slot: Integer
+
+      @environment: _Environment
+
+      # The environment that the slot goes in: `ENV`, or a stand-in in tests.
+      interface _Environment
+        def []=: (String name, String? value) -> String?
+      end
+
+      def initialize: (_ForkedWork work, Integer slot, ?_Environment environment) -> void
+
+      # Sets `PYM_WORKER` to the slot, over whatever it held, and does the work
+      # with `report`.
+      def call: (RunReport report) -> void
+    end
+  end
+end

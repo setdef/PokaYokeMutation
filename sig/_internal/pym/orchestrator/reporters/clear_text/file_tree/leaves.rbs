@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        class FileTree
+          # What the tree asks of a list of leaves.
+          module Leaves
+            # How many folders every leaf starts with.
+            def self.shared_folders: (Array[Leaf] leaves) -> Integer
+
+            # The leaves by their first name, folders before files, each in the order of
+            # the names' bytes.
+            def self.grouped: (Array[Leaf] leaves) -> Array[[String, Array[Leaf]]]
+
+            # Whether `group` is one file.
+            def self.file?: (Array[Leaf] group) -> bool
+
+            def self.same_at?: (Array[Array[String]] folders, Integer depth) -> bool
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,54 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Terminal
+        # Standard output or standard error, which raises
+        # PokaYokeMutation::Orchestrator::Failures::OutputClosed when its reader has gone,
+        # so that a broken pipe inside a verification never looks like it. It also
+        # holds the status line drawn on the stream.
+        class Output
+          @io: IO | StringIO
+
+          @status: _StatusLine
+
+          # `io` when it is an output already, so that every writer to a stream shares
+          # one.
+          def self.of: (IO | StringIO | Output io) -> Output
+
+          # Makes `status` the status line on this stream.
+          def shows: (_StatusLine status) -> void
+
+          def initialize: (IO | StringIO io) -> void
+
+          # Whether the stream shows a status line.
+          def status_shown?: () -> bool
+
+          # Takes the status line away, if one is shown.
+          def hide_status: () -> void
+
+          # Raises PokaYokeMutation::Orchestrator::Failures::OutputClosed when the reader has
+          # gone, as do `write`, `flush`, and `hide_status`.
+          def puts: (*_ToS lines) -> nil
+
+          def write: (String text) -> Integer
+
+          # Hands what the stream holds to its reader. A stream that isn't a terminal
+          # holds what is written until then.
+          def flush: () -> void
+
+          # Reads and writes bytes as they are, and gives itself.
+          def binmode: () -> self
+
+          def tty?: () -> bool
+
+          # Raises NoMethodError for a stream without a size.
+          def winsize: () -> [Integer, Integer]
+
+          private
+
+          def closing: [T] () { () -> T } -> T
+        end
+      end
+    end
+  end
+end

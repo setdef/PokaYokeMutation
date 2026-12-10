@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Checks
+        # The check that no pattern of `scope`, `minitest.testFiles`, or
+        # `rspec.testFiles` holds a NUL byte.
+        class NulInPatterns
+          NUL: String
+
+          @setting: Setting
+
+          def initialize: (Setting setting) -> void
+
+          # A line for each such pattern.
+          def to_a: () -> Array[String]
+        end
+      end
+    end
+  end
+end

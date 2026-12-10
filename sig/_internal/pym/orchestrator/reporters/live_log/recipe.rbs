@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # How to start the live HTML log's server.
+        class Recipe < Data
+          # The server's recipe: this Ruby without RubyGems or `RUBYOPT`, running
+          # `PokaYokeMutation::LiveLogServer`, with 10 seconds to give its port.
+          SERVER: Recipe
+
+          # Gives the words that start the process for a page's path.
+          attr_reader words: ^(String page) -> Array[String]
+
+          # The seconds that the process has to give its port.
+          attr_reader seconds: Float
+
+          def self.new: (words: ^(String page) -> Array[String], seconds: Float) -> instance
+
+          # Starts the process for `page`, with pipes to its standard input and from its
+          # standard output, standard error to the null device, in a group of its own.
+          # Gives its ID, its pipes, and the queue of lines for its input.
+          def spawn: (String page) -> [Integer, ProcessControl::ChildPipes, ProcessControl::LineQueue]
+        end
+      end
+    end
+  end
+end

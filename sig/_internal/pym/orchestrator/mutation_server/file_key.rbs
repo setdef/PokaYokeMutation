@@ -1,0 +1,15 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # A file's name in an answer.
+      module FileKey
+        NOT_UTF8: String
+
+        # The path from the root as UTF-8. Raises
+        # PokaYokeMutation::SharedKernel::Generic::UnsupportedError for a name that isn't
+        # valid UTF-8.
+        def self.of: (String name) -> String
+      end
+    end
+  end
+end

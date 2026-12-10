@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # One file of a request's `mutants`.
+      class DiscoveredFile
+        @json: Hash[Symbol, input]
+
+        # - `json`: the file's JSON, of any kind.
+        def initialize: (input json) -> void
+
+        # A part of a target for each of its red rabbits. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.invalid_params` for
+        # a file without a list of `mutants`.
+        #
+        # - `place`: the file's whole path.
+        def parts: (String place) -> Array[Scope::Named]
+
+        private
+
+        def listed: () -> Array[input]
+      end
+    end
+  end
+end

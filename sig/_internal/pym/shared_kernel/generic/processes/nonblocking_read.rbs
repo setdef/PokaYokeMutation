@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # Reads what a pipe holds now, as `IO#read_nonblock` does with
+        # `exception: false`, and reads again when a signal interrupts it.
+        module NonblockingRead
+          # The bytes that a read takes by default: 64 KiB.
+          CHUNK: Integer
+
+          # At most `bytes` of what `io` holds now, `:wait_readable` when it
+          # holds nothing yet, or nil once every writer has closed it.
+          def self.call: (IO | StringIO io, ?Integer bytes) -> (String | :wait_readable | nil)
+        end
+      end
+    end
+  end
+end

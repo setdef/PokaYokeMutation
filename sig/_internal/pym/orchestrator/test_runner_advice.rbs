@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    # What `pym` tells a person to check about their test runner. A test runner
+    # with no advice of its own gets advice that holds for any.
+    module TestRunnerAdvice
+      NO_POKA_YOKE_CAUSE: String
+
+      SLOW_LOAD_ADVICE: String
+
+      NO_POKA_YOKE_CAUSES: Hash[String, String]
+
+      SLOW_LOAD_ADVICES: Hash[String, String]
+
+      # The likeliest cause of a green rabbit test that didn't find a poka-yoke, for the
+      # test runner `name`.
+      def self.no_poka_yoke_cause: (String name) -> String
+
+      # What to check when the fork parent doesn't load the poka-yokes in time, for
+      # the test runner `name`.
+      def self.slow_load_advice: (String name) -> String
+    end
+
+    # What a verification asks for advice about the test runner.
+    # PokaYokeMutation::Orchestrator::TestRunnerAdvice is one.
+    interface _TestRunnerAdvice
+      def no_poka_yoke_cause: (String name) -> String
+
+      def slow_load_advice: (String name) -> String
+    end
+  end
+end

@@ -1,0 +1,8 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The stream a PokaYokeMutation::Orchestrator::Log writes to, such as `$stderr`.
+    interface _Warnings
+      def puts: (String line) -> void
+    end
+  end
+end

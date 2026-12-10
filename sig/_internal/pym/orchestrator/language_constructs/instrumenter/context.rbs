@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # What the nodes above a node allow, for `Lineage`. They rule out every
+        # node below them inside a pattern of `case`/`in`, `in`, or `=>`, except
+        # a pinned expression or a guard; inside `defined?`; and inside `BEGIN {
+        # }`.
+        module Context
+          # What the nodes above `child`, a child of `lineage`'s node, allow.
+          def self.of_child: (Lineage lineage, Prism::node child) -> Lineage::context
+
+          private def self.free: (Prism::node node, Prism::node child) -> Lineage::context
+
+          private def self.leaves_pattern?: (Lineage lineage, Prism::node child) -> bool
+
+          private def self.guard?: (Prism::node? parent) -> bool
+        end
+      end
+    end
+  end
+end

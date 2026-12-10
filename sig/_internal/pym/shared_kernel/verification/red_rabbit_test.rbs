@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # One red rabbit test: one red rabbit run through a chosen set of
+      # poka-yokes, in a process of its own. Nothing checks its members. It
+      # converts to and from JSON, as `Protocol::JsonValue` says.
+      class RedRabbitTest < Data
+        include Protocol::JsonValue
+        extend Protocol::JsonValue::Reading[RedRabbitTest]
+
+        attr_reader red_rabbit: RedRabbit
+
+        # Whether the red rabbit is static, so that it must be active before
+        # any file loads.
+        attr_reader static: bool
+
+        # The poka-yokes to run, in order: for a static red rabbit, every one
+        # that passed in the green rabbit test, and otherwise its controls.
+        attr_reader poka_yoke_ids: Array[String]
+
+        # The red rabbit's controls. For a static red rabbit, only those that
+        # ran its code, fewer than `poka_yoke_ids` can be.
+        attr_reader controls: Array[String]
+
+        # The time limit, from the start of the first poka-yoke.
+        attr_reader timeout_ms: Integer
+
+        def self.new: (red_rabbit: RedRabbit, static: bool, poka_yoke_ids: Array[String], controls: Array[String], timeout_ms: Integer) -> instance
+                    | (RedRabbit red_rabbit, bool static, Array[String] poka_yoke_ids, Array[String] controls, Integer timeout_ms) -> instance
+
+        def self.readers: () -> Hash[Symbol, Proc]
+
+        # The ID of the red rabbit active in the red rabbit test's process.
+        def red_rabbit_id: () -> Integer
+
+        # What the parent that forks puts on each line about this red rabbit
+        # test, `{"red_rabbit" => id}`, so that its lines can be told from those
+        # of other red rabbit tests and of the green rabbit test.
+        def relay_key: () -> Hash[String, Integer]
+      end
+    end
+  end
+end

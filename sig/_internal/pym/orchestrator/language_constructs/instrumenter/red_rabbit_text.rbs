@@ -1,0 +1,41 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # The text that a red rabbit's branch runs: the wrapped node's source
+        # with the edit made, on one line. A text on one line that keeps no
+        # heredoc goes in as it is; any other is the node in the parentheses of
+        # the plain red rabbit, as `NodeAtSpan` finds it, written on one line
+        # by `OneLine`, with its heredocs as string literals.
+        class RedRabbitText
+          # - `plain`: whose red rabbit is an edit inside `node`.
+          # - `node`: the node the switch wraps.
+          # - `syntax`: what the plain red rabbit and the line are parsed with.
+          def initialize: (String source, PlainRedRabbit plain, Prism::node node, SharedKernel::LanguageConstructs::Syntax syntax) -> void
+
+          # The text, binary, or nil when the plain red rabbit doesn't parse, or
+          # the text has no form on one line, or the plain red rabbit doesn't
+          # hold exactly one node in its parentheses.
+          def text: () -> String?
+
+          private
+
+          @source: String
+          @plain: PlainRedRabbit
+          @node: Prism::node
+          @syntax: SharedKernel::LanguageConstructs::Syntax
+
+          def red_rabbit: () -> SharedKernel::Verification::RedRabbit
+
+          def on_one_line?: (String edited) -> bool
+
+          def heredoc_kept?: () -> bool
+
+          def edited_in_place: () -> String
+
+          def formatted: () -> String?
+        end
+      end
+    end
+  end
+end

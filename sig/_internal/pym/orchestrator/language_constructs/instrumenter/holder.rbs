@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Whether a node can hold a switch where it stands, from the node, its
+        # parent, and its grandparent; `Lineage` adds what the nodes further up
+        # allow. Only a node of a kind in `KINDS` can, unless `Unwrappable` says
+        # otherwise; for a node of any other kind, the switch moves out to the
+        # nearest node around it that can.
+        module Holder
+          # Whether `node` can hold a switch. `parent` is nil at the root, and
+          # `grandparent` at the root and its children.
+          def self.holds?: (Prism::node node, Prism::node? parent, Prism::node? grandparent) -> bool
+
+          KINDS: Array[singleton(Prism::Node)]
+        end
+      end
+    end
+  end
+end

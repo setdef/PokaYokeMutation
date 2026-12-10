@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # One test of a Minitest class, as a poka-yoke.
+        class RunnableMethod
+          attr_reader poka_yoke: SharedKernel::Verification::PokaYoke
+
+          def initialize: (singleton(::Minitest::Runnable) klass, String name, SharedKernel::Verification::PokaYoke poka_yoke) -> void
+
+          # The same method with its file at the end of its poka-yoke's ID, in
+          # brackets after a space, as
+          # `SharedKernel::Generic::ProjectPaths::FileName.shown` spells it,
+          # such as `"Tax#test_0001_adds [test/a_test.rb]"`; itself when it has
+          # no file.
+          def located: () -> RunnableMethod
+
+          # Tells `observer` that the poka-yoke started, runs it as Minitest
+          # runs a test given with `--include`, tells `observer` that it
+          # finished, and returns its result.
+          def run: (SharedKernel::Protocol::_TestObserver observer) -> SharedKernel::Verification::PokaYokeResult
+
+          private
+
+          @klass: singleton(::Minitest::Runnable)
+          @name: String
+          @filter: Regexp
+
+          def run_in_minitest: () -> SharedKernel::Verification::PokaYokeResult
+        end
+      end
+    end
+  end
+end

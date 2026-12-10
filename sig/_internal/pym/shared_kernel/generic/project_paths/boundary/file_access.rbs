@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module ProjectPaths
+        class Boundary
+          # Whether the account that runs this process can read a file.
+          class FileAccess
+            @path: String
+
+            # Reads nothing from the disk.
+            def initialize: (String path) -> void
+
+            # False when opening the file is refused for permission, and true
+            # otherwise, also for a path that isn't a file. Lets any other error
+            # from the open through.
+            def readable?: () -> bool
+          end
+        end
+      end
+    end
+  end
+end

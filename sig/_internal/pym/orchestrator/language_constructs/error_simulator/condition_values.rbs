@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The values that `Constructs::ConditionalExpression` puts in place of a
+        # condition: `true` and `false` for an `if`, an `unless`, and a ternary,
+        # `false` for a `while`, and `true` for an `until`, the value that ends
+        # the loop at once.
+        module ConditionValues
+          # The values for the node in `place`, or nil when it isn't the
+          # condition of an `if`, an `unless`, a `while`, or an `until`.
+          def self.of: (Place place) -> Array[String]?
+
+          BOTH: Array[String]
+
+          LOOPS: Hash[Class, Array[String]]
+
+          private def self.predicate: (Prism::node? node) -> Prism::node?
+        end
+      end
+    end
+  end
+end

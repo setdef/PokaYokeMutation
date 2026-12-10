@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The rows of the table of miss rates: one for all files, and one for each
+        # folder and file under it, a folder's counts adding up its files. Folders
+        # that every file shares are left out; a folder comes before the files beside
+        # it, and each group is in the order of the names' bytes. A slash and a
+        # backslash both separate folders.
+        class FileTree
+          @root: Folder
+
+          ROOT_NAME: String
+
+          # The folder of all files.
+          attr_reader root: Folder
+
+          # - `root_name`: the name of the row of all files.
+          def initialize: (Array[MutationReport::FileEntry] files, ?String root_name) -> void
+
+          # Each row followed by the rows under it.
+          def rows: () -> Array[Row]
+        end
+      end
+    end
+  end
+end

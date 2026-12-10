@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The `json` reporter, which writes the report as JSON to
+      # `reports/mutation/mutation.json`, as PokaYokeMutation::Orchestrator::Reporters::ReportFile
+      # says.
+      class JsonReport < ReportFile
+        # From the project's root.
+        FILE_NAME: String
+
+        def initialize: (config: Configure::Config, root: String) -> void
+
+        FORMAT: ^(MutationReport report) -> String
+      end
+    end
+  end
+end

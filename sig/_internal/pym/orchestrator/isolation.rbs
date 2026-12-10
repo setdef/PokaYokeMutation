@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The port that runs red rabbit tests, each in a process that hasn't run a
+    # poka-yoke before it. Every adapter passes the same contract tests. An
+    # adapter gives each red rabbit its status as PokaYokeMutation::Orchestrator::Verdict
+    # says.
+    interface _Isolation
+      # Starts what the red rabbit tests need, with the `concurrency` and the test
+      # runner of `config`. Raises
+      # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error when it can't.
+      def start: (Configure::Config config) -> void
+
+      # Runs every one of `runs`, up to `concurrency` at once, and yields each
+      # result as it arrives. When the block or the adapter raises, every process
+      # the adapter started has ended before the exception leaves.
+      def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult result) -> void } -> void
+
+      # Ends every process the adapter started and waits until each has ended. A
+      # second call does nothing.
+      def stop: () -> void
+    end
+
+    # An isolation adapter that also runs the green rabbit test, between `start`
+    # and `stop`.
+    interface _GreenRabbitTestIsolation
+      include _Isolation
+
+      # Runs every poka-yoke once with no red rabbit active and gives what the green
+      # rabbit test found. Raises PokaYokeMutation::Orchestrator::Isolation::GreenRabbitTestError
+      # when it didn't pass, and PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error
+      # for a fault of `pym`.
+      def green_rabbit_test: (Configure::Config config) -> SharedKernel::Verification::GreenRabbitTestResult
+    end
+
+    # The port where a verification gets its two isolation adapters.
+    interface _Isolations
+      # Makes `sources`, each instrumented file's path with its instrumented source,
+      # ready for the adapters' processes, yields the two adapters, not yet
+      # started, and gives the block's value. Stop both before the block ends. Once
+      # `open` ends, what it made is gone, except a folder that the cleanup after a
+      # signal had no time to delete.
+      def open: [T] (Hash[String, String] sources) { (_GreenRabbitTestIsolation runtime, _Isolation static) -> T } -> T
+    end
+
+    # The isolation adapters, and what runs each red rabbit test in a process of
+    # its own. [Isolation](../../../../docs/contributors/design/loading-and-isolation.md#isolation)
+    # explains which adapter runs which red rabbit.
+    module Isolation
+    end
+  end
+end

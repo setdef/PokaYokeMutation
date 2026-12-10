@@ -1,0 +1,55 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # What the recorder keeps for one poka-yoke: its bucket, and the paths of
+      # the files whose load began while it ran.
+      #
+      # A hit is static, and goes in the static bucket, when it comes while the
+      # stack holds the top-level frame of a file whose load began during the
+      # poka-yoke. Once a file has begun to load, the next hit of each red
+      # rabbit on each thread gets a stack check, and so does every hit of a red
+      # rabbit that its last check found static.
+      #
+      # ```ruby
+      # require "pym/project_process/runtime/poka_yoke_run"
+      #
+      # run = PokaYokeMutation::ProjectProcess::Runtime::PokaYokeRun.new
+      # run.record([7], Set.new)
+      # run.hits.to_a
+      # # => [7]
+      # ```
+      class PokaYokeRun
+        def initialize: () -> void
+
+        # A copy of the poka-yoke's bucket.
+        def hits: () -> Set[Integer]
+
+        def loads: () -> Set[String]
+
+        # Records that the file at `path` began to load, so the next hit of each
+        # red rabbit gets a stack check.
+        def load_began: (String path) -> nil
+
+        # Whether every red rabbit with `ids` is in the bucket, with no stack
+        # check due for it on the calling thread.
+        def recorded?: (Array[Integer] ids) -> bool
+
+        # Records a hit for the red rabbits with `ids` in the bucket, or in
+        # `static`, the static bucket, and returns which: `:poka_yoke` or
+        # `:static`.
+        def record: (Array[Integer] ids, Set[Integer] static) -> (:poka_yoke | :static)
+
+        private
+
+        @hits: Set[Integer]
+        @loads: Set[String]
+        @frame_paths: Set[String]
+        @checked: ObjectSpace::WeakKeyMap[Thread, Set[Integer]]
+
+        def bucket_for: (Array[Integer] ids, Set[Integer] static) -> Set[Integer]
+
+        def settled?: (Array[Integer] ids) -> bool
+      end
+    end
+  end
+end

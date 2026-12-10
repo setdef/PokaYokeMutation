@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ReportSchema
+      # A file of the project that a log quotes, with the name and the text it had
+      # when `pym` read it. It never reads the file.
+      class ProjectFile
+        @text: String
+
+        @name: String
+
+        @source_text: SourceText::Text?
+
+        # The file's path as it was given.
+        attr_reader name: String
+
+        # The name with each byte that isn't valid UTF-8 spelled as an escape.
+        def display_name: () -> String
+
+        # - `name`: the file's path, from the root or absolute.
+        # - `text`: the file's bytes, tagged UTF-8.
+        def initialize: (String name, String text) -> void
+
+        # `"erb"` for a name that ends in `.erb`, in any case, and `"ruby"` otherwise.
+        def language: () -> String
+
+        # The text with each byte that isn't valid UTF-8 replaced by U+FFFD.
+        def source: () -> String
+
+        # The location of the bytes from `start_offset` to `end_offset`, as
+        # PokaYokeMutation::Orchestrator::SourceText::Text#location gives it.
+        def location: (Integer start_offset, Integer end_offset) -> SharedKernel::Verification::Location
+      end
+    end
+  end
+end

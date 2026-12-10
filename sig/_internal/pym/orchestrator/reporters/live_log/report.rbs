@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module LiveLog
+        # The reporter of `openReport`, which no name in `reporters` stands for. When
+        # the plan is ready, it has its session show the live HTML log, each red
+        # rabbit that runs as `Pending`; it then sends each result as it comes, and
+        # closes the session when the verification completes or aborts. When a file's
+        # name isn't valid UTF-8, the session says that it can't show the log, and the
+        # verification goes on.
+        class Report < WholeRun
+          NOT_UTF8: String
+
+          @session: Session
+
+          @files: Hash[String, ReportSchema::ProjectFile]
+
+          # - `session`: what shows the page.
+          def initialize: (config: Configure::Config, root: String, session: Session) -> void
+
+          def call: (event event) -> void
+
+          private
+
+          def quoting_test_files?: () -> bool
+
+          def planned: (Events::PlanReady event) -> void
+
+          def entry: (RedRabbitResult result) -> MutationReport::RedRabbitEntry
+
+          def finish: (Array[RedRabbitResult] results) -> void
+        end
+      end
+    end
+  end
+end

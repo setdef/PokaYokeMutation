@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        class FileTree
+          # One file of the tree, with the names still to place.
+          class Leaf < Data
+            attr_reader file: MutationReport::FileEntry
+
+            attr_reader names: Array[String]
+
+            def self.new: (file: MutationReport::FileEntry, names: Array[String]) -> instance
+                        | (MutationReport::FileEntry file, Array[String] names) -> instance
+
+            # The leaf of `file`, its path split at each slash or backslash, each name as
+            # PokaYokeMutation::SharedKernel::Generic::ProjectPaths::FileName.shown shows it. An
+            # empty path has one empty name.
+            def self.of: (MutationReport::FileEntry file) -> Leaf
+
+            def statuses: () -> Array[String]
+
+            def below: () -> Leaf
+
+            def trim: (Integer count) -> Leaf
+
+            # The names still to place, without the file's.
+            def folders: () -> Array[String]
+
+            # Whether only the file's name is left.
+            def file?: () -> bool
+          end
+        end
+      end
+    end
+  end
+end

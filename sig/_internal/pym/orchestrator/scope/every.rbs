@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # The target that keeps every file and every red rabbit.
+      class Every
+        def files: (Array[String] names) -> Array[String]
+
+        def limit: (Instrumentation::Result result) -> Instrumentation::Result
+      end
+    end
+  end
+end

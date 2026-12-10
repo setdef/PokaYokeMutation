@@ -1,0 +1,100 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # Serves each instrumented file's instrumented source in place of the
+      # file, under the file's path, for `require`, `require_relative`, `load`,
+      # and autoloads, through a hook on
+      # `RubyVM::InstructionSequence.load_iseq`. It works on CRuby only.
+      # [Loading instrumented
+      # code](../../../../../docs/contributors/design/loading-and-isolation.md#loading-instrumented-code)
+      # explains how.
+      #
+      # A project process calls `install`, `hook`, and `watch` before any of the
+      # project's code loads, and the green rabbit test calls `check` once its
+      # poka-yokes have run. A file that loaded before `install` can't be
+      # served, nor can text that the project evaluates; `check` reports both.
+      #
+      # ```ruby
+      # require "pym/project_process/runtime"
+      # require "tmpdir"
+      #
+      # Dir.mktmpdir do |root|
+      #   invoice = File.join(root, "invoice.rb")
+      #   File.write(invoice, "TOTAL = 1\n")
+      #   cache = File.join(root, "cache")
+      #   Dir.mkdir(cache)
+      #   PokaYokeMutation::SharedKernel::Protocol::Cache.write(cache, { invoice => "TOTAL = 2\n" })
+      #   PokaYokeMutation::ProjectProcess::Runtime::Loader.install(cache)
+      #   require invoice
+      #   TOTAL
+      #   # => 2
+      # end
+      # ```
+      #
+      # The hook stays installed until the process ends, so run this in a
+      # separate process.
+      module Loader
+        # The cache that the hook serves from, empty until `install`. Shareable.
+        CACHE: SharedKernel::Protocol::Cache::LookupTable
+
+        # The record of the files that the hook served in this process from the
+        # main Ractor, and of the files that had loaded before `install` last
+        # ran. Only the main Ractor touches it.
+        SERVED: Served
+
+        # Installs the hook in this process, from the cache in `directory`, and
+        # starts the record of evaluated files. A module that defines
+        # `load_iseq` and is prepended later, such as Bootsnap's, gets a copy of
+        # the hook in front of it. A file that loaded before the call is never
+        # served. A second call replaces the cache and both records, and adds
+        # another copy of the hook.
+        #
+        # - `iseq_class`, `separator`: for tests.
+        def self.install: (String directory, ?Class iseq_class, ?String? separator) -> nil
+
+        # Starts the watch of evaluations when no red rabbit is active, as
+        # `EvaluationWatch.watch` does.
+        #
+        # - `trace`, `holder`: for tests.
+        def self.watch: (?EvaluationWatch::_Switch trace, ?::PokaYokeMutation::_Active holder) -> nil
+
+        # Starts the template hooks from the cache in `directory`, and installs
+        # them when the cache holds a template, so a verification without
+        # templates leaves every library as it is. Call it after `install`.
+        #
+        # - `hooks`: for tests.
+        def self.hook: (String directory, ?_Hooks hooks) -> nil
+
+        # What `hook` needs of the template hooks, as `Templates` has them.
+        interface _Hooks
+          def start: (String directory) -> nil
+
+          def any?: () -> bool
+
+          def install: () -> nil
+        end
+
+        # The instrumented source of the file at `path`, compiled under `path`
+        # with the file's real path as its absolute path, or nil when the file
+        # isn't instrumented. In the main Ractor, it records `path` in `SERVED`.
+        # Raises SyntaxError when the instrumented source doesn't parse. It
+        # reads the disk to resolve the real path.
+        #
+        # - `ractor`: for tests.
+        def self.serve: (String path, ?Ractor | Object ractor) -> RubyVM::InstructionSequence?
+
+        # Runs the loading check on `features` (`Check#call`), and returns the
+        # instrumented files that had loaded before the hook. Raises as that
+        # does.
+        #
+        # - `iseq_class`: for tests.
+        def self.check: (?Array[String] features, ?Class iseq_class) -> Array[String]
+
+        # A copy of `features` as it stands now.
+        def self.loaded: (?Array[String] features) -> Array[String]
+
+        private def self.use: (SharedKernel::Protocol::Cache::LookupTable cache) -> SharedKernel::Protocol::Cache::LookupTable
+      end
+    end
+  end
+end

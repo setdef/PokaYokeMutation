@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    module SourceText
+      # A source file's text, which turns byte offsets into the positions of the
+      # [mutation testing report schema](https://github.com/stryker-mutator/mutation-testing-elements/tree/master/packages/report-schema):
+      # lines and columns from 1, with columns in UTF-16 code units. Bytes that
+      # aren't valid take a column for each U+FFFD that `String#scrub` gives them,
+      # and the `"\r"` of a CRLF is a column of its line.
+      #
+      # Building one reads the text once, and each location then reads only the
+      # lines it spans, so build one per file.
+      class Text
+        @text: String
+
+        @lines: Lines
+
+        def initialize: (String text) -> void
+
+        # The location from byte offset `start_offset` up to `end_offset`. Raises
+        # ArgumentError, naming the offset and the text's size, for an offset that is
+        # negative, past the end, or inside a character, and for a start after the
+        # end.
+        def location: (Integer start_offset, Integer end_offset) -> SharedKernel::Verification::Location
+
+        private
+
+        def check: (Integer start_offset, Integer end_offset) -> void
+
+        def boundary?: (Integer offset) -> (Integer | false | nil)
+
+        def refuse: (String message) -> bot
+
+        def position: (Integer offset) -> SharedKernel::Verification::Position
+
+        def code_units: (Integer line_start, Integer offset) -> Integer
+      end
+    end
+  end
+end

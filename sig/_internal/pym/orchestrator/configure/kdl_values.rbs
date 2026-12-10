@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # A value of a KDL file as KDL 2 writes it, for a message.
+      module KdlValues
+        # `show` as a lambda.
+        SHOW: ^(Object? value) -> String
+
+        # A String or number as `inspect` writes it, `#nan`, `#inf`, or `#-inf` for a
+        # Float that isn't finite, an Array's values with a space between, and
+        # `#true`, `#false`, or `#null`.
+        def self.show: (Object? value) -> String
+
+        def self.written: (String inspected) -> String
+
+        def self.list: (Array[Object?] values) -> String
+
+        def self.number: (Float value) -> String
+      end
+    end
+  end
+end

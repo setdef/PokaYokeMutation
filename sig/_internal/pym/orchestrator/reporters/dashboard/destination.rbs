@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # The URL that a report goes to: the base URL, `/api/reports/`, the project,
+        # and the version, from the options or else the CI provider's environment.
+        # Every character that a path can't hold is escaped, but slashes. A module
+        # adds `?module=` and its escaped name.
+        class Destination
+          @settings: _Settings
+
+          @provider: Travis | CircleCI | GitHubActions | NoProvider
+
+          def initialize: (_Settings settings, SharedKernel::Generic::_Environment env) -> void
+
+          # The URL, or nil when the project or the version is missing or empty. Raises
+          # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure when the provider
+          # lacks a variable.
+          def url: () -> String?
+
+          private
+
+          def module_query: () -> String?
+        end
+      end
+    end
+  end
+end

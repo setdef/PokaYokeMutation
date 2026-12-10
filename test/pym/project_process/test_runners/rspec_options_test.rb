@@ -1,0 +1,70 @@
+# frozen_string_literal: true
+
+require_relative("../../../support/rspec_project")
+
+module PokaYokeMutation
+  # The options that the RSpec adapter gives RSpec, and how it hears of an
+  # error that RSpec reported outside any example, without loading a project.
+  # A test that reads RSpec's options doesn't apply them, so the options this
+  # process's RSpec runs with stay as they were.
+  class RSpecOptionsTest < Minitest::Test
+    parallelize_me!
+
+    Options = ProjectProcess::TestRunners::RSpecRunner::Options
+    NonExampleFailure = ProjectProcess::TestRunners::RSpecRunner::NonExampleFailure
+    FAILED_RUNNING = "RSpec reported an error outside any example while it ran the chosen examples, and wrote it " \
+      "to standard error. The rspec command reports a failure for such an error, whatever the examples did, so " \
+      "pym can't tell whether your poka-yokes accepted the code."
+    private_constant(:NonExampleFailure, :Options, :FAILED_RUNNING)
+
+    def setup
+      super
+      require("rspec/core")
+    end
+
+    def test_with_no_files_the_default_path_is_the_file_to_run
+      assert_equal(["spec"], Options.read([]).options[:files_or_directories_to_run])
+    end
+
+    def test_the_default_path_that_the_arguments_set_is_the_file_to_run
+      assert_equal(["checks"], Options.read(["--default-path", "checks"]).options[:files_or_directories_to_run])
+    end
+
+    def test_the_files_that_the_arguments_name_are_the_files_to_run
+      assert_equal(["spec/models"], Options.read(["spec/models"]).options[:files_or_directories_to_run])
+    end
+
+    def test_the_files_that_are_given_are_the_files_to_run_and_the_pattern_adds_no_other
+      settings = Options.read(["spec/models"], ["/shop/spec/a_spec.rb"]).options
+
+      assert_equal(["/shop/spec/a_spec.rb"], settings[:files_or_directories_to_run])
+      assert_match(/\A\*\*/, settings[:pattern])
+    end
+
+    def test_an_empty_list_of_files_leaves_no_file_to_run_and_not_the_default_path
+      assert_empty(Options.read([], []).options[:files_or_directories_to_run])
+    end
+
+    def test_a_folder_among_the_files_is_a_load_error_that_names_it
+      error = assert_raises(LoadError) { Options.read([], [__dir__]) }
+
+      assert_equal("cannot load such file -- #{__dir__}", error.message)
+    end
+
+    def test_formatters_are_left_out_and_a_dry_run_is_turned_off
+      settings = Options.read(["--format", "progress", "--out", "rspec.txt", "--dry-run"]).options
+
+      assert_equal([nil, false], settings.values_at(:formatters, :dry_run))
+    end
+
+    def test_a_failure_outside_any_example_raises_once
+      RSpec.world.non_example_failure = true
+      error = assert_raises(NonExampleFailure) { NonExampleFailure.check(NonExampleFailure::RUNNING) }
+
+      assert_equal(FAILED_RUNNING, error.message)
+      assert_nil(NonExampleFailure.check(NonExampleFailure::RUNNING))
+    ensure
+      RSpec.world.non_example_failure = false
+    end
+  end
+end

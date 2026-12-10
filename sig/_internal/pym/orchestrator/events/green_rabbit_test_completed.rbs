@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Events
+      # Published when the green rabbit test ends without a false alarm, also when it
+      # didn't find a poka-yoke.
+      class GreenRabbitTestCompleted < Data
+        attr_reader result: SharedKernel::Verification::GreenRabbitTestResult
+
+        def self.new: (result: SharedKernel::Verification::GreenRabbitTestResult) -> instance
+                    | (SharedKernel::Verification::GreenRabbitTestResult result) -> instance
+      end
+    end
+  end
+end

@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # ERB templates, whose extension may have any letter case.
+      module Templates
+        # In lowercase.
+        EXTENSION: String
+
+        # The `scope` pattern that leaves out every template.
+        LEAVE_OUT: String
+
+        # Whether `path` names a template.
+        def self.path?: (String path) -> bool
+      end
+    end
+  end
+end

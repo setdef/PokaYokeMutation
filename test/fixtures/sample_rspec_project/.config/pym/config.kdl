@@ -1,0 +1,6 @@
+scope "lib/**/*.rb"
+test-runner "rspec"
+reporters "json" "clear-text"
+concurrency 4
+timeout-ms 1000
+permit "BlockStatement" "ConditionalExpression" "MethodExpression"

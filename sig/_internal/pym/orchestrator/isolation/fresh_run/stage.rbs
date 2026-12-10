@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      class FreshRun
+        # A stage of a PokaYokeMutation::Orchestrator::Isolation::FreshRun, and the stage with
+        # nothing left. A stage that can't take an event raises
+        # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error, a fault of `pym`. Each
+        # event means what the method of the same name of
+        # PokaYokeMutation::Orchestrator::Isolation::FreshRun says; those that give a stage
+        # give the next one.
+        class Stage
+          UNEXPECTED: String
+
+          def spawn: (_FreshLaunch launch, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> Stage
+
+          def outputs: () -> Array[IO]
+
+          def take: (Array[IO] ready) -> nil
+
+          def wake_in: () -> Float?
+
+          def done?: () -> bool
+
+          def ahead?: () -> bool
+
+          def release: (SharedKernel::Protocol::RunMessages::forked run) -> Stage
+
+          def reap: () -> Stage
+
+          def land: (^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void landing) -> nil
+
+          # Ends what exists in this stage. Here, nothing.
+          def stop: () -> void
+
+          private
+
+          def unexpected: (String event) -> bot
+        end
+      end
+    end
+  end
+end

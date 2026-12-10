@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # One argument of a node of a KDL configuration file.
+        class KdlArgument
+          QUOTED: Regexp
+
+          @value: Ferro::Kdl::KdlValue
+          @written: String
+
+          def initialize: (Ferro::Kdl::KdlEntry entry) -> void
+
+          # Whether the file writes it as a quoted or raw string.
+          def quoted?: () -> bool
+
+          # Its value as plain Ruby.
+          def plain: () -> SharedKernel::Protocol::JsonValue::json_value
+        end
+      end
+    end
+  end
+end

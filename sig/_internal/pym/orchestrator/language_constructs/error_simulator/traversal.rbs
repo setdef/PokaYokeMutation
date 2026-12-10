@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Goes through the nodes of a parsed file, each before the nodes inside
+        # it, and gives each with the nodes above it. It goes only into the
+        # children that `Sites.children` lists, and leaves out each node that
+        # `Sites.left_alone?` says, though it goes into that node's children,
+        # with the node among their ancestors. It recurses as deep as the tree
+        # is.
+        class Traversal
+          # Prepares to go through `tree`.
+          #
+          # - `tree`: Prism::node, the root of the file.
+          def initialize: (Prism::node tree) -> void
+
+          # Yields each node and its ancestors from the root to its parent. The
+          # traversal changes the Array of ancestors after each call, so a block
+          # that keeps it has to copy it.
+          def each: () { (Prism::node node, Array[Prism::node] ancestors) -> void } -> void
+
+          private
+
+          @tree: Prism::node
+          @ancestors: Array[Prism::node]
+
+          def visit: (Prism::node node) { (Prism::node, Array[Prism::node]) -> void } -> void
+        end
+      end
+    end
+  end
+end

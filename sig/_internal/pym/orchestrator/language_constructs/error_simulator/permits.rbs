@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The deviation permit comments of a file, and which candidates they
+        # cover.
+        module Permits
+        end
+      end
+    end
+  end
+end

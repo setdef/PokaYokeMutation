@@ -1,0 +1,40 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Unwrappable
+          # Finds the nodes of a kind that `Holder` lists that parentheses would
+          # give another meaning where they stand, so a switch there would run
+          # differently:
+          #
+          # - a regexp with named captures on the left of `=~`, whose switch
+          #   goes on the whole match instead;
+          # - `self` as the receiver of a call, an index, or an assignment to
+          #   either, because Ruby calls a private method through a receiver
+          #   only when it is the keyword `self`;
+          # - the body of a `begin ... end while` or `begin ... end until` loop,
+          #   and its statements, which run once before the condition, so the
+          #   switch goes on the whole loop;
+          # - a node in a condition that `Conditional` finds, so the switch goes
+          #   on the whole conditional.
+          module Meaning
+            # Whether parentheses around `node` where it stands would change
+            # what the code means. `parent` is nil at the root, and
+            # `grandparent` at the root and its children.
+            def self.at?: (Prism::node node, Prism::node? parent, Prism::node? grandparent) -> bool
+
+            private def self.matched_with_captures?: (Prism::node node, Prism::node? grandparent) -> bool
+
+            private def self.self_receiver?: (Prism::node node, Prism::node? parent) -> bool
+
+            private def self.loop_body?: (Prism::node node, Prism::node? grandparent) -> bool
+
+            private def self.loop_statements?: (Prism::node node, Prism::node? parent) -> bool
+
+            private def self.begin_modifier?: (Prism::node? loop) -> bool
+          end
+        end
+      end
+    end
+  end
+end

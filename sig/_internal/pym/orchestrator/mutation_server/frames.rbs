@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The client's messages as they come on its input, with a header of at most 8
+      # KiB and a body of at most 64 MiB.
+      class Frames
+        HEAD_LIMIT: Integer
+
+        BODY_LIMIT: Integer
+
+        @input: IO | StringIO
+
+        @unread: Unread
+
+        @ended: bool
+
+        # - `input`: read as bytes.
+        def initialize: (IO | StringIO input, ?head_limit: Integer, ?body_limit: Integer) -> void
+
+        # The next message, a PokaYokeMutation::Orchestrator::MutationServer::Body or a
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault in the place of one that broke
+        # the framing, or nil once the input has ended. Waits for a whole message. A
+        # message that the end of the input cuts short is dropped. A broken
+        # connection has ended.
+        def next: () -> (Body | Fault)?
+
+        # Takes what the input holds without waiting. Its messages come from `next`.
+        def pump: () -> void
+
+        # Whether the input has ended; messages that came before still come from
+        # `next`.
+        def ended?: () -> bool
+
+        private
+
+        def fill: () -> void
+
+        def reading: [T] () { () -> T } -> T?
+
+        def add: (String? chunk) -> void
+      end
+    end
+  end
+end

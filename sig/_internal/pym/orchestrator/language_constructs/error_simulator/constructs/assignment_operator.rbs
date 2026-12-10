@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of writing the wrong operator assignment, such as `-=`
+          # for `+=` or `&&=` for `||=`. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module AssignmentOperator
+            def self.name: () -> String
+
+            # The edits at `node`: one for an operator assignment that has a pair,
+            # and none for any other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+
+            SWAPS: Hash[Symbol, String]
+          end
+        end
+      end
+    end
+  end
+end

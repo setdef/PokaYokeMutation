@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      # The environment variable that holds the active red rabbit's ID in a
+      # process that runs poka-yokes. Loading this file doesn't load
+      # any other.
+      module ActiveRedRabbitVariable
+        # `"PYM_ACTIVE_RED_RABBIT"`. A process without it has no red rabbit
+        # active.
+        NAME: String
+      end
+    end
+  end
+end

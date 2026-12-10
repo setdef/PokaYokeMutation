@@ -1,0 +1,60 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # What the green rabbit test found, from which the plan gives each red
+      # rabbit its status or its red rabbit test. It converts to and from JSON,
+      # as `Protocol::JsonValue` says.
+      class GreenRabbitTestResult < Data
+        include Protocol::JsonValue
+        extend Protocol::JsonValue::Reading[GreenRabbitTestResult]
+
+        # Each poka-yoke's result, in the order they ran.
+        attr_reader results: Array[PokaYokeResult]
+
+        # The IDs of the red rabbits whose code each poka-yoke ran, by the
+        # poka-yoke's ID. A poka-yoke that ran none has an empty Array or no
+        # key.
+        attr_reader buckets: Hash[String, Array[Integer]]
+
+        # The IDs of the static red rabbits: those whose code ran while a file
+        # loaded, or outside any poka-yoke.
+        attr_reader static_bucket: Array[Integer]
+
+        # The path of each file that began to load while a poka-yoke ran.
+        # [The known gap](../../../../../docs/contributors/design/coverage.md#the-known-gap)
+        # says why they matter.
+        attr_reader files_loaded_in_poka_yokes: Array[String]
+
+        # The milliseconds from the start of the first poka-yoke to the end of
+        # the last: at least the sum of their `duration_ms`, and without the
+        # time to start the process and load the poka-yokes.
+        attr_reader duration_ms: Float
+
+        # The path of each instrumented file, as the cache lists it, that had
+        # loaded before the loader's hook, so none of its red rabbits can take
+        # effect. None by default.
+        attr_reader files_loaded_before_hook: Array[String]
+
+        # Each entry of `$LOADED_FEATURES` in the process once its poka-yokes
+        # had ended, in order, then each of the test runner's `loaded_files`.
+        # None by default.
+        attr_reader files_loaded: Array[String]
+
+        def self.new: (results: Array[PokaYokeResult], buckets: Hash[String, Array[Integer]], static_bucket: Array[Integer], files_loaded_in_poka_yokes: Array[String], duration_ms: Float, ?files_loaded_before_hook: Array[String], ?files_loaded: Array[String]) -> instance
+                    | (Array[PokaYokeResult] results, Hash[String, Array[Integer]] buckets, Array[Integer] static_bucket, Array[String] files_loaded_in_poka_yokes, Float duration_ms, ?Array[String] files_loaded_before_hook, ?Array[String] files_loaded) -> instance
+
+        def initialize: (?files_loaded_before_hook: Array[String], ?files_loaded: Array[String], **Object members) -> void
+
+        # Whether `results` is empty. A skipped poka-yoke has a result.
+        def no_poka_yoke?: () -> bool
+
+        # The three lists of paths.
+        def self.byte_members: () -> Array[Symbol]
+
+        def self.readers: () -> Hash[Symbol, Proc]
+
+        def self.read_results: (Array[Hash[String, Protocol::JsonValue::json_value]] values) -> Array[PokaYokeResult]
+      end
+    end
+  end
+end

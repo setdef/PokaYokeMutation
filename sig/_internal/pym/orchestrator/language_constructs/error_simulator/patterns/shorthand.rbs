@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Patterns
+          # The change that `Constructs::Regex` makes at a shorthand class: it turns
+          # `\d`, `\s`, and `\w` into `\D`, `\S`, and `\W`, and the other way round.
+          #
+          # ## Examples
+          #
+          # ```ruby
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/changes"
+          # require "pym/orchestrator/language_constructs/error_simulator/patterns/shorthand"
+          #
+          # tree = Regexp::Parser.parse("\\d")
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::Patterns::Shorthand.of(tree.expressions.first).map(&:replacement)
+          # # => ["\\D"]
+          # ```
+          module Shorthand
+            # The change at `expression`, a node of regexp_parser's tree, or
+            # none when it isn't `\d`, `\s`, `\w`, or their negations.
+            def self.of: (Regexp::Expression::Base expression) -> Array[Change]
+
+            TOKENS: Array[Symbol]
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # Turns checked settings into a config.
+      class Resolution
+        # The patterns of `scope` when no setting gives it.
+        SCOPE: Array[String]
+
+        @settings: Hash[String, Setting]
+        @root: String
+        @processors: Integer
+
+        # - `settings`: by name, checked.
+        # - `processors`: what a percentage `concurrency` is a share of.
+        def initialize: (Hash[String, Setting] settings, String root, Integer processors) -> void
+
+        # The config. `scope` and `testRunner` that no setting gives are the default
+        # patterns and the test runner that the project's folders choose; a
+        # percentage `concurrency` is that share of the processors, rounded half up,
+        # and at least 1. Raises PokaYokeMutation::Orchestrator::Configure::Error when the
+        # folders choose no test runner.
+        def config: () -> Config
+
+        private
+
+        def given: () -> Hash[Symbol, Object?]
+
+        def runner: (Hash[Symbol, Object?] values) -> String
+
+        def concurrency: (Object? value) -> Integer
+      end
+    end
+  end
+end

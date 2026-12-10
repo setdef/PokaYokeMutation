@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class RSpecRunner
+        # Listens to RSpec's reporter while one example runs, tells the observer
+        # when the example starts and finishes, and keeps its result.
+        class Listener
+          # The failure message for `exception`: its class and message, or nil
+          # for nil.
+          def self.message: (Exception? exception) -> String?
+
+          def initialize: (SharedKernel::Verification::PokaYoke poka_yoke, SharedKernel::Protocol::_TestObserver observer) -> void
+
+          # A new RSpec reporter that tells this listener, and nobody else, when
+          # an example starts and finishes.
+          def reporter: () -> ::RSpec::Core::Reporter
+
+          # Tells the observer that the poka-yoke started, and starts its time.
+          # RSpec calls it after the `before(:context)` hooks around the
+          # example.
+          def example_started: (::RSpec::Core::Notifications::ExampleNotification notification) -> void
+
+          # Makes the poka-yoke's result from the example's, and tells the
+          # observer that the poka-yoke finished. RSpec calls it after the
+          # example's own hooks and before the `after(:context)` hooks around
+          # it.
+          def example_finished: (::RSpec::Core::Notifications::ExampleNotification notification) -> void
+
+          # The poka-yoke's result. Raises RuntimeError when RSpec never
+          # finished the example.
+          def result: () -> SharedKernel::Verification::PokaYokeResult
+
+          private
+
+          STATUSES: Hash[Symbol, String]
+
+          NOT_FINISHED: String
+
+          @poka_yoke: SharedKernel::Verification::PokaYoke
+          @observer: SharedKernel::Protocol::_TestObserver
+          @started: Float
+          @result: SharedKernel::Verification::PokaYokeResult?
+
+          def result_of: (::RSpec::Core::Example::ExecutionResult outcome) -> SharedKernel::Verification::PokaYokeResult
+        end
+      end
+    end
+  end
+end

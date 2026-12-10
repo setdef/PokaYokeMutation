@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # The sentence for a command that doesn't exist, with the nearest one when a
+      # command is near and the word is valid UTF-8.
+      class UnknownCommand
+        @name: String
+        @commands: Array[String]
+
+        # - `name`: the word typed, shown as escapes when it isn't valid UTF-8.
+        def initialize: (String name, Array[String] commands) -> void
+
+        def to_s: () -> String
+
+        private
+
+        def hint: () -> String
+
+        def shown: () -> String
+      end
+    end
+  end
+end

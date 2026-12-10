@@ -1,0 +1,20 @@
+# frozen_string_literal: true
+
+require_relative("../../../test_helper")
+require "pym/orchestrator/configure/default_origin"
+
+module PokaYokeMutation
+  # Checks how a default names an option: as the option is written in a file,
+  # whichever way the other values were given.
+  class ConfigureDefaultOriginTest < Minitest::Test
+    parallelize_me!
+
+    def test_spells_an_option_as_a_file_does_not_as_a_flag
+      assert_equal("timeoutMS", Orchestrator::Configure::DefaultOrigin.instance.spell("timeoutMS"))
+    end
+
+    def test_mentions_an_option_by_default
+      assert_equal(%("timeoutMS" by default), Orchestrator::Configure::DefaultOrigin.instance.mention("timeoutMS"))
+    end
+  end
+end

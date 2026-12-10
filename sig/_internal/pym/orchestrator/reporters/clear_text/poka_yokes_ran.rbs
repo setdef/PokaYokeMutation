@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # What the log says of the controls of a red rabbit falsely accepted: up to
+        # three names and how many more, or, for a static one, that it ran through
+        # every poka-yoke. Nothing for another status, or for controls without names.
+        class PokaYokesRan
+          @red_rabbit: MutationReport::RedRabbitEntry
+
+          @names: Array[String]
+
+          MOST: Integer
+
+          # - `poka_yoke_names`: each poka-yoke's name by its ID.
+          def initialize: (MutationReport::RedRabbitEntry red_rabbit, Hash[String, String] poka_yoke_names) -> void
+
+          def lines: () -> Array[String]
+
+          private
+
+          def shown: () -> Array[String]
+
+          def more: () -> Array[String]
+
+          def remaining: () -> Integer
+        end
+      end
+    end
+  end
+end

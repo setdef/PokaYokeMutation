@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # A word that gives a flag its value.
+        class GivenValue
+          @role: Ferro::UsageLib::Parse::TokenRole::Value
+          @word: Word
+
+          def initialize: (Ferro::UsageLib::Parse::TokenRole::Value role, Word word) -> void
+
+          # Sets the flag's option from the value as typed, and gives an empty Array.
+          def read: (Reading reading) -> Array[String]
+        end
+      end
+    end
+  end
+end

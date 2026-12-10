@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # The check of a KDL node's shape against its option or group.
+        class KdlShapeCheck
+          @node: Ferro::Kdl::KdlNode
+          @keys: Array[String]
+          @names: KdlNames
+
+          def initialize: (Ferro::Kdl::KdlNode node, Array[String] keys, KdlNames names) -> void
+
+          # The line for an option with children, a group with a value, or an option
+          # of one value with none or several, or none.
+          def to_a: () -> Array[String]
+
+          private
+
+          def mention: () -> String
+
+          def children_refusal: () -> String
+
+          def arguments: () -> Array[Ferro::Kdl::KdlEntry]
+
+          def shape: () -> String?
+
+          def option_shape: () -> String?
+        end
+      end
+    end
+  end
+end

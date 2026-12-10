@@ -1,0 +1,17 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The times that a store keeps.
+      module StoredTime
+        SHOWN: String
+
+        # `text`, a time in ISO 8601, in ISO 8601 and UTC. Raises ArgumentError for
+        # any other text.
+        def self.read: (String text) -> String
+
+        # `text` as a reader sees it, such as `2026-12-01 09:14:03 UTC`.
+        def self.shown: (String text) -> String
+      end
+    end
+  end
+end

@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProjectOutput
+      class OutputFile
+        # Writes a file whole or not at all.
+        module WholeFile
+          NEW: Integer
+
+          # Writes `content` to a new file in the folder of `path` and renames it to
+          # `path`, so a reader finds `path` as it was or with all of `content`. The new
+          # file is deleted when the rename doesn't come, even when a signal arrives,
+          # but a KILL can leave it, named after `path` with a random part and `.tmp`.
+          # Raises SystemCallError when the system refuses the new file or the rename,
+          # as Windows does while a process holds `path` open.
+          def self.write: (String path, String content) -> void
+
+          # Makes and deletes a new file in the folder of `path`, as `write` would.
+          # Raises SystemCallError when the system refuses. It can't tell whether a
+          # later rename will be refused.
+          def self.check: (String path) -> void
+
+          def self.beside: (String path, String content) { (String fresh) -> void } -> void
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # Prepended to `Module`, so that each method that a class or module
+        # defines in the main Ractor and whose name a target of
+        # `Templates::TARGETS` holds reaches `Templates.added`, which hooks the library as it loads.
+        # Every definition still reaches the `method_added` behind it.
+        module MethodWatch : Module
+          # The methods whose definition can show that a target's library has
+          # loaded.
+          METHODS: Array[Symbol]
+
+          private
+
+          # Calls the `method_added` behind it, and then hooks the library when
+          # a target holds its name.
+          def method_added: (Symbol method) -> void
+        end
+      end
+    end
+  end
+end

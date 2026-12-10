@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The kinds of a stored suite's members. Each method raises ArgumentError for
+      # a value of another kind.
+      module SuiteShape
+        OTHER_KIND: String
+
+        def self.files: (SharedKernel::Protocol::JsonValue::json_value value) -> Hash[String, String]
+
+        def self.poka_yokes: (SharedKernel::Protocol::JsonValue::json_value value) -> Array[Array[String]]
+
+        def self.entry: (SharedKernel::Protocol::JsonValue::json_value entry) -> Array[String]
+
+        def self.text: (SharedKernel::Protocol::JsonValue::json_value part) -> String
+
+        def self.other_kind: () -> bot
+      end
+    end
+  end
+end

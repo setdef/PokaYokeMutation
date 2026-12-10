@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The setup of the project's bundle in a project process, before the runtime
+    # loads, so the project's poka-yokes load the gem versions that the project
+    # locks.
+    module Bundle
+      VARIABLE: String
+
+      # The names of the files that Bundler takes for a Gemfile, in its
+      # order.
+      GEMFILES: Array[String]
+
+      # Requires `bundler/setup` when `folder` or a folder above it holds
+      # `gems.rb` or `Gemfile`, or when `environment` gives a non-empty
+      # `BUNDLE_GEMFILE`, whether or not that file exists. Otherwise does
+      # nothing.
+      #
+      # Returns nil when the bundle is set up or none is needed, and a
+      # `BundleSetupError` when the setup raised a StandardError, a ScriptError,
+      # or SystemExit. Any other exception, such as Interrupt, goes through.
+      #
+      # - `folder`: the working directory by default.
+      # - `loader`: for tests.
+      def self.set_up: (?_Environment environment, ?String folder, ?_Loader loader) -> BundleSetupError?
+
+      interface _Environment
+        def []: (String name) -> String?
+      end
+
+      interface _Loader
+        def require: (String name) -> bool
+      end
+
+      private def self.gemfile?: (_Environment environment, String folder) -> bool
+
+      # The folders from `start` up to the root of the file system, nearest
+      # first.
+      private def self.folders: (String start) -> Enumerator[String, void]
+
+      private def self.holds?: (String directory) -> bool
+    end
+  end
+end

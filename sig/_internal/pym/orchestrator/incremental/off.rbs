@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # The mode without `incremental`: runs every red rabbit test, and reads and
+      # stores nothing.
+      module Off
+        # The mode itself.
+        def self.recall: (Array[SharedKernel::Verification::RedRabbitTest] runs, Observed observed) -> singleton(Off)
+
+        def self.reused: () -> Array[Integer]
+
+        def self.run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs, _RedRabbitTests red_rabbit_tests) { (RedRabbitResult) -> void } -> void
+      end
+    end
+  end
+end

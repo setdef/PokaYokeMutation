@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # The live HTML log, which `pym` shows in a browser while it runs red rabbits
+      # through the poka-yokes and updates with each result. A server in a process
+      # of its own serves it on the loopback interface to the browser that has the
+      # verification's token, and ends with the verification.
+      module LiveLog
+        # The `Process.spawn` options that put a process in a group of its own, which
+        # the terminal's Ctrl-C doesn't reach.
+        GROUP: Hash[Symbol, bool]
+
+        # What starts, waits for, and ends a process: `Process`, or a stand-in.
+        interface _Processes
+          def spawn: (Hash[String, String?] env, *(String | Hash[Symbol | IO, IO | String | Integer | bool]) arguments) -> Integer
+
+          def wait: (Integer pid, ?Integer flags) -> Integer?
+
+          def kill: (Symbol signal, Integer pid) -> Integer
+        end
+      end
+    end
+  end
+end

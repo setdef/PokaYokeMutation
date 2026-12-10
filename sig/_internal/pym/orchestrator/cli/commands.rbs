@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # The commands with flags, `init`, `verify`, and `serve`, built from a CLI's
+      # settings.
+      class Commands
+        @settings: Settings
+        @streams: Terminal::Streams
+        @information: Information
+        @table: Hash[String, Command]
+
+        # The pipeline of `verify` and `serve` is the settings', or else a
+        # PokaYokeMutation::Orchestrator::CLI::Verify::Assembler for the root and the
+        # environment.
+        def initialize: (Settings settings, Terminal::Streams streams, Information information) -> void
+
+        # The command that `word` names, or nil.
+        def named: (String? word) -> Command?
+
+        private
+
+        def init_command: () -> Init::Command
+
+        def verify_command: () -> Verify::Command
+
+        def serve_command: () -> Serve::Command
+
+        def settings_pipeline: () -> _Pipeline
+      end
+    end
+  end
+end

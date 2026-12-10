@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      # The superclass of an error whose message alone says what the person
+      # who runs `pym` must fix in the project or the command. The `pym`
+      # command writes the message without a bug report and exits with
+      # status 2.
+      class PlainFailure < StandardError
+      end
+    end
+  end
+end

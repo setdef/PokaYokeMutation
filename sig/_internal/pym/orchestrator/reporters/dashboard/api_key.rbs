@@ -1,0 +1,38 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # A dashboard API key, which only puts itself on a request: its text and
+        # inspection show a label in place of the key.
+        class ApiKey
+          @text: String
+
+          HEADER: String
+
+          VISIBLE: Regexp
+
+          HIDDEN: String
+
+          UNUSABLE: String
+
+          # The key in `env`, or a missing key. Leaves `env` as it is.
+          def self.read: (SharedKernel::Generic::_Environment env) -> ApiKey
+
+          # - `text`: nil for a missing key.
+          def initialize: (String? text) -> void
+
+          # Whether the key has a character and only visible ASCII or spaces, which a
+          # header can carry.
+          def usable?: () -> bool
+
+          # `request` with the key in its header.
+          def sign: [R < Net::HTTPGenericRequest] (R request) -> R
+
+          def to_s: () -> String
+
+          def inspect: () -> String
+        end
+      end
+    end
+  end
+end

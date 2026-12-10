@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ReportSchema
+      # One red rabbit and its result as the schema's `MutantResult` holds it, in
+      # the schema's words, without a field that has no value: nil or an empty
+      # list.
+      class RedRabbitDocument
+        @result: _Outcome
+
+        @location: SharedKernel::Verification::Location
+
+        # - `location`: the range that the change replaces.
+        def initialize: (_Outcome result, SharedKernel::Verification::Location location) -> void
+
+        # The document, with the schema's keys as Symbols.
+        def to_h: () -> Hash[Symbol, report_value]
+
+        private
+
+        def outcome: () -> Hash[Symbol, report_value]
+      end
+    end
+  end
+end

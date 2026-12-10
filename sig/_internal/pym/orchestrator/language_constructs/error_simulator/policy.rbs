@@ -1,0 +1,48 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # What a walk does with the language constructs' errors: which are
+        # fallbacks, which language constructs the `permit` option lists, what
+        # the file's permit comments say, and where a warning goes. A red rabbit
+        # that the option or a comment covers is still made, and is `Ignored`,
+        # with a reason: for the option, a sentence with the language
+        # construct's name, and for a comment, the comment's reason.
+        class Policy
+          # The reason of a red rabbit whose language construct the `permit`
+          # option lists, with the name of that language construct.
+          PERMIT_REASON: String
+
+          @fallbacks: Array[_LanguageConstructErrors]
+          @permitted: Array[String]
+          @directives: Permits::Directives
+          @log: Orchestrator::Log
+
+          # Where the walk writes a warning.
+          attr_reader log: Orchestrator::Log
+
+          # - `fallbacks`: the errors whose red rabbits yield to every other
+          #   live red rabbit, `ErrorSimulator::FALLBACKS` by default.
+          # - `permitted`: the names that the `permit` option lists, matched
+          #   exactly, letter case included. None by default.
+          # - `directives`: what the file's permit comments say; nothing by
+          #   default.
+          def initialize: (log: Orchestrator::Log, ?fallbacks: Array[_LanguageConstructErrors], ?permitted: Array[String], ?directives: Permits::Directives) -> void
+
+          # The same policy, with the permit comments of one file.
+          def reading: (Permits::Directives directives) -> Policy
+
+          def fallback?: (Candidate candidate) -> bool
+
+          # Why `candidate`'s red rabbit is `Ignored`, or nil when it is live. A
+          # comment's reason wins over the option's.
+          def reason: (Candidate candidate) -> String?
+
+          private
+
+          def by_option: (String name) -> String?
+        end
+      end
+    end
+  end
+end

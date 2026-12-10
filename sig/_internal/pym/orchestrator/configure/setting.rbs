@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # One option as given, before any check.
+      class Setting < Data
+        # With a dot between a nested option and its parents: `zone.red`.
+        attr_reader name: String
+
+        # As read, maybe of the wrong type.
+        attr_reader value: Object?
+
+        attr_reader origin: Origin
+
+        # The keys that the file wrote to reach the value, outermost first:
+        # `["zone", "red"]` or `["zone.red"]`. For a flag, the name alone.
+        attr_reader keys: Array[String]
+
+        # The name in quotes and where it came from.
+        def mention: () -> String
+
+        def spell: (String option) -> String
+
+        # Whether the value has the type that the option takes. A name that is no
+        # option is valid.
+        def valid?: () -> bool
+
+        # The keys as the user wrote them, innermost first, each in quotes:
+        # `"red" inside "zone"`.
+        def written: () -> String
+
+        # Without `keys`, the name alone.
+        def initialize: (name: String, value: Object?, origin: Origin, ?keys: Array[String]) -> void
+
+        def self.new: (name: String, value: Object?, origin: Origin, ?keys: Array[String]) -> instance
+                    | (String name, Object? value, Origin origin, ?Array[String] keys) -> instance
+      end
+    end
+  end
+end

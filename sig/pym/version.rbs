@@ -1,0 +1,5 @@
+module PokaYokeMutation
+  # The version of the pym gem, in the form that RubyGems and
+  # Semantic Versioning share: <tt>MAJOR.MINOR.PATCH</tt>.
+  VERSION: String
+end

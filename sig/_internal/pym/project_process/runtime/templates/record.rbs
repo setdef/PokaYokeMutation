@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # What happened to templates in a project process, which the loading
+        # check reads: each text that two templates or more share and that a
+        # library gave without a path, and each template that compiled without
+        # its switches. The first entry for each key stays. Any thread of the
+        # main Ractor may call its methods, and a forked child inherits its
+        # parent's record.
+        class Record
+          def initialize: () -> void
+
+          # Records that the templates at `paths` share a text that a library
+          # gave while rendering in `way`, when `paths` holds two or more.
+          def shared: (Array[String] paths, String way) -> nil
+
+          # Records that the template at `path` compiled without its switches,
+          # at `where`, the path and line of the code that compiled it.
+          def unswitched: (String path, String where) -> nil
+
+          # What `shared` recorded.
+          def texts: () -> Hash[Array[String], String]
+
+          # What `unswitched` recorded.
+          def compiles: () -> Hash[String, String]
+
+          # Raises `Error` with what `compiles` and `texts` give, when either
+          # holds anything.
+          def check: () -> nil
+
+          @lock: Thread::Mutex
+          @shared: Hash[Array[String], String]
+          @unswitched: Hash[String, String]
+        end
+      end
+    end
+  end
+end

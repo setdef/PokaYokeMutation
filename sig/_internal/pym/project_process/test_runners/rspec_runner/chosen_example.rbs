@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class RSpecRunner
+        # One RSpec example, as a poka-yoke that runs alone inside the groups
+        # around it.
+        class ChosenExample
+          attr_reader poka_yoke: SharedKernel::Verification::PokaYoke
+
+          # One chosen example for each example in the tree of the top-level
+          # `group` that the project's filters let run, in RSpec's order. Each
+          # poka-yoke has the example's `id` as its ID, its full description as
+          # its name, and its file from `root`.
+          def self.all_in: (singleton(::RSpec::Core::ExampleGroup) group, Root root) -> Array[ChosenExample]
+
+          # Takes a snapshot of `example` as it is now.
+          #
+          # - `tree`: the example's top-level group and every group inside it,
+          #   top-level group first.
+          def initialize: (::RSpec::Core::Example example, Array[singleton(::RSpec::Core::ExampleGroup)] tree, SharedKernel::Verification::PokaYoke poka_yoke) -> void
+
+          # Runs the example through its top-level group, with no other example
+          # of the group, as though no example had run before in this process,
+          # and returns its result, telling `observer` when it starts and
+          # finishes. Raises `NonExampleFailure`, before it runs the example,
+          # when RSpec reported an error outside any example. Afterwards each
+          # group of the tree runs only this example, until another chosen
+          # example of the tree runs.
+          def run: (SharedKernel::Protocol::_TestObserver observer) -> SharedKernel::Verification::PokaYokeResult
+
+          private
+
+          @top: singleton(::RSpec::Core::ExampleGroup)
+          @selection: Selection
+          @snapshot: Snapshot
+
+          def self.poka_yoke_of: (::RSpec::Core::Example example, Root root) -> SharedKernel::Verification::PokaYoke
+
+          def make_ready: () -> void
+        end
+      end
+    end
+  end
+end

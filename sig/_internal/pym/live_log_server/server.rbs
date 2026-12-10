@@ -1,0 +1,66 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # The live HTML log's server: one thread that waits with `IO.select` on the
+    # listening socket, the pipe from `pym`'s process, and each connection. Each
+    # line from the pipe is a red rabbit's result, which every page hears. When
+    # the pipe ends, the server sends `finished`, stops taking connections, and
+    # ends once every page has been sent what waits, or `GRACE` seconds later. A
+    # connection that hasn't sent its whole head within `Door::HEARING` seconds
+    # is closed.
+    #
+    # ```text
+    # PokaYokeMutation::LiveLogServer::Server.new(listener, $stdin, site).run
+    # ```
+    class Server
+      # The seconds that pages have to take what waits once the pipe ends: 2.
+      GRACE: Integer
+
+      CLOCK: ^() -> Float
+
+      @door: Door
+
+      @run: RunInput
+
+      @site: Site
+
+      @ending: Float?
+
+      # - `listener`: a socket on the loopback interface.
+      # - `input`: the pipe from `pym`'s process, after the token.
+      # - `clock`: for tests.
+      def initialize: (TCPServer listener, IO input, Site site, ?clock: ^() -> Float) -> void
+
+      def run: () -> nil
+
+      # Waits at most `seconds`, or for ever for nil, for a socket or the pipe
+      # to be ready, and handles what is ready: takes a connection, answers a
+      # head, writes what waits, reads results, and closes each connection past
+      # its deadline.
+      def step: (?Float? seconds) -> void
+
+      # The seconds until the nearest deadline, 0.0 once it has passed, or nil
+      # when nothing has one.
+      def wait: () -> Float?
+
+      # Whether the pipe has ended and every page has been sent what waits, or
+      # the time for that has passed.
+      def done?: () -> bool
+
+      def close: () -> nil
+
+      private
+
+      # What `IO.select` waits on to read: the door and the pipe, until the pipe
+      # ends, and each connection.
+      def watched: () -> Array[Door | RunInput | Connection]
+
+      def heard: (Door | RunInput | Connection ready) -> void
+
+      # Reads results from the pipe, and finishes at its end.
+      def read_run: () -> void
+
+      # Sends `finished`, closes the listening socket, and starts the grace.
+      def finish: () -> nil
+    end
+  end
+end

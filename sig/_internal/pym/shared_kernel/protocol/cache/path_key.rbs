@@ -1,0 +1,69 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module Cache
+        # The form of a path that the loader, the loading check, and the stack
+        # check compare, so that two spellings of one file on Windows match.
+        module PathKey
+          # The keys of one file, as `of_file` gives them: `given`, then `real`
+          # when there is one.
+          class Keys < Data
+            include Enumerable[String]
+
+            # The key of the path as given.
+            attr_reader given: String
+
+            # The key of the real path, or nil when the path is relative or no
+            # file is at it.
+            attr_reader real: String?
+
+            def self.new: (given: String, real: String?) -> instance
+                        | (String given, String? real) -> instance
+
+            def each: () { (String key) -> void } -> void
+
+            # `real` when there is one, and otherwise `given`.
+            def resolved: () -> String
+
+            # Each key, with `file`.
+            def to: (String file) -> Hash[String, String]
+          end
+
+          # The key of `path`: its bytes, tagged as `FileName.of` tags them,
+          # whatever Ruby tagged `path` with. With a `separator`, as on
+          # Windows, each `separator` becomes `/` and the letters are
+          # lowercased, only the ASCII ones for bytes that aren't valid UTF-8.
+          # Without one, the letters keep their case. Never raises, and reads
+          # nothing from the disk; doesn't resolve links or `..`.
+          #
+          # - `separator`: `File::ALT_SEPARATOR` by default.
+          def self.of: (String path, ?String? separator) -> String
+
+          # The keys of `path` and of its real path, which has every symbolic
+          # link and `..` resolved. `real` is nil when `path` is relative or no
+          # file is at it. Reads the disk once.
+          def self.of_file: (String path, ?String? separator) -> Keys
+
+          # `path` as Ruby gave it to the loader's hook, made absolute from the
+          # working directory when it is relative, and otherwise as it is, its
+          # links and `..` in place. Doesn't read a file.
+          def self.located: (String path) -> String
+
+          # The base name of `key`, a key that `of` made, with its letter case
+          # folded on every system, and each byte that isn't valid UTF-8
+          # replaced by U+FFFD. Reads nothing from the disk.
+          def self.name: (String key) -> String
+
+          # The `name` of each of `keys`.
+          def self.names: (Array[String] keys) -> Set[String]
+
+          # The real path of `path`, or nil when `path` is relative or no file
+          # is at it. Never resolves a relative path against the working
+          # directory, because `$LOADED_FEATURES` lists a built-in feature such
+          # as `thread.rb` by its bare name. Reads the disk once.
+          def self.real: (String path) -> String?
+        end
+      end
+    end
+  end
+end

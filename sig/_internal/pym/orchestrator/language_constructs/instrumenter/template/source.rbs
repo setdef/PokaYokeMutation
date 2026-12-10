@@ -1,0 +1,62 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Template
+          # An ERB template as a parser of templates reads it: its text, and the
+          # byte range of the Ruby in each code tag, such as `<% if paid %>` or
+          # `<%= total %>`, whose Ruby lies between the tag's opening and
+          # closing. A comment tag and a literal `<%%` hold none. The ranges
+          # come in the order of the text, none overlaps another, and the byte
+          # after each is the first byte of its tag's closing.
+          #
+          # ```ruby
+          # require "pym/orchestrator/language_constructs/instrumenter/template/source"
+          #
+          # text = "<% if paid %>\n<p><%= total %></p>\n<% end %>\n"
+          # PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Template::Source.new(text:, tags: [2...11, 20...27, 36...41]).ruby
+          # # => "   if paid ; \n       total ;     \n   end ; \n"
+          # ```
+          class Source
+            NOT_A_LINE_BREAK: Regexp
+
+            # The template's text, as its file holds it.
+            attr_reader text: String
+
+            # Raises ArgumentError, naming the range at fault, when a range
+            # starts before the byte after the one before it, ends at or past
+            # the end of the text, or is followed by a line break.
+            #
+            # - `tags`: the byte range of the Ruby in each code tag, in order;
+            #   `3...9` and `3..8` give the same bytes.
+            def initialize: (text: String, tags: Array[Range[Integer]]) -> void
+
+            # The Ruby of the template, which Prism parses as a partial script:
+            # as many bytes as the template, with each tag's Ruby at its offset,
+            # a `;` in the first byte of each tag's closing, and a space for
+            # every other byte but CR and LF, in the template's encoding. So an
+            # offset or a line in it is the template's. A character of several
+            # bytes outside the tags becomes as many spaces, so count columns in
+            # the template.
+            def ruby: () -> String
+
+            # Whether `stretch`, a stretch of the template's Ruby, lies inside
+            # one code tag's Ruby, the only place where a switch can go.
+            def in_one_tag?: (Tag::_Stretch stretch) -> bool
+
+            # An instrumenter of the template's Ruby that puts each switch
+            # inside one tag's Ruby; `Splicing` gives the instrumented template.
+            #
+            # - `pool`: whose syntax reads a partial script.
+            def instrumenter: (PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Parsing::Pool pool) -> PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter
+
+            private
+
+            @text: String
+            @tags: Array[Tag]
+          end
+        end
+      end
+    end
+  end
+end

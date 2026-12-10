@@ -1,0 +1,178 @@
+# Poka-Yoke Mutation for those coming from Stryker Mutator
+
+This page is for you if you have used [StrykerJS](https://stryker-mutator.io/docs/stryker-js/introduction/), [Stryker.NET](https://stryker-mutator.io/docs/stryker-net/introduction/), or [Stryker4s](https://stryker-mutator.io/docs/stryker4s/getting-started/). It lists each Stryker term, status, option, and file beside its counterpart in **Poka-Yoke Mutation**, says where the two count from opposite ends, and lists the Stryker features that `pym` doesn't have. The [Glossary](glossary.md) defines each term of Poka-Yoke Mutation, and [About Poka-Yoke Mutation's use of the Ubiquitous Language of Lean](../explanation/lean-words.md) says why the words differ.
+
+## Concepts
+
+| Stryker Mutator | Poka-Yoke Mutation |
+| - | - |
+| Mutation testing | [Error-proofing verification](glossary.md#error-proofing-verification) |
+| A mutation test run | A [verification](glossary.md#verification), which `pym verify` starts |
+| Mutant | [Red rabbit](glossary.md#red-rabbit) |
+| A mutator's name | A [language construct](glossary.md#language-construct)'s name |
+| Test | [Poka-yoke](glossary.md#poka-yoke) |
+| Initial test run, or dry run | [Green rabbit test](glossary.md#green-rabbit-test) |
+| The tests that cover a mutant | The red rabbit's [controls](glossary.md#controls) |
+| Static mutant | [Static red rabbit](glossary.md#static-red-rabbit) |
+| Disable comment | [Deviation permit](glossary.md#deviation-permit) |
+| Mutation score | 100 minus the [miss rate](glossary.md#miss-rate) |
+| Mutation score based on covered code | 100 minus the [miss rate based on controlled red rabbits](glossary.md#miss-rate-based-on-controlled-red-rabbits) |
+| The colors of the `high` and `low` thresholds | The [zones](glossary.md#zone) |
+| The `break` threshold, and exit code 1 | [`andon`](pym-config-kdl.md#andon), and the pull of the [andon](glossary.md#andon) cord |
+| Worker | A process that runs your poka-yokes, numbered in [`PYM_WORKER`](processes.md) |
+| `stryker run` | [`pym verify`](pym-command.md#pym-verify) |
+| `stryker init` | [`pym init`](pym-command.md#pym-init) |
+
+### Miss rates and mutation scores
+
+A mutation score is the share of the mutants that your tests detected, so higher is better. A miss rate is the share of the red rabbits that your poka-yokes [missed](glossary.md#miss), so lower is better. Each miss rate is 100 minus the mutation score that Stryker Mutator would compute from the same red rabbits:
+
+- The miss rate is 100 minus the mutation score, over the same red rabbits: those detected, falsely accepted, or with no controls.
+- The miss rate based on controlled red rabbits is 100 minus the mutation score based on covered code. Neither includes the red rabbits with no controls.
+- No miss rate includes red rabbits that are `Ignored` or `Pending`, or that end with `CompileError` or `RuntimeError`, as neither of Stryker's scores includes mutants with those states.
+- Where no red rabbit is detected or missed, `pym` shows the miss rate as n/a, where Stryker's score is `NaN`.
+- Where every red rabbit that counts has no controls, the miss rate based on controlled red rabbits is the whole miss rate, 100%, where Stryker's score based on covered code is 0.
+
+[Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md) has each rule.
+
+### Language constructs and mutators
+
+`pym` simulates errors in 16 language constructs. Their names are StrykerJS's mutator names, and you write them the same way in a deviation permit or in [`permit`](pym-config-kdl.md#permit):
+
+- In both: `ArithmeticOperator`, `ArrayDeclaration`, `AssignmentOperator`, `BlockStatement`, `BooleanLiteral`, `CallExpression`, `ConditionalExpression`, `EqualityOperator`, `LogicalOperator`, `MethodExpression`, `ObjectLiteral`, `OptionalChaining`, `Regex`, `StringLiteral`, and `UnaryOperator`.
+- In `pym` alone: `RangeOperator`, for Ruby's ranges.
+- In StrykerJS alone: `ArrowFunction` and `UpdateOperator`.
+
+The names match, but `pym` simulates errors in Ruby's syntax, so its changes differ from those StrykerJS makes in JavaScript. [Language constructs](language-constructs.md) lists the changes in each.
+
+Stryker.NET's `mutation-level` has no counterpart: `pym` makes every red rabbit it can from the files in scope, and gives the status `Ignored` to those whose language constructs you list in [`permit`](pym-config-kdl.md#permit).
+
+### Deviation permits and disable comments
+
+A deviation permit comment has the grammar of a `// Stryker disable` comment, in a Ruby comment and with other keywords:
+
+| StrykerJS | `pym` |
+| - | - |
+| `// Stryker disable` | `# pym permit` |
+| `// Stryker restore` | `# pym end permit` |
+| `next-line` | `next-line` |
+| A list of mutator names, or `all` | A list of language construct names, or `all` |
+| A reason after a colon | A reason after a colon |
+
+[Deviation permit comments](deviation-permit-comments.md) has the grammar.
+
+## Statuses
+
+Each of Stryker Mutator's mutant states has a status of `pym` as its counterpart. In the JSON log, `mutation.json`, `pym` writes Stryker's names, in the schema that Stryker's tools share.
+
+| Stryker Mutator | `pym` | In `mutation.json` |
+| - | - | - |
+| `Pending` | [`Pending`](glossary.md#pending) | `Pending` |
+| `Killed` | [`Rejected`](glossary.md#rejected) | `Killed` |
+| `Survived` | [`FalselyAccepted`](glossary.md#falselyaccepted) | `Survived` |
+| `NoCoverage` | [`NoControls`](glossary.md#nocontrols) | `NoCoverage` |
+| `Timeout` | [`Timeout`](glossary.md#timeout) | `Timeout` |
+| `RuntimeError` | [`RuntimeError`](glossary.md#runtimeerror) | `RuntimeError` |
+| `CompileError` | [`CompileError`](glossary.md#compileerror) | `CompileError` |
+| `Ignored` | [`Ignored`](glossary.md#ignored) | `Ignored` |
+
+The counts:
+
+| Stryker Mutator | `pym` |
+| - | - |
+| Detected | [Detected](glossary.md#detected): rejected, or with `Timeout` |
+| Undetected | Missed: falsely accepted, or with no controls |
+| Invalid | Red rabbits with `CompileError` or `RuntimeError` |
+
+## Options
+
+In `.config/pym/config.kdl` and on the command line, the options of `pym` have names in kebab-case, such as `timeout-ms` for StrykerJS's `timeoutMS`. The [configuration file reference](pym-config-kdl.md) has each option's full description.
+
+| StrykerJS | `pym` |
+| - | - |
+| `mutate`, `-m` | [`scope`](pym-config-kdl.md#scope), `-s` |
+| `testRunner` | [`test-runner`](pym-config-kdl.md#test-runner): `minitest` or `rspec` |
+| `testFiles` | [`minitest.test-files`](pym-config-kdl.md#minitesttest-files) or [`rspec.test-files`](pym-config-kdl.md#rspectest-files) |
+| `reporters` | [`reporters`](pym-config-kdl.md#reporters) |
+| `concurrency` | [`concurrency`](pym-config-kdl.md#concurrency), with the same default and the same percentages |
+| `thresholds.high` | [`zone.yellow`](pym-config-kdl.md#zoneyellow): 100 minus `high` |
+| `thresholds.low` | [`zone.red`](pym-config-kdl.md#zonered): 100 minus `low` |
+| `thresholds.break` | [`andon`](pym-config-kdl.md#andon): 100 minus `break` |
+| `timeoutMS` | [`timeout-ms`](pym-config-kdl.md#timeout-ms), in the same formula |
+| `timeoutFactor` | [`timeout-factor`](pym-config-kdl.md#timeout-factor), in the same formula |
+| `dryRunTimeoutMinutes` | [`green-rabbit-test-timeout-minutes`](pym-config-kdl.md#green-rabbit-test-timeout-minutes) |
+| `mutator.excludedMutations` | [`permit`](pym-config-kdl.md#permit) |
+| `allowEmpty` | [`allow-empty`](pym-config-kdl.md#allow-empty) |
+| `incremental` | [`incremental`](pym-config-kdl.md#incremental) |
+| `force` | [`force`](pym-config-kdl.md#force) |
+| `logLevel` | [`log-level`](pym-config-kdl.md#log-level), with the same levels |
+| `dashboard.project`, `.version`, `.module`, `.reportType` | [`dashboard.project`](pym-config-kdl.md#dashboardproject), `.version`, `.module`, `.report-type` |
+| `dashboard.baseUrl` | [`dashboard.base-url`](pym-config-kdl.md#dashboardbase-url), without `/api/reports` |
+| `allowConsoleColors: false` | The flag `--no-color`, or `NO_COLOR` in the environment |
+
+Any StrykerJS option that has no counterpart in this table is unknown to `pym`: `pym` stops the verification with [exit status 2](pym-command.md#exit-statuses-of-pym-verify) and prints the option's name.
+
+### Thresholds, the zones, and `andon`
+
+Stryker's thresholds are floors on the mutation score, and `pym`'s are ceilings on the miss rate, so each is 100 minus its counterpart:
+
+- `zone.yellow` is 100 minus `thresholds.high`, and `zone.red` is 100 minus `thresholds.low`. The defaults, 20 and 40, are 100 minus Stryker's 80 and 60.
+- `andon` is 100 minus `thresholds.break`. Its default, none, is Stryker's `null`: `pym` never pulls the andon cord.
+- A value equal to its threshold falls on the same side in both. A miss rate of exactly `zone.yellow` is in the green zone, as a mutation score of exactly `high` is green. At a miss rate of exactly `andon`, `pym` doesn't pull the cord, as StrykerJS doesn't exit with code 1 at a score of exactly `break`.
+- `pym` accepts only whole numbers for `zone.yellow` and `zone.red`, while StrykerJS accepts fractions for its thresholds. For `andon`, `pym` accepts a fraction too.
+- `pym` stops with exit status 2 when `zone.yellow` is above `zone.red`.
+- `pym` writes `thresholds.high` and `thresholds.low` into `mutation.json` as 100 minus `zone.yellow` and `zone.red`, so a tool that reads the schema finds the thresholds in Stryker's terms.
+
+For example, for StrykerJS's `"thresholds": { "high": 85, "low": 70, "break": 60 }`, Acme's shop's `.config/pym/config.kdl` has:
+
+```kdl
+zone {
+    yellow 15
+    red 30
+}
+andon 40
+```
+
+### The dashboard's address
+
+StrykerJS's `dashboard.baseUrl` ends with `/api/reports`, as in its default, `https://dashboard.stryker-mutator.io/api/reports`. In `pym`, `dashboard.base-url` is the dashboard's address alone, `https://dashboard.stryker-mutator.io` by default, and `pym` adds `/api/reports` to it. Leave `/api/reports` off a value you copy from StrykerJS. Both send the API key from `STRYKER_DASHBOARD_API_KEY`. With `mutationScore` in `dashboard.report-type`, `pym` sends 100 minus the miss rate.
+
+### Options and features with no counterpart
+
+`pym` has none of these:
+
+| StrykerJS or Stryker.NET | In `pym` |
+| - | - |
+| `plugins`, `appendPlugins` | No counterpart |
+| `checkers`, `checkerNodeArgs` | No counterpart |
+| `ignorers` | No counterpart: use a deviation permit |
+| `coverageAnalysis` | No option: `pym` works as StrykerJS does with `perTest`, finding each red rabbit's controls in the green rabbit test |
+| `ignoreStatic` | No option: `pym` runs each static red rabbit through every poka-yoke that accepted your unchanged code |
+| `commandRunner` | No counterpart: `test-runner` is `minitest` or `rspec` |
+| `buildCommand` | No counterpart |
+| `dryRunOnly` | No counterpart |
+| `disableBail` | No counterpart |
+| `maxTestRunnerReuse` | No counterpart: `pym` starts one process for each red rabbit |
+| `testRunnerNodeArgs` | No counterpart |
+| `inPlace`, `tempDirName`, `cleanTempDir` | No counterpart |
+| `ignorePatterns`, `symlinkNodeModules` | No counterpart |
+| `incrementalFile` | No counterpart: the path is fixed |
+| `htmlReporter`, `jsonReporter`, `eventReporter` | No counterpart: the paths are fixed |
+| `clearTextReporter` | No counterpart |
+| `fileLogLevel` | No counterpart |
+| `warnings` | No counterpart |
+| `disableTypeChecks`, `tsconfigFile`, `mutator.plugins`, `packageManager` | No counterpart |
+| A mutation range, such as `src/app.js:1-11`, in `mutate` | No counterpart |
+| The `dots` and `event-recorder` reporters | No counterpart |
+
+## Files
+
+| StrykerJS | `pym` |
+| - | - |
+| `stryker.config.json`, `stryker.config.js`, and the other names StrykerJS looks for | `.config/pym/config.kdl`, the only file that `pym` reads its options from |
+| `reports/mutation/mutation.html` | `reports/mutation/mutation.html` |
+| `reports/mutation/mutation.json`, in the mutation testing report schema | `reports/mutation/mutation.json`, in the same schema |
+| `reports/stryker-incremental.json` | `reports/pym-incremental.json` |
+| `stryker.log` | No counterpart |
+
+`pym init` writes `.config/pym/config.kdl`, as `stryker init` writes its file, and `pym verify` takes another file's path with `--config-file`, where `stryker run` takes it as its last argument. [The files `pym` reads and writes](files.md) has each path.

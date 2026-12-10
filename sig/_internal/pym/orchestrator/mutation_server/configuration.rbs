@@ -1,0 +1,48 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # The method `configure`, and the configuration that every later request
+      # reads. Each request reads the file again with the command line's options.
+      # Before any `configure`, and after one without a file, it reads the file that
+      # `pym verify` finds.
+      class Configuration
+        # The protocol's version that the server speaks.
+        VERSION: String
+
+        OUTSIDE: String
+
+        @options: Hash[String, Object?]
+
+        @file: String?
+
+        attr_reader root: String
+
+        # - `options`: the command line's options, as Configure takes them.
+        def initialize: (String root, Hash[String, Object?] options) -> void
+
+        # Takes the file of `configFilePath`, from the root or whole, or none, reads
+        # it as a request would, and answers with the protocol's version. Raises
+        # PokaYokeMutation::Orchestrator::MutationServer::Fault from `Fault.invalid_params`
+        # for a file outside the root, by its real path when it exists, and what
+        # `pym verify` raises for a file that it would refuse. Either way, the file of
+        # the last `configure` stays.
+        def call: (Hash[Symbol, input] params) -> Hash[Symbol, json]
+
+        # The configuration for a request: the file's, with the command line's options
+        # over it, with no reporter, `incremental` off, and `openReport` off. Raises
+        # what PokaYokeMutation::Orchestrator::Configure raises.
+        #
+        # - `file`: by default, the file of the last `configure`.
+        def read: (?String? file) -> Configure::Config
+
+        private
+
+        def inside: (String path) -> String
+
+        def expanded: (String path) -> String
+
+        def contained?: (String whole) -> bool
+      end
+    end
+  end
+end

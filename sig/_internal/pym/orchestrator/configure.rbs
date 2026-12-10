@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The first stage of a verification: reads the configuration file and the
+    # command line's options, checks every option, and gives the config.
+    #
+    # Each option comes from the first of these that has it: the command line,
+    # the file, the default. Every option given is checked, even one that a
+    # higher source replaces, and every problem found is one line of a single
+    # PokaYokeMutation::Orchestrator::Configure::Error. Configure doesn't parse a
+    # command line; its caller passes the options.
+    class Configure
+      @processors: Integer
+
+      # Calls a Configure for this machine's processors.
+      def self.call: (?options: Hash[String | Symbol, Object?], ?file: String?, ?root: String) -> Config
+
+      # - `processors`: the number of logical processors that a percentage
+      #   `concurrency`, and the default `concurrency`, come from. By default, this
+      #   machine's.
+      def initialize: (?processors: Integer) -> void
+
+      # Reads the file and the options, checks them, and gives the config. Raises
+      # PokaYokeMutation::Orchestrator::Configure::Error for a file that can't be used,
+      # for any option that fails a check, and when no test runner is given and
+      # the project's folders don't decide one.
+      #
+      # - `options`: the command line's options, by option name as a String or a
+      #   Symbol, such as `"zone.red"`, each with a value of its option's type.
+      # - `file`: the configuration file named by the user, from `root` or absolute,
+      #   or nil to look for the default files.
+      # - `root`: the project's root. By default, the current folder.
+      def call: (?options: Hash[String | Symbol, Object?], ?file: String?, ?root: String) -> Config
+    end
+  end
+end

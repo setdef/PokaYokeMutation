@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # One `pym init`: writes the configuration file and says what it wrote. It
+        # writes nothing when anything stops it first.
+        class Run
+          @streams: Terminal::Streams
+          @root: String
+          @prompt: Prompt
+
+          def initialize: (streams: Terminal::Streams, root: String, prompt: Prompt) -> void
+
+          # Writes the file and gives 0, asking for each answer that no flag gave when
+          # the input is a terminal. Raises PokaYokeMutation::Orchestrator::Configure::Error
+          # when a configuration file exists, a flag's value is refused, or no test
+          # runner can be chosen, and
+          # PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError when the file
+          # can't be written. Ctrl-C or the end of the input during the questions
+          # leaves the file unwritten.
+          #
+          # - `options`: the options of the flags, as Configure takes them.
+          def call: (options: Hash[String, Object?]) -> Integer
+
+          # Does what `call` does without asking, as `--no-input` asks.
+          def without_questions: (options: Hash[String, Object?]) -> Integer
+
+          private
+
+          def written: (Hash[String, Object?] options) { (Defaults defaults) -> (Asking | Quiet) } -> Integer
+
+          def asking: (Defaults defaults) -> Asking
+
+          def tell: (String name, Answers answers) -> void
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Sources
+        # The options' names as a KDL file spells them. Keys are the names of a node
+        # and of the nodes it is inside, outermost first, as the file writes them.
+        class KdlNames
+          KEBAB_CASE: Regexp
+
+          @origin: Origin
+          @options: Hash[String, String]
+
+          def initialize: (Origin origin) -> void
+
+          # Whether each part of `written`, between its dots, is in kebab-case.
+          def self.kebab_case?: (String written) -> bool
+
+          # The option's name that `keys` spell, or nil.
+          def option: (Array[String] keys) -> String?
+
+          # Whether `keys` spell a group of options.
+          def group?: (Array[String] keys) -> bool
+
+          # Whether `keys` spell an option that takes file patterns.
+          def patterns?: (Array[String] keys) -> bool
+
+          # Whether `keys` spell an option that takes a list.
+          def list?: (Array[String] keys) -> bool
+
+          # `keys` with the options' names in place of the file's spelling, or as
+          # written when they spell no option.
+          def keys_of: (Array[String] keys) -> Array[String]
+
+          # `keys` joined by dots, in quotes, and the file's label.
+          def mention: (Array[String] keys) -> String
+
+          # The spelling of the option nearest to `keys` that aren't in kebab-case, or
+          # nil.
+          def nearest: (Array[String] keys) -> String?
+        end
+      end
+    end
+  end
+end

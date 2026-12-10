@@ -1,0 +1,47 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      # The releases of a test framework that a test runner adapter takes, and
+      # the check that refuses a project's bundle that loaded another.
+      #
+      # ```text
+      # FrameworkRelease.minitest.check("5.27.0")
+      # # raises SharedKernel::Generic::UnsupportedError
+      # ```
+      class FrameworkRelease
+        REFUSED: String
+
+        # The check for Minitest 6.
+        def self.minitest: () -> FrameworkRelease
+
+        # The check for rspec-core 3.13 and later 3.x releases.
+        def self.rspec: () -> FrameworkRelease
+
+        # - `name`: the framework's name in a message, such as `"Minitest"`, and
+        #   in lowercase, its gem's name.
+        # - `runner`: the test runner's name, as `test-runner` gives it.
+        # - `requirement`: the releases taken, as a gem requirement, such as
+        #   `"~> 6.0"`.
+        # - `taken`: the same releases as a message gives them, after the
+        #   framework's name.
+        def initialize: (name: String, runner: String, requirement: String, taken: String) -> void
+
+        # Raises `SharedKernel::Generic::UnsupportedError` unless `found`, the
+        # version that the project's poka-yokes loaded, is one that the test
+        # runner takes. The message has the version found, the releases taken,
+        # and what to do, with a Gemfile and without one.
+        def check: (String found) -> nil
+
+        private
+
+        # The values of REFUSED's names, but the version found.
+        def named: () -> Hash[Symbol, String]
+
+        @name: String
+        @runner: String
+        @requirement: Gem::Requirement
+        @taken: String
+      end
+    end
+  end
+end

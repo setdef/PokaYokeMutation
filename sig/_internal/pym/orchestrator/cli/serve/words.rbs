@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # The words of `pym serve`, split at `--`.
+        class Words
+          SEPARATOR: String
+
+          @words: Array[String]
+
+          @split: Integer
+
+          def initialize: (Array[String] words) -> void
+
+          # The words before `--`: the channel and its flags.
+          def channel: () -> Array[String]
+
+          # The words after `--`: the flags of `pym verify`.
+          def verify: () -> Array[String]
+        end
+      end
+    end
+  end
+end

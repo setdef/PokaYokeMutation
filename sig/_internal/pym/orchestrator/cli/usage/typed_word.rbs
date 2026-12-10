@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # One word of a command line, as typed and as ferro-usage_lib reads it: with
+        # U+FFFD for each byte that isn't valid UTF-8.
+        class TypedWord < Data
+          EQUALS: String
+
+          # As typed, as bytes when it isn't valid in its encoding.
+          attr_reader word: String
+
+          attr_reader text: String
+
+          def self.of: (String word) -> TypedWord
+
+          def self.new: (String word, String text) -> instance
+
+          # Whether the word holds an `=`.
+          def valued?: () -> bool
+
+          # What follows the first `=`, as typed, or the whole word.
+          def value: () -> String
+
+          # What precedes the first `=`, as typed, or the whole word.
+          def name: () -> String
+
+          # Whether the word is `flag` alone, or its short form starting a bundle,
+          # with no `=`.
+          def asks_for?: (Ferro::UsageLib::SpecFlag flag) -> bool
+
+          # Whether the word is `flag` with a value after an `=`, as `flag=value`.
+          def given_a_value?: (Ferro::UsageLib::SpecFlag flag) -> bool
+
+          # Each text that ferro-usage_lib can give for the word, with its text as
+          # typed.
+          def spellings: () -> Array[[String, String]]
+        end
+      end
+    end
+  end
+end

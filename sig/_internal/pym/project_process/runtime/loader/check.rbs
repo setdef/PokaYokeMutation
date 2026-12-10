@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Loader
+        # The loading check: whether every instrumented file that loaded came
+        # through the loader's hook, and which loaded before the hook existed.
+        # `Loader.check` builds one for each call.
+        class Check
+          @table: SharedKernel::Protocol::Cache::LookupTable
+
+          @served: Served
+
+          @iseq_class: Class
+
+          # - `served`: the files that the hook served, and those that had
+          #   loaded when it was installed.
+          # - `iseq_class`: `RubyVM::InstructionSequence`, whose module ahead of
+          #   the hook the error's message gives.
+          def initialize: (SharedKernel::Protocol::Cache::LookupTable table, Served served, Class iseq_class) -> void
+
+          # The path of each instrumented file in `features` that had loaded
+          # before the hook existed, as the cache lists it, in the order of
+          # `features`; an empty Array when there is none. A file in `features`
+          # is an instrumented file when the table says so
+          # (`SharedKernel::Protocol::Cache::LookupTable#instrumented?`), by its
+          # path or its real path, and it was served only when the hook served
+          # that very path.
+          #
+          # Raises `Loader::Error` when any other instrumented file loaded
+          # without the hook, or when an evaluation compiled an instrumented
+          # file's whole text. Raises `Templates::Error` when neither is so and
+          # a template rendered without its switches, as
+          # `Templates::Cached#check` says.
+          #
+          # - `features`: `$LOADED_FEATURES` in the green rabbit test.
+          def call: (Array[String] features) -> Array[String]
+
+          private
+
+          # Raises `Loader::Error` for `unhooked` and for each evaluated file,
+          # and when there is none of either, runs the templates' check.
+          def refuse_unless_hooked: (Array[String] unhooked) -> nil
+
+          # The path that the table lists for `feature`, or nil when none of its
+          # paths leads to the same file.
+          def listed: (String feature) -> String?
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      # What a CLI is built from. Each member has the default that `defaults` gives:
+      # the process's standard streams and `ENV`, the current folder, the pipeline
+      # that runs verifications, the executable's handling of signals, and the
+      # flags of `pym.usage.kdl`.
+      class Settings < Data
+        attr_reader stdin: IO | StringIO
+
+        attr_reader stdout: IO | StringIO | Terminal::Output
+
+        attr_reader stderr: IO | StringIO | Terminal::Output
+
+        attr_reader env: SharedKernel::Generic::_Environment
+
+        attr_reader root: String
+
+        # Nil for PokaYokeMutation::Orchestrator::CLI::Verify::Assembler.
+        attr_reader pipeline: _Pipeline?
+
+        # What a command tells what a stop does.
+        attr_reader signals: Terminal::Signals
+
+        attr_reader flags: _FlagSets
+
+        # The members that a keyword leaves out.
+        def self.defaults: () -> Hash[Symbol, Object?]
+
+        def self.new: (?stdin: IO | StringIO, ?stdout: IO | StringIO | Terminal::Output, ?stderr: IO | StringIO | Terminal::Output, ?env: SharedKernel::Generic::_Environment, ?root: String, ?pipeline: _Pipeline, ?signals: Terminal::Signals, ?flags: _FlagSets) -> instance
+
+        def initialize: (**Object options) -> void
+      end
+    end
+  end
+end

@@ -1,0 +1,42 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Gathers a verification's evidence.
+      class Witness
+        @config: Configure::Config
+
+        @project: SharedKernel::Verification::Project
+
+        @observed: Observed
+
+        @parser: String
+
+        @test_files: TestFiles?
+
+        # - `parser`: the parser's name and version.
+        def initialize: (Configure::Config config, SharedKernel::Verification::Project project, Observed observed, parser: String) -> void
+
+        # The evidence. Reads every file that the poka-yokes loaded.
+        def evidence: () -> Evidence
+
+        private
+
+        def tools: () -> String
+
+        def ruby: () -> String
+
+        def options: () -> String
+
+        def scope: () -> String
+
+        def green_rabbit_test: () -> String
+
+        def loaded: () -> String
+
+        def suite: () -> Suite
+
+        def test_files: () -> TestFiles
+      end
+    end
+  end
+end

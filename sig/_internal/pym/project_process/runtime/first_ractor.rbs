@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # Prepended to `Ractor`'s singleton class in a process that records hits,
+      # so the process's collector starts its Ractor at the project's first
+      # `Ractor.new`, and the runtime starts a Ractor only in a project that
+      # makes one. Ruby's warning that Ractors are experimental still shows the
+      # project's line.
+      module FirstRactor
+        # Installs this module on `ractor_class`, and returns a new collector
+        # without a Ractor.
+        #
+        # - `ractor_class`: for tests.
+        def self.prepare: (?singleton(Ractor) | Module ractor_class) -> Collector
+
+        # Prepends this module to `ractor_class`'s singleton class, once.
+        #
+        # - `ractor_class`: for tests.
+        def self.install: (?singleton(Ractor) | Module ractor_class) -> nil
+
+        # The collector that the next `Ractor.new` with a block starts:
+        # `PROCESS_COLLECTOR`'s, when it hasn't started and the caller is the
+        # main Ractor, or nil.
+        #
+        # - `ractor`: for tests.
+        def self.unstarted: (?Ractor | Object ractor) -> Collector?
+      end
+    end
+  end
+end

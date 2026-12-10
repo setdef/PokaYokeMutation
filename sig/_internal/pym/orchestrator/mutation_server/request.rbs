@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module MutationServer
+      # One JSON-RPC 2.0 request.
+      class Request < Data
+        attr_reader id: (String | Integer)?
+
+        attr_reader name: String
+
+        # None for a request without them.
+        attr_reader params: Hash[Symbol, input]
+
+        def self.new: (id: (String | Integer)?, name: String, params: Hash[Symbol, input]) -> instance
+
+        # The response: the method's result, or the error it raised, as
+        # PokaYokeMutation::Orchestrator::MutationServer::Failure gives it. A method that
+        # `methods` lacks is `Fault.no_method`. A signal, an exit, and an output whose
+        # reader has gone are raised.
+        def answer: (Hash[String, _Method] methods) -> Hash[Symbol, json]
+
+        private
+
+        def method_in: (Hash[String, _Method] methods) -> _Method
+      end
+    end
+  end
+end

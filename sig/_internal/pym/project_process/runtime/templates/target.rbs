@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Templates
+        # Where a template hook goes: the library, by its constant's name, the
+        # method whose definition shows that it has loaded, and the module that
+        # goes in front, on the library's class or on its instances. A value.
+        class Target < Data
+          # The name of the library's class or module, such as
+          # `"Erubi::Engine"`.
+          attr_reader owner: String
+
+          # The method whose definition shows that the library has loaded.
+          attr_reader method_name: Symbol
+
+          # The module that goes in front.
+          attr_reader hook: Module
+
+          # Whether the hook goes in front of the class's own methods, and not
+          # its instances'.
+          attr_reader on_class: bool
+
+          def self.new: (owner: String, method_name: Symbol, hook: Module, on_class: bool) -> instance
+                      | (String owner, Symbol method_name, Module hook, bool on_class) -> instance
+
+          # The module at the constant names `parts`, outermost first, inside
+          # `mod`, or nil when one of them isn't there, as `child` finds each.
+          def self.within: (Module mod, Array[String] parts) -> Module?
+
+          # The module that the constant `part` of `mod` holds, or nil when
+          # `mod` has no such constant, it doesn't hold a module, or it waits to
+          # autoload, which this never does.
+          def self.child: (Module mod, String part) -> Module?
+
+          # The owner's name and the method's, which `Templates.added` matches.
+          def key: () -> [String, Symbol]
+
+          # Prepends the hook to `mod`, or to its singleton class for
+          # `on_class`, unless it is there already.
+          def hook_into: (Module mod) -> nil
+
+          # The library's class or module, or nil when it hasn't loaded or waits
+          # to autoload. It loads nothing.
+          def loaded: () -> Module?
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # What `Instrumenter#instrument` gives: the instrumented source, with a
+        # switch for every red rabbit but those in `skipped`, whose IDs it never
+        # refers to, and each skipped red rabbit with its reason.
+        class Result < Data
+          # The instrumented source, in the original source's encoding.
+          attr_reader source: String
+
+          # The red rabbits left without a switch, each with its reason, in the
+          # order given.
+          attr_reader skipped: Array[Skip]
+
+          def self.new: (source: String, skipped: Array[Skip]) -> instance
+                      | (String source, Array[Skip] skipped) -> instance
+        end
+      end
+    end
+  end
+end

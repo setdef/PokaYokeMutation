@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # A stretch of a source file, as the
+      # [mutation testing report schema](https://github.com/stryker-mutator/mutation-testing-elements/tree/master/packages/report-schema)
+      # gives it: from `start`, which is in it, to `end`, which isn't. Equal
+      # positions make an empty location. Nothing checks that `start` comes
+      # first. It converts to and from JSON, as `Protocol::JsonValue` says.
+      class Location < Data
+        include Protocol::JsonValue
+        extend Protocol::JsonValue::Reading[Location]
+
+        attr_reader start: Position
+
+        attr_reader end: Position
+
+        def self.new: (start: Position, end: Position) -> instance
+                    | (Position start, Position end_) -> instance
+
+        def self.readers: () -> Hash[Symbol, Proc]
+
+        # Whether `other` starts at or after this location's start and ends at
+        # or before its end.
+        def contains?: (Location other) -> bool
+      end
+    end
+  end
+end

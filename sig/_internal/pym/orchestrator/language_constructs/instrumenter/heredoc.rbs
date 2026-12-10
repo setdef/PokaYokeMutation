@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Tells which heredocs a red rabbit's text keeps.
+        module Heredoc
+          # Whether `node` is a heredoc whose opener `red_rabbit`'s edit leaves
+          # in place, so the red rabbit's text keeps the heredoc.
+          def self.kept?: (Prism::node node, SharedKernel::Verification::RedRabbit red_rabbit) -> bool
+        end
+      end
+    end
+  end
+end

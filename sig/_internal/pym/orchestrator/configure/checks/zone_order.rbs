@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      module Checks
+        # The check, after merging, that `zone.yellow` isn't above `zone.red`, each
+        # with its default when no file or flag gave it. It compares only valid
+        # values.
+        class ZoneOrder
+          YELLOW: String
+          RED: String
+
+          @yellow: Setting
+          @red: Setting
+
+          # - `merged`: the settings by name.
+          def initialize: (Hash[String, Setting] merged) -> void
+
+          # The line for a yellow zone above the red one, or none.
+          def to_a: () -> Array[String]
+
+          private
+
+          def inverted?: () -> bool
+
+          def message: () -> String
+        end
+      end
+    end
+  end
+end

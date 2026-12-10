@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The words of one command, each as typed and as ferro-usage_lib reads it.
+        class TypedLine
+          attr_reader command: String
+
+          attr_reader words: Array[TypedWord]
+
+          # The command that the person typed, which differs from `command` for the
+          # flags of `verify` that follow the `--` of `serve`.
+          attr_reader typed_command: String
+
+          def initialize: (String command, Array[String] words, ?String typed_command) -> void
+
+          # The words as ferro-usage_lib reads them.
+          def texts: () -> Array[String]
+
+          # The word or value, as typed, that ferro-usage_lib read as `text`, or `text`
+          # itself.
+          def typed: (String text) -> String
+
+          # The word of a short flag among `short_names` with its value in the same
+          # word, whose rest ferro-usage_lib read as the unknown short flag `token`, or
+          # nil.
+          def attached: (String token, Array[String] short_names) -> String?
+        end
+      end
+    end
+  end
+end

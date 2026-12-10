@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Incremental
+      # Runs every red rabbit test and stores the results.
+      class Rerun
+        LINE: String
+
+        @store: Store
+
+        @evidence: Evidence
+
+        @reason: String
+
+        # - `reason`: why no stored result is reused.
+        def initialize: (Store store, Evidence evidence, String reason) -> void
+
+        # The line that says so, where, and why.
+        def line: () -> String
+
+        def reused: () -> Array[Integer]
+
+        # Runs `runs` and stores the results, as
+        # PokaYokeMutation::Orchestrator::Incremental::StoringRedRabbitTests#run_all says.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs, _RedRabbitTests red_rabbit_tests) { (RedRabbitResult) -> void } -> void
+      end
+    end
+  end
+end

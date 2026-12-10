@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # How `pym init` answers without asking: with the defaults.
+        class Quiet
+          @defaults: Defaults
+
+          def initialize: (Defaults defaults) -> void
+
+          # The test runner that the project's folders choose. Raises
+          # PokaYokeMutation::Orchestrator::Configure::Error when they choose none.
+          def test_runner: () -> String
+
+          def reporters: () -> Array[String]
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,49 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Parsing
+          # The process of one parse worker, its pipes, and the file of its
+          # standard error, as the system has them. The talk with the worker is
+          # `WorkerProcess`'s.
+          class WorkerChild
+            # Takes a process that has started.
+            def initialize: (IO input, IO output, Process::Waiter waiter, WorkerStderr errors) -> void
+
+            # Writes a line to the process, and returns false when the process
+            # has ended.
+            def write: (String line) -> bool
+
+            # The next whole line from the process, or nil when it has ended.
+            # Raises `Orchestrator::ProcessControl::ChildPipes::DeadlinePassed`
+            # when `seconds` pass with nothing from it, counted again from each
+            # piece of the line.
+            def read: (Float seconds) -> String?
+
+            def running?: () -> bool
+
+            # The last lines that the process wrote to its standard error, or an
+            # empty String.
+            def last_lines: () -> String
+
+            # Ends the process if it runs, and waits until it has ended. The
+            # pipes and the file stay open, for `last_lines`.
+            def halt: () -> void
+
+            # Ends the process, closes its pipes, and deletes the file of its
+            # standard error. It may be called again.
+            def stop: () -> void
+
+            private
+
+            @pipes: Orchestrator::ProcessControl::ChildPipes
+            @waiter: Process::Waiter
+            @errors: WorkerStderr
+
+            def kill: () -> void
+          end
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,30 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      # Runs every step of a cleanup, so that a step that raises never leaves a
+      # later one undone, and then raises the first error.
+      module CleanupSteps
+        # Yields each of `steps` in order, and then raises the first error that
+        # the block returned, or returns nil. The block decides what counts as a
+        # step's error by returning it. An exception that the block raises ends
+        # the steps there and reaches the caller.
+        def self.every: [T] (Array[T] steps) { (T step) -> Exception? } -> nil
+
+        # Calls each step in order, and then raises the first StandardError
+        # that one raised, or returns nil. Any other exception, such as a
+        # signal's, ends the steps at once.
+        def self.run: (*^() -> void steps) -> nil
+
+        # Stops each of `members` as `run` calls its steps, and empties
+        # `members` however the stops end.
+        def self.stop_all: (Array[_Stoppable] members) -> nil
+
+        interface _Stoppable
+          def stop: () -> void
+        end
+
+        def self.failure: (^() -> void step) -> Exception?
+      end
+    end
+  end
+end

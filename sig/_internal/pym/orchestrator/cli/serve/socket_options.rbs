@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # The flags `--port` and `--address` of `pym serve socket`.
+        class SocketOptions
+          PORTS: Range[Integer]
+
+          NO_PORT: String
+
+          BAD_PORT: String
+
+          @options: Hash[String, Object?]
+
+          def initialize: (Hash[String, Object?] options) -> void
+
+          # The socket channel that the options describe. Raises
+          # PokaYokeMutation::Orchestrator::CLI::Mistake for a missing port, a port that isn't
+          # a whole number from 0 to 65535, and an empty address.
+          def on: (Channels channels) -> SocketChannel
+
+          private
+
+          def whole_port: () -> Integer
+        end
+      end
+    end
+  end
+end

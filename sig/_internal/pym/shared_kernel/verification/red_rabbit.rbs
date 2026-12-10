@@ -1,0 +1,66 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      # A red rabbit, held as one edit to a source file: the bytes from
+      # `start_offset` up to `end_offset` replaced by `replacement`. Offsets
+      # count bytes from the start of the file, as Prism's do. Equal offsets
+      # insert `replacement`; an empty `replacement` removes the bytes.
+      # Nothing checks the members against the file. It converts to and from
+      # JSON, as `Protocol::JsonValue` says.
+      class RedRabbit < Data
+        include Protocol::JsonValue
+        extend Protocol::JsonValue::Reading[RedRabbit]
+
+        # Unique in the verification.
+        attr_reader id: Integer
+
+        # The path of the file it changes.
+        attr_reader file: String
+
+        # Its language construct's name, as the `permit` option writes it, such
+        # as `"ArithmeticOperator"`.
+        attr_reader construct_name: String
+
+        attr_reader start_offset: Integer
+
+        # The offset of the byte just after the last one replaced.
+        attr_reader end_offset: Integer
+
+        # In the encoding of the file, which can be any.
+        attr_reader replacement: String
+
+        # A sentence that says what it changes, for the logs, or nil.
+        attr_reader description: String?
+
+        # `file` and `replacement`.
+        def self.byte_members: () -> Array[Symbol]
+
+        def self.new: (id: Integer, file: String, construct_name: String, start_offset: Integer, end_offset: Integer, replacement: String, ?description: String?) -> instance
+                    | (Integer id, String file, String construct_name, Integer start_offset, Integer end_offset, String replacement, ?String? description) -> instance
+
+        def initialize: (?description: String?, **Object members) -> void
+
+        # `text` with the edit made, binary. `text` is the stretch of the file
+        # that starts at byte `offset` and holds the whole edit, or the whole
+        # file for 0. The result is wrong, without an error, when the edit
+        # lies outside `text`.
+        def edit: (String text, ?Integer offset) -> String
+
+        # Whether the whole edit lies inside `span`, an edit that inserts at
+        # either end included.
+        def inside?: (Generic::_Span span) -> bool
+
+        # Whether the edit replaces all of `span`.
+        def covers?: (Generic::_Span span) -> bool
+
+        # Its location in its file's text, as `text` gives it.
+        def location_in: (_Locating text) -> Location
+
+        # What turns byte offsets into a location.
+        interface _Locating
+          def location: (Integer start_offset, Integer end_offset) -> Location
+        end
+      end
+    end
+  end
+end

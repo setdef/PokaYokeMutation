@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Forks
+        # A hook on `Process._fork`, to prepend to `Process`'s singleton class,
+        # that gives each process forked from this one a file for its hits.
+        # `Runtime.record_forks` prepends it. Ruby forks through `Process._fork`
+        # for `Kernel#fork`, `Process.fork`, and `IO.popen("-")`; a C extension
+        # that calls `fork(2)` skips the hook, and its child's hits reach no
+        # bucket.
+        class Hook < Module
+          # Takes a path from `recorder.fork_path`, forks through the block,
+          # which returns what `Process._fork` returns, gives the path to
+          # `recorder.forked` in the child, and returns what the block returned.
+          # Public only for the method that the hook defines.
+          def self.fork: (Recorder recorder) { () -> Integer } -> Integer
+
+          # The hook for `recorder`.
+          def initialize: (Recorder recorder) -> void
+        end
+      end
+    end
+  end
+end

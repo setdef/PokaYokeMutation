@@ -1,0 +1,45 @@
+# The Markdown of a reference page whose prose is the plain text that `pym`
+# prints, as `docs/contributors/voice.md` asks of a page, so that the spec's
+# prose has one copy, which the terminal shows as it is and the page shows
+# marked up. In code font: `pym` and its commands, flags, KDL values such as
+# `#null`, text in quotes, names of environment variables, paths and names
+# of files, the statuses that the glossary writes in code font, and the
+# names of options that hold a dot or a hyphen. Linked: the first use on the
+# page of each term of the glossary. Escaped: `*` and `<` in plain text. Left
+# as they are: headings, fenced code, code spans, links, and HTML comments.
+# Literal text that holds none of these marks, such as a KDL snippet or an
+# option whose name is one word, stays plain.
+class PageMarkup
+  FENCE: Regexp
+
+  KEPT_LINE: Regexp
+
+  KEPT: Regexp
+
+  LITERALS: Array[Regexp]
+
+  PLAIN: Array[String]
+
+  @terms: GlossaryTerms
+
+  @literal: Regexp
+
+  # - `terms`: the glossary's terms.
+  # - `options`: the names of the options, as the configuration file spells
+  #   them.
+  def initialize: (GlossaryTerms terms, Array[String] options) -> void
+
+  # The page with its prose marked up, line by line, in the page's order, so
+  # that the first use of a term is the first that a reader meets.
+  def call: (String page) -> String
+
+  private
+
+  def between: (String text, Regexp pattern) { (String piece, String? match) -> String } -> String
+
+  def marked: (String line, Array[String] linked) -> String
+
+  def prose: (String text, Array[String] linked) -> String
+
+  def code: (String? literal, Array[String] linked) -> String
+end

@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # How much work each red rabbit test is: the green rabbit test's time for its
+        # poka-yokes, plus its time outside them for a static red rabbit. A poka-yoke
+        # it didn't list weighs 0.
+        class Weights
+          @durations: Hash[String, Float]
+
+          @overhead: Float
+
+          # Weights by which every red rabbit test weighs 0.
+          def self.none: () -> Weights
+
+          def self.of: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test) -> Weights
+
+          # - `durations`: each poka-yoke's milliseconds, by ID.
+          # - `overhead`: the milliseconds that a fresh process adds.
+          def initialize: (Hash[String, Float] durations, Float overhead) -> void
+
+          def of: (SharedKernel::Verification::RedRabbitTest run) -> Float
+        end
+      end
+    end
+  end
+end

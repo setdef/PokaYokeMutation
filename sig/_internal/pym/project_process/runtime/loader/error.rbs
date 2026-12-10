@@ -1,0 +1,63 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      module Loader
+        # Raised by the loading check when an instrumented file loaded without
+        # the loader's hook, for any reason but that it loaded before the hook
+        # existed, or when code evaluated an instrumented file's whole text.
+        # Ruby then ran the file's original code, so none of its red rabbits can
+        # take effect, and the green rabbit test fails.
+        #
+        # The message lists each such file, one to a line, gives the module
+        # ahead of the hook when there is one, and lists each evaluated file
+        # with where it was first evaluated and what to do.
+        #
+        # ```ruby
+        # require "pym/project_process/runtime/loader/error"
+        #
+        # puts PokaYokeMutation::ProjectProcess::Runtime::Loader::Error.new(["/app/lib/invoice.rb"], nil).message
+        # # Ruby loaded these instrumented files without the loader's hook, so pym can't simulate errors in them:
+        # #   /app/lib/invoice.rb
+        # ```
+        class Error < StandardError
+          # Each instrumented file that loaded without the hook, as
+          # `$LOADED_FEATURES` gives its path. Frozen.
+          attr_reader files: Array[String]
+
+          # The module whose `load_iseq` is ahead of the hook, such as
+          # Bootsnap's `Bootsnap::CompileCache::ISeq::InstructionSequenceMixin`,
+          # or nil.
+          attr_reader ahead: Module?
+
+          # Each instrumented file whose whole text code evaluated, with where
+          # it was first evaluated, as `Evaluated#files` gives them. Frozen.
+          attr_reader evaluated: Hash[String, String]
+
+          # The message gives `ahead` only when `files` lists a file, and a
+          # module without a name as `Module#inspect` gives it.
+          def initialize: (Array[String] files, Module? ahead, ?Hash[String, String] evaluated) -> void
+
+          HEADING: String
+
+          EVALUATED: String
+
+          ADVICE: String
+
+          private
+
+          @files: Array[String]
+          @ahead: Module?
+          @evaluated: Hash[String, String]
+
+          def describe: () -> String
+
+          def unserved: () -> Array[String]
+
+          def evaluations: () -> Array[String]
+
+          def evaluation_advice: () -> String
+        end
+      end
+    end
+  end
+end

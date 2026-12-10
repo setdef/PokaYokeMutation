@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The functions of kernel32, through Fiddle.
+        module WindowsFunctions
+          LIBRARY: ^() -> Fiddle::Handle
+
+          # Gives each function of kernel32 by its name, with its argument
+          # types from `arguments` and its result type from `results`, as
+          # Fiddle's type constants. Opens kernel32 only when a function is
+          # asked for, so it can be built on any system.
+          def self.of: (Hash[Symbol, Array[Integer]] arguments, Hash[Symbol, Integer] results) -> ^(Symbol name) -> Fiddle::Function
+        end
+      end
+    end
+  end
+end

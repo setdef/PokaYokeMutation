@@ -1,0 +1,15 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      # A stretch of a source file, by byte offsets from the start of the
+      # file, such as a `Prism::Location`.
+      interface _Span
+        # The offset of the first byte in the stretch.
+        def start_offset: () -> Integer
+
+        # The offset of the byte just after the stretch.
+        def end_offset: () -> Integer
+      end
+    end
+  end
+end

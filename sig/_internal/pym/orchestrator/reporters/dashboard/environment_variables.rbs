@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module Dashboard
+        # The command's environment, as the CI providers read it.
+        class EnvironmentVariables
+          @env: SharedKernel::Generic::_Environment
+
+          def initialize: (SharedKernel::Generic::_Environment env) -> void
+
+          # The value of `name`, even empty. Raises
+          # PokaYokeMutation::Orchestrator::Reporters::Dashboard::Failure when it is missing.
+          def required: (String name) -> String
+
+          # The value of `name`, or nil when it is missing or empty.
+          def filled: (String name) -> String?
+
+          # Whether `name` has a value that isn't empty.
+          def filled?: (String name) -> bool
+        end
+      end
+    end
+  end
+end

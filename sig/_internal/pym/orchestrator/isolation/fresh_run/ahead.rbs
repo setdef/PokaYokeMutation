@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      class FreshRun
+        # A process started ahead of its red rabbit test, loading or waiting for its
+        # release, with no time limit.
+        class Ahead < Stage
+          @folder: FreshFolder
+
+          @child: SharedKernel::Generic::Processes::ChildProcess
+
+          @output: SharedKernel::Generic::Processes::OutputPipe
+
+          @release: ReleasePipe
+
+          def initialize: (FreshFolder folder, SharedKernel::Generic::Processes::ChildProcess child, SharedKernel::Generic::Processes::OutputPipe output, ReleasePipe release) -> void
+
+          def outputs: () -> Array[IO]
+
+          # Copies what the process wrote, if `ready` holds its pipe. A process that
+          # ended stays in this stage until its release.
+          def take: (Array[IO] ready) -> nil
+
+          def wake_in: () -> nil
+
+          def done?: () -> false
+
+          def ahead?: () -> true
+
+          # Releases `run` and gives the running stage, with its time limit starting
+          # now.
+          def release: (SharedKernel::Protocol::RunMessages::forked run) -> Running
+
+          def stop: () -> void
+        end
+      end
+    end
+  end
+end

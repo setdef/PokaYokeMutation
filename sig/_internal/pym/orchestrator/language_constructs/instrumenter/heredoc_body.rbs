@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        # Finds where a heredoc's body lies in a file: on the lines after its
+        # opener, outside the location of the opener and of every node around
+        # it.
+        module HeredocBody
+          # The stretch that holds `node`'s body and its closing line: from the
+          # line after the opener, or after the closing line of a heredoc whose
+          # opener comes earlier on that line, to after the closing line's line
+          # break. Raises ArgumentError when `node` isn't a heredoc.
+          #
+          # - `heredocs`: every heredoc in the file.
+          def self.of: (SourceCode::Heredocs::node node, Array[SourceCode::Heredocs::node] heredocs) -> Span
+
+          private def self.start_offset: (SourceCode::Heredocs::node node, Array[SourceCode::Heredocs::node] heredocs) -> Integer
+
+          private def self.closings_before: (Prism::Location opener, Array[SourceCode::Heredocs::node] heredocs) -> Array[Integer]
+
+          private def self.opens_before?: (Prism::Location other, Prism::Location opener) -> bool
+
+          private def self.closing: (SourceCode::Heredocs::node node) -> Prism::Location
+        end
+      end
+    end
+  end
+end

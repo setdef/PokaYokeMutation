@@ -1,0 +1,38 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # A pipe whose read end ends when the process that asked for it ends,
+        # however it ends, and not before. No program that the process runs,
+        # and no child that Ruby forks, holds its write end.
+        class Lifeline
+          interface _Pids
+            def pid: () -> Integer
+          end
+
+          @process: _Pids
+
+          @owner: Integer?
+
+          @reader: IO?
+
+          @writer: IO?
+
+          # Opens nothing until `end_to_watch`.
+          #
+          # - `process`: for tests.
+          def initialize: (?_Pids process) -> void
+
+          # The read end of the pipe of the process that asks. A process forked
+          # from one that had asked gets a pipe of its own, and the read end
+          # that it inherited is closed.
+          def end_to_watch: () -> IO
+
+          private
+
+          def open: () -> IO
+        end
+      end
+    end
+  end
+end

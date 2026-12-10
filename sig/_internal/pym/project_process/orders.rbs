@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What a forked child does with its red rabbit test or green rabbit test: it
+    # runs the poka-yokes in this process and writes what happens to `report`.
+    interface _ForkedWork
+      def call: (RunReport report) -> void
+    end
+
+    # The lines on the fork parent's standard input, each a red rabbit test as
+    # `SharedKernel::Verification::RedRabbitTest#to_json` writes it, or the
+    # green rabbit test as
+    # `SharedKernel::Protocol::RunMessages::GreenRabbitTest#to_json` writes it.
+    # The parent starts a child for each line.
+    class Orders
+      @commands: SharedKernel::Generic::Processes::LineReader
+
+      @children: Children
+
+      @works: ForkedWorks
+
+      # - `commands`: the reader of the parent's standard input.
+      def initialize: (SharedKernel::Generic::Processes::LineReader commands, Children children, ForkedWorks works) -> void
+
+      # Starts a child for each line as it comes, while the children run, and
+      # returns once the orchestrator closes the parent's standard input. Raises
+      # as `SharedKernel::Protocol::JsonValue::Reading#from_json` does for a
+      # line that holds neither a red rabbit test nor the green rabbit test.
+      def serve: () -> void
+
+      private
+
+      # Waits as `Children#wait` does, starts a child for each line that came,
+      # and returns whether more lines may come.
+      def serving?: () -> bool
+
+      # Starts a child for each whole line on standard input now, and returns
+      # false once the orchestrator has closed it.
+      def open?: () -> bool
+
+      def start: (String line) -> nil
+    end
+  end
+end

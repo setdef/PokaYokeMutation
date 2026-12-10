@@ -1,0 +1,17 @@
+# frozen_string_literal: true
+
+# SPDX-SnippetBegin
+# SPDX-License-Identifier: MIT-0
+# SPDX-SnippetCopyrightText: 2026 setdef
+
+source "https://rubygems.org"
+
+# Rails, with its controllers, views, and test runner.
+gem "railties", "~> 8.1"
+# The shop's models, and their tables.
+gem "activerecord", "~> 8.1"
+# The database, in a file of the app's.
+gem "sqlite3", "~> 2.10"
+# The time zones, which Windows lacks.
+gem "tzinfo-data", "~> 1.2", platforms: %i[windows jruby]
+# SPDX-SnippetEnd

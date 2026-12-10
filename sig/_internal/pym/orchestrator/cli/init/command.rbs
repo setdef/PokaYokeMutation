@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Init
+        # `pym init`.
+        class Command < CLI::Command
+          @init: Run
+
+          def initialize: (init: Run, information: Information, flags: _FlagSets) -> void
+
+          private
+
+          def execute: (Array[String] words) -> Integer
+        end
+      end
+    end
+  end
+end

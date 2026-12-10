@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module LiveLogServer
+    # What waits to be written to one browser's connection.
+    class Backlog
+      # The most bytes that may wait before the connection is dropped: 64 MiB.
+      LIMIT: Integer
+
+      @bytes: String
+
+      def initialize: () -> void
+
+      def add: (String bytes) -> nil
+
+      # Whether more than `LIMIT` waits.
+      def over?: () -> bool
+
+      # Writes as much of what waits as `socket` takes without waiting.
+      def write_to: (TCPSocket socket) -> nil
+
+      def empty?: () -> bool
+    end
+  end
+end

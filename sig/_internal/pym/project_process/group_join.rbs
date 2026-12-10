@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # How a forked child joins the process group of its keeper, right after the
+    # fork, so a kill of the group reaches what its poka-yokes start.
+    class GroupJoin
+      # How long a refused child goes on asking to join.
+      JOIN_SECONDS: Integer
+
+      PAUSE_SECONDS: Float
+
+      @process: singleton(::Process)
+
+      # - `process`: for tests.
+      def initialize: (?singleton(::Process) process) -> void
+
+      # Puts this process in the process group `group`. When the system refuses,
+      # it asks again until the process is in the group, which the parent may
+      # have done meanwhile, and raises the refusal once `JOIN_SECONDS` have
+      # passed without it.
+      def call: (Integer group) -> void
+
+      private
+
+      def joined_after_asking?: (Integer group, SharedKernel::Generic::Processes::Timer moment) -> bool
+    end
+  end
+end

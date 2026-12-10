@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Usage
+        # The sentences for a flag that a command refuses.
+        module Complaint
+          # For a flag that the command doesn't have, with the nearest flag when one
+          # is near.
+          def self.unknown: (_Suggesting flags, String flag) -> String
+
+          # For a flag that lacks its value.
+          def self.missing: (String flag) -> String
+
+          # For a flag given a value that it doesn't take.
+          def self.needless: (String flag) -> String
+
+          # For a switch given a value after `=` other than `true` or `false`.
+          def self.true_or_false: (String flag, String value) -> String
+
+          # For a list that holds `none`, with how to give an empty list.
+          def self.none_in_list: (String flag) -> String
+
+          # For `--reporters` given `none` beside a reporter's name, with how to give
+          # no reporters.
+          def self.none_with_reporters: (String flag) -> String
+        end
+
+        # What suggests the flag nearest to an unknown one.
+        interface _Suggesting
+          # The nearest flag, or nil.
+          def suggest: (String flag) -> String?
+        end
+      end
+    end
+  end
+end

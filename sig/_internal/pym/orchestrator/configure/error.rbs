@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Configure
+      # Raised when a verification's configuration is wrong. The message is for the
+      # person who runs the command: what is wrong, which file or flag it came
+      # from, and what would fix it, one line for each problem.
+      class Error < SharedKernel::Generic::PlainFailure
+      end
+    end
+  end
+end

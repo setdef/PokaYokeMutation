@@ -1,0 +1,33 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # An `Ending` as it crosses a pipe, on a forked child's `"exited"`
+        # line, with the same members. It converts to and from JSON, as
+        # `JsonValue` says.
+        class Exited < Data
+          include JsonValue
+          extend JsonValue::Reading[Exited]
+
+          attr_reader exit_status: Integer?
+
+          attr_reader signal: String?
+
+          attr_reader timed_out: bool
+
+          attr_reader duration_ms: Float
+
+          attr_reader errors: String
+
+          def self.new: (exit_status: Integer?, signal: String?, timed_out: bool, duration_ms: Float, errors: String) -> instance
+                      | (Integer? exit_status, String? signal, bool timed_out, Float duration_ms, String errors) -> instance
+
+          def self.of: (Generic::Processes::Ending ending) -> Exited
+
+          # An ending equal to the one that `of` was given.
+          def ending: () -> Generic::Processes::Ending
+        end
+      end
+    end
+  end
+end

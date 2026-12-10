@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Serve
+        # The server of `pym serve`. Under `stdio`, nothing else goes to standard
+        # output.
+        class Run
+          @streams: Terminal::Streams
+
+          @settings: Settings
+
+          @pipeline: _Pipeline
+
+          # - `streams`: every line that isn't the protocol's goes to their standard
+          #   error.
+          # - `settings`: the root, and the signals that stop a verification when the
+          #   input ends.
+          def initialize: (streams: Terminal::Streams, settings: Settings, pipeline: _Pipeline) -> void
+
+          # Serves the client of `channel` until its input ends, and gives 0. Raises,
+          # before the channel opens, what stops the pipeline's verifications from
+          # being put together, such as
+          # PokaYokeMutation::SharedKernel::Verification::Project::RubyError.
+          #
+          # - `options`: the options of the flags after `--`, as Configure takes them.
+          def call: (_Channel channel, options: Hash[String, Object?]) -> Integer
+
+          private
+
+          def serve: (IO | StringIO input, Terminal::Output output, ^(MutationServer::Client) -> Hash[String, MutationServer::_Method] answering) -> void
+
+          def answers: (Hash[String, Object?] options, MutationServer::_Runs runs) -> (^(MutationServer::Client) -> Hash[String, MutationServer::_Method])
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ReportSchema
+      # A range as the schema's `Location` holds it.
+      class Span
+        @location: SharedKernel::Verification::Location
+
+        def initialize: (SharedKernel::Verification::Location location) -> void
+
+        def to_h: () -> Hash[Symbol, report_value]
+      end
+    end
+  end
+end

@@ -1,0 +1,35 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The error of leaving out a body: its statements become `nil`.
+          # [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module BlockStatement
+            def self.name: () -> String
+
+            # The edits at `node`: one for the statements of a body, and none for
+            # any other node, for the statements of a class, a module, the top
+            # level, parentheses, or an interpolation, or for a body that is only
+            # `nil`, or only calls that load code.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   of the file to its parent. The errors read the parent, to tell a
+            #   body from other statements.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+            private def self.body?: (Prism::node node, Array[Prism::node] ancestors) -> bool
+
+            private def self.guard_pattern?: (Array[Prism::node] ancestors) -> bool
+
+            private def self.unchanged_by_emptying?: (Array[Prism::node] statements) -> bool
+
+            private def self.nil_only?: (Array[Prism::node] statements) -> bool
+          end
+        end
+      end
+    end
+  end
+end

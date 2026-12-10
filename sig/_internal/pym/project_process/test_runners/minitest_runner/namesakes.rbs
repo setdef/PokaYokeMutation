@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class MinitestRunner
+        # Tells each poka-yoke of a set from its namesakes, the tests with its
+        # class's name and its method's name, which Minitest runs as two tests
+        # and names alike. A poka-yoke keeps its ID, such as
+        # `"Tax#test_0001_adds"`, unless another has that ID and no other with
+        # that ID has its file; then it gets its file at the end of its ID, as
+        # `RunnableMethod#located` gives it. A poka-yoke without a file, and two
+        # with one file, keep the ID they share.
+        class Namesakes
+          # - `methods`: each with the ID of its class's name and its method's
+          #   name.
+          def initialize: (Array[RunnableMethod] methods) -> void
+
+          # The methods, in the same order, each with its file in its ID when
+          # that tells it from a namesake.
+          def told_apart: () -> Array[RunnableMethod]
+
+          private
+
+          @methods: Array[RunnableMethod]
+          @ids: Hash[String, Integer]
+          @places: Hash[Array[String?], Integer]
+
+          def apart?: (SharedKernel::Verification::PokaYoke poka_yoke) -> bool
+        end
+      end
+    end
+  end
+end

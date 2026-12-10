@@ -1,0 +1,7 @@
+# frozen_string_literal: true
+
+source "https://rubygems.org"
+
+# Builds the orchestrator into an app. It has a bundle of its own, so that
+# the app doesn't carry Fledge, as it would carry a gem of its own bundle.
+gem "fledge", git: "https://github.com/setdef/Fledge", tag: "v0.19.0"

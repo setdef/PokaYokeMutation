@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The error of writing the other logical operator: `&&` for `||`,
+          # `and` for `or`, and the other way. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change, and what these errors leave alone.
+          module LogicalOperator
+            def self.name: () -> String
+
+            # The edit at `node`: one for an `AndNode` or an `OrNode`, none for any
+            # other node.
+            def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+
+            SWAPS: Hash[Symbol, String]
+          end
+        end
+      end
+    end
+  end
+end

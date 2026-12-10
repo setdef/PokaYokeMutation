@@ -1,0 +1,46 @@
+module PokaYokeMutation
+  module SharedKernel
+    module LanguageConstructs
+      # The syntax that Prism parses and lexes with: that of one Ruby version,
+      # for a whole script, as Ruby reads a file that it loads, or a partial
+      # script, as Prism's `partial_script` option reads one, where `yield`
+      # and `return` are valid at the top level, as in an ERB template's Ruby.
+      class Syntax < Data
+        # The parser's name and version, such as `"Prism 2.1.0"`.
+        PARSER: String
+
+        # Such as `"4.0.2"`. Only its major and minor numbers count.
+        %a{pure} attr_reader ruby_version: String
+
+        # `:whole` or `:partial`.
+        %a{pure} attr_reader script: Symbol
+
+        def self.new: (ruby_version: String, ?script: Symbol) -> instance
+                    | (String ruby_version, ?Symbol script) -> instance
+
+        def initialize: (ruby_version: String, ?script: Symbol) -> void
+
+        # The syntax that `words` give: the Ruby version, then `whole` or
+        # `partial`, which is `whole` when the words end before it.
+        #
+        # - `words`: or a String with the Ruby version alone.
+        def self.read: (Array[String] | String words) -> Syntax
+
+        # The words that give this syntax to `read`, such as
+        # `["4.0.2", "partial"]`.
+        def words: () -> [String, String]
+
+        # `Prism.parse` of `source` with this syntax. Raises
+        # UnknownSyntaxError when the installed Prism doesn't know the Ruby
+        # version.
+        def parse: (String source) -> Prism::ParseResult
+
+        # `Prism.lex` of `source` with this syntax's Ruby version, as a whole
+        # script whatever `script` is. Raises as `parse` does.
+        def lex: (String source) -> Prism::LexResult
+
+        private def version: () -> String
+      end
+    end
+  end
+end
