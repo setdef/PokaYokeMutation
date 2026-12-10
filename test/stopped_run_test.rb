@@ -47,10 +47,51 @@ class StoppedRunTest < Minitest::Test
     assert_match(/stops_test\.rb:4:in .*\(SystemExit\)/, err)
   end
 
-  def test_a_run_that_ends_prints_nothing_of_a_stop
-    _, err, status = run_tests("def test_passes = assert(true)")
+  def test_an_exception_from_a_parallel_worker_stops_the_run_the_same_way
+    _, err, status = run_tests("parallelize_me!\ndef test_exits = exit(false)")
 
-    assert_predicate(status, :success?, err)
-    refute_includes(err, "The run of the tests stopped")
+    refute_predicate(status, :success?)
+    assert_includes(err, "The tests that were running: StopsTest#test_exits.")
+    assert_match(/stops_test\.rb:5:in .*\(SystemExit\).*parallel\.rb/m, err)
+  end
+end
+
+# What StoppedRun writes, and when, with no process of its own. These tests
+# swap $stderr, which every thread shares, so they run one at a time.
+class StoppedRunReportTest < Minitest::Test
+  def report(names)
+    out = StringIO.new
+    StoppedRun.report(RuntimeError.new("boom"), names, out)
+    out.string
+  end
+
+  def test_a_report_without_a_running_test_says_that_none_was
+    text = report([])
+
+    assert_includes(text, "No test was running.")
+    assert_includes(text, "boom (RuntimeError)")
+  end
+
+  def test_a_report_names_each_running_test
+    assert_includes(report(%w[A#a B#b]), "The tests that were running: A#a, B#b.")
+  end
+
+  def test_a_run_that_ends_prints_nothing_of_a_stop
+    ended = Class.new { prepend(StoppedRun::Run) }
+    ended.define_method(:run) { |*| :ended }
+
+    _, err = capture_io { assert_equal(:ended, ended.new.run) }
+
+    assert_empty(err)
+  end
+
+  def test_a_run_that_an_exception_leaves_prints_the_report_and_lets_the_exception_go
+    stopped = Class.new { prepend(StoppedRun::Run) }
+    stopped.define_method(:run) { |*| raise(IOError, "stopped") }
+
+    _, err = capture_io { assert_raises(IOError) { stopped.new.run } }
+
+    assert_includes(err, "The run of the tests stopped")
+    assert_includes(err, "stopped (IOError)")
   end
 end
