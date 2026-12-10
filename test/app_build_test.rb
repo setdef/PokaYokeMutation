@@ -49,4 +49,42 @@ class AppBuildTest < Minitest::Test
     assert_predicate(build("[]"), :only?)
     refute_predicate(build("[]"), :checks?)
   end
+
+  def test_a_step_with_the_version_in_its_environment_is_not_building_for_that
+    refute_predicate(build("[{ env: { VERSION: x }, run: bundle exec rake }]"), :only?)
+  end
+
+  def test_a_command_that_only_names_a_script_is_not_building
+    refute_predicate(build("[{ run: 'echo build.rb && bundle exec rake' }]"), :only?)
+  end
+
+  def test_a_command_that_follows_a_script_is_not_building
+    refute_predicate(build("[{ run: 'mise x ruby@4.0 -- ruby packaging/gem.rb; bundle exec rake' }]"), :only?)
+  end
+
+  def test_a_step_that_writes_the_version_only_builds
+    assert_predicate(build(<<~'YAML'), :only?)
+      - run: |
+          printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::Not a version"; exit 1; }
+          sed -i.orig "s/VERSION = \".*\"/VERSION = \"$VERSION\"/" lib/pym/version.rb
+          rm lib/pym/version.rb.orig
+    YAML
+  end
+
+  def test_a_step_that_checks_the_version_only_builds
+    assert_predicate(build(<<~YAML), :only?)
+      - run: |
+          built=(tmp/app/gem/"pym-$VERSION"-*.gem)
+          [ -f "${built[0]}" ] || { echo "::error::No gem"; exit 1; }
+    YAML
+  end
+
+  def test_a_line_that_follows_a_version_check_is_not_building
+    steps = build(<<~'YAML')
+      - run: |
+          printf '%s' "$VERSION" | grep -Eq '^[0-9]+\.[0-9]+\.[0-9]+$' || { echo "::error::No"; exit 1; }; bundle exec rake
+    YAML
+
+    refute_predicate(steps, :only?)
+  end
 end
