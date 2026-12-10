@@ -115,14 +115,39 @@ version = "1.1.45-1"
 os = ["windows/x64"]
 platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libxslt-1.1.45-1-any.pkg.tar.zst", checksum = "sha256:20fae8833681bf783b13df4db3bb3811cc0dc69311a8e5e10c26ba150a47826e", bin_path = "ucrt64/bin" }
 
-# Once mise has installed the packages above, with Fledge's Ruby, it copies
-# the DLLs that Nokogiri's extension imports where that Ruby looks for them
-# (.config/mise/windows-dlls.rb).
+# The sqlite3 gem has no precompiled gem for Ruby 4.1 either (its precompiled
+# gems require a Ruby before 4.1), so `bundle install` would compile the
+# SQLite that the gem packs. That build runs SQLite's autosetup `configure`,
+# which compiles jimsh0.exe and runs it on a file by a relative path. A
+# MinGW program built like that one can't open a file once the folder it runs
+# in has a path of 227 characters or more, and the build folder is 80
+# characters below the gem's. The install therefore failed wherever the gem's
+# folder had more than 146 characters, as Ruby's gem folder does under a long
+# home, or under a long BUNDLE_PATH. So on x64 Windows sqlite3 builds against
+# MSYS2's package of SQLite, pinned below by the URL and SHA-256 of
+# repo.msys2.org, by the options that
+# .config/mise/windows-x64-system-libraries.env gives it: the gem compiles
+# only its own C files, by short relative paths, and builds no SQLite. The
+# package imports zlib1.dll, which the zlib package above has. Fledge's Ruby
+# loads its DLL from its own folder, where mise copies it as it does the DLLs
+# above, and RubyInstaller's from RUBY_DLL_PATH, below.
+[tools."http:msys2-sqlite3"]
+version = "3.54.1-1"
+os = ["windows/x64"]
+platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-sqlite3-3.54.1-1-any.pkg.tar.zst", checksum = "sha256:78dd93bdcc858b051ccd695395284c4a3f4147d54b1d67f54bc85696f45a90c2", bin_path = "ucrt64/bin" }
+# Once mise has installed every package of this kind, with Fledge's Ruby, it
+# copies the DLLs that the extensions of Nokogiri and sqlite3 import where
+# that Ruby looks for them (.config/mise/windows-dlls.rb). This package is
+# the last to install, so a computer that installed the others before this
+# one was pinned runs the copy too. A package added later takes over the
+# postinstall and the depends below.
+depends = ["http:fledge-ruby", "http:msys2", "http:msys2-zlib", "http:msys2-libxml2", "http:msys2-libxslt", "http:msys2-xz"]
+postinstall = 'ruby "{{ config_root }}/.config/mise/windows-dlls.rb"'
+
+# MSYS2's xz, whose liblzma-5.dll .config/mise/windows-dlls.rb copies.
 [tools."http:msys2-xz"]
 version = "5.8.4-1"
 os = ["windows/x64"]
-depends = ["http:fledge-ruby", "http:msys2", "http:msys2-zlib", "http:msys2-libxml2", "http:msys2-libxslt"]
-postinstall = 'ruby "{{ config_root }}/.config/mise/windows-dlls.rb"'
 platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-xz-5.8.4-1-any.pkg.tar.zst", checksum = "sha256:a9d771f816d8c0c5bde152ffb27a687ede91079b8e77e5b8297efa3b5a835934", bin_path = "ucrt64/bin" }
 
 # On Linux, libclang, which bindgen loads to read Ruby's headers when rb-sys
@@ -166,6 +191,11 @@ PYM_PROJECT_RUBY_VERSION = { value = '{% if tools.ruby is undefined %}{% elif to
 # LIBCLANG_PATH would hide, so LIBCLANG_PATH is set only through the file
 # below, which mise reads after this variable.
 PYM_LIBCLANG = { value = '{% if tools["http:libclang"] is defined %}{{ tools["http:libclang"].path }}/libclang-18.1.1.data/platlib/clang/native{% elif tools["http:llvm"] is defined %}{{ tools["http:llvm"].path | replace(from="\\", to="/") }}/bin{% elif os() == "windows" %}{{ tools["http:msys2"].path | replace(from="\\", to="/") }}/clangarm64/bin{% endif %}', tools = true }
+# The options with which Bundler builds sqlite3 on x64 Windows, which
+# .config/mise/windows-x64-system-libraries.env gives it: the system library
+# is the package above, by the folder of its headers and library. As with
+# Nokogiri below, they are an option, not pkg-config's search path.
+PYM_WINDOWS_SQLITE3_BUILD_ARGS = { value = '''{% if os() == "windows" and arch() == "x64" %}{% set sqlite3 = tools["http:msys2-sqlite3"].path | replace(from="\\", to="/") %}--enable-system-libraries '--with-opt-dir={{ sqlite3 }}/ucrt64'{% endif %}''', tools = true }
 # The options with which Bundler builds Nokogiri on Windows, which
 # .config/mise/windows-x64-system-libraries.env gives it: the system libraries
 # are the packages above, by the folders of their headers and libraries. They
@@ -195,7 +225,7 @@ RI_DEVKIT = { value = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}{
 # The folders where RubyInstaller's Ruby 4.0, which runs the projects, looks
 # for the DLLs that gems compiled against MSYS2 import: it doesn't look on
 # the PATH.
-RUBY_DLL_PATH = { value = '{% if os() == "windows" and arch() == "x64" %}{{ tools["http:msys2-zlib"].path }}/ucrt64/bin;{{ tools["http:msys2-libxml2"].path }}/ucrt64/bin;{{ tools["http:msys2-libxslt"].path }}/ucrt64/bin;{{ tools["http:msys2-xz"].path }}/ucrt64/bin;{{ tools["http:msys2"].path }}/ucrt64/bin{% elif os() == "windows" %}{{ tools["http:msys2"].path }}/clangarm64/bin{% endif %}', tools = true }
+RUBY_DLL_PATH = { value = '{% if os() == "windows" and arch() == "x64" %}{{ tools["http:msys2-zlib"].path }}/ucrt64/bin;{{ tools["http:msys2-libxml2"].path }}/ucrt64/bin;{{ tools["http:msys2-libxslt"].path }}/ucrt64/bin;{{ tools["http:msys2-sqlite3"].path }}/ucrt64/bin;{{ tools["http:msys2-xz"].path }}/ucrt64/bin;{{ tools["http:msys2"].path }}/ucrt64/bin{% elif os() == "windows" %}{{ tools["http:msys2"].path }}/clangarm64/bin{% endif %}', tools = true }
 # The wheel carries libclang without clang's headers (stddef.h, stdbool.h),
 # which bindgen's parse of Ruby's headers needs, so where it is installed,
 # clang searches the C compiler's folder of those headers after every other.
