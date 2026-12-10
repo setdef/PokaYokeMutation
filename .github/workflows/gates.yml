@@ -67,9 +67,8 @@ jobs:
   # packaging/gem.rb, and, for the two x86_64 Linux platforms, checked by
   # packaging/check.rb, which installs the gem with Ruby 4.0 and runs it, with
   # that Ruby as the project's Ruby. Every other platform only builds the app
-  # and packs the gem, on runners that few jobs can hold at once, so the job
-  # starts once every other job of the run has passed, and one platform's
-  # failure cancels the rest. Fledge builds an app only for the platform it
+  # and packs the gem. The job starts once every other job of the run has
+  # passed, and one platform's failure cancels the rest. Fledge builds an app only for the platform it
   # runs on, so each platform builds its own, on a runner of its processor.
   # packaging/mise.toml and mise.toml pin the Ruby 4.1 that Fledge runs on,
   # and the Rust that compiles the ferro gems from source on every platform,
@@ -97,9 +96,6 @@ jobs:
     needs: [gate, prism-floor]
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || '' }}
-    # A build that downloaded Fledge's runtime and the check together took
-    # about 3 minutes on macOS, and 10 on x64 Windows, which downloads
-    # LLVM's 276 MB and compiles both ferro gems' Rust, before any run here.
     # The limit is 1.5 times the longest successful run of this job, on x64
     # Windows, among the latest 20 completed runs of CI on trunk on
     # 2026-12-10, 10.4 minutes, rounded up.
@@ -195,8 +191,7 @@ jobs:
     needs: [app]
     runs-on: ubuntu-latest
     # The merge copies the seven gems between GitHub's artifact storage and
-    # the runner. The gems for x86_64 Linux, macOS, and x64 Windows are 40 to
-    # 58 MB each. The limit is 1.5 times the longest successful run of this
+    # the runner. The limit is 1.5 times the longest successful run of this
     # job among the latest 20 completed runs of CI on trunk on 2026-12-10,
     # 0.3 minutes, rounded up.
     timeout-minutes: 1
