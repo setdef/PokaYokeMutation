@@ -118,18 +118,20 @@ platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-u
 # The sqlite3 gem has no precompiled gem for Ruby 4.1 either (its precompiled
 # gems require a Ruby before 4.1), so `bundle install` would compile the
 # SQLite that the gem packs. That build runs SQLite's autosetup `configure`,
-# which compiles jimsh0.exe and runs it on a file by a relative path. A
-# MinGW program built like that one can't open a file once the folder it runs
-# in has a path of 227 characters or more, and the build folder is 80
-# characters below the gem's. The install therefore failed wherever the gem's
-# folder had more than 146 characters, as Ruby's gem folder does under a long
-# home, or under a long BUNDLE_PATH. So on x64 Windows sqlite3 builds against
-# MSYS2's package of SQLite, pinned below by the URL and SHA-256 of
-# repo.msys2.org, by the options that
-# .config/mise/windows-x64-system-libraries.env gives it: the gem compiles
-# only its own C files, by short relative paths, and builds no SQLite. The
+# which compiles jimsh0.exe and runs it on a file by a relative path, in a
+# build folder 80 characters below the gem's. Measured on x64 Windows with
+# Ruby 4.1.0dev, Bundler 4.0.22, mini_portile2 2.8.9, and sqlite3 2.10.2
+# (https://github.com/setdef/PokaYokeMutation/issues/67): in copies of the
+# two files in folders of exact lengths, jimsh0.exe read the file from a
+# working folder whose path had 100 to 226 characters, and couldn't from
+# one of 227 to 250. So the install fails when the gem's folder has more
+# than 146 characters, which a long HOME or a long BUNDLE_PATH gives the
+# gem's folder. So on x64 Windows sqlite3 builds against MSYS2's package of
+# SQLite, pinned below by the URL and SHA-256 of repo.msys2.org, with the
+# options in .config/mise/windows-x64-system-libraries.env: the gem compiles
+# only its C files, by short relative paths, and builds no SQLite. The
 # package imports zlib1.dll, which the zlib package above has. Fledge's Ruby
-# loads its DLL from its own folder, where mise copies it as it does the DLLs
+# loads its DLL from its folder, where mise copies it as it does the DLLs
 # above, and RubyInstaller's from RUBY_DLL_PATH, below.
 [tools."http:msys2-sqlite3"]
 version = "3.54.1-1"
