@@ -1,0 +1,50 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # What makes a wait on processes end every so often, so that the part of
+        # `pym` that waits can say that time has passed. A wait that has a pulse
+        # waits no longer than `wake_in`, and calls `beat_if_due` when it
+        # wakes. No thread is involved: the wait is where the time passes.
+        # [Time limits and kills](../../../../../../docs/contributors/design/loading-and-isolation.md#time-limits-and-kills)
+        # explains why.
+        class Pulse
+          @interval: Integer | Float
+
+          @clock: ^() -> Float
+
+          @beat: (^() -> void)?
+
+          @due: Float
+
+          # A pulse that never wakes a wait and calls nothing.
+          def self.silent: () -> Pulse
+
+          # The pulse that `silent` gives.
+          class Silent < Pulse
+            def initialize: () -> void
+
+            def wake_in: () -> nil
+
+            def beat_if_due: () -> nil
+          end
+
+          # Calls the block at most once every `interval_seconds`, when
+          # `beat_if_due` finds the time passed.
+          #
+          # - `clock`: for tests.
+          def initialize: (Integer | Float interval_seconds, ?clock: ^() -> Float) ?{ () -> void } -> void
+
+          # The seconds until the next beat is due, 0.0 once it is, or nil for a
+          # silent pulse, which is never due.
+          def wake_in: () -> Float?
+
+          # Calls the block when the next beat is due, and schedules the next
+          # one an interval from now. A wait that overran the interval costs
+          # one beat, not one for each interval it missed.
+          def beat_if_due: () -> nil
+        end
+      end
+    end
+  end
+end
