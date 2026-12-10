@@ -61,6 +61,19 @@ module PokaYokeMutation
       assert_equal([name, name.encoding], [ListedFolder.of(name), ListedFolder.of(name).encoding])
     end
 
+    def test_every_character_of_a_pattern_is_escaped_so_that_the_glob_reads_a_name
+      patterns = []
+      ListedFolder.of("a*b?c[d]e{f}g\\h", glob: -> (pattern) { patterns << pattern })
+
+      assert_equal(["a\\*b\\?c\\[d\\]e\\{f\\}g\\\\h"], patterns)
+    end
+
+    def test_a_glob_that_lists_another_spelling_gives_that_spelling
+      long = ["C:/Users/runneradmin/Temp"]
+
+      assert_equal(long.first, ListedFolder.of("C:/Users/RUNNER~1/Temp", glob: -> (_) { long }))
+    end
+
     def test_without_an_argument_it_gives_the_working_folder
       assert_equal(ListedFolder.of(Dir.pwd), ListedFolder.of)
     end

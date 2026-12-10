@@ -19,7 +19,13 @@ module PokaYokeMutation
           # reads as a pattern. Reads the disk.
           #
           # - `folder`: any folder's path, the working folder's by default.
-          def self.of: (?String folder) -> String
+          # - `glob`: what lists the folder, which a test replaces with a stand-in
+          #   for a system where a folder has two names.
+          def self.of: (?String folder, ?glob: _Glob) -> String
+
+          interface _Glob
+            def call: (String pattern) -> Array[String]
+          end
         end
       end
     end

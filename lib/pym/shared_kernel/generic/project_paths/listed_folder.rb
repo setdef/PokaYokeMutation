@@ -8,11 +8,11 @@ module PokaYokeMutation
           PATTERN_CHARACTERS = /[*?\[\]{}\\]/n
           private_constant(:PATTERN_CHARACTERS)
 
-          def self.of(folder = Dir.pwd)
+          def self.of(folder = Dir.pwd, glob: Dir.method(:glob))
             # As bytes, because a name that isn't valid UTF-8 makes gsub raise otherwise.
             escaped = folder.b.gsub(PATTERN_CHARACTERS) { |char| "\\#{char}" }
               .force_encoding(folder.encoding)
-            Dir.glob(escaped).first || folder
+            glob.call(escaped).first || folder
           end
         end
       end
