@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.1.2] - 2026-12-11
+
 ### Added
 
 - `green-rabbit-test-only`, with the flags `--green-rabbit-test-only` and `--no-green-rabbit-test-only`, ends a verification after the [green rabbit test](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#green-rabbit-test), without running a red rabbit through your poka-yokes. `pym` then lists each red rabbit with [no controls](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#nocontrols), gives the lowest miss rate that a full verification can come to, as in `Miss rate at least 17.24%`, and pulls the andon cord when that minimum is over `andon`. It leaves the JSON and HTML logs, the Stryker Dashboard, and the stored results of `incremental` as they were.
@@ -47,6 +49,7 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.2...HEAD
+[0.1.2]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.2
 [0.1.1]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.1
 [0.1.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.0
