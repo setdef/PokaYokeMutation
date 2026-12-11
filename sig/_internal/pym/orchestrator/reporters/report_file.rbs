@@ -7,8 +7,8 @@ module PokaYokeMutation
       # meet at the end: PokaYokeMutation::SharedKernel::Generic::UnsupportedError for a
       # test file whose name isn't valid UTF-8, and
       # PokaYokeMutation::Orchestrator::ProjectOutput::OutputFile::WriteError for a file
-      # whose real path is outside the root. Writing raises the latter when the
-      # system refuses.
+      # whose real path is outside the root or in a folder that the system won't let
+      # it make a file in. Writing raises the latter when the system refuses.
       class ReportFile < WholeRun
         # What makes the file's content from the report.
         interface _Format

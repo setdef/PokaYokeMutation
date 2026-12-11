@@ -24,7 +24,7 @@ module PokaYokeMutation
 
         private def refuse_before_any_red_rabbit_runs(event)
           @json_names.refuse_in(event.result.results)
-          @file.keep_inside
+          @file.check
         end
 
         private def quoting_test_files?

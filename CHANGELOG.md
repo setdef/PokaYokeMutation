@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Fixed
+
+- `pym` checks that it can write each log, the JSON log and the HTML log, before it runs the first red rabbit through your poka-yokes, as it already does for the file of stored results. Before, a folder it couldn't write in stopped it with exit status 2 only after every red rabbit had run, before it could pull the andon cord.
+
 ## [0.1.1] - 2026-12-10
 
 ### Added

@@ -43,7 +43,7 @@ module PokaYokeMutation
         Sample.create do |root|
           reporter = reporter(root, file_name: "reports/plain.txt")
           Run.events.first(2).each { |event| reporter.call(event) }
-          link_reports(root, elsewhere)
+          link_in_place_of_the_folder(root, elsewhere)
 
           assert_raises(Orchestrator::ProjectOutput::OutputFile::WriteError) { Run.events.drop(2).each { |event| reporter.call(event) } }
           assert_empty(Dir.children(elsewhere))
@@ -69,6 +69,12 @@ module PokaYokeMutation
 
         assert_empty(Dir.children(elsewhere))
       end
+    end
+
+    # The check at the green rabbit test made the folder, so the link takes its place.
+    private def link_in_place_of_the_folder(root, elsewhere)
+      FileUtils.rm_rf(File.join(root, "reports"))
+      link_reports(root, elsewhere)
     end
 
     private def link_reports(root, elsewhere)
