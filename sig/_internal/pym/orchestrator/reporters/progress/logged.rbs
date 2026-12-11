@@ -20,6 +20,10 @@ module PokaYokeMutation
           # - `elapsed`: the seconds since the plan was ready.
           def update: (Tally tally, Float elapsed) -> void
 
+          # Time has passed with no result: writes what `update` does, when it is
+          # due.
+          def tick: (Tally tally, Float elapsed) -> void
+
           # Nothing to end.
           def finish: () -> nil
         end

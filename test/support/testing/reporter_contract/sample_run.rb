@@ -58,6 +58,7 @@ module PokaYokeMutation
             sources_read,
             SampleProject.green_rabbit_test_completed,
             plan_ready(results),
+            Events::PulseBeat.new,
             *results.map { |result| Events::RedRabbitTestCompleted.new(result:) },
             Events::RunCompleted.new(results:),
           ]

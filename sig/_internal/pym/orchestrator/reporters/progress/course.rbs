@@ -22,6 +22,9 @@ module PokaYokeMutation
           # Shows the line when `result` is of a run that the plan runs now.
           def completed: (RedRabbitResult result, Animated | Logged display) -> void
 
+          # Lets the display write by the clock, unless there is no run to show.
+          def time_passed: (Animated | Logged display) -> void
+
           private
 
           def show: (Animated | Logged display) -> void

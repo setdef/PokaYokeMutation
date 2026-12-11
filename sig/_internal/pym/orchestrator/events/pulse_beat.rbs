@@ -1,0 +1,13 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Events
+      # Published about once a second while a verification waits for the processes that run its
+      # poka-yokes, so that a reporter that writes by the clock can write while no red rabbit test
+      # ends. It carries no time: a reporter reads its own clock. It comes before the plan too, and
+      # a reporter that has nothing to say then ignores it.
+      class PulseBeat < Data
+        def self.new: () -> instance
+      end
+    end
+  end
+end

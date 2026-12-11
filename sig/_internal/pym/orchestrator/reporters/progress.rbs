@@ -4,9 +4,9 @@ module PokaYokeMutation
       # The `progress` reporter: how many of the red rabbits that run through the
       # poka-yokes have run, how many of those were falsely accepted or timed out,
       # the time so far, and an estimate of the time left. On a terminal it redraws
-      # one line; elsewhere it appends a line each ten seconds. It counts only the
-      # red rabbits that the plan runs now, weighed by the green rabbit test's
-      # time for their poka-yokes. On a terminal, it ends its line when the
+      # one line; elsewhere it appends a line each ten seconds, whether or not a red
+      # rabbit test ended in them. It counts only the red rabbits that the plan
+      # runs now, weighed by the green rabbit test's time for their poka-yokes. On a terminal, it ends its line when the
       # verification completes or aborts. It reads time from its clock alone.
       class Progress
         @display: Animated | Logged
@@ -36,6 +36,8 @@ module PokaYokeMutation
         def timed: (Events::GreenRabbitTestCompleted event) -> void
 
         def red_rabbit_test_completed: (Events::RedRabbitTestCompleted event) -> void
+
+        def time_passed: () -> void
 
         def planned: (Events::PlanReady event) -> void
       end

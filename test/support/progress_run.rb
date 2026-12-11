@@ -62,6 +62,10 @@ module PokaYokeMutation
       Events::RedRabbitTestCompleted.new(result: RedRabbitResult.unrun(red_rabbit(id), status))
     end
 
+    def self.pulse_beat
+      Events::PulseBeat.new
+    end
+
     def self.completed
       Events::RunCompleted.new(results: [])
     end

@@ -35,6 +35,7 @@ module PokaYokeMutation
           when Events::GreenRabbitTestCompleted then timed(event)
           when Events::PlanReady then planned(event)
           when Events::RedRabbitTestCompleted then red_rabbit_test_completed(event)
+          when Events::PulseBeat then time_passed
           when Events::RunCompleted, Events::RunAborted then @display.finish
           end
         end
@@ -45,6 +46,10 @@ module PokaYokeMutation
 
         private def red_rabbit_test_completed(event)
           @course.completed(event.result, @display)
+        end
+
+        private def time_passed
+          @course.time_passed(@display)
         end
 
         private def planned(event)

@@ -29,6 +29,10 @@ module PokaYokeMutation
           # - `elapsed`: the seconds since the plan was ready.
           def update: (Tally tally, Float elapsed) -> void
 
+          # Time has passed with no result: draws nothing, because the line is
+          # redrawn only when a red rabbit has a result.
+          def tick: (Tally tally, Float elapsed) -> void
+
           # Ends the line it drew, if it drew one and hasn't ended it.
           def finish: () -> void
         end

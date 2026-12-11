@@ -23,6 +23,10 @@ module PokaYokeMutation
             @last = elapsed
           end
 
+          def tick(tally, elapsed)
+            update(tally, elapsed)
+          end
+
           def finish
             nil
           end

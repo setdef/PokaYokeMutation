@@ -24,6 +24,10 @@ module PokaYokeMutation
             @drawn = true
           end
 
+          def tick(_tally, _elapsed)
+            nil
+          end
+
           def finish
             return unless @drawn
 

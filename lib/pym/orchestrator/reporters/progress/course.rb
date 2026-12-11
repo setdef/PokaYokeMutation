@@ -21,6 +21,10 @@ module PokaYokeMutation
             show(display) if @tally.record(result)
           end
 
+          def time_passed(display)
+            display.tick(@tally, @watch.elapsed) if @tally.red_rabbits.positive?
+          end
+
           private def show(display)
             display.update(@tally, @watch.elapsed)
           end

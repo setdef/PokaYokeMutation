@@ -1,7 +1,7 @@
 module PokaYokeMutation
   module Orchestrator
     # One of the domain events of a verification.
-    type event = Events::SourcesRead | Events::GreenRabbitTestCompleted | Events::PlanReady | Events::RedRabbitTestCompleted | Events::RunCompleted | Events::RunAborted
+    type event = Events::SourcesRead | Events::GreenRabbitTestCompleted | Events::PlanReady | Events::PulseBeat | Events::RedRabbitTestCompleted | Events::RunCompleted | Events::RunAborted
 
     # The port where a verification's results are shown or stored. Each name in
     # the `reporters` option has an adapter. A reporter receives every event in
