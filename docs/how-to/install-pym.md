@@ -25,8 +25,8 @@ Check that your computer and your project's Ruby are on [Supported Rubies, test 
    > **Warning:** RubyGems installs a gem for another platform than your Ruby's without an error, and `pym` then stops with `Gem::GemNotFoundException`: `can't find gem pym (>= 0.a) with executable pym`. A Windows computer with an ARM64 processor can run a Ruby built for x64, under emulation. That Ruby prints `x64-mingw-ucrt`, so it needs the `x64-mingw-ucrt` gem, and the `aarch64-mingw-ucrt` gem, which is the one for the computer's processor, fails that way on it.
 
 3. Download the gem whose name ends in that platform, such as
-   `pym-0.1.1-arm64-darwin.gem` for `arm64-darwin-27` or
-   `pym-0.1.1-x64-mingw-ucrt.gem` for `x64-mingw-ucrt`. [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md#systems) lists the platforms. Download `SHA256SUMS` from the same release.
+   `pym-0.1.2-arm64-darwin.gem` for `arm64-darwin-27` or
+   `pym-0.1.2-x64-mingw-ucrt.gem` for `x64-mingw-ucrt`. [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md#systems) lists the platforms. Download `SHA256SUMS` from the same release.
 4. Check the gem against `SHA256SUMS`, in the folder where you downloaded both.
 
    On macOS:
@@ -44,13 +44,13 @@ Check that your computer and your project's Ruby are on [Supported Rubies, test 
    Each prints the gem's name followed by `OK`:
 
    ```text
-   pym-0.1.1-arm64-darwin.gem: OK
+   pym-0.1.2-arm64-darwin.gem: OK
    ```
 
    On Windows, in PowerShell, `Get-FileHash` prints the gem's SHA-256 in capital letters. Compare it with the gem's line in `SHA256SUMS`, which has the same digits and letters in lowercase:
 
    ```powershell
-   Get-FileHash .\pym-0.1.1-x64-mingw-ucrt.gem
+   Get-FileHash .\pym-0.1.2-x64-mingw-ucrt.gem
    ```
 
    If the two differ, delete the gem and download it again. Don't install a gem whose hash doesn't match.
@@ -64,8 +64,8 @@ Check that your computer and your project's Ruby are on [Supported Rubies, test 
 3. Install the gem from the file you downloaded, with `--local`, so that RubyGems installs that file and doesn't look for `pym` on RubyGems.org:
 
    ```console
-   $ gem install --local --no-document ~/Downloads/pym-0.1.1-arm64-darwin.gem
-   Successfully installed pym-0.1.1-arm64-darwin
+   $ gem install --local --no-document ~/Downloads/pym-0.1.2-arm64-darwin.gem
+   Successfully installed pym-0.1.2-arm64-darwin
    1 gem installed
    ```
 
@@ -79,7 +79,7 @@ In your project's folder, run `pym --version`. It prints the version of the gem:
 
 ```console
 $ pym --version
-0.1.1
+0.1.2
 ```
 
 Then start a [verification](../reference/glossary.md#verification). Without a configuration file, `pym verify` takes each option's default; [`pym init`](../reference/pym-command.md) writes the file if you want one first. Run `pym` by name, not through `bundle exec`:
