@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The groups of columns of the table of a verification that ended at the plan:
+        # the file's name, the minimum miss rate, and a count for each status that a red
+        # rabbit can have then, but `Ignored`. No miss rate has a color, because a
+        # minimum is in no zone.
+        class MinimumMissRateColumns
+          @columns: RowColumns
+
+          COUNTS: Hash[String, String]
+
+          def initialize: (Array[FileTree::Row] rows, Ink ink) -> void
+
+          # Left to right.
+          def groups: () -> Array[ColumnGroup]
+        end
+      end
+    end
+  end
+end

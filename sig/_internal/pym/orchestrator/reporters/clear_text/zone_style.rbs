@@ -13,11 +13,11 @@ module PokaYokeMutation
           def initialize: (yellow: Numeric, red: Numeric) -> void
 
           # The zone of `miss_rate`, or `:grey` for nil.
-          def color: (MissRate? miss_rate) -> Symbol
+          def color: (_MissRate? miss_rate) -> Symbol
 
           # `:green` at or below `yellow`, `:yellow` at or below `red`, and `:red`
           # over it, compared exactly.
-          def zone: (MissRate miss_rate) -> Symbol
+          def zone: (_MissRate miss_rate) -> Symbol
         end
       end
     end

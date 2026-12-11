@@ -74,6 +74,7 @@ For a flag that gives an option of the configuration file, the Option column has
 | `--timeout-ms <MS>` |  | [`timeout-ms`](pym-config-kdl.md#timeout-ms) | Milliseconds that `pym` adds to each red rabbit's time limit |
 | `--timeout-factor <FACTOR>` |  | [`timeout-factor`](pym-config-kdl.md#timeout-factor) | The factor on the [controls](glossary.md#controls)' time in a red rabbit's time limit |
 | `--green-rabbit-test-timeout-minutes <MINUTES>` |  | [`green-rabbit-test-timeout-minutes`](pym-config-kdl.md#green-rabbit-test-timeout-minutes) | The minutes that the [green rabbit test](glossary.md#green-rabbit-test) may take |
+| `--green-rabbit-test-only`, `--no-green-rabbit-test-only` |  | [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only) | End the [verification](glossary.md#verification) after the green rabbit test, with a minimum miss rate |
 | `--permit <NAMES>` |  | [`permit`](pym-config-kdl.md#permit) | [Language construct](glossary.md#language-construct) names whose red rabbits `pym` makes and ignores |
 | `--allow-empty`, `--no-allow-empty` |  | [`allow-empty`](pym-config-kdl.md#allow-empty) | End with status 0 when the green rabbit test has no poka-yokes |
 | `--incremental`, `--no-incremental` |  | [`incremental`](pym-config-kdl.md#incremental) | Reuse the stored results that still hold, and store the new ones |
@@ -91,7 +92,7 @@ For a flag that gives an option of the configuration file, the Option column has
 
 ### `pym verify --help`
 
-Shows how to use `pym verify` on standard output, and exits with 0, without starting a [verification](glossary.md#verification).
+Shows how to use `pym verify` on standard output, and exits with 0, without starting a verification.
 
 ### `pym verify --version`
 
@@ -109,8 +110,8 @@ Writes without color, even to a terminal, as `pym` does when `NO_COLOR` has a va
 
 | Status | When |
 | - | - |
-| 0 | `pym` finished the verification, and its miss rate is at or below `--andon`, or `--andon` is none, or the miss rate is n/a, with 0 red rabbits [detected](glossary.md#detected) or missed, or `pym` didn't find a poka-yoke in the green rabbit test and you gave `--allow-empty`; or `pym` showed the help or the version. |
-| 1 | `pym` finished the verification, and its miss rate is over `--andon`: `pym` pulled the andon cord. |
+| 0 | `pym` finished the verification, and its miss rate is at or below `--andon`, or `--andon` is none, or the miss rate is n/a, with 0 red rabbits [detected](glossary.md#detected) or missed, or `pym` didn't find a poka-yoke in the green rabbit test and you gave `--allow-empty`; or, with `--green-rabbit-test-only`, the miss rate isn't over `--andon` so far, which isn't a pass; or `pym` showed the help or the version. |
+| 1 | `pym` finished the verification, and its miss rate, or with `--green-rabbit-test-only` its minimum miss rate, is over `--andon`: `pym` pulled the andon cord. |
 | 2 | `pym` couldn't finish the verification: a mistake on the command line or in the configuration; a file in scope that can't be read or isn't valid Ruby, or a pattern that matches an ERB template; a log or a results file that can't be written; a bundle that can't be set up; poka-yokes that failed to load; a green rabbit test with a [false alarm](glossary.md#false-alarm), past its time limit, or in which `pym` didn't find a poka-yoke; or a bug in `pym`. |
 | 129 | A HUP signal stopped the verification. |
 | 130 | An INT signal, such as Ctrl-C, stopped the verification. |
@@ -141,6 +142,12 @@ Reuse the results that still hold from the last verification:
 
 ```sh
 pym verify --incremental
+```
+
+Pull the andon cord when a red rabbit has no controls, without running any through your poka-yokes:
+
+```sh
+pym verify --green-rabbit-test-only --andon 0
 ```
 
 ## `pym init`

@@ -5,7 +5,9 @@ module PokaYokeMutation
       # rabbit test, the plan, and the red rabbit tests. It publishes
       # PokaYokeMutation::Orchestrator::Events::SourcesRead first, then the green rabbit
       # test's and the plan's events, then a result for each red rabbit that runs
-      # through no poka-yoke, then one for each other as it ends or is reused.
+      # through no poka-yoke, then one for each other as it ends or is reused. With
+      # `green_rabbit_test_only`, it publishes neither the plan's event nor a result,
+      # and neither reads nor stores a result.
       class Trial
         @config: Configure::Config
 
@@ -19,16 +21,18 @@ module PokaYokeMutation
         #   default, it runs them all.
         def initialize: (Configure::Config config, Broadcast broadcast, Log log, ?Incremental::_Mode incremental, advice: _TestRunnerAdvice) -> void
 
-        # The outcome: every result, in the order of the IDs, or none when the green
-        # rabbit test didn't find a poka-yoke and `allow_empty` is true. Raises what the
-        # green rabbit test raises.
+        # The outcome: every result, in the order of the IDs, or the results so far with
+        # `green_rabbit_test_only`, or none when the green rabbit test didn't find a
+        # poka-yoke and `allow_empty` is true. Raises what the green rabbit test raises.
         #
         # - `isolations`: both adapters, started.
         def call: (Isolations isolations, Instrumentation::Result instrumented) -> Outcome
 
         private
 
-        def planned: (Isolations isolations, Instrumentation::Result instrumented, SharedKernel::Verification::GreenRabbitTestResult found) -> Array[RedRabbitResult]
+        def planned: (Isolations isolations, Instrumentation::Result instrumented, SharedKernel::Verification::GreenRabbitTestResult found) -> Outcome
+
+        def results: (Events::PlanReady ready, Isolations isolations, Incremental::Observed observed) -> Array[RedRabbitResult]
       end
     end
   end

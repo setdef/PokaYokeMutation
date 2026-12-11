@@ -21,6 +21,7 @@ The [`pym` command's page](pym-command.md#pym-verify) has the flags, and the [KD
 | [`timeout-ms`](#timeout-ms) | Milliseconds that `pym` adds to each red rabbit's time limit |
 | [`timeout-factor`](#timeout-factor) | The factor on the [controls](glossary.md#controls)' time in a red rabbit's time limit |
 | [`green-rabbit-test-timeout-minutes`](#green-rabbit-test-timeout-minutes) | The minutes that the [green rabbit test](glossary.md#green-rabbit-test) may take |
+| [`green-rabbit-test-only`](#green-rabbit-test-only) | End the [verification](glossary.md#verification) after the green rabbit test, with a minimum miss rate |
 | [`permit`](#permit) | [Language construct](glossary.md#language-construct) names whose red rabbits `pym` makes and ignores |
 | [`allow-empty`](#allow-empty) | End with status 0 when the green rabbit test has no poka-yokes |
 | [`incremental`](#incremental) | Reuse the stored results that still hold, and store the new ones |
@@ -46,7 +47,7 @@ Without the option, the [scope](glossary.md#scope) is the Ruby and ERB files in 
 those whose names end in `_test.rb` or `_spec.rb`. `pym` doesn't make red rabbits from ERB templates: it leaves out, with a
 warning, the ones that the default patterns select, and stops with status 2 when a pattern that you give selects one.
 
-Each file in scope adds its red rabbits to the [verification](glossary.md#verification), and `pym` runs each of them through your poka-yokes.
+Each file in scope adds its red rabbits to the verification, and `pym` runs each of them through your poka-yokes.
 
 - Type: a list of strings
 - Default: `lib/**/*.rb, app/**/*.rb, lib/**/*.erb, app/**/*.erb, !**/test/**/*, !**/spec/**/*, !**/*_test.rb, !**/*_spec.rb`
@@ -201,6 +202,29 @@ status 2.
 
 ```kdl
 green-rabbit-test-timeout-minutes 15
+```
+
+## `green-rabbit-test-only`
+
+With `#true`, `pym` makes the red rabbits from the files in scope, runs the green rabbit test with them built into your
+code, and ends the verification without running a red rabbit through your poka-yokes. It reports each red rabbit with
+no controls, and a minimum miss rate, which counts each red rabbit that a full verification would run as detected. A
+full verification of the same code can't give a lower miss rate.
+
+`pym` pulls the andon cord when the minimum miss rate is over andon. Otherwise it ends with status 0, which means
+only that the miss rate isn't over andon so far, because your poka-yokes can still falsely accept a red rabbit that
+hasn't run through them.
+
+`pym` doesn't write the logs of the json and html reporters, send a log with the dashboard reporter, open the live HTML
+log, or read or store the results of incremental, so the logs and results of a full verification stay as they were.
+`pym serve` ignores the option.
+
+- Type: `#true` or `#false`
+- Default: `#false`
+- Flag: [`--green-rabbit-test-only`](pym-command.md#pym-verify)
+
+```kdl
+green-rabbit-test-only #true
 ```
 
 ## `permit`

@@ -55,6 +55,10 @@ module PokaYokeMutation
         # How long the green rabbit test's poka-yokes may take.
         attr_reader green_rabbit_test_timeout_minutes: Numeric
 
+        # Whether the verification ends before it runs a red rabbit through the
+        # poka-yokes.
+        attr_reader green_rabbit_test_only: bool
+
         # The names of the language constructs whose red rabbits are `Ignored`.
         attr_reader permit: Array[String]
 
@@ -100,7 +104,7 @@ module PokaYokeMutation
 
         # Raises ArgumentError when `scope` or `test_runner` is missing, or a keyword
         # is no field.
-        def self.new: (scope: Array[String], test_runner: String, ?reporters: Array[String], ?concurrency: Integer, ?zone_yellow: Integer, ?zone_red: Integer, ?andon: Numeric?, ?timeout_ms: Numeric, ?timeout_factor: Float, ?green_rabbit_test_timeout_minutes: Numeric, ?permit: Array[String], ?allow_empty: bool, ?incremental: bool, ?force: bool, ?open_report: bool, ?minitest_test_files: Array[String]?, ?rspec_test_files: Array[String]?, ?log_level: String, ?dashboard_project: String?, ?dashboard_version: String?, ?dashboard_module: String?, ?dashboard_base_url: String, ?dashboard_report_type: String, ?given: Array[Symbol]) -> instance
+        def self.new: (scope: Array[String], test_runner: String, ?reporters: Array[String], ?concurrency: Integer, ?zone_yellow: Integer, ?zone_red: Integer, ?andon: Numeric?, ?timeout_ms: Numeric, ?timeout_factor: Float, ?green_rabbit_test_timeout_minutes: Numeric, ?green_rabbit_test_only: bool, ?permit: Array[String], ?allow_empty: bool, ?incremental: bool, ?force: bool, ?open_report: bool, ?minitest_test_files: Array[String]?, ?rspec_test_files: Array[String]?, ?log_level: String, ?dashboard_project: String?, ?dashboard_version: String?, ?dashboard_module: String?, ?dashboard_base_url: String, ?dashboard_report_type: String, ?given: Array[Symbol]) -> instance
 
         def initialize: (**Object options) -> void
       end

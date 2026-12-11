@@ -4,7 +4,7 @@ module PokaYokeMutation
       module ClearText
         # The `clear-text` reporter, which writes the summary of
         # PokaYokeMutation::Orchestrator::Reporters::ClearText::Summary to its stream in one
-        # write when the verification completes.
+        # write when the verification completes or ends at the plan.
         class Report < WholeRun
           # The part of a stream that it uses.
           interface _Writer
@@ -21,7 +21,11 @@ module PokaYokeMutation
           # - `color`: whether to paint the text.
           def initialize: (config: Configure::Config, root: String, io: _Writer, color: bool) -> void
 
+          def call: (event event) -> void
+
           private
+
+          def publish_so_far: (MutationReport report) -> void
 
           def write: (MutationReport report, Summary::_Reading reading) -> void
         end

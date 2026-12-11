@@ -32,7 +32,8 @@ module PokaYokeMutation
     end
 
     def sources_read(root, events)
-      results = events.grep(Orchestrator::Events::RunCompleted).flat_map(&:results)
+      completed = events.grep(Orchestrator::Events::RunCompleted)
+      results = [*completed, *events.grep(Orchestrator::Events::RunEndedAtPlan)].flat_map(&:results)
       Orchestrator::Events::SourcesRead.new(texts: Sample.texts_of(root, results))
     end
 

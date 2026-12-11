@@ -1,32 +1,42 @@
 module PokaYokeMutation
   module Orchestrator
     class Verification
-      # What a trial came to: its red rabbits' results, or nothing because the green
-      # rabbit test didn't find a poka-yoke. An outcome tells its listener which, and
-      # holds the miss rate that decides whether `pym` pulls the andon cord.
+      # What a trial came to: its red rabbits' results, their results so far because it
+      # ended at the plan, or nothing because the green rabbit test didn't find a
+      # poka-yoke. An outcome tells its listener which, and holds the miss rate that
+      # decides whether `pym` pulls the andon cord.
       class Outcome
         # What hears an outcome.
         interface _Listener
           def completed: (Array[RedRabbitResult] results) -> void
 
+          def ended_at_plan: (Array[ReportSchema::_Outcome] results) -> void
+
           def without_poka_yoke: () -> void
         end
 
-        @miss_rate: MissRate?
+        @miss_rate: _MissRate?
 
         @telling: ^(_Listener) -> void
 
         # - `results`: in the order of the IDs.
         def self.completed: (Array[RedRabbitResult] results) -> Outcome
 
+        # The outcome whose miss rate is the minimum miss rate.
+        #
+        # - `results`: the result so far of every red rabbit, in the order of the IDs.
+        def self.ended_at_plan: (Array[ReportSchema::_Outcome] results) -> Outcome
+
         def self.without_poka_yoke: () -> Outcome
+
+        def self.metrics: (Array[ReportSchema::_Outcome] results) -> Metrics
 
         # - `miss_rate`: nil when the trial has none.
         # - the block: tells the listener it is given.
-        def initialize: (MissRate? miss_rate) { (_Listener listener) -> void } -> void
+        def initialize: (_MissRate? miss_rate) { (_Listener listener) -> void } -> void
 
         # Tells `listener`, and gives the miss rate.
-        def tell: (_Listener listener) -> MissRate?
+        def tell: (_Listener listener) -> _MissRate?
       end
     end
   end

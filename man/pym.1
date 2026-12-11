@@ -102,6 +102,9 @@ The minutes that the green rabbit test may take
 \fIDefault: \fR5
 .RE
 .TP
+\fB\-\-green\-rabbit\-test\-only\fR
+End the verification after the green rabbit test, with a minimum miss rate
+.TP
 \fB\-\-permit\fR \fI<NAMES>\fR
 Language construct names whose red rabbits pym makes and ignores
 .TP
@@ -156,13 +159,13 @@ Writes without color, even to a terminal, as pym does when NO_COLOR has a value 
 .PP
 .TP
 \fB0\fR
-pym finished the verification, and its miss rate is at or below \-\-andon, or \-\-andon is none, or the miss rate is n/a, with 0 red rabbits detected or missed, or pym didn't find a poka\-yoke in the green rabbit test and you gave \-\-allow\-empty; or pym showed the help or the version.
+pym finished the verification, and its miss rate is at or below \-\-andon, or \-\-andon is none, or the miss rate is n/a, with 0 red rabbits detected or missed, or pym didn't find a poka\-yoke in the green rabbit test and you gave \-\-allow\-empty; or, with \-\-green\-rabbit\-test\-only, the miss rate isn't over \-\-andon so far, which isn't a pass; or pym showed the help or the version.
 .TP
 \fB2\fR
 pym couldn't finish the verification: a mistake on the command line or in the configuration; a file in scope that can't be read or isn't valid Ruby, or a pattern that matches an ERB template; a log or a results file that can't be written; a bundle that can't be set up; poka\-yokes that failed to load; a green rabbit test with a false alarm, past its time limit, or in which pym didn't find a poka\-yoke; or a bug in pym.
 .TP
 \fB1\fR
-pym finished the verification, and its miss rate is over \-\-andon: pym pulled the andon cord.
+pym finished the verification, and its miss rate, or with \-\-green\-rabbit\-test\-only its minimum miss rate, is over \-\-andon: pym pulled the andon cord.
 .TP
 \fB129\fR
 A HUP signal stopped the verification.
@@ -199,6 +202,12 @@ pym verify \-\-config\-file .config/pym/ci.kdl
 .PP
 .RS 4
 pym verify \-\-incremental
+.RE
+.PP
+\fBPull the andon cord when a red rabbit has no controls, without running any through your poka\-yokes\fR
+.PP
+.RS 4
+pym verify \-\-green\-rabbit\-test\-only \-\-andon 0
 .RE
 .SH "PYM INIT"
 Writes .config/pym/config.kdl in the current directory, with the test runner and the reporters, so that every other option keeps its default. For each of the two that you don't give as a flag, pym asks a question when standard input is a terminal and you don't give \-\-no\-input, with the default shown, and otherwise takes the default. pym init checks each value as pym verify checks it. It stops without writing when .config/pym/config.kdl exists.
@@ -469,6 +478,13 @@ type: string; default: the version that the CI provider's environment variables 
 With incremental, store new results without reusing the stored ones
 .PP
 type: bool; default: false; set with: \-\-force, .config/pym/config.kdl force
+.RE
+.PP
+\fBgreen\-rabbit\-test\-only\fR
+.RS 4
+End the verification after the green rabbit test, with a minimum miss rate
+.PP
+type: bool; default: false; set with: \-\-green\-rabbit\-test\-only, .config/pym/config.kdl green\-rabbit\-test\-only
 .RE
 .PP
 \fBgreen\-rabbit\-test\-timeout\-minutes\fR

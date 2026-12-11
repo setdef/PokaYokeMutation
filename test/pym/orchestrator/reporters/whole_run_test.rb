@@ -45,6 +45,10 @@ module PokaYokeMutation
       assert_nil(Sample.create { |root| heard(root, Run.events[..-2]) })
     end
 
+    def test_publishes_nothing_for_a_run_that_ended_at_its_plan
+      assert_nil(Sample.create { |root| heard(root, Run.ended_at_plan) })
+    end
+
     def test_says_what_a_subclass_must_define_when_it_does_not
       reporter = Orchestrator::Reporters::WholeRun.new(config: Sample.config, root: ".")
       error = assert_raises(NotImplementedError) { reporter.call(Orchestrator::Events::RunCompleted.new(results: [])) }

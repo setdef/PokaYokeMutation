@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative("../../../../support/shipped_pipeline")
-require "pym/orchestrator/cleanup/left_folders"
 require "pym/orchestrator/reporters/dashboard/report"
 require "pym/shared_kernel/protocol/dashboard_api_key_variable"
 
@@ -18,7 +17,7 @@ module PokaYokeMutation
     def test_the_dashboard_reporter_is_built_when_the_option_names_it
       run_with(reporters: %w[dashboard])
 
-      assert_equal([Orchestrator::Reporters::Dashboard::Report, Orchestrator::Cleanup::LeftFolders], ShippedPipeline::Verification.built.last.map(&:class))
+      assert_includes(ShippedPipeline::Verification.built.last.map(&:class), Orchestrator::Reporters::Dashboard::Report)
     end
 
     def test_the_environment_is_left_as_it_is_whatever_the_reporters_are

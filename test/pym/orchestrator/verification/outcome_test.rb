@@ -2,13 +2,16 @@
 
 require_relative("../../../support/sample_values")
 require_relative("../../../test_helper")
+require "pym/orchestrator/minimum_miss_rate"
 require "pym/orchestrator/miss_rate"
+require "pym/orchestrator/pending"
 require "pym/orchestrator/verification/outcome"
 
 module PokaYokeMutation
   # Checks what a trial's outcome tells the listener it is given: a trial that
   # ran its red rabbits through the poka-yokes tells it the run completed, with
-  # their results, and one that stopped at a green rabbit test that found no
+  # their results, one that ended at the plan tells it the results so far, and
+  # one that stopped at a green rabbit test that found no
   # poka-yoke tells it that the run was without one.
   class VerificationOutcomeTest < Minitest::Test
     parallelize_me!
@@ -25,6 +28,10 @@ module PokaYokeMutation
 
       def completed(results)
         @heard << [:completed, results]
+      end
+
+      def ended_at_plan(results)
+        @heard << [:ended_at_plan, results]
       end
 
       def without_poka_yoke
@@ -64,8 +71,29 @@ module PokaYokeMutation
       )
     end
 
+    def test_a_trial_that_ended_at_its_plan_tells_the_listener_the_results_so_far
+      listener = Listener.new
+      results = [*results_of("NoControls"), pending]
+      Orchestrator::Verification::Outcome.ended_at_plan(results).tell(listener)
+
+      assert_equal([[:ended_at_plan, results]], listener.heard)
+    end
+
+    def test_a_trial_that_ended_at_its_plan_gives_the_minimum_miss_rate
+      results = [*results_of("NoControls", "Ignored", "CompileError"), pending, pending]
+
+      assert_equal(
+        Orchestrator::MinimumMissRate.new(no_controls: 1, pending: 2),
+        Orchestrator::Verification::Outcome.ended_at_plan(results).tell(Listener.new)
+      )
+    end
+
     def test_a_trial_that_found_no_poka_yoke_gives_no_miss_rate
       assert_nil(Orchestrator::Verification::Outcome.without_poka_yoke.tell(Listener.new))
+    end
+
+    private def pending
+      Orchestrator::Pending.of(red_rabbit_test)
     end
 
     private def results_of(*statuses)

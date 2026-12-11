@@ -43,6 +43,9 @@ module PokaYokeMutation
         # In all red rabbit tests.
         def poka_yokes_completed: () -> Integer
 
+        # Of all the red rabbits.
+        def metrics: () -> Metrics
+
         # Of all the red rabbits, or nil when none counts.
         def miss_rate: () -> MissRate?
 

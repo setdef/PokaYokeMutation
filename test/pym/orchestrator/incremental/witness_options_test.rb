@@ -42,6 +42,7 @@ module PokaYokeMutation
       incremental: true,
       force: true,
       open_report: true,
+      green_rabbit_test_only: true,
       given: ["scope"],
     }.freeze
     private_constant(:RESTING, :SHAPING)

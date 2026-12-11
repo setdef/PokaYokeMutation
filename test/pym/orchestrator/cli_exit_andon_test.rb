@@ -2,6 +2,7 @@
 
 require_relative("../../support/cli_project")
 require_relative("../../support/tied_miss_rates")
+require "pym/orchestrator/minimum_miss_rate"
 require "pym/orchestrator/miss_rate"
 
 module PokaYokeMutation
@@ -47,6 +48,22 @@ module PokaYokeMutation
 
     def test_a_miss_rate_with_no_andon_exits_with_status_zero
       assert_equal(0, pym("verify", pipeline: of(1, 1)).status)
+    end
+
+    def test_a_minimum_miss_rate_over_andon_exits_with_status_one_and_says_at_least
+      minimum = Orchestrator::MinimumMissRate.new(no_controls: 5, pending: 24)
+      outcome = pym("verify", "--andon", "10", pipeline: RecordingPipeline.new(miss_rate: minimum))
+
+      said = "Andon cord pulled: the miss rate, at least 17.24%, is over 10% (andon).\n"
+
+      assert_equal([1, said], [outcome.status, outcome.err])
+    end
+
+    def test_a_minimum_miss_rate_at_andon_exits_with_status_zero
+      minimum = Orchestrator::MinimumMissRate.new(no_controls: 1, pending: 4)
+      outcome = pym("verify", "--andon", "20", pipeline: RecordingPipeline.new(miss_rate: minimum))
+
+      assert_equal([0, ""], [outcome.status, outcome.err])
     end
 
     def test_no_miss_rate_never_pulls_the_andon_cord

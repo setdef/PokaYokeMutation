@@ -13,8 +13,8 @@ module PokaYokeMutation
     # Each test builds a `SampleProject`, gives the adapter the events of a run, and
     # checks that the adapter takes them without raising and leaves the project's
     # source and test files as they were. The verifications are a complete one, one
-    # that stopped before its last result, one of zero red rabbits, and one with a
-    # result of every status.
+    # that stopped before its last result, one of zero red rabbits, one that ended at
+    # its plan, and one with a result of every status.
     module ReporterContract
       def test_hears_every_event_of_a_run_and_changes_no_file_of_the_project
         SampleProject.create { |root| assert_hears_without_changing(root, SampleRun.events) }
@@ -26,6 +26,10 @@ module PokaYokeMutation
 
       def test_hears_a_run_that_found_no_red_rabbits
         SampleProject.create { |root| assert_hears_without_changing(root, SampleRun.without_red_rabbits) }
+      end
+
+      def test_hears_a_run_that_ended_at_its_plan
+        SampleProject.create { |root| assert_hears_without_changing(root, SampleRun.ended_at_plan) }
       end
 
       def test_hears_a_result_of_every_status

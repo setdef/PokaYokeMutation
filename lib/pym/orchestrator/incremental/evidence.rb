@@ -23,6 +23,7 @@ module PokaYokeMutation
           incremental
           force
           open_report
+          green_rabbit_test_only
           given
         ].freeze
         REACHED = "the poka-yokes that pym found in the green rabbit test, or what they reached,"

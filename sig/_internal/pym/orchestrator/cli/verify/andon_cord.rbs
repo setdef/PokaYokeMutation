@@ -12,9 +12,9 @@ module PokaYokeMutation
           def initialize: (Numeric? andon) -> void
 
           # Writes the line that says the cord is pulled to `stream` and gives 1 when
-          # `miss_rate` is over `andon`, exactly as PokaYokeMutation::Orchestrator::MissRate#over?
+          # `miss_rate` is over `andon`, exactly as PokaYokeMutation::Orchestrator::_MissRate#over?
           # compares. Otherwise writes nothing and gives 0, also when either is nil.
-          def pull: (MissRate? miss_rate, Terminal::Output stream) -> Integer
+          def pull: (_MissRate? miss_rate, Terminal::Output stream) -> Integer
         end
       end
     end

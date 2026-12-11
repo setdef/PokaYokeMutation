@@ -45,14 +45,17 @@ module PokaYokeMutation
       def initialize: (_Isolations isolations, Array[_Reporter] reporters, preparing: _Preparing, log: Log, ?pulse_seconds: Integer | Float) -> void
 
       # Runs a verification as `config` says, and gives the miss rate of the red
-      # rabbits that `target` keeps, or nil when none was detected or missed. When
+      # rabbits that `target` keeps, or nil when none was detected or missed. With
+      # `green_rabbit_test_only`, it ends after the plan, hands every reporter
+      # PokaYokeMutation::Orchestrator::Events::RunEndedAtPlan, and gives the
+      # PokaYokeMutation::Orchestrator::MinimumMissRate. When
       # the green rabbit test doesn't find a poka-yoke and `allow_empty` is true,
       # it says so at `info`, doesn't run a red rabbit, and doesn't publish
       # PokaYokeMutation::Orchestrator::Events::RunCompleted. Before anything
       # else, on a project's Ruby older than 4.0, it writes one line about that
       # Ruby whatever the log level, as `OlderRuby.notify` does. Raises what a
       # stage raises.
-      def call: (Configure::Config config, ?Scope::_Target target) -> MissRate?
+      def call: (Configure::Config config, ?Scope::_Target target) -> _MissRate?
 
       # The red rabbits of the files that `config` selects and `target` keeps. It
       # doesn't start a process or tell a reporter anything.

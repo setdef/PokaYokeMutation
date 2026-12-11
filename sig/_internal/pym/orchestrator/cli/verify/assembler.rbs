@@ -20,7 +20,7 @@ module PokaYokeMutation
 
           # Runs a verification as PokaYokeMutation::Orchestrator::CLI::Verify::Assembly#call
           # does.
-          def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> MissRate?
+          def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> _MissRate?
 
           # What does the work of the mutation server's requests, writing every line to
           # `stderr`.

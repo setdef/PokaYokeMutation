@@ -23,8 +23,10 @@ module PokaYokeMutation
     EXIT_STATUSES = [
       "- 0: pym finished the verification, and its miss rate is at or below --andon, or --andon is none, or the " \
         "miss rate is n/a, with 0 red rabbits detected or missed, or pym didn't find a poka-yoke in the green " \
-        "rabbit test and you gave --allow-empty; or pym showed the help or the version.",
-      "- 1: pym finished the verification, and its miss rate is over --andon: pym pulled the andon cord.",
+        "rabbit test and you gave --allow-empty; or, with --green-rabbit-test-only, the miss rate isn't over --andon " \
+        "so far, which isn't a pass; or pym showed the help or the version.",
+      "- 1: pym finished the verification, and its miss rate, or with --green-rabbit-test-only its minimum miss " \
+        "rate, is over --andon: pym pulled the andon cord.",
       "- 2: pym couldn't finish the verification:",
       "a mistake on the command line or in the configuration",
       "a bundle that can't be set up",
@@ -36,7 +38,7 @@ module PokaYokeMutation
       "- 141: Standard output or standard error closed before the verification finished.",
       "- 143: A TERM signal stopped the verification.",
     ].freeze
-    SWITCHES = %w[allow-empty incremental force open-report].freeze
+    SWITCHES = %w[green-rabbit-test-only allow-empty incremental force open-report].freeze
     private_constant(:EXIT_STATUSES, :SWITCHES)
 
     def test_every_option_has_a_flag_in_the_help

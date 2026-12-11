@@ -2,7 +2,7 @@
 
 ![Pym, the red rabbit, wearing goggles, holds a stopwatch in one paw and cranks a large clockwork with the other, while sheets of plans blow around.](../images/stopwatch.webp)
 
-This guide is for a [verification](../reference/glossary.md#verification) that takes too long for your work at the keyboard, or for your CI build. Four changes cut its time. In the order of how much they usually cut, they are: fewer files in [scope](../reference/glossary.md#scope), more processes at once, stored results, and fewer or faster [poka-yokes](../reference/glossary.md#poka-yoke) for each [red rabbit](../reference/glossary.md#red-rabbit) to run through. Start by reading where the time goes, then take the first change that fits.
+This guide is for a [verification](../reference/glossary.md#verification) that takes too long for your work at the keyboard, or for your CI build. Four changes cut its time. In the order of how much they usually cut, they are: fewer files in [scope](../reference/glossary.md#scope), more processes at once, stored results, and fewer or faster [poka-yokes](../reference/glossary.md#poka-yoke) for each [red rabbit](../reference/glossary.md#red-rabbit) to run through. Start by reading where the time goes, then take the first change that fits. Where the verification still takes too long for every push, [end it after the green rabbit test](#end-the-verification-after-the-green-rabbit-test) there, and run a full one less often.
 
 [About the steps of a verification](../explanation/inside-a-verification.md) explains why `pym` spends its time where it does.
 
@@ -115,3 +115,29 @@ Two kinds of red rabbit run through many poka-yokes:
 - **A [static red rabbit](../reference/glossary.md#static-red-rabbit),** whose change is in code that runs once when its file loads, such as a constant's value or a class body. `pym` runs it through every poka-yoke that accepted your unchanged code, so each one can take as long as the whole green rabbit test. The less of your code runs when its file loads, the fewer static red rabbits `pym` makes.
 
 You can also leave poka-yokes out with [`minitest.test-files`](../reference/pym-config-kdl.md#minitesttest-files) or [`rspec.test-files`](../reference/pym-config-kdl.md#rspectest-files). That shortens the green rabbit test and every red rabbit they were a control of, but a red rabbit whose only controls you leave out gets [no controls](../reference/glossary.md#nocontrols), and one whose rejecting poka-yoke you leave out may be falsely accepted, so the miss rate can rise. Leave out only poka-yokes that run none of the code in scope. [How to choose the poka-yokes `pym` runs](choose-the-poka-yokes.md) has the patterns.
+
+## End the verification after the green rabbit test
+
+The green rabbit test alone already shows which red rabbits have no controls, and each of those is a miss whatever the others turn out to be. With [`green-rabbit-test-only`](../reference/pym-config-kdl.md#green-rabbit-test-only), `pym` runs your poka-yokes once, reports those red rabbits, and ends:
+
+```sh
+pym verify --green-rabbit-test-only
+```
+
+In Acme's shop, the log ends with the table and the [minimum miss rate](../reference/statuses-counts-and-miss-rates.md#minimum-miss-rate):
+
+```text
+------------|-------------|---------------|-----------|----------------|
+            | % Miss rate |               |           |                |
+File        |    at least | # no controls | # Pending | # CompileError |
+------------|-------------|---------------|-----------|----------------|
+All files   |       17.65 |             9 |        42 |              0 |
+ coupon.rb  |       42.86 |             9 |        12 |              0 |
+ invoice.rb |        0.00 |             0 |        30 |              0 |
+------------|-------------|---------------|-----------|----------------|
+Miss rate at least 17.65%: 9 red rabbits have no controls, and 42 haven't run through your poka-yokes.
+```
+
+A full verification can't give a lower miss rate, and it can give a higher one: here, 21.57%, because the poka-yokes falsely accept 2 of the other 42 red rabbits. So keep running a full verification, such as on your main branch or every night. [How to fail your CI build when `pym` pulls the andon cord](fail-the-ci-build.md#run-the-green-rabbit-test-alone-on-a-branch) has a job that does both.
+
+If you run your poka-yokes once more under a coverage tool to find code that none of them runs, this verification can take the place of that run. It doesn't measure line or branch coverage, though: code from which `pym` doesn't make a red rabbit isn't in the log.

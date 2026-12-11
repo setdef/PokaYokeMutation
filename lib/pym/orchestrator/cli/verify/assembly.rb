@@ -22,7 +22,10 @@ module PokaYokeMutation
             prepare(config)
             log = Terminal::Console.new(streams.stderr).log(config.log_level, color)
             folders = Cleanup::TemporaryFolders.new
-            reporters = reporting(config, log, folders).reporters(streams, color)
+            reporters = [
+              *reporting(config, log, folders).reporters(streams, color),
+              Reporters::UnwrittenLogs.new(config.reporters, log),
+            ]
             verify(Scope::Templates::LeftOut.new(config, root).config(log), pipeline(reporters, log, folders))
           end
 

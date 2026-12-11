@@ -119,6 +119,23 @@ green-rabbit-test-timeout-minutes:
     status 2.
   examples:
   - green-rabbit-test-timeout-minutes 15
+green-rabbit-test-only:
+  help: End the verification after the green rabbit test, with a minimum miss rate
+  long_help: |-
+    With #true, pym makes the red rabbits from the files in scope, runs the green rabbit test with them built into your
+    code, and ends the verification without running a red rabbit through your poka-yokes. It reports each red rabbit with
+    no controls, and a minimum miss rate, which counts each red rabbit that a full verification would run as detected. A
+    full verification of the same code can't give a lower miss rate.
+
+    pym pulls the andon cord when the minimum miss rate is over andon. Otherwise it ends with status 0, which means
+    only that the miss rate isn't over andon so far, because your poka-yokes can still falsely accept a red rabbit that
+    hasn't run through them.
+
+    pym doesn't write the logs of the json and html reporters, send a log with the dashboard reporter, open the live HTML
+    log, or read or store the results of incremental, so the logs and results of a full verification stay as they were.
+    pym serve ignores the option.
+  examples:
+  - 'green-rabbit-test-only #true'
 permit:
   help: Language construct names whose red rabbits pym makes and ignores
   long_help: |-

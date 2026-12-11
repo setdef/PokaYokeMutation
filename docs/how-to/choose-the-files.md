@@ -57,6 +57,8 @@ The generated file is in scope, and its two [red rabbits](../reference/glossary.
 Warning: pym leaves out 1 ERB template, which the default scope patterns match, because it doesn't make red rabbits from ERB templates. Name the files you want in scope, as in --scope "lib/**/*.rb", to choose your own.
 ```
 
+While you work on the patterns, add `--green-rabbit-test-only`. `pym` then ends the verification after the green rabbit test, without running a red rabbit through your poka-yokes, and the File column of its table lists the same files. [`green-rabbit-test-only`](../reference/pym-config-kdl.md#green-rabbit-test-only) has the details.
+
 ## Write the patterns in the configuration file
 
 Add `scope` to `.config/pym/config.kdl`, with a pattern for each set of files you want and a pattern that starts with `!` for each set you want left out. For the shop, that is every Ruby file in `lib/` except the generated ones:

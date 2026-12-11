@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # What the clear-text log gives of a verification that ended at the plan. It has
+        # no average, because no red rabbit ran through a poka-yoke.
+        class MinimumReading
+          @report: MutationReport
+
+          @ink: Ink
+
+          def initialize: (MutationReport report, Ink ink) -> void
+
+          def average: () -> Array[String]
+
+          def columns: (Array[FileTree::Row] rows) -> MinimumMissRateColumns
+
+          def line: () -> String
+        end
+      end
+    end
+  end
+end

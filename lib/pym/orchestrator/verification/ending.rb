@@ -2,6 +2,7 @@
 
 require_relative "../events/run_aborted"
 require_relative "../events/run_completed"
+require_relative "../events/run_ended_at_plan"
 require_relative "../failures/raised"
 
 module PokaYokeMutation
@@ -21,12 +22,16 @@ module PokaYokeMutation
           @broadcast.call(Events::RunCompleted.new(results:))
         end
 
+        def ended_at_plan(results)
+          @broadcast.call(Events::RunEndedAtPlan.new(results:))
+        end
+
         def without_poka_yoke
           @log.info(WITHOUT_POKA_YOKE)
         end
 
         def finishing
-          # @type var miss_rate: MissRate?
+          # @type var miss_rate: _MissRate?
           miss_rate = nil
           aborted(Failures::Raised.by { miss_rate = yield })
           miss_rate

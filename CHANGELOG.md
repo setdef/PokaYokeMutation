@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Added
+
+- `green-rabbit-test-only`, with the flags `--green-rabbit-test-only` and `--no-green-rabbit-test-only`, ends a verification after the [green rabbit test](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#green-rabbit-test), without running a red rabbit through your poka-yokes. `pym` then lists each red rabbit with [no controls](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#nocontrols), gives the lowest miss rate that a full verification can come to, as in `Miss rate at least 17.24%`, and pulls the andon cord when that minimum is over `andon`. It leaves the JSON and HTML logs, the Stryker Dashboard, and the stored results of `incremental` as they were.
+
 ### Fixed
 
 - `pym` checks that it can write each log, the JSON log and the HTML log, before it runs the first red rabbit through your poka-yokes, as it already does for the file of stored results. Before, a folder it couldn't write in stopped it with exit status 2 only after every red rabbit had run, before it could pull the andon cord.

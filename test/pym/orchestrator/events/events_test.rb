@@ -44,6 +44,12 @@ module PokaYokeMutation
       assert_equal(results, Events::RunCompleted.new(results:).results)
     end
 
+    def test_a_run_ended_at_plan_holds_the_result_so_far_of_every_red_rabbit
+      results = [Orchestrator::Pending.of(red_rabbit_test), red_rabbit_result(status: "NoControls")]
+
+      assert_equal(results, Events::RunEndedAtPlan.new(results:).results)
+    end
+
     def test_a_run_aborted_holds_the_error_that_stopped_the_run
       error = RuntimeError.new("boom")
 

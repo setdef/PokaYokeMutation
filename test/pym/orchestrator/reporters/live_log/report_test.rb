@@ -69,6 +69,10 @@ module PokaYokeMutation
       Run.events.first(3)
     end
 
+    def test_a_run_that_ends_at_its_plan_opens_no_page
+      assert_empty(heard(Run.ended_at_plan).pages)
+    end
+
     def test_the_page_holds_each_red_rabbit_to_run_as_pending_and_each_that_will_not_run_with_its_status
       document = JSON.parse(heard(planned).pages.first[EMBEDDED, 1])
       red_rabbits = document.dig("files", Sample::SOURCE_FILE, "mutants")

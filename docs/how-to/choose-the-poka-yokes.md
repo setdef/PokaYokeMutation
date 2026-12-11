@@ -92,7 +92,15 @@ pym verify --test-runner minitest --minitest.test-files 'spec/**/*_spec.rb'
 
 ## Check which poka-yokes `pym` found
 
-In a verification that `pym` finishes, the line that starts "In the green rabbit test" gives the number of poka-yokes that accepted your unchanged code. The clear-text log then lists each file of poka-yokes and each poka-yoke in it. For the shop whose poka-yokes use Minitest's spec style, with the configuration file that "Point the test runner at poka-yokes in other files" ends with, the list starts:
+Run the green rabbit test alone, which takes as long as your poka-yokes take to run once:
+
+```sh
+pym verify --green-rabbit-test-only
+```
+
+With [`green-rabbit-test-only`](../reference/pym-config-kdl.md#green-rabbit-test-only), `pym` ends the verification before it runs a red rabbit through your poka-yokes. A full verification shows the same poka-yokes, with what each rejected.
+
+The line that starts "In the green rabbit test" gives the number of poka-yokes that accepted your unchanged code. The clear-text log then lists each file of poka-yokes and each poka-yoke in it. For the shop whose poka-yokes use Minitest's spec style, with the configuration file that "Point the test runner at poka-yokes in other files" ends with, the list in a full verification's log starts:
 
 ```text
 All poka-yokes/invoice_spec.rb

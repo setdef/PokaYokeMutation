@@ -27,6 +27,7 @@ module PokaYokeMutation
       2
       --green-rabbit-test-timeout-minutes
       0.5
+      --green-rabbit-test-only
       --allow-empty
       --incremental
       --force
@@ -44,6 +45,7 @@ module PokaYokeMutation
       timeout_ms: 2500,
       timeout_factor: 2.0,
       green_rabbit_test_timeout_minutes: 0.5,
+      green_rabbit_test_only: true,
       allow_empty: true,
       incremental: true,
       force: true,
@@ -99,14 +101,12 @@ module PokaYokeMutation
       assert_empty(pym("verify", "--reporters", "").pipeline.config.reporters)
     end
 
-    def test_no_allow_empty_turns_the_option_off_over_the_file
-      config = pym(
-        "verify",
-        "--no-allow-empty",
-        files: { ".config/pym/config.kdl": "allow-empty #true\n" }
-      ).pipeline.config
+    { "allow-empty": :allow_empty, "green-rabbit-test-only": :green_rabbit_test_only }.each do |option, field|
+      define_method(:"test_no_#{field}_turns_the_option_off_over_the_file") do
+        files = { ".config/pym/config.kdl": "#{option} #true\n" }
 
-      refute(config.allow_empty)
+        refute(pym("verify", "--no-#{option}", files:).pipeline.config.public_send(field))
+      end
     end
 
     def test_none_clears_the_andon_that_the_file_sets

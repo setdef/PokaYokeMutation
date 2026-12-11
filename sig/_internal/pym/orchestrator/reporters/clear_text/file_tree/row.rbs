@@ -24,7 +24,7 @@ module PokaYokeMutation
             # The miss rate `kind` with two decimals, or `n/a`.
             def rate_text: (Symbol kind) -> String
 
-            def miss_rate: (Symbol kind) -> MissRate?
+            def miss_rate: (Symbol kind) -> _MissRate?
           end
         end
       end

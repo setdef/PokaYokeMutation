@@ -22,7 +22,7 @@ module PokaYokeMutation
           # Runs a verification of the red rabbits that `target` keeps, with
           # `reporters` alone, and gives their miss rate, as
           # PokaYokeMutation::Orchestrator::Verification#call does.
-          def verify: (Configure::Config config, Scope::_Target target, Array[_Reporter] reporters) -> MissRate?
+          def verify: (Configure::Config config, Scope::_Target target, Array[_Reporter] reporters) -> _MissRate?
 
           private
 

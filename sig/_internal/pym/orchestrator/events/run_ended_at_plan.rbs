@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Events
+      # Published when `green_rabbit_test_only` ends a verification that has planned
+      # its red rabbit tests and runs none of them. A verification publishes it in
+      # place of PokaYokeMutation::Orchestrator::Events::PlanReady,
+      # PokaYokeMutation::Orchestrator::Events::RedRabbitTestCompleted, and
+      # PokaYokeMutation::Orchestrator::Events::RunCompleted, so that a reporter that
+      # waits for a whole verification's results writes nothing.
+      class RunEndedAtPlan < Data
+        # The result so far of every red rabbit, in the order of their IDs: `Pending`
+        # for each that the plan has a red rabbit test for.
+        attr_reader results: Array[ReportSchema::_Outcome]
+
+        def self.new: (results: Array[ReportSchema::_Outcome]) -> instance
+                    | (Array[ReportSchema::_Outcome] results) -> instance
+      end
+    end
+  end
+end

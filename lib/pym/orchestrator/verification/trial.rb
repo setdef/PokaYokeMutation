@@ -2,6 +2,7 @@
 
 require_relative "../incremental/observed"
 require_relative "../incremental/off"
+require_relative "../pending"
 require_relative "../plan"
 require_relative "green_rabbit_test"
 require_relative "outcome"
@@ -23,14 +24,20 @@ module PokaYokeMutation
         def call(isolations, instrumented)
           @broadcast.call(instrumented.read)
           found = @green_rabbit_test.call(isolations)
-          found.no_poka_yoke? ? Outcome.without_poka_yoke : Outcome.completed(planned(isolations, instrumented, found))
+          found.no_poka_yoke? ? Outcome.without_poka_yoke : planned(isolations, instrumented, found)
         end
 
         private def planned(isolations, instrumented, found)
           ready = instrumented.planned(Plan.new(found, @config))
-          recall = @incremental.recall(ready.runs, Incremental::Observed.new(instrumented.texts, found))
-          runs = RedRabbitTests.new(isolations:, slowdown: Slowdown.new(found, @config.concurrency))
-          Results.new(@broadcast).gather(ready, recall, runs)
+          return Outcome.ended_at_plan(Pending.plan(ready)) if @config.green_rabbit_test_only
+
+          Outcome.completed(results(ready, isolations, Incremental::Observed.new(instrumented.texts, found)))
+        end
+
+        private def results(ready, isolations, observed)
+          recall = @incremental.recall(ready.runs, observed)
+          slowdown = Slowdown.new(observed.green_rabbit_test, @config.concurrency)
+          Results.new(@broadcast).gather(ready, recall, RedRabbitTests.new(isolations:, slowdown:))
         end
       end
     end

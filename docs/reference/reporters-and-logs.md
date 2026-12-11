@@ -1,6 +1,8 @@
 # Reporters and their logs
 
-A reporter is a part of `pym` that writes one form of the [error-proofing verification log](glossary.md#error-proofing-verification-log) of a [verification](glossary.md#verification). You choose the reporters with [`reporters`](pym-config-kdl.md#reporters), whose default is `clear-text`, `progress`, and `html`. Each reporter has an entry, in the order of the names in `reporters`; after them come the live HTML log, the log level, color, and the bug report. The paths of the files are in [The files `pym` reads and writes](files.md), and what each status means is in [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md).
+A reporter is a part of `pym` that writes one form of the [error-proofing verification log](glossary.md#error-proofing-verification-log) of a [verification](glossary.md#verification). You choose the reporters with [`reporters`](pym-config-kdl.md#reporters), whose default is `clear-text`, `progress`, and `html`. Each reporter has an entry, in the order of the names in `reporters`; after them come the live HTML log, the log of the green rabbit test alone, the log level, color, and the bug report. The paths of the files are in [The files `pym` reads and writes](files.md), and what each status means is in [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md).
+
+The entries describe a full verification. With [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), `pym` writes [the clear-text log alone, in a shorter form](#the-log-of-the-green-rabbit-test-alone).
 
 In a verification, `pym` writes the clear-text log to standard output, and every other line it prints to standard error. The samples come from `pym verify` on Acme's shop, whose `lib/invoice.rb` defines `Invoice` and whose poka-yokes are in `test/invoice_test.rb`.
 
@@ -244,6 +246,49 @@ pym didn't send the log to the dashboard: dashboard.project, dashboard.version, 
 
 `pym` never prints the API key.
 
+## The log of the green rabbit test alone
+
+**What it writes.** With [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), `pym` ends the verification after the green rabbit test, and the `clear-text` reporter writes what the test found to standard output. `pym` doesn't write the JSON log or the HTML log, send a log to the dashboard, open the live HTML log, or show progress, so the logs of an earlier full verification stay as they were.
+
+**When.** Once, after the green rabbit test.
+
+**Sample.** The standard output of `pym verify --green-rabbit-test-only` on the shop in [`docs/examples/shop/first/`](../examples/shop/first/), with one entry of its five red rabbits with no controls, and the other four left out:
+
+```text
+
+All poka-yokes/invoice_test.rb
+  ~ test_no_discount_below_the_threshold (control of 15)
+  ~ test_subtotal_adds_each_price_times_its_quantity (control of 7)
+  ~ test_ten_percent_off_from_the_threshold (control of 17)
+
+[NoControls] BlockStatement
+lib/invoice.rb:41:5
+-       today > @due_on
++       nil
+
+------------|-------------|---------------|-----------|----------------|
+            | % Miss rate |               |           |                |
+File        |    at least | # no controls | # Pending | # CompileError |
+------------|-------------|---------------|-----------|----------------|
+All files   |       21.74 |             5 |        18 |              0 |
+ invoice.rb |       21.74 |             5 |        18 |              0 |
+------------|-------------|---------------|-----------|----------------|
+Miss rate at least 21.74%: 5 red rabbits have no controls, and 18 haven't run through your poka-yokes.
+```
+
+**What each part means.** The log has four parts, in this order.
+
+1. **The poka-yokes,** as in the [`clear-text`](#clear-text) log. Each is marked `~`, with the count of red rabbits that it is one of the controls of, or `✘`, when it is a control of none.
+2. **Each red rabbit with no controls,** as in the `clear-text` log.
+3. **The table:** for all files and for each folder and file, the [minimum miss rate](statuses-counts-and-miss-rates.md#minimum-miss-rate) (`at least`), and the counts of red rabbits with no controls, of those that haven't run through your poka-yokes (`# Pending`), and of those with `CompileError`.
+4. **The miss rate line:** the whole verification's minimum miss rate and the two counts it comes from. It has no zone and no color.
+
+When `reporters` lists `json`, `html`, or `dashboard`, `pym` says on standard error which log it didn't write:
+
+```text
+As green-rabbit-test-only is on, pym didn't write the log of the html reporter.
+```
+
 ## Log level
 
 With [`log-level`](pym-config-kdl.md#log-level), you set the lowest level of the lines that `pym` writes to standard error: `trace`, `debug`, `info`, `warn`, `error`, `fatal`, or `off`, from lowest to highest. Its default is `info`. `pym` writes a line when its level is at or above `log-level`.
@@ -253,7 +298,7 @@ With [`log-level`](pym-config-kdl.md#log-level), you set the lowest level of the
 | Level | Lines |
 | - | - |
 | `warn` | ERB templates left out of the default scope; a name in a [permit comment](deviation-permit-comments.md) that isn't a language construct's; a temporary folder that `pym` couldn't delete |
-| `info` | The green rabbit test's line; ending without poka-yokes under [`allow-empty`](pym-config-kdl.md#allow-empty); the dashboard's `Log available at` and `didn't send` lines |
+| `info` | The green rabbit test's line; ending without poka-yokes under [`allow-empty`](pym-config-kdl.md#allow-empty); the logs not written under [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only); the dashboard's `Log available at` and `didn't send` lines |
 
 So `debug` and `trace` show the same lines as `info`. Whatever `log-level` is, `pym` writes its other lines to standard error, such as the errors that end a verification, the andon line, the live HTML log's lines, the dashboard's other lines, the lines about stored results, and the bug report.
 

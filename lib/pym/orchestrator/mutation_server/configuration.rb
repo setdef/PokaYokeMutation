@@ -35,11 +35,13 @@ module PokaYokeMutation
           # --help` never needs.
           require_relative("../configure")
           # A request runs part of the plan, so it gets no reporters, no stored results, and no
-          # opened report: a partial verification mustn't replace a report or a stored result.
+          # opened report: a partial verification mustn't replace a report or a stored result. It
+          # always runs its red rabbits, because their results are what the editor asks for.
           Configure.call(options: @options, file:, root: @root).with(
             reporters: [],
             incremental: false,
-            open_report: false
+            open_report: false,
+            green_rabbit_test_only: false
           )
         end
 

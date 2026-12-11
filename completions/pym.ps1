@@ -84,6 +84,7 @@ Each option of the configuration file has a flag of the same name, and a flag''s
     flag --green-rabbit-test-timeout-minutes help="The minutes that the green rabbit test may take" default="5" {
         arg <MINUTES>
     }
+    flag --green-rabbit-test-only help="End the verification after the green rabbit test, with a minimum miss rate" negate=--no-green-rabbit-test-only
     flag --permit help="Language construct names whose red rabbits pym makes and ignores" var=#true {
         arg <NAMES>
     }
@@ -126,8 +127,9 @@ Each option of the configuration file has a flag of the same name, and a flag''s
     example "pym verify --andon 25" header="Pull the andon cord when the miss rate is over 25%"
     example "pym verify --config-file .config/pym/ci.kdl" header="Read another configuration file"
     example "pym verify --incremental" header="Reuse the results that still hold from the last verification"
-    exit_code 0 "pym finished the verification, and its miss rate is at or below --andon, or --andon is none, or the miss rate is n/a, with 0 red rabbits detected or missed, or pym didn''t find a poka-yoke in the green rabbit test and you gave --allow-empty; or pym showed the help or the version."
-    exit_code 1 "pym finished the verification, and its miss rate is over --andon: pym pulled the andon cord."
+    example "pym verify --green-rabbit-test-only --andon 0" header="Pull the andon cord when a red rabbit has no controls, without running any through your poka-yokes"
+    exit_code 0 "pym finished the verification, and its miss rate is at or below --andon, or --andon is none, or the miss rate is n/a, with 0 red rabbits detected or missed, or pym didn''t find a poka-yoke in the green rabbit test and you gave --allow-empty; or, with --green-rabbit-test-only, the miss rate isn''t over --andon so far, which isn''t a pass; or pym showed the help or the version."
+    exit_code 1 "pym finished the verification, and its miss rate, or with --green-rabbit-test-only its minimum miss rate, is over --andon: pym pulled the andon cord."
     exit_code 2 "pym couldn''t finish the verification: a mistake on the command line or in the configuration; a file in scope that can''t be read or isn''t valid Ruby, or a pattern that matches an ERB template; a log or a results file that can''t be written; a bundle that can''t be set up; poka-yokes that failed to load; a green rabbit test with a false alarm, past its time limit, or in which pym didn''t find a poka-yoke; or a bug in pym."
     exit_code 129 "A HUP signal stopped the verification."
     exit_code 130 "An INT signal, such as Ctrl-C, stopped the verification."
@@ -300,6 +302,24 @@ results, and stores the new ones.
 incremental #true
 force #true
 """#
+    }
+    prop green-rabbit-test-only default=#false type=bool help="End the verification after the green rabbit test, with a minimum miss rate" long_help=#"""
+With #true, pym makes the red rabbits from the files in scope, runs the green rabbit test with them built into your
+code, and ends the verification without running a red rabbit through your poka-yokes. It reports each red rabbit with
+no controls, and a minimum miss rate, which counts each red rabbit that a full verification would run as detected. A
+full verification of the same code can''t give a lower miss rate.
+
+pym pulls the andon cord when the minimum miss rate is over andon. Otherwise it ends with status 0, which means
+only that the miss rate isn''t over andon so far, because your poka-yokes can still falsely accept a red rabbit that
+hasn''t run through them.
+
+pym doesn''t write the logs of the json and html reporters, send a log with the dashboard reporter, open the live HTML
+log, or read or store the results of incremental, so the logs and results of a full verification stay as they were.
+pym serve ignores the option.
+"""# {
+        cli "--green-rabbit-test-only"
+        source kdl green-rabbit-test-only
+        example "green-rabbit-test-only #true"
     }
     prop green-rabbit-test-timeout-minutes default=5 type=float help="The minutes that the green rabbit test may take" long_help=#"""
 The minutes, 0 or more, that the green rabbit test may take. When it takes longer, pym ends the verification with

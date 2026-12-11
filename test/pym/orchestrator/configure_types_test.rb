@@ -47,6 +47,7 @@ module PokaYokeMutation
       ["force", "yes", "#true or #false"],
       ["force", nil, "#true or #false"],
       ["openReport", nil, "#true or #false"],
+      ["greenRabbitTestOnly", "yes", "#true or #false"],
     ].freeze
     # A value outside an option's choices, the choices, and the end of the
     # refusal: the nearest choice, where pym finds one.
@@ -69,6 +70,7 @@ module PokaYokeMutation
       :incremental => [true, false],
       :force => [true, false],
       :openReport => [true, false],
+      :greenRabbitTestOnly => [true, false],
       :logLevel => %w[off fatal error warn info debug trace],
     }.freeze
     private_constant(:NUMBER_OR_PERCENT, :LEVELS, :WRONG_VALUES, :OUTSIDE_CHOICES, :RIGHT_VALUES)

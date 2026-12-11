@@ -33,7 +33,7 @@ The server keeps the path of the configuration file that `configure` named, and 
 
 ## The verification's reporters
 
-A request's verification has the server's two reporters and none of the configuration's. `Progress` sends each result as a notification, and `Hangup` stops the verification when the input ends. The answer to `mutationTest` leaves the results out, as StrykerJS's does, because the plugin would show each result twice. A request also doesn't read or store `incremental` results, and doesn't open the live HTML log: a verification of part of the plan would replace a stored run or a log of the whole with those of a part.
+A request's verification has the server's two reporters and none of the configuration's. `Progress` sends each result as a notification, and `Hangup` stops the verification when the input ends. The answer to `mutationTest` leaves the results out, as StrykerJS's does, because the plugin would show each result twice. A request also doesn't read or store `incremental` results, and doesn't open the live HTML log: a verification of part of the plan would replace a stored run or a log of the whole with those of a part. It ignores `green-rabbit-test-only` as well, because an editor asks for the result of each red rabbit.
 
 ## The end of the input
 

@@ -53,6 +53,15 @@ flowchart TB
 
 The verification, not an isolation adapter, judges a green rabbit test that didn't find a poka-yoke, because that is a fact about the project and not about a system or a framework. With `allow-empty`, the verification also writes the line that says that no red rabbit ran, because a reporter can't tell an empty scope from an empty suite without knowing the option.
 
+### A verification that ends at the plan
+
+With `green-rabbit-test-only`, a verification ends once it has the plan. It hands the reporters `RunEndedAtPlan`, with the result so far of every red rabbit, in place of `PlanReady`, each `RedRabbitTestCompleted`, and `RunCompleted`. A reporter whose output is about a whole verification writes it when it hears one of those three, so it leaves the output of the last one alone without a condition for this end, and so will a reporter that someone adds later. Two other ways lost:
+
+- **`RunCompleted`, with each red rabbit that hasn't run as `Pending`.** Each reporter of a whole log would have to check for it, and one that didn't would replace the log of the last full verification with one whose mutation score is 0.
+- **No reporter of a whole log in the verification.** Those reporters refuse a log that they can't write, before the plan. Without them, a verification of this kind would end with status 0 where a full one ends with status 2, and people use it to check a project's setup.
+
+The minimum miss rate is a separate value from the miss rate, with the same interface, so the andon cord compares either one. A `MissRate` that counts each pending red rabbit as detected has the same number, and lost because it can't be told from a miss rate, so the clear-text log would show it in a zone.
+
 ## The project's root
 
 On Windows one folder can have two names, its long name and an 8.3 short one such as `RUNNER~1`, which CI's runners give the user's temporary folder. Checked on Windows x64, with Ruby 4.0.10 and with the Ruby of the app, 4.1.0, in a folder reached by its short name: `Dir.pwd` and `File.realpath` keep the short name, `File.expand_path` keeps the short names of the folders above the last one and spells the last one long, and `Dir.glob` of the escaped path gives the long name throughout. A child started with `chdir` to the short name reads the short name from `Dir.pwd` (checked on Windows x64, with Ruby 4.1.0). `Scope::Files` lists with `Dir.glob`, so its paths carry the long name, while `Boundary` compares each with the real path of the root, which keeps the short one. A root under its short name makes that comparison fail: `Boundary` refuses a `scope` pattern inside the root as outside it, and the files of a test runner come with their whole paths.

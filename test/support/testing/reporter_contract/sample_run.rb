@@ -2,6 +2,7 @@
 
 require_relative("../../../test_helper")
 require "pym/orchestrator/events"
+require "pym/orchestrator/pending"
 require "pym/orchestrator/red_rabbit_result"
 require "pym/shared_kernel/verification/red_rabbit"
 require "pym/shared_kernel/verification/red_rabbit_test"
@@ -72,6 +73,11 @@ module PokaYokeMutation
             Events::PlanReady.new(runs: none, unrun: none),
             Events::RunCompleted.new(results: none),
           ]
+        end
+
+        def self.ended_at_plan
+          results = Orchestrator::Pending.plan(plan_ready([no_controls]))
+          [sources_read, SampleProject.green_rabbit_test_completed, Events::RunEndedAtPlan.new(results:)]
         end
 
         def self.of_every_status

@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      # Says at `info`, in one line, which reporters wrote no log because the
+      # verification ended at the plan: those whose log is of a whole verification. It
+      # writes nothing for any other verification, or when `reporters` names none of
+      # them.
+      class UnwrittenLogs
+        WHOLE: Array[String]
+
+        UNWRITTEN: String
+
+        @names: Array[String]
+
+        @log: Log
+
+        # - `names`: the value of `reporters`.
+        def initialize: (Array[String] names, Log log) -> void
+
+        def call: (event event) -> void
+
+        private
+
+        def logs: () -> String
+      end
+    end
+  end
+end

@@ -4,10 +4,12 @@ module PokaYokeMutation
       # What `pym verify` and `pym serve` hand a checked config to.
       interface _Pipeline
         # Runs a verification as `config` says and gives its miss rate, or nil when no
-        # red rabbit was detected or missed.
+        # red rabbit was detected or missed. With `green_rabbit_test_only`, it is the
+        # PokaYokeMutation::Orchestrator::MinimumMissRate, or nil when no red rabbit has
+        # no controls or is pending.
         #
         # - `color`: which stream may have color.
-        def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> MissRate?
+        def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> _MissRate?
 
         # What does the work of the mutation server's requests, writing every line to
         # `stderr`.

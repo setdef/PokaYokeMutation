@@ -7,7 +7,11 @@ module PokaYokeMutation
     class Verification
       class Outcome
         def self.completed(results)
-          new(Metrics.count(results.map(&:status)).miss_rate) { |listener| listener.completed(results) }
+          new(metrics(results).miss_rate) { |listener| listener.completed(results) }
+        end
+
+        def self.ended_at_plan(results)
+          new(metrics(results).minimum_miss_rate) { |listener| listener.ended_at_plan(results) }
         end
 
         def self.without_poka_yoke
@@ -23,6 +27,11 @@ module PokaYokeMutation
           @telling.call(listener)
           @miss_rate
         end
+
+        def self.metrics(results)
+          Metrics.count(results.map(&:status))
+        end
+        private_class_method(:metrics)
       end
     end
   end

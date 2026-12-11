@@ -94,6 +94,14 @@ pym verify
 In the green rabbit test, 2 poka-yokes accepted your unchanged code in 0 seconds: 1 ms inside the poka-yokes and 0 ms outside them, which pym adds to each red rabbit's time limit.
 ```
 
+To check the setup without waiting for every red rabbit to run through your poka-yokes, end the verification after the green rabbit test, with [`green-rabbit-test-only`](../reference/pym-config-kdl.md#green-rabbit-test-only):
+
+```sh
+pym verify --green-rabbit-test-only
+```
+
+Its log lists the poka-yokes that `pym` found, and its table lists the files that `pym` made red rabbits from.
+
 If `pym` ends with exit status 2 before that line, [How to fix a verification that ends with status 2](fix-a-verification-that-cant-finish.md) has what to do for each cause.
 
 ## Install the man page and the shell completions

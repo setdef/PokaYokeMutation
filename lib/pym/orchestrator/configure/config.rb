@@ -18,6 +18,7 @@ module PokaYokeMutation
         :timeout_ms,
         :timeout_factor,
         :green_rabbit_test_timeout_minutes,
+        :green_rabbit_test_only,
         :permit,
         :allow_empty,
         :incremental,
@@ -44,6 +45,7 @@ module PokaYokeMutation
           timeoutMS: :timeout_ms,
           timeoutFactor: :timeout_factor,
           greenRabbitTestTimeoutMinutes: :green_rabbit_test_timeout_minutes,
+          greenRabbitTestOnly: :green_rabbit_test_only,
           permit: :permit,
           allowEmpty: :allow_empty,
           incremental: :incremental,
@@ -68,6 +70,7 @@ module PokaYokeMutation
           timeout_ms: 5000,
           timeout_factor: 1.5,
           green_rabbit_test_timeout_minutes: 5,
+          green_rabbit_test_only: false,
           # NO_PERMITS and NONE_GIVEN are Array(nil), not [], because Steep
           # refuses an empty array without a type, and RuboCop refuses the
           # trailing comment that would give it one.
@@ -110,7 +113,7 @@ module PokaYokeMutation
         end
 
         # @dynamic scope, test_runner, reporters, concurrency, zone_yellow, zone_red, andon
-        # @dynamic timeout_ms, timeout_factor, green_rabbit_test_timeout_minutes, permit
+        # @dynamic timeout_ms, timeout_factor, green_rabbit_test_timeout_minutes, green_rabbit_test_only, permit
         # @dynamic allow_empty, incremental, force, open_report, minitest_test_files, rspec_test_files, log_level
         # @dynamic dashboard_project
         # @dynamic dashboard_version

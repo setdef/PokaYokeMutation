@@ -1,8 +1,8 @@
 module PokaYokeMutation
   module Orchestrator
     class Verification
-      # How a verification ends: completed, without a poka-yoke, or stopped by an
-      # exception.
+      # How a verification ends: completed, at the plan, without a poka-yoke, or
+      # stopped by an exception.
       class Ending
         WITHOUT_POKA_YOKE: String
 
@@ -15,12 +15,17 @@ module PokaYokeMutation
         # Gives the block's miss rate. When the block raises, every reporter hears
         # PokaYokeMutation::Orchestrator::Events::RunAborted, and the block's exception is
         # raised again, whatever a reporter raises.
-        def finishing: () { () -> MissRate? } -> MissRate?
+        def finishing: () { () -> _MissRate? } -> _MissRate?
 
         # Hands every reporter PokaYokeMutation::Orchestrator::Events::RunCompleted.
         #
         # - `results`: every red rabbit's result, in the order of their IDs.
         def completed: (Array[RedRabbitResult] results) -> void
+
+        # Hands every reporter PokaYokeMutation::Orchestrator::Events::RunEndedAtPlan.
+        #
+        # - `results`: the result so far of every red rabbit, in the order of their IDs.
+        def ended_at_plan: (Array[ReportSchema::_Outcome] results) -> void
 
         # Writes at `info` why the verification ends without running a red rabbit.
         # No reporter hears anything.

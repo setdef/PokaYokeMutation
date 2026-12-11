@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The line under the table of a verification that ended at the plan. It gives
+        # the minimum miss rate and the two counts that it comes from, and no zone,
+        # because a minimum in the green zone would read as a pass.
+        class MinimumMissRateLine
+          @metrics: Metrics
+
+          def initialize: (Metrics metrics) -> void
+
+          # The line, with no line break; the percentage has two decimals, or is `n/a`
+          # when both counts are 0.
+          def to_s: () -> String
+
+          private
+
+          def no_controls: () -> String
+
+          def pending: () -> String
+        end
+      end
+    end
+  end
+end

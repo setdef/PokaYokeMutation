@@ -2,6 +2,7 @@
 
 require_relative "../ink"
 require_relative "../whole_run"
+require_relative "minimum_reading"
 require_relative "summary"
 require_relative "whole_reading"
 require_relative "zone_style"
@@ -16,6 +17,14 @@ module PokaYokeMutation
             @io = io
             @ink = Ink.new(enabled: color)
             @zones = ZoneStyle.new(yellow: config.zone_yellow, red: config.zone_red)
+          end
+
+          def call(event)
+            event.is_a?(Events::RunEndedAtPlan) ? publish_so_far(report_of(event.results)) : super
+          end
+
+          private def publish_so_far(report)
+            write(report, MinimumReading.new(report, @ink))
           end
 
           private def publish(report)

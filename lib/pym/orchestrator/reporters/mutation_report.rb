@@ -48,8 +48,12 @@ module PokaYokeMutation
           @file_entries.sum(&:poka_yokes_completed)
         end
 
+        def metrics
+          Metrics.count(red_rabbits.map(&:status))
+        end
+
         def miss_rate
-          Metrics.count(red_rabbits.map(&:status)).miss_rate
+          metrics.miss_rate
         end
 
         def mutation_score

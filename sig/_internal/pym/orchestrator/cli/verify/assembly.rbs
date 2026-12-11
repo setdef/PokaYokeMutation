@@ -27,7 +27,7 @@ module PokaYokeMutation
           # starts, as PokaYokeMutation::Orchestrator::Reporters::JsonScope#refuse does.
           #
           # - `color`: which stream may have color.
-          def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> MissRate?
+          def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> _MissRate?
 
           # Loads the verification's stages, which `pym --version` and `pym help`
           # never load, and joins PokaYokeMutation::SharedKernel::Generic::Processes::Job::SYSTEM.
@@ -48,7 +48,7 @@ module PokaYokeMutation
 
           private
 
-          def verify: (Configure::Config config, Verification verification) -> MissRate?
+          def verify: (Configure::Config config, Verification verification) -> _MissRate?
         end
       end
     end
