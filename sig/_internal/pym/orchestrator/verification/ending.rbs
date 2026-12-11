@@ -12,10 +12,10 @@ module PokaYokeMutation
 
         def initialize: (Broadcast broadcast, Log log) -> void
 
-        # Gives the block's results. When the block raises, every reporter hears
+        # Gives the block's miss rate. When the block raises, every reporter hears
         # PokaYokeMutation::Orchestrator::Events::RunAborted, and the block's exception is
         # raised again, whatever a reporter raises.
-        def finishing: () { () -> Array[RedRabbitResult] } -> Array[RedRabbitResult]
+        def finishing: () { () -> MissRate? } -> MissRate?
 
         # Hands every reporter PokaYokeMutation::Orchestrator::Events::RunCompleted.
         #

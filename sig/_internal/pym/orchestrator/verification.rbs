@@ -60,13 +60,13 @@ module PokaYokeMutation
 
       private
 
-      def run_stages: (Configure::Config config, Instrumenting instrumenting) -> Outcome::_Told
+      def run_stages: (Configure::Config config, Instrumenting instrumenting) -> Outcome
 
       def showing: [T] () { () -> T } -> T
 
       def trial: (Configure::Config config) -> Trial
 
-      def trying: (Configure::Config config, Isolations isolations, Instrumentation::Result instrumented) -> Outcome::_Told
+      def trying: (Configure::Config config, Isolations isolations, Instrumentation::Result instrumented) -> Outcome
     end
   end
 end

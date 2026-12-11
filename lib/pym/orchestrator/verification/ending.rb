@@ -26,10 +26,10 @@ module PokaYokeMutation
         end
 
         def finishing
-          # @type var results: Array[RedRabbitResult]
-          results = []
-          aborted(Failures::Raised.by { results = yield })
-          results
+          # @type var miss_rate: MissRate?
+          miss_rate = nil
+          aborted(Failures::Raised.by { miss_rate = yield })
+          miss_rate
         end
 
         private def aborted(error)

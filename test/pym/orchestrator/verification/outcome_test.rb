@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
+require_relative("../../../support/sample_values")
 require_relative("../../../test_helper")
+require "pym/orchestrator/miss_rate"
 require "pym/orchestrator/verification/outcome"
 
 module PokaYokeMutation
@@ -10,6 +12,8 @@ module PokaYokeMutation
   # poka-yoke tells it that the run was without one.
   class VerificationOutcomeTest < Minitest::Test
     parallelize_me!
+
+    include SampleValues
 
     # A listener that notes what it hears.
     class Listener
@@ -31,7 +35,7 @@ module PokaYokeMutation
 
     def test_a_trial_that_ran_its_red_rabbits_tells_the_listener_the_run_completed_with_their_results
       listener = Listener.new
-      results = %i[first second]
+      results = results_of("Rejected", "NoControls")
       Orchestrator::Verification::Outcome.completed(results).tell(listener)
 
       assert_equal([[:completed, results]], listener.heard)
@@ -51,11 +55,21 @@ module PokaYokeMutation
       assert_equal([[:without_poka_yoke]], listener.heard)
     end
 
-    def test_each_outcome_returns_the_results_the_run_came_to
-      results = %i[first second]
-      outcomes = [Orchestrator::Verification::Outcome.completed(results), Orchestrator::Verification::Outcome.without_poka_yoke]
+    def test_a_trial_that_ran_its_red_rabbits_gives_the_miss_rate_of_every_result
+      results = results_of("Rejected", "Timeout", "FalselyAccepted", "NoControls", "Ignored")
 
-      assert_equal([results, []], outcomes.map { |outcome| outcome.tell(Listener.new) })
+      assert_equal(
+        Orchestrator::MissRate.new(misses: 2, detected: 2),
+        Orchestrator::Verification::Outcome.completed(results).tell(Listener.new)
+      )
+    end
+
+    def test_a_trial_that_found_no_poka_yoke_gives_no_miss_rate
+      assert_nil(Orchestrator::Verification::Outcome.without_poka_yoke.tell(Listener.new))
+    end
+
+    private def results_of(*statuses)
+      statuses.map { |status| red_rabbit_result(status:) }
     end
   end
 end

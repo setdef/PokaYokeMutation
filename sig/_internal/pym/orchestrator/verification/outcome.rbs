@@ -2,8 +2,9 @@ module PokaYokeMutation
   module Orchestrator
     class Verification
       # What a trial came to: its red rabbits' results, or nothing because the green
-      # rabbit test didn't find a poka-yoke. An outcome tells its listener which.
-      module Outcome
+      # rabbit test didn't find a poka-yoke. An outcome tells its listener which, and
+      # holds the miss rate that decides whether `pym` pulls the andon cord.
+      class Outcome
         # What hears an outcome.
         interface _Listener
           def completed: (Array[RedRabbitResult] results) -> void
@@ -11,32 +12,21 @@ module PokaYokeMutation
           def without_poka_yoke: () -> void
         end
 
-        # What tells a listener.
-        interface _Told
-          # Tells `listener` and gives the results.
-          def tell: (_Listener listener) -> Array[RedRabbitResult]
-        end
+        @miss_rate: MissRate?
 
-        class Completed
-          @results: Array[RedRabbitResult]
+        @telling: ^(_Listener) -> void
 
-          # - `results`: in the order of the IDs.
-          def initialize: (Array[RedRabbitResult] results) -> void
+        # - `results`: in the order of the IDs.
+        def self.completed: (Array[RedRabbitResult] results) -> Outcome
 
-          def tell: (_Listener listener) -> Array[RedRabbitResult]
-        end
+        def self.without_poka_yoke: () -> Outcome
 
-        class WithoutPokaYoke
-          @results: Array[RedRabbitResult]
+        # - `miss_rate`: nil when the trial has none.
+        # - the block: tells the listener it is given.
+        def initialize: (MissRate? miss_rate) { (_Listener listener) -> void } -> void
 
-          def initialize: () -> void
-
-          def tell: (_Listener listener) -> Array[RedRabbitResult]
-        end
-
-        def self.completed: (Array[RedRabbitResult] results) -> Completed
-
-        def self.without_poka_yoke: () -> WithoutPokaYoke
+        # Tells `listener`, and gives the miss rate.
+        def tell: (_Listener listener) -> MissRate?
       end
     end
   end

@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative "failures/raised"
-require_relative "metrics"
 require_relative "scope"
 require_relative "verification/broadcast"
 require_relative "verification/ending"
@@ -22,8 +21,7 @@ module PokaYokeMutation
       def call(config, target = Scope::EVERY)
         ending = Ending.new(@broadcast, @log)
         instrumenting = @preparing.instrumenting(config, target)
-        results = ending.finishing { run_stages(config, instrumenting).tell(ending) }
-        Metrics.count(results.map(&:status)).miss_rate
+        ending.finishing { run_stages(config, instrumenting).tell(ending) }
       end
 
       def discover(config, target = Scope::EVERY)

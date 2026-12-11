@@ -24,7 +24,7 @@ module PokaYokeMutation
         # green rabbit test raises.
         #
         # - `isolations`: both adapters, started.
-        def call: (Isolations isolations, Instrumentation::Result instrumented) -> Outcome::_Told
+        def call: (Isolations isolations, Instrumentation::Result instrumented) -> Outcome
 
         private
 
