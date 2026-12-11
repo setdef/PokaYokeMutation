@@ -8,13 +8,13 @@ module PokaYokeMutation
       module ClearText
         class MissRateColumns
           COUNTS = {
-            rejected: "# rejected",
-            timeout: "# Timeout",
-            falsely_accepted: "# falsely accepted",
-            no_controls: "# no controls",
-            compile_errors: "# CompileError",
-            runtime_errors: "# RuntimeError",
-          }.freeze
+            Rejected: "# rejected",
+            Timeout: "# Timeout",
+            FalselyAccepted: "# falsely accepted",
+            NoControls: "# no controls",
+            CompileError: "# CompileError",
+            RuntimeError: "# RuntimeError",
+          }.transform_keys(&:to_s).freeze
           private_constant(:COUNTS)
 
           def initialize(rows, zones:, ink:)

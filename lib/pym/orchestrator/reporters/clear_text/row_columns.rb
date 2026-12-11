@@ -25,7 +25,11 @@ module PokaYokeMutation
           end
 
           def counts(headers)
-            headers.map { |member, header| group("", TableColumn.new(header, @rows) { |row| String(row.count(member)) }) }
+            headers.map { |status, header| group("", count(status, header)) }
+          end
+
+          private def count(status, header)
+            TableColumn.new(header, @rows) { |row| String(row.count(status)) }
           end
 
           private def group(name, *columns)

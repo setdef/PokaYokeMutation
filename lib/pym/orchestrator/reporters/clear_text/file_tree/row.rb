@@ -8,8 +8,8 @@ module PokaYokeMutation
       module ClearText
         class FileTree
           class Row < Data.define(:name, :depth, :file, :metrics)
-            def count(member)
-              metrics.public_send(member)
+            def count(status)
+              metrics.of(status)
             end
 
             def miss_rate(kind)

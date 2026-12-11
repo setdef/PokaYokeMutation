@@ -10,27 +10,15 @@ module PokaYokeMutation
   class MetricsTest < Minitest::Test
     parallelize_me!
 
-    NONE = {
-      rejected: 0,
-      timeout: 0,
-      falsely_accepted: 0,
-      no_controls: 0,
-      runtime_errors: 0,
-      compile_errors: 0,
-      ignored: 0,
-    }.freeze
-    private_constant(:NONE)
-
+    # The metrics of as many red rabbits of each status as `given` holds.
     def of(**given)
-      Orchestrator::Metrics.new(**NONE, **given)
+      Orchestrator::Metrics.count(given.flat_map { |status, count| [status.to_s] * count })
     end
 
-    def test_counts_the_red_rabbits_of_each_status
-      statuses = %w[Rejected Rejected Timeout FalselyAccepted NoControls RuntimeError CompileError Ignored]
-      counted = Orchestrator::Metrics.count(statuses)
-      each_one = { falsely_accepted: 1, no_controls: 1, runtime_errors: 1, compile_errors: 1, ignored: 1 }
+    def test_counts_the_red_rabbits_of_each_status_and_none_of_a_status_that_none_has
+      counted = Orchestrator::Metrics.count(%w[Rejected Timeout Rejected])
 
-      assert_equal(of(rejected: 2, timeout: 1, **each_one), counted)
+      assert_equal([2, 1, 0], %w[Rejected Timeout Ignored].map { |status| counted.of(status) })
     end
 
     def test_refuses_a_status_it_does_not_count
@@ -40,29 +28,29 @@ module PokaYokeMutation
     end
 
     def test_measures_the_missed_share_of_the_red_rabbits_that_could_be_missed
-      assert_in_delta(50.0, of(rejected: 1, timeout: 1, falsely_accepted: 1, no_controls: 1).miss_rate.percent)
+      assert_in_delta(50.0, of(Rejected: 1, Timeout: 1, FalselyAccepted: 1, NoControls: 1).miss_rate.percent)
     end
 
     def test_measures_the_controlled_miss_rate_by_leaving_out_the_red_rabbits_with_no_controls
-      counted = of(rejected: 1, timeout: 1, falsely_accepted: 1, no_controls: 1)
+      counted = of(Rejected: 1, Timeout: 1, FalselyAccepted: 1, NoControls: 1)
 
       assert_in_delta(33.333, counted.controlled_miss_rate.percent, 0.001)
     end
 
     def test_leaves_the_invalid_and_ignored_red_rabbits_out_of_both_miss_rates
-      counted = of(rejected: 1, falsely_accepted: 1, runtime_errors: 5, compile_errors: 5, ignored: 5)
+      counted = of(Rejected: 1, FalselyAccepted: 1, RuntimeError: 5, CompileError: 5, Ignored: 5)
 
       assert_equal([50.0, 50.0], [counted.miss_rate.percent, counted.controlled_miss_rate.percent])
     end
 
     def test_has_no_miss_rate_when_no_red_rabbit_could_be_missed
-      nothing = of(compile_errors: 2, ignored: 1)
+      nothing = of(CompileError: 2, Ignored: 1)
 
       assert_equal([nil, nil], [nothing.miss_rate, nothing.controlled_miss_rate])
     end
 
     def test_keeps_the_misses_and_the_detected_red_rabbits_of_each_miss_rate
-      counted = of(rejected: 1, timeout: 1, falsely_accepted: 1, no_controls: 1, runtime_errors: 5, ignored: 5)
+      counted = of(Rejected: 1, Timeout: 1, FalselyAccepted: 1, NoControls: 1, RuntimeError: 5, Ignored: 5)
 
       assert_equal(
         [Orchestrator::MissRate.new(misses: 2, detected: 2), Orchestrator::MissRate.new(misses: 1, detected: 2)],
@@ -71,21 +59,7 @@ module PokaYokeMutation
     end
 
     def test_misses_all_of_the_red_rabbits_with_no_controls_when_no_red_rabbit_has_controls
-      assert_equal(Orchestrator::MissRate.new(misses: 2, detected: 0), of(no_controls: 2).controlled_miss_rate)
-    end
-
-    def test_totals_every_red_rabbit_whatever_its_status
-      totals = of(
-        rejected: 1,
-        timeout: 1,
-        falsely_accepted: 1,
-        no_controls: 1,
-        runtime_errors: 2,
-        compile_errors: 3,
-        ignored: 9
-      )
-
-      assert_equal(18, totals.total)
+      assert_equal(Orchestrator::MissRate.new(misses: 2, detected: 0), of(NoControls: 2).controlled_miss_rate)
     end
   end
 end

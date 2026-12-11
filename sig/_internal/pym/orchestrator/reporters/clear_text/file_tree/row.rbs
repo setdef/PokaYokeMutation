@@ -19,7 +19,7 @@ module PokaYokeMutation
             def self.new: (name: String, depth: Integer, file: MutationReport::FileEntry?, metrics: Metrics) -> instance
                         | (String name, Integer depth, MutationReport::FileEntry? file, Metrics metrics) -> instance
 
-            def count: (Symbol member) -> Integer
+            def count: (String status) -> Integer
 
             # The miss rate `kind` with two decimals, or `n/a`.
             def rate_text: (Symbol kind) -> String

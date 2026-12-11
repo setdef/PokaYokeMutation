@@ -9,7 +9,7 @@ module PokaYokeMutation
 
           @zones: ZoneStyle
 
-          COUNTS: Hash[Symbol, String]
+          COUNTS: Hash[String, String]
 
           # - `zones`: colors each miss rate by its zone.
           def initialize: (Array[FileTree::Row] rows, zones: ZoneStyle, ink: Ink) -> void

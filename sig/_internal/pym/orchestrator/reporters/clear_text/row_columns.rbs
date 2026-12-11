@@ -23,13 +23,14 @@ module PokaYokeMutation
           # - the block: gives the color of a row's cell. Without it, no cell has one.
           def miss_rate: (String header, Symbol kind) ?{ (FileTree::Row row) -> Symbol? } -> TableColumn
 
-          # A column for each count.
+          # A column for the count of each status.
           #
-          # - `headers`: each column's header, by its member of
-          #   PokaYokeMutation::Orchestrator::Metrics.
-          def counts: (Hash[Symbol, String] headers) -> Array[ColumnGroup]
+          # - `headers`: each column's header, by its status.
+          def counts: (Hash[String, String] headers) -> Array[ColumnGroup]
 
           private
+
+          def count: (String status, String header) -> TableColumn
 
           def group: (String name, *TableColumn columns) -> ColumnGroup
         end
