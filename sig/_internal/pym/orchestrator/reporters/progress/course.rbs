@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      class Progress
+        # The work that a plan gives the progress reporter: how far it has got, and
+        # the time since the plan was ready.
+        class Course
+          @tally: Tally
+
+          @watch: Stopwatch
+
+          # Starts the time now.
+          #
+          # - `runs`: the red rabbit tests that the plan runs now.
+          # - `weights`: what each run weighs.
+          # - `clock`: gives seconds that never go back.
+          def initialize: (Array[SharedKernel::Verification::RedRabbitTest] runs, Weights weights, ^() -> Float clock) -> void
+
+          # Shows the first line, unless there is no run to show.
+          def started: (Animated | Logged display) -> void
+
+          # Shows the line when `result` is of a run that the plan runs now.
+          def completed: (RedRabbitResult result, Animated | Logged display) -> void
+
+          private
+
+          def show: (Animated | Logged display) -> void
+        end
+      end
+    end
+  end
+end

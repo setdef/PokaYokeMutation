@@ -10,10 +10,6 @@ module PokaYokeMutation
             @started = clock.call
           end
 
-          def restart
-            @started = @clock.call
-          end
-
           def elapsed
             @clock.call - @started
           end

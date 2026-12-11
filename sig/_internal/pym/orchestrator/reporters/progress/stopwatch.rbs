@@ -13,9 +13,6 @@ module PokaYokeMutation
           # - `clock`: gives seconds that never go back.
           def initialize: (^() -> Float clock) -> void
 
-          # Starts again from now.
-          def restart: () -> Float
-
           def elapsed: () -> Float
         end
       end

@@ -4,9 +4,8 @@ require_relative "../../shared_kernel/generic/processes/monotonic_clock"
 require_relative "../events"
 require_relative "ink"
 require_relative "progress/animated"
+require_relative "progress/course"
 require_relative "progress/logged"
-require_relative "progress/stopwatch"
-require_relative "progress/tally"
 require_relative "progress/weights"
 
 module PokaYokeMutation
@@ -26,9 +25,9 @@ module PokaYokeMutation
 
         def initialize(display:, clock:)
           @display = display
+          @clock = clock
           @weights = Weights.none
-          @tally = Tally.new({})
-          @watch = Stopwatch.new(clock)
+          @course = Course.new([], @weights, clock)
         end
 
         def call(event)
@@ -45,18 +44,12 @@ module PokaYokeMutation
         end
 
         private def red_rabbit_test_completed(event)
-          show if @tally.record(event.result)
+          @course.completed(event.result, @display)
         end
 
         private def planned(event)
-          runs = event.running
-          @watch.restart
-          @tally = Tally.new(runs.to_h { |run| [run.red_rabbit.id, @weights.of(run)] })
-          show unless runs.empty?
-        end
-
-        private def show
-          @display.update(@tally, @watch.elapsed)
+          @course = Course.new(event.running, @weights, @clock)
+          @course.started(@display)
         end
       end
     end

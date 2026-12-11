@@ -13,9 +13,9 @@ module PokaYokeMutation
 
         @weights: Weights
 
-        @tally: Tally
+        @clock: ^() -> Float
 
-        @watch: Stopwatch
+        @course: Course
 
         # The system's monotonic clock, in seconds.
         MONOTONIC: ^() -> Float
@@ -38,8 +38,6 @@ module PokaYokeMutation
         def red_rabbit_test_completed: (Events::RedRabbitTestCompleted event) -> void
 
         def planned: (Events::PlanReady event) -> void
-
-        def show: () -> void
       end
     end
   end
