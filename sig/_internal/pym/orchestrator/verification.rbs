@@ -40,7 +40,9 @@ module PokaYokeMutation
 
       # - `reporters`: they hear each event in this order.
       # - `log`: where the stages write their warnings and status.
-      def initialize: (_Isolations isolations, Array[_Reporter] reporters, preparing: _Preparing, log: Log) -> void
+      # - `pulse_seconds`: how often the isolation adapters' waits end to publish
+      #   PokaYokeMutation::Orchestrator::Events::PulseBeat.
+      def initialize: (_Isolations isolations, Array[_Reporter] reporters, preparing: _Preparing, log: Log, ?pulse_seconds: Integer | Float) -> void
 
       # Runs a verification as `config` says, and gives the miss rate of the red
       # rabbits that `target` keeps, or nil when none was detected or missed. When

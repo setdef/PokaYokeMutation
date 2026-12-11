@@ -145,6 +145,12 @@ No thread waits on a test's process, in the orchestrator or in the fork parent: 
 
 Both adapters watch a process by the same rules, in `SharedKernel::Generic::Processes::Watch` and `Watches`, because when a finished test leaves its set and how a stop handles an error have to come out the same on both sides. The sides differ only in how they read a pipe.
 
+#### Time that passes while no test ends
+
+A reporter that writes by the clock, such as the `progress` reporter's lines in a log, can only write when something calls it, and while one test runs for a long time nothing does. The verification therefore gives both adapters a `Processes::Pulse`, which is due every second, and publishes `Events::PulseBeat` each time an adapter finds it due. Each adapter ends its `IO.select` when the pulse is due, as it does for a process's time limit, and calls the pulse after the wait. No thread comes into it, for the reasons above.
+
+The pulse goes to each adapter's constructor, and `ForkPerRun` hands it to `ParentLink` with each wait for the fork parent. Passing it to `run_all` lost, because every class that forwards `run_all` would carry an argument that it has no use for. The event carries no time, because a reporter that writes by the clock has its own clock, which a test can set. The beats also come during the green rabbit test and before the plan, and a reporter that has nothing to say then ignores them.
+
 #### A process that Ruby no longer has
 
 Ruby can lose a child, so that every wait for it raises `Errno::ECHILD`. On Windows an interrupt that reaches a wait at the wrong moment makes Ruby close the child's handle without its status; on Linux and macOS, other code that reaps children, or a process that ignores `SIGCHLD`, as the project's code can make the fork parent do, has the same effect. A process that Ruby lost has ended, so `pym` counts it as reaped, with a status that has neither an exit status nor a signal, and kills nothing more by its ID, which may be another process's. Such a test is `Rejected` when a poka-yoke failed, `Timeout` when it ran past its limit, and `RuntimeError` otherwise. `FalselyAccepted` would be a guess without an exit status, and a bug report would end a whole verification for Ruby's fault.

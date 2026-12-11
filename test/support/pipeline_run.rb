@@ -75,9 +75,9 @@ module PokaYokeMutation
     end
 
     # A verification of the project in the root, with the stages that the command gives it.
-    def verification(isolations, reporters = @reporters, log: Log.new(StringIO.new), project: self.project)
+    def verification(isolations, reporters = @reporters, log: Log.new(StringIO.new), project: self.project, **)
       preparing = CLI::Verify::Preparing.new(project, log, advice: TestRunnerAdvice, parser: "Prism 2.1.0")
-      Verification.new(isolations, reporters, preparing:, log:)
+      Verification.new(isolations, reporters, preparing:, log:, **)
     end
 
     def run_pipeline(isolations, options: {}, warnings: StringIO.new, level: Log::DEFAULT)
@@ -148,7 +148,9 @@ module PokaYokeMutation
     # Stands in for the isolations: gives the two stand-ins for the
     # instrumented sources, keeps the sources, and records each stand-in's
     # calls, with whether the isolations were closed when the call came. Its
-    # `open` raises what `behavior[:open_raises]` holds, if anything, before it
+    # `open` beats the pulse it is given once when `behavior[:beats]` is true, as
+    # an adapter does when a wait passes the time that the pulse is due, and
+    # raises what `behavior[:open_raises]` holds, if anything, before it
     # gives the stand-ins.
     class Isolations
       attr_reader :calls, :sources
@@ -159,9 +161,10 @@ module PokaYokeMutation
         @open = false
       end
 
-      def open(sources)
+      def open(sources, pulse)
         @sources = sources
         @open = true
+        pulse.beat_if_due if @behavior[:beats]
         failure = @behavior[:open_raises]
         raise(failure) if failure
 

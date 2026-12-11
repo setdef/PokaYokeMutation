@@ -20,6 +20,13 @@ module PokaYokeMutation
       assert_equal([[:event], [:event]], @reporters.map(&:events))
     end
 
+    def test_its_pulse_hands_a_pulse_beat_to_every_reporter_each_time_it_beats
+      pulse = Verification::Broadcast.new(@reporters, 0).pulse
+      2.times { pulse.beat_if_due }
+
+      assert_equal([[Orchestrator::Events::PulseBeat.new] * 2] * 2, @reporters.map(&:events))
+    end
+
     def test_every_reporter_after_one_that_raises_hears_the_event_before_the_error_leaves
       @reporters.unshift(FailingReporter.new(RuntimeError.new("boom")))
 

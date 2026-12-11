@@ -36,10 +36,11 @@ module PokaYokeMutation
     interface _Isolations
       # Makes `sources`, each instrumented file's path with its instrumented source,
       # ready for the adapters' processes, yields the two adapters, not yet
-      # started, and gives the block's value. Stop both before the block ends. Once
+      # started, and gives the block's value. Each adapter calls `pulse` while it
+      # waits for a result, as `Pulse` says. Stop both before the block ends. Once
       # `open` ends, what it made is gone, except a folder that the cleanup after a
       # signal had no time to delete.
-      def open: [T] (Hash[String, String] sources) { (_GreenRabbitTestIsolation runtime, _Isolation static) -> T } -> T
+      def open: [T] (Hash[String, String] sources, SharedKernel::Generic::Processes::Pulse pulse) { (_GreenRabbitTestIsolation runtime, _Isolation static) -> T } -> T
     end
 
     # The isolation adapters, and what runs each red rabbit test in a process of

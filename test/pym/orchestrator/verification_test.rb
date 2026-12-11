@@ -20,6 +20,20 @@ module PokaYokeMutation
       assert_equal(Orchestrator::MissRate.new(misses: 2, detected: 1), run_pipeline(Isolations.new(found:)))
     end
 
+    def test_the_isolations_get_a_pulse_that_publishes_a_beat_to_every_reporter_when_they_beat_it
+      verification(Isolations.new(found:, beats: true), pulse_seconds: 0).call(config)
+
+      beats = @reporters.map { |reporter| reporter.events.grep(Orchestrator::Events::PulseBeat).size }
+
+      assert_equal([1, 1], beats)
+    end
+
+    def test_the_pulse_publishes_nothing_before_it_is_due
+      verification(Isolations.new(found:, beats: true), pulse_seconds: 3600).call(config)
+
+      assert_empty(@reporters.first.events.grep(Orchestrator::Events::PulseBeat))
+    end
+
     def test_the_runtime_adapter_runs_the_green_rabbit_test_and_runtime_red_rabbits_and_the_static_adapter_static_ones
       isolations = Isolations.new(found:)
       run_pipeline(isolations)

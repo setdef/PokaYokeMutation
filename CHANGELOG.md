@@ -7,6 +7,7 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 ### Fixed
 
 - `pym` checks that it can write each log, the JSON log and the HTML log, before it runs the first red rabbit through your poka-yokes, as it already does for the file of stored results. Before, a folder it couldn't write in stopped it with exit status 2 only after every red rabbit had run, before it could pull the andon cord.
+- Where standard error isn't a terminal, the `progress` reporter writes its line every 10 seconds while red rabbits run through your poka-yokes, even when no red rabbit has finished since the last line. Before, it wrote only as a red rabbit finished, so a log showed nothing while one poka-yoke ran for a long time.
 
 ## [0.1.1] - 2026-12-10
 

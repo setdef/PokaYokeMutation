@@ -12,11 +12,11 @@ require_relative "verification/trial"
 module PokaYokeMutation
   module Orchestrator
     class Verification
-      def initialize(isolations, reporters, preparing:, log:)
+      def initialize(isolations, reporters, preparing:, log:, pulse_seconds: Broadcast::PULSE_SECONDS)
         @log = log
         @isolations = isolations
         @preparing = preparing
-        @broadcast = Broadcast.new(reporters)
+        @broadcast = Broadcast.new(reporters, pulse_seconds)
       end
 
       def call(config, target = Scope::EVERY)
@@ -34,7 +34,7 @@ module PokaYokeMutation
         @preparing.notify_older_ruby
         showing do
           instrumented = instrumenting.call
-          @isolations.open(instrumented.sources) do |runtime, static|
+          @isolations.open(instrumented.sources, @broadcast.pulse) do |runtime, static|
             trying(config, Isolations.new(runtime:, static:), instrumented)
           end
         end

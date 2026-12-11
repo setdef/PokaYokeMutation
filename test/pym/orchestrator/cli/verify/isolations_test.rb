@@ -5,6 +5,7 @@ require "minitest/mock"
 require "pym/orchestrator/cli/verify/isolations"
 require "pym/orchestrator/cli/verify/stages"
 require "pym/orchestrator/test_runner_advice"
+require "pym/shared_kernel/generic/processes/pulse"
 require "pym/shared_kernel/verification/project"
 require "pym/shared_kernel/verification/project/ruby"
 require "stringio"
@@ -22,11 +23,13 @@ module PokaYokeMutation
   class VerifyIsolationsTest < Minitest::Test
     # A Ruby that isn't the one that runs the suite, as the project's can be.
     RUBY = SharedKernel::Verification::Project::Ruby.new(path: "/opt/project-ruby/bin/ruby", version: "4.0.2")
-    private_constant(:RUBY)
+    PULSE = SharedKernel::Generic::Processes::Pulse.silent
+    private_constant(:RUBY, :PULSE)
 
     def isolations(forks:)
       project = SharedKernel::Verification::Project.new(root: Dir.pwd, ruby: RUBY)
-      Orchestrator::CLI::Verify::Isolations.new(project, forks:, advice: Orchestrator::TestRunnerAdvice).for("/cache")
+      adapters = Orchestrator::CLI::Verify::Isolations.new(project, forks:, advice: Orchestrator::TestRunnerAdvice)
+      adapters.for("/cache", PULSE)
     end
 
     # A stand-in for a launch class's new, which records what it was given in
@@ -47,6 +50,18 @@ module PokaYokeMutation
       Orchestrator::Isolation::FreshProcesses.stub(:new, adapter) { launched({}, :AheadLaunch, :FreshLaunch, forks: false) }
 
       assert_equal([["/cache", Dir.pwd, :AheadLaunch], ["/cache", Dir.pwd, :FreshLaunch]], given)
+    end
+
+    def test_every_adapter_gets_the_pulse_that_it_waits_on
+      [true, false].each do |forks|
+        pulses = []
+        adapter = -> (*_, **options) { pulses << options[:pulse] }
+        Orchestrator::Isolation::ForkPerRun.stub(:new, adapter) do
+          Orchestrator::Isolation::FreshProcesses.stub(:new, adapter) { launched({}, :ParentLaunch, :FreshLaunch, forks:) }
+        end
+
+        assert_equal([PULSE, PULSE], pulses)
+      end
     end
 
     def test_where_the_system_forks_the_parent_and_the_static_red_rabbits_processes_run_the_projects_ruby

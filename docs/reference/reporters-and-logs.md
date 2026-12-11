@@ -85,7 +85,7 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
 
 **What it writes.** How far the verification has got, to standard error, while `pym` runs red rabbits through your poka-yokes.
 
-**When.** From the end of the [green rabbit test](glossary.md#green-rabbit-test) to the end of the verification. Where standard error is a terminal, `pym` redraws one line in place after each red rabbit, and ends it with a new line. Elsewhere, such as in CI, it writes a new line at most once every 10 seconds, so in a verification that takes less than 10 seconds, `pym` doesn't write a progress line.
+**When.** From the end of the [green rabbit test](glossary.md#green-rabbit-test) to the end of the verification. Where standard error is a terminal, `pym` redraws one line in place after each red rabbit, and ends it with a new line. Elsewhere, such as in CI, it writes a new line every 10 seconds, even when no red rabbit has finished since the last one, so a log shows that the verification is still working. In a verification that takes less than 10 seconds, `pym` doesn't write a progress line.
 
 **Sample.** The line's times and counts change from moment to moment and from run to run, so its parts are described here instead of shown.
 

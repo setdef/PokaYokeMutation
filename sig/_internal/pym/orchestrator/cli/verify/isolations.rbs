@@ -11,6 +11,17 @@ module PokaYokeMutation
         class Isolations
           CACHE: String
 
+          # What the adapters of one `open` share: the folder of the sources and the
+          # pulse that the adapters wait on.
+          class Opening < Data
+            attr_reader cache: String
+
+            attr_reader pulse: SharedKernel::Generic::Processes::Pulse
+
+            def self.new: (cache: String, pulse: SharedKernel::Generic::Processes::Pulse) -> instance
+                        | (String cache, SharedKernel::Generic::Processes::Pulse pulse) -> instance
+          end
+
           @project: SharedKernel::Verification::Project
 
           @forks: bool
@@ -26,20 +37,20 @@ module PokaYokeMutation
           def initialize: (SharedKernel::Verification::Project project, forks: bool, advice: _TestRunnerAdvice, ?folders: Isolation::RunFolders) -> void
 
           # Writes `sources` to a cache in a new temporary folder, yields the adapters
-          # that read it, and gives the block's value. Deletes the folder however the
+          # that read it, each waiting on `pulse`, and gives the block's value. Deletes the folder however the
           # block ends, within the cleanup's time after a signal.
-          def open: [T] (Hash[String, String] sources) { (_GreenRabbitTestIsolation runtime, _Isolation static) -> T } -> T
+          def open: [T] (Hash[String, String] sources, SharedKernel::Generic::Processes::Pulse pulse) { (_GreenRabbitTestIsolation runtime, _Isolation static) -> T } -> T
 
           # The two adapters for the cache at `cache`, new and not started.
-          def for: (String cache) -> [Isolation::ForkPerRun | Isolation::FreshProcesses, Isolation::FreshProcesses]
+          def for: (String cache, SharedKernel::Generic::Processes::Pulse pulse) -> [Isolation::ForkPerRun | Isolation::FreshProcesses, Isolation::FreshProcesses]
 
           private
 
-          def runtime: (String cache) -> (Isolation::ForkPerRun | Isolation::FreshProcesses)
+          def runtime: (Opening opening) -> (Isolation::ForkPerRun | Isolation::FreshProcesses)
 
-          def forking: (String cache) -> Isolation::ForkPerRun
+          def forking: (Opening opening) -> Isolation::ForkPerRun
 
-          def fresh: (String cache, ?Isolation::_FreshLaunch launch) -> Isolation::FreshProcesses
+          def fresh: (Opening opening, ?Isolation::_FreshLaunch? launch) -> Isolation::FreshProcesses
 
           def temporary: () -> Cleanup::TemporaryFolders
 

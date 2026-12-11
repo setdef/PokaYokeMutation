@@ -14,6 +14,7 @@ require "pym/orchestrator/reporters/clear_text/report"
 require "pym/orchestrator/reporters/html_report"
 require "pym/orchestrator/reporters/json_report"
 require "pym/orchestrator/reporters/progress"
+require "pym/shared_kernel/generic/processes/pulse"
 require "stringio"
 require "tmpdir"
 
@@ -82,14 +83,14 @@ module PokaYokeMutation
 
     def test_where_the_system_forks_the_runtime_red_rabbits_fork_and_the_static_red_rabbits_get_fresh_processes
       run_with(reporters: [])
-      adapters = Dir.mktmpdir { |cache| ShippedPipeline::Verification.built[1].for(cache).map(&:class) }
+      adapters = Dir.mktmpdir { |cache| ShippedPipeline::Verification.built[1].for(cache, SharedKernel::Generic::Processes::Pulse.silent).map(&:class) }
 
       assert_equal([Orchestrator::Isolation::ForkPerRun, Orchestrator::Isolation::FreshProcesses], adapters)
     end
 
     def test_where_the_system_has_no_fork_the_green_rabbit_test_and_every_red_rabbit_get_fresh_processes
       run_with(forks: false, reporters: [])
-      adapters = Dir.mktmpdir { |cache| ShippedPipeline::Verification.built[1].for(cache).map(&:class) }
+      adapters = Dir.mktmpdir { |cache| ShippedPipeline::Verification.built[1].for(cache, SharedKernel::Generic::Processes::Pulse.silent).map(&:class) }
 
       assert_equal([Orchestrator::Isolation::FreshProcesses, Orchestrator::Isolation::FreshProcesses], adapters)
     end

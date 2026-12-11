@@ -7,7 +7,20 @@ module PokaYokeMutation
       class Broadcast
         @reporters: Array[_Reporter]
 
-        def initialize: (Array[_Reporter] reporters) -> void
+        @pulse_seconds: Integer | Float
+
+        # The seconds between the beats of the pulse that the isolation adapters wait
+        # on: often enough that a reporter that writes by the clock, such as the
+        # progress line of a log, is late by no more than this.
+        PULSE_SECONDS: Integer
+
+        # - `pulse_seconds`: how often the pulse is due.
+        def initialize: (Array[_Reporter] reporters, ?(Integer | Float) pulse_seconds) -> void
+
+        # A pulse that publishes
+        # PokaYokeMutation::Orchestrator::Events::PulseBeat to every reporter each
+        # time it beats.
+        def pulse: () -> SharedKernel::Generic::Processes::Pulse
 
         def call: (event event) -> nil
       end
