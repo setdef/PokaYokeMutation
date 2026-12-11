@@ -20,6 +20,10 @@ module PokaYokeMutation
           # - `config`: whose zones color the miss rates.
           # - `color`: whether to paint the text.
           def initialize: (config: Configure::Config, root: String, io: _Writer, color: bool) -> void
+
+          private
+
+          def write: (MutationReport report, Summary::_Reading reading) -> void
         end
       end
     end

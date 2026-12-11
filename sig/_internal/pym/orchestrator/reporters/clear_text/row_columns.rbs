@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Reporters
+      module ClearText
+        # The columns that a table of miss rates is drawn from, each as wide as its
+        # widest cell in the table's rows.
+        class RowColumns
+          @rows: Array[FileTree::Row]
+
+          @ink: Ink
+
+          def initialize: (Array[FileTree::Row] rows, Ink ink) -> void
+
+          # The names of the files and folders, each indented by its depth.
+          def file: () -> ColumnGroup
+
+          # The columns of miss rates, under one title.
+          def miss_rates: (*TableColumn columns) -> ColumnGroup
+
+          # The miss rate `kind` of each row, a member of
+          # PokaYokeMutation::Orchestrator::Metrics.
+          #
+          # - the block: gives the color of a row's cell. Without it, no cell has one.
+          def miss_rate: (String header, Symbol kind) ?{ (FileTree::Row row) -> Symbol? } -> TableColumn
+
+          # A column for each count.
+          #
+          # - `headers`: each column's header, by its member of
+          #   PokaYokeMutation::Orchestrator::Metrics.
+          def counts: (Hash[Symbol, String] headers) -> Array[ColumnGroup]
+
+          private
+
+          def group: (String name, *TableColumn columns) -> ColumnGroup
+        end
+      end
+    end
+  end
+end

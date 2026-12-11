@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative "column_group"
+require_relative "row_columns"
 
 module PokaYokeMutation
   module Orchestrator
@@ -18,41 +18,20 @@ module PokaYokeMutation
           private_constant(:COUNTS)
 
           def initialize(rows, zones:, ink:)
-            @rows = rows
+            @columns = RowColumns.new(rows, ink)
             @zones = zones
-            @ink = ink
           end
 
           def groups
-            [file, miss_rates, *counts]
-          end
-
-          private def group(name, *columns)
-            ColumnGroup.new(name, @ink, *columns)
-          end
-
-          private def file
-            group("", LeftColumn.new("File", @rows) { |row| "#{' ' * row.depth}#{row.name}" })
+            [@columns.file, miss_rates, *@columns.counts(COUNTS)]
           end
 
           private def miss_rates
-            group("% Miss rate", miss_rate("total", :miss_rate), miss_rate("controlled", :controlled_miss_rate))
+            @columns.miss_rates(miss_rate("total", :miss_rate), miss_rate("controlled", :controlled_miss_rate))
           end
 
           private def miss_rate(header, kind)
-            TableColumn.new(header, @rows, color: -> (row) { zone(row, kind) }) { |row| row.rate_text(kind) }
-          end
-
-          private def zone(row, kind)
-            @zones.color(row.miss_rate(kind))
-          end
-
-          private def counts
-            COUNTS.map { |member, header| count(member, header) }
-          end
-
-          private def count(member, header)
-            group("", TableColumn.new(header, @rows) { |row| String(row.count(member)) })
+            @columns.miss_rate(header, kind) { |row| @zones.color(row.miss_rate(kind)) }
           end
         end
       end

@@ -1,15 +1,13 @@
 # frozen_string_literal: true
 
-require_relative "miss_rate_columns"
-
 module PokaYokeMutation
   module Orchestrator
     module Reporters
       module ClearText
         class MissRateTable
-          def initialize(rows, zones:, ink:)
+          def initialize(rows, columns)
             @rows = rows
-            @groups = MissRateColumns.new(rows, zones:, ink:).groups
+            @groups = columns.groups
           end
 
           def to_s

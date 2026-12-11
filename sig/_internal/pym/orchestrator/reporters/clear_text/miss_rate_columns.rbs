@@ -5,11 +5,9 @@ module PokaYokeMutation
         # The groups of columns of the table: the file's name, the two miss rates, and
         # a count for each status, each as wide as its widest cell.
         class MissRateColumns
-          @rows: Array[FileTree::Row]
+          @columns: RowColumns
 
           @zones: ZoneStyle
-
-          @ink: Ink
 
           COUNTS: Hash[Symbol, String]
 
@@ -21,19 +19,9 @@ module PokaYokeMutation
 
           private
 
-          def group: (String name, *TableColumn columns) -> ColumnGroup
-
-          def file: () -> ColumnGroup
-
           def miss_rates: () -> ColumnGroup
 
           def miss_rate: (String header, Symbol kind) -> TableColumn
-
-          def zone: (FileTree::Row row, Symbol kind) -> Symbol
-
-          def counts: () -> Array[ColumnGroup]
-
-          def count: (Symbol member, String header) -> ColumnGroup
         end
       end
     end

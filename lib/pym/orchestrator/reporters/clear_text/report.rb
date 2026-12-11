@@ -3,6 +3,7 @@
 require_relative "../ink"
 require_relative "../whole_run"
 require_relative "summary"
+require_relative "whole_reading"
 require_relative "zone_style"
 
 module PokaYokeMutation
@@ -18,7 +19,11 @@ module PokaYokeMutation
           end
 
           private def publish(report)
-            @io.write(Summary.new(report, ink: @ink, zones: @zones).to_s)
+            write(report, WholeReading.new(report, zones: @zones, ink: @ink))
+          end
+
+          private def write(report, reading)
+            @io.write(Summary.new(report, reading, @ink).to_s)
           end
         end
       end

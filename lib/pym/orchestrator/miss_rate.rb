@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "wording/two_decimals"
+
 module PokaYokeMutation
   module Orchestrator
     class MissRate < Data.define(:misses, :detected)
@@ -13,6 +15,10 @@ module PokaYokeMutation
 
       def over?(ceiling)
         misses * 100 > Rational(ceiling.to_s) * opportunities
+      end
+
+      def to_s
+        "#{Wording::TwoDecimals.of(percent)}%"
       end
 
       # @dynamic misses, detected

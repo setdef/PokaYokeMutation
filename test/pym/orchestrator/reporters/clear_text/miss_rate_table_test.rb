@@ -2,6 +2,7 @@
 
 require_relative("../../../../test_helper")
 require "pym/orchestrator/reporters/clear_text/file_tree"
+require "pym/orchestrator/reporters/clear_text/miss_rate_columns"
 require "pym/orchestrator/reporters/clear_text/miss_rate_table"
 require "pym/orchestrator/reporters/clear_text/zone_style"
 require "pym/orchestrator/reporters/ink"
@@ -41,7 +42,8 @@ module PokaYokeMutation
     def table(*files, color: false, yellow: 20, red: 40)
       rows = Reporters::ClearText::FileTree.new(files.map { |path, statuses| Entry.new(path, statuses) }).rows
       zones = Reporters::ClearText::ZoneStyle.new(yellow:, red:)
-      Reporters::ClearText::MissRateTable.new(rows, zones:, ink: Reporters::Ink.new(enabled: color)).to_s
+      columns = Reporters::ClearText::MissRateColumns.new(rows, zones:, ink: Reporters::Ink.new(enabled: color))
+      Reporters::ClearText::MissRateTable.new(rows, columns).to_s
     end
 
     def first_row(*files, **)

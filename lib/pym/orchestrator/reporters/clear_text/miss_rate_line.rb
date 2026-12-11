@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "../../wording/two_decimals"
-
 module PokaYokeMutation
   module Orchestrator
     module Reporters
@@ -21,7 +19,7 @@ module PokaYokeMutation
             return NONE unless miss_rate
 
             zone = @zones.zone(miss_rate)
-            @ink.paint(zone, "Miss rate #{Wording::TwoDecimals.of(miss_rate.percent)}%, in the #{zone} zone.")
+            @ink.paint(zone, "Miss rate #{miss_rate}, in the #{zone} zone.")
           end
         end
       end

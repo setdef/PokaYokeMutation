@@ -2,16 +2,20 @@ module PokaYokeMutation
   module Orchestrator
     module Reporters
       module ClearText
-        # The table of miss rates: a row for all files and for each folder and file,
-        # with the file's name, the miss rate, the miss rate based on controlled red
-        # rabbits, and the count of each status that counts or is invalid.
+        # The table of miss rates: a row for all files and for each folder and file.
         class MissRateTable
+          # What gives the table's columns.
+          interface _Columns
+            # The groups of columns, left to right.
+            def groups: () -> Array[ColumnGroup]
+          end
+
           @rows: Array[FileTree::Row]
 
           @groups: Array[ColumnGroup]
 
-          # - `zones`: colors each miss rate by its zone.
-          def initialize: (Array[FileTree::Row] rows, zones: ZoneStyle, ink: Ink) -> void
+          # - `columns`: those of `rows`.
+          def initialize: (Array[FileTree::Row] rows, _Columns columns) -> void
 
           # The table, with no line break after its last line.
           def to_s: () -> String

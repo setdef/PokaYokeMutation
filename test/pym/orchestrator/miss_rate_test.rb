@@ -36,6 +36,10 @@ module PokaYokeMutation
       assert_in_delta(25.0, of(1, 4).percent)
     end
 
+    def test_reads_as_its_percentage_with_two_decimals
+      assert_equal("33.33%", of(1, 3).to_s)
+    end
+
     def test_counts_the_misses_and_the_detected_red_rabbits_as_the_opportunities
       assert_equal(7, Orchestrator::MissRate.new(misses: 3, detected: 4).opportunities)
     end

@@ -18,6 +18,9 @@ module PokaYokeMutation
       # `over?`.
       def percent: () -> Float
 
+      # The percentage with two decimals, as `44.44%`.
+      def to_s: () -> String
+
       # Whether the miss rate is over `ceiling`, a percentage. Exact: a miss rate
       # equal to `ceiling` isn't over it, and a ceiling such as 0.1 is read as
       # written, not as the nearest Float.
