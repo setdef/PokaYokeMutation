@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
-require_relative("../../../../support/report_building")
+require_relative("../../support/report_building")
 require "pym/orchestrator/events/plan_ready"
-require "pym/orchestrator/reporters/live_log/pending"
+require "pym/orchestrator/pending"
 require "pym/shared_kernel/verification/red_rabbit_test"
 
 module PokaYokeMutation
-  # Checks a red rabbit that `pym` hasn't run through the poka-yokes yet, as the log holds it.
-  class LiveLogPendingTest < Minitest::Test
+  # Checks a red rabbit that `pym` hasn't run through the poka-yokes yet, as a log holds it.
+  class PendingTest < Minitest::Test
     parallelize_me!
 
     include ReportBuilding
@@ -23,7 +23,7 @@ module PokaYokeMutation
     end
 
     def pending
-      Orchestrator::Reporters::LiveLog::Pending.of(pending_run(Run.falsely_accepted.red_rabbit))
+      Orchestrator::Pending.of(pending_run(Run.falsely_accepted.red_rabbit))
     end
 
     def test_the_report_holds_it_as_pending_with_the_poka_yokes_that_reach_it
@@ -46,7 +46,7 @@ module PokaYokeMutation
     def test_a_plan_gives_each_run_as_pending_and_each_red_rabbit_that_will_not_run_with_its_status_by_id
       unrun = [Run.no_controls, Run.falsely_accepted]
       plan = Orchestrator::Events::PlanReady.new(runs: [pending_run(Run.rejected.red_rabbit)], unrun:)
-      statuses = Orchestrator::Reporters::LiveLog::Pending.plan(plan).to_h { |each| [each.red_rabbit.id, each.status] }
+      statuses = Orchestrator::Pending.plan(plan).to_h { |each| [each.red_rabbit.id, each.status] }
 
       assert_equal({ 1 => "FalselyAccepted", 2 => "Pending", 3 => "NoControls" }, statuses)
       assert_equal([1, 2, 3], statuses.keys)

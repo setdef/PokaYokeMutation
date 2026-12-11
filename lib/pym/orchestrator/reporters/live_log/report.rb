@@ -3,11 +3,11 @@
 require "json"
 require_relative "../../../shared_kernel/generic/project_paths/file_name"
 require_relative "../../events"
+require_relative "../../pending"
 require_relative "../../report_schema/project_file"
 require_relative "../html_page"
 require_relative "../mutation_report/red_rabbit_entry"
 require_relative "../whole_run"
-require_relative "pending"
 
 module PokaYokeMutation
   module Orchestrator
