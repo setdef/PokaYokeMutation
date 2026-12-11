@@ -3,6 +3,8 @@ module PokaYokeMutation
     # A red rabbit not yet run through its poka-yokes, with the schema's status
     # `Pending`. No store holds it.
     class Pending < Data
+      STATUS: String
+
       NONE: Array[String]
 
       attr_reader red_rabbit: SharedKernel::Verification::RedRabbit

@@ -1,7 +1,26 @@
 module PokaYokeMutation
   module Orchestrator
+    # What a verification is judged by: its miss rate, or the lowest that its miss
+    # rate can be.
+    interface _MissRate
+      # The misses as a percentage, in floating point, for showing. Compare with
+      # `over?`.
+      def percent: () -> Float
+
+      # Whether the miss rate is over `ceiling`, a percentage. Exact: a miss rate
+      # equal to `ceiling` isn't over it, and a ceiling such as 0.1 is read as
+      # written, not as the nearest Float.
+      def over?: (Numeric ceiling) -> bool
+
+      # The percentage with two decimals, as a sentence gives it: `44.44%`, or
+      # `at least 17.24%` for the lowest that the miss rate can be.
+      def to_s: () -> String
+    end
+
     # A miss rate, held as two counts so that comparing it with a ceiling is exact.
     class MissRate < Data
+      include _MissRate
+
       # The red rabbits falsely accepted or with no controls.
       attr_reader misses: Integer
 
@@ -13,18 +32,6 @@ module PokaYokeMutation
                   | (Integer misses, Integer detected) -> instance
 
       def opportunities: () -> Integer
-
-      # The misses as a percentage, in floating point, for showing. Compare with
-      # `over?`.
-      def percent: () -> Float
-
-      # The percentage with two decimals, as `44.44%`.
-      def to_s: () -> String
-
-      # Whether the miss rate is over `ceiling`, a percentage. Exact: a miss rate
-      # equal to `ceiling` isn't over it, and a ceiling such as 0.1 is read as
-      # written, not as the nearest Float.
-      def over?: (Numeric ceiling) -> bool
     end
   end
 end

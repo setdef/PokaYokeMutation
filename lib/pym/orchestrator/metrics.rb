@@ -1,14 +1,19 @@
 # frozen_string_literal: true
 
 require_relative "../shared_kernel/verification/status"
+require_relative "minimum_miss_rate"
 require_relative "miss_rate"
+require_relative "pending"
 require_relative "red_rabbit_result"
 
 module PokaYokeMutation
   module Orchestrator
     class Metrics < Data.define(:counts)
+      STATUSES = [*RedRabbitResult::STATUSES, Pending::STATUS].freeze
+      private_constant(:STATUSES)
+
       def self.count(statuses)
-        statuses.each { |status| SharedKernel::Verification::Status.check(status, RedRabbitResult::STATUSES, "red rabbit") }
+        statuses.each { |status| SharedKernel::Verification::Status.check(status, STATUSES, "red rabbit") }
         new(counts: statuses.tally)
       end
 
@@ -26,6 +31,12 @@ module PokaYokeMutation
         # score, and returns nil where the original returns NaN.
         rate_of(of("FalselyAccepted") + of("NoControls"))
         # SPDX-SnippetEnd
+      end
+
+      def minimum_miss_rate
+        no_controls = of("NoControls")
+        pending = of(Pending::STATUS)
+        MinimumMissRate.new(no_controls:, pending:) if (no_controls + pending).positive?
       end
 
       def controlled_miss_rate

@@ -22,9 +22,9 @@ module PokaYokeMutation
     end
 
     def test_refuses_a_status_it_does_not_count
-      error = assert_raises(ArgumentError) { Orchestrator::Metrics.count(["Pending"]) }
+      error = assert_raises(ArgumentError) { Orchestrator::Metrics.count(["Survived"]) }
 
-      assert_includes(error.message, "unknown red rabbit status \"Pending\"")
+      assert_includes(error.message, "unknown red rabbit status \"Survived\"")
     end
 
     def test_measures_the_missed_share_of_the_red_rabbits_that_could_be_missed
@@ -56,6 +56,16 @@ module PokaYokeMutation
         [Orchestrator::MissRate.new(misses: 2, detected: 2), Orchestrator::MissRate.new(misses: 1, detected: 2)],
         [counted.miss_rate, counted.controlled_miss_rate]
       )
+    end
+
+    def test_has_a_minimum_miss_rate_of_the_red_rabbits_with_no_controls_and_the_pending_ones
+      counted = of(NoControls: 5, Pending: 24, CompileError: 2, Ignored: 3)
+
+      assert_equal(Orchestrator::MinimumMissRate.new(no_controls: 5, pending: 24), counted.minimum_miss_rate)
+    end
+
+    def test_has_no_minimum_miss_rate_when_no_red_rabbit_is_pending_or_has_no_controls
+      assert_nil(of(CompileError: 2, Ignored: 1).minimum_miss_rate)
     end
 
     def test_misses_all_of_the_red_rabbits_with_no_controls_when_no_red_rabbit_has_controls

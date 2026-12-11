@@ -5,14 +5,16 @@ module PokaYokeMutation
     # `FalselyAccepted` or with `NoControls` are misses. No other status counts
     # toward a miss rate.
     class Metrics < Data
+      STATUSES: Array[String]
+
       # How many red rabbits have each status that any has.
       attr_reader counts: Hash[String, Integer]
 
       def self.new: (counts: Hash[String, Integer]) -> instance
                   | (Hash[String, Integer] counts) -> instance
 
-      # Counts `statuses`. Raises ArgumentError for a status that isn't in
-      # PokaYokeMutation::Orchestrator::RedRabbitResult::STATUSES, `Pending` among them.
+      # Counts `statuses`. Raises ArgumentError for a status that is neither in
+      # PokaYokeMutation::Orchestrator::RedRabbitResult::STATUSES nor `Pending`.
       def self.count: (Array[String] statuses) -> Metrics
 
       # How many red rabbits have `status`.
@@ -21,6 +23,11 @@ module PokaYokeMutation
       # The misses out of the red rabbits detected or missed, or nil when there are
       # none.
       def miss_rate: () -> MissRate?
+
+      # The lowest miss rate that a verification can come to that has run no red
+      # rabbit through its poka-yokes yet, or nil when no red rabbit is pending or has
+      # no controls.
+      def minimum_miss_rate: () -> MinimumMissRate?
 
       # The miss rate based on controlled red rabbits: those falsely accepted out of
       # those detected or falsely accepted. When red rabbits were missed and none

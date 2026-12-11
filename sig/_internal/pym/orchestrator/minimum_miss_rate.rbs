@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    # The lowest miss rate that a verification can come to once it has run every
+    # pending red rabbit through the poka-yokes: the one with each of them detected.
+    # One falsely accepted raises the miss rate, and one that ends with
+    # `RuntimeError` leaves fewer red rabbits that count, so neither gives a lower
+    # one.
+    class MinimumMissRate < Data
+      include _MissRate
+
+      attr_reader no_controls: Integer
+
+      attr_reader pending: Integer
+
+      # The two counts must add up to more than 0.
+      def self.new: (no_controls: Integer, pending: Integer) -> instance
+                  | (Integer no_controls, Integer pending) -> instance
+
+      private
+
+      def lowest: () -> MissRate
+    end
+  end
+end

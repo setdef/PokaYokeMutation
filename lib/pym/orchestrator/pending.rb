@@ -3,7 +3,9 @@
 module PokaYokeMutation
   module Orchestrator
     class Pending < Data.define(:red_rabbit, :static, :controls)
+      STATUS = "Pending"
       NONE = Array(nil).freeze
+      public_constant(:STATUS)
       private_constant(:NONE)
 
       def self.of(run)
@@ -15,7 +17,7 @@ module PokaYokeMutation
       end
 
       def status
-        "Pending"
+        STATUS
       end
 
       def status_reason
