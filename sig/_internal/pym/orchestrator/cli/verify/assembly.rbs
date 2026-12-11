@@ -49,8 +49,6 @@ module PokaYokeMutation
           private
 
           def verify: (Configure::Config config, Verification verification) -> MissRate?
-
-          def dashboard: (Configure::Config config, Log log) -> Reporters::Dashboard::Report
         end
       end
     end

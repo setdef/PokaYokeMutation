@@ -7,6 +7,7 @@ require "pym/orchestrator/cli/terminal/streams"
 require "pym/orchestrator/cli/verify/reporting"
 require "pym/orchestrator/configure/config"
 require "pym/orchestrator/configure/error"
+require "pym/orchestrator/log"
 require "pym/orchestrator/reporters/json_report"
 require "pym/orchestrator/reporters/live_log/report"
 require "stringio"
@@ -35,9 +36,13 @@ module PokaYokeMutation
       end
     end
 
+    def log
+      Orchestrator::Log.new(StringIO.new)
+    end
+
     def test_a_name_that_no_reporter_has_is_refused_before_any_reporter_is_built
       config = Configure::Config.new(scope: [], test_runner: "minitest", reporters: %w[clear-text dots])
-      reporting = CLI::Verify::Reporting.new(config, "/project", nil, nil)
+      reporting = CLI::Verify::Reporting.new(config, "/project", env: {}, log:, session: nil)
 
       error = assert_raises(Configure::Error) { reporting.reporters(Untouched.new, CLI::Terminal::Color.new(false)) }
 
@@ -47,7 +52,8 @@ module PokaYokeMutation
     def reporters(open_report:)
       config = Configure::Config.new(scope: [], test_runner: "minitest", reporters: %w[json], open_report:)
       streams = CLI::Terminal::Streams.new(CLI::Terminal::Output.of(StringIO.new), CLI::Terminal::Output.of(StringIO.new))
-      CLI::Verify::Reporting.new(config, "/project", nil, :session).reporters(streams, CLI::Terminal::Color.new(false))
+      reporting = CLI::Verify::Reporting.new(config, "/project", env: {}, log:, session: :session)
+      reporting.reporters(streams, CLI::Terminal::Color.new(false))
     end
 
     def test_with_open_report_the_reporter_that_opens_the_report_comes_before_those_that_the_option_names

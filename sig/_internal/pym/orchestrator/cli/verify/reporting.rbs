@@ -4,17 +4,20 @@ module PokaYokeMutation
       module Verify
         # The reporters that the `reporters` option names, for one verification.
         class Reporting
-          @config: Configure::Config
+          # What every reporter of a whole verification takes.
+          @whole: { config: Configure::Config, root: String }
 
-          @root: String
+          @env: SharedKernel::Generic::_Environment
 
-          @dashboard: Reporters::Dashboard::Report
+          @log: Log
 
           @session: Reporters::LiveLog::Session
 
-          # - `dashboard`: the reporter of the name `dashboard`.
+          # - `env`: where the dashboard reporter finds its API key and the CI
+          #   provider's variables.
+          # - `log`: where the dashboard reporter writes.
           # - `session`: what shows the live HTML log for `openReport`.
-          def initialize: (Configure::Config config, String root, Reporters::Dashboard::Report dashboard, Reporters::LiveLog::Session session) -> void
+          def initialize: (Configure::Config config, String root, env: SharedKernel::Generic::_Environment, log: Log, session: Reporters::LiveLog::Session) -> void
 
           # One reporter for each name, once, in the option's order, after the one that
           # opens the live HTML log when `openReport` is true. `clear-text` writes to
@@ -24,6 +27,8 @@ module PokaYokeMutation
           def reporters: (Terminal::Streams streams, Terminal::Color color) -> Array[_Reporter]
 
           private
+
+          def config: () -> Configure::Config
 
           def opened: () -> Array[_Reporter]
 
@@ -36,6 +41,8 @@ module PokaYokeMutation
           def json: () -> Reporters::JsonReport
 
           def html: () -> Reporters::HtmlReport
+
+          def dashboard: () -> Reporters::Dashboard::Report
         end
       end
     end

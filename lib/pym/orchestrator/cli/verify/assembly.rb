@@ -37,7 +37,8 @@ module PokaYokeMutation
           end
 
           def reporting(config, log, folders)
-            Reporting.new(config, root, dashboard(config, log), Reporters::LiveLog::Session.for(@env, folders:, log:))
+            session = Reporters::LiveLog::Session.for(@env, folders:, log:)
+            Reporting.new(config, root, env: @env, log:, session:)
           end
 
           def pipeline(reporters, log, set)
@@ -55,12 +56,6 @@ module PokaYokeMutation
           private def verify(config, verification)
             Reporters::JsonScope.new(config, root).refuse
             verification.call(config)
-          end
-
-          private def dashboard(config, log)
-            delivery = Reporters::Dashboard::Delivery.new(config, @env)
-            upload = Reporters::Dashboard::Upload.from(@env, log:)
-            Reporters::Dashboard::Report.new(config:, root:, delivery:, log:, upload:)
           end
         end
       end
