@@ -74,11 +74,11 @@ A wider permit covers red rabbits that you haven't looked at. In the coupons, a 
                |        % Miss rate |            |           |                    |               |                |                |
    File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
    ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-   All files   | 18.64 |       2.04 |         48 |         0 |                  1 |            10 |              0 |              0 |
-    coupon.rb  | 45.83 |       7.14 |         13 |         0 |                  1 |            10 |              0 |              0 |
-    invoice.rb |  0.00 |       0.00 |         35 |         0 |                  0 |             0 |              0 |              0 |
+   All files   | 20.00 |       2.44 |         40 |         0 |                  1 |             9 |              0 |              0 |
+    coupon.rb  | 50.00 |       9.09 |         10 |         0 |                  1 |             9 |              0 |              0 |
+    invoice.rb |  0.00 |       0.00 |         30 |         0 |                  0 |             0 |              0 |              0 |
    ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-   Miss rate 18.64%, in the green zone.
+   Miss rate 20.00%, in the green zone.
    ```
 
 3. Open `reports/mutation/mutation.html`. The clear-text log doesn't list red rabbits with the status `Ignored`, and the [HTML log](../reference/reporters-and-logs.md#html) does: it lists this one, on line 23 now that the comment is on line 22, with your reason in its details.
@@ -86,7 +86,7 @@ A wider permit covers red rabbits that you haven't looked at. In the coupons, a 
 If `pym` prints a warning for the comment, the comment has a name that isn't a language construct's, and `pym` leaves that name out of the permit. With `StringLitteral` for `StringLiteral`, the red rabbit stays falsely accepted, and `pym` prints:
 
 ```text
-lib/coupon.rb:22: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
+lib/coupon.rb:22: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
 ```
 
 Correct the name, and run a verification again.
@@ -113,11 +113,11 @@ Correct the name, and run a verification again.
                |        % Miss rate |            |           |                    |               |                |                |
    File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
    ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-   All files   | 14.29 |       0.00 |         48 |         0 |                  0 |             8 |              0 |              0 |
-    coupon.rb  | 38.10 |       0.00 |         13 |         0 |                  0 |             8 |              0 |              0 |
-    invoice.rb |  0.00 |       0.00 |         35 |         0 |                  0 |             0 |              0 |              0 |
+   All files   | 14.89 |       0.00 |         40 |         0 |                  0 |             7 |              0 |              0 |
+    coupon.rb  | 41.18 |       0.00 |         10 |         0 |                  0 |             7 |              0 |              0 |
+    invoice.rb |  0.00 |       0.00 |         30 |         0 |                  0 |             0 |              0 |              0 |
    ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-   Miss rate 14.29%, in the green zone.
+   Miss rate 14.89%, in the green zone.
    ```
 
 3. In `reports/mutation/mutation.html`, check each red rabbit with the status `Ignored` against your reason. Each has the reason `Ignored under a deviation permit: the permit option lists "StringLiteral".` In the coupons, the HTML log lists four: the two messages, the coupon's line on the invoice, and the `":"` in `Coupon.parse`. That `":"` isn't a message, so the team's reason doesn't hold for it, and the two red rabbits in `Coupon.parse` had no controls: they were [misses](../reference/glossary.md#miss) that call for a poka-yoke. Here the option covers more than the team accepts, so remove it, and grant a permit for the next line instead.
@@ -130,7 +130,7 @@ pym verify --permit stringliteral
 ```
 
 ```text
-"--permit" on the command line has an unknown language construct name: stringliteral. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
+"--permit" on the command line has an unknown language construct name: stringliteral. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
 ```
 
 ## When a reason no longer holds

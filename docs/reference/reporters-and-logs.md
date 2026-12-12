@@ -1,10 +1,8 @@
 # Reporters and their logs
 
-A reporter is a part of `pym` that writes one form of the [error-proofing verification log](glossary.md#error-proofing-verification-log) of a [verification](glossary.md#verification). You choose the reporters with [`reporters`](pym-config-kdl.md#reporters), whose default is `clear-text`, `progress`, and `html`. Each reporter has an entry, in the order of the names in `reporters`; after them come the live HTML log, the log of the green rabbit test alone, the log level, color, and the bug report. The paths of the files are in [The files `pym` reads and writes](files.md), and what each status means is in [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md).
+A reporter is a part of `pym` that writes one form of the [error-proofing verification log](glossary.md#error-proofing-verification-log) of a [verification](glossary.md#verification). You choose the reporters with [`reporters`](pym-config-kdl.md#reporters), whose default is `clear-text`, `progress`, and `html`. Each reporter has an entry, in the order of the names in `reporters`; after them come the live HTML log, the log level, color, and the bug report. The paths of the files are in [The files `pym` reads and writes](files.md), and what each status means is in [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md).
 
-The entries describe a full verification. With [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), `pym` writes [the clear-text log alone, in a shorter form](#the-log-of-the-green-rabbit-test-alone).
-
-In a verification, `pym` writes the clear-text log to standard output, and every other line it prints to standard error. The samples come from `pym verify` on Acme's shop in [`docs/examples/shop/first/`](../examples/shop/first/), whose `lib/invoice.rb` defines `Invoice` and whose poka-yokes are in `test/invoice_test.rb`.
+In a verification, `pym` writes the clear-text log to standard output, and every other line it prints to standard error. The samples come from `pym verify` on Acme's shop, whose `lib/invoice.rb` defines `Invoice` and whose poka-yokes are in `test/invoice_test.rb`.
 
 ## `clear-text`
 
@@ -17,53 +15,53 @@ In a verification, `pym` writes the clear-text log to standard output, and every
 ```text
 
 All poka-yokes/invoice_test.rb
-  ✓ test_no_discount_below_the_threshold (rejected 14)
-  ✓ test_subtotal_adds_each_price_times_its_quantity (rejected 1)
-  ✓ test_ten_percent_off_from_the_threshold (rejected 7)
+  ✓ test_discount_above_the_threshold (rejected 13)
+  ✓ test_no_discount_below_the_threshold (rejected 2)
+  ✓ test_subtotal_adds_each_line_item (rejected 1)
 
 [NoControls] BlockStatement
-lib/invoice.rb:41:5
+lib/invoice.rb:33:5
 -       today > @due_on
 +       nil
 
 [NoControls] ConditionalExpression
-lib/invoice.rb:41:5
+lib/invoice.rb:33:5
 -       today > @due_on
 +       true
 
 [NoControls] ConditionalExpression
-lib/invoice.rb:41:5
+lib/invoice.rb:33:5
 -       today > @due_on
 +       false
 
 [FalselyAccepted] EqualityOperator
-lib/invoice.rb:31:6
--       (subtotal >= DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
-+       (subtotal > DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
+lib/invoice.rb:25:5
+-       subtotal >= DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0
++       subtotal > DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0
 Controls:
+    test_discount_above_the_threshold
     test_no_discount_below_the_threshold
-    test_ten_percent_off_from_the_threshold
 
 
 [NoControls] EqualityOperator
-lib/invoice.rb:41:5
+lib/invoice.rb:33:5
 -       today > @due_on
 +       today >= @due_on
 
 [NoControls] EqualityOperator
-lib/invoice.rb:41:5
+lib/invoice.rb:33:5
 -       today > @due_on
 +       today <= @due_on
 
-Ran 1.04 poka-yokes per red rabbit on average.
+Ran 0.95 poka-yokes per red rabbit on average.
 ------------|--------------------|------------|-----------|--------------------|---------------|----------------|----------------|
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
- invoice.rb | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
+All files   | 27.27 |       5.88 |         16 |         0 |                  1 |             5 |              0 |              0 |
+ invoice.rb | 27.27 |       5.88 |         16 |         0 |                  1 |             5 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 21.43%, in the yellow zone.
+Miss rate 27.27%, in the yellow zone.
 ```
 
 **What each part means.** The log has five parts, in this order.
@@ -79,7 +77,7 @@ Miss rate 21.43%, in the yellow zone.
    - `Controls:`, for a red rabbit falsely accepted: the first three of its controls, then `and 1 more poka-yoke` or `and N more poka-yokes` when it has more. For a [static red rabbit](glossary.md#static-red-rabbit) falsely accepted, the line is `Ran this red rabbit through every poka-yoke.` instead.
 3. **The average:** the number of poka-yokes that ran to a result, over the number of red rabbits, `Ignored` ones included, to two decimal places. When the verification has no red rabbits at all, the line is `Ran 0 red rabbits through your poka-yokes.`
 4. **The table:** a row for all files, then a row for each folder and file, indented under its folder. Its columns are the [miss rate](glossary.md#miss-rate) (`total`), the [miss rate based on controlled red rabbits](glossary.md#miss-rate-based-on-controlled-red-rabbits) (`controlled`), and the count of red rabbits with each status. A miss rate that has no value is `n/a`. The table has no column for red rabbits with the status `Ignored`.
-5. **The miss rate line:** the whole verification's miss rate and its [zone](glossary.md#zone), as `Miss rate 21.43%, in the yellow zone.` When no red rabbit was detected or missed, the line is `Miss rate n/a: 0 red rabbits detected or missed.`
+5. **The miss rate line:** the whole verification's miss rate and its [zone](glossary.md#zone), as `Miss rate 27.27%, in the yellow zone.` When no red rabbit was detected or missed, the line is `Miss rate n/a: 0 red rabbits detected or missed.`
 
 When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pulled: ...` to standard error after the log. [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md) has the rule.
 
@@ -87,7 +85,7 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
 
 **What it writes.** How far the verification has got, to standard error, while `pym` runs red rabbits through your poka-yokes.
 
-**When.** From the end of the [green rabbit test](glossary.md#green-rabbit-test) to the end of the verification. Where standard error is a terminal, `pym` redraws one line in place after each red rabbit, and ends it with a new line. Elsewhere, such as in CI, it writes a new line every 10 seconds, even when no red rabbit has finished since the last one, so a log shows that the verification is still working. In a verification that takes less than 10 seconds, `pym` doesn't write a progress line.
+**When.** From the end of the [green rabbit test](glossary.md#green-rabbit-test) to the end of the verification. Where standard error is a terminal, `pym` redraws one line in place after each red rabbit, and ends it with a new line. Elsewhere, such as in CI, it writes a new line at most once every 10 seconds, so in a verification that takes less than 10 seconds, `pym` doesn't write a progress line.
 
 **Sample.** The line's times and counts change from moment to moment and from run to run, so its parts are described here instead of shown.
 
@@ -127,29 +125,29 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
           "mutatorName": "ArithmeticOperator",
           "replacement": "price / quantity",
           "location": {
-            "start": { "line": 26, "column": 36 },
-            "end": { "line": 26, "column": 52 }
+            "start": { "line": 21, "column": 41 },
+            "end": { "line": 21, "column": 57 }
           },
           "status": "Killed",
-          "statusReason": "Failure:\nInvoiceTest#test_subtotal_adds_each_price_times_its_quantity [test/invoice_test.rb:19]:\nExpected: 6000\n  Actual: 2250\n",
+          "statusReason": "Failure:\nInvoiceTest#test_subtotal_adds_each_line_item [test/invoice_test.rb:11]:\nExpected: 35\n  Actual: 6\n",
           "coveredBy": [
+            "InvoiceTest#test_discount_above_the_threshold",
             "InvoiceTest#test_no_discount_below_the_threshold",
-            "InvoiceTest#test_subtotal_adds_each_price_times_its_quantity",
-            "InvoiceTest#test_ten_percent_off_from_the_threshold"
+            "InvoiceTest#test_subtotal_adds_each_line_item"
           ],
           "killedBy": [
-            "InvoiceTest#test_subtotal_adds_each_price_times_its_quantity"
+            "InvoiceTest#test_subtotal_adds_each_line_item"
           ],
-          "testsCompleted": 2,
+          "testsCompleted": 3,
           "static": false
         },
         {
-          "id": "15",
+          "id": "14",
           "mutatorName": "BlockStatement",
           "replacement": "nil",
           "location": {
-            "start": { "line": 41, "column": 5 },
-            "end": { "line": 41, "column": 20 }
+            "start": { "line": 33, "column": 5 },
+            "end": { "line": 33, "column": 20 }
           },
           "status": "NoCoverage",
           "static": false
@@ -161,8 +159,8 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
     "test/invoice_test.rb": {
       "tests": [
         {
-          "id": "InvoiceTest#test_no_discount_below_the_threshold",
-          "name": "test_no_discount_below_the_threshold"
+          "id": "InvoiceTest#test_discount_above_the_threshold",
+          "name": "test_discount_above_the_threshold"
         }
       ]
     }
@@ -246,49 +244,6 @@ pym didn't send the log to the dashboard: dashboard.project, dashboard.version, 
 
 `pym` never prints the API key.
 
-## The log of the green rabbit test alone
-
-**What it writes.** With [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), `pym` ends the verification after the green rabbit test, and the `clear-text` reporter writes what the test found to standard output. `pym` doesn't write the JSON log or the HTML log, send a log to the dashboard, open the live HTML log, or show progress, so the logs of an earlier full verification stay as they were.
-
-**When.** Once, after the green rabbit test.
-
-**Sample.** The standard output of `pym verify --green-rabbit-test-only` on the shop in [`docs/examples/shop/first/`](../examples/shop/first/), with one entry of its five red rabbits with no controls, and the other four left out:
-
-```text
-
-All poka-yokes/invoice_test.rb
-  ~ test_no_discount_below_the_threshold (control of 17)
-  ~ test_subtotal_adds_each_price_times_its_quantity (control of 8)
-  ~ test_ten_percent_off_from_the_threshold (control of 19)
-
-[NoControls] BlockStatement
-lib/invoice.rb:41:5
--       today > @due_on
-+       nil
-
-------------|-------------|---------------|-----------|----------------|
-            | % Miss rate |               |           |                |
-File        |    at least | # no controls | # Pending | # CompileError |
-------------|-------------|---------------|-----------|----------------|
-All files   |       17.86 |             5 |        23 |              0 |
- invoice.rb |       17.86 |             5 |        23 |              0 |
-------------|-------------|---------------|-----------|----------------|
-Miss rate at least 17.86%: 5 red rabbits have no controls, and 23 haven't run through your poka-yokes.
-```
-
-**What each part means.** The log has four parts, in this order.
-
-1. **The poka-yokes,** as in the [`clear-text`](#clear-text) log. Each is marked `~`, with the count of red rabbits that it is one of the controls of, or `✘`, when it is a control of none.
-2. **Each red rabbit with no controls,** as in the `clear-text` log.
-3. **The table:** for all files and for each folder and file, the [minimum miss rate](statuses-counts-and-miss-rates.md#minimum-miss-rate) (`at least`), and the counts of red rabbits with no controls, of those that haven't run through your poka-yokes (`# Pending`), and of those with `CompileError`.
-4. **The miss rate line:** the whole verification's minimum miss rate and the two counts it comes from. It has no zone and no color.
-
-When `reporters` lists `json`, `html`, or `dashboard`, `pym` says on standard error which log it didn't write:
-
-```text
-As green-rabbit-test-only is on, pym didn't write the log of the html reporter.
-```
-
 ## Log level
 
 With [`log-level`](pym-config-kdl.md#log-level), you set the lowest level of the lines that `pym` writes to standard error: `trace`, `debug`, `info`, `warn`, `error`, `fatal`, or `off`, from lowest to highest. Its default is `info`. `pym` writes a line when its level is at or above `log-level`.
@@ -298,7 +253,7 @@ With [`log-level`](pym-config-kdl.md#log-level), you set the lowest level of the
 | Level | Lines |
 | - | - |
 | `warn` | ERB templates left out of the default scope; a name in a [permit comment](deviation-permit-comments.md) that isn't a language construct's; a temporary folder that `pym` couldn't delete |
-| `info` | The green rabbit test's line; ending without poka-yokes under [`allow-empty`](pym-config-kdl.md#allow-empty); the logs not written under [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only); the dashboard's `Log available at` and `didn't send` lines |
+| `info` | The green rabbit test's line; ending without poka-yokes under [`allow-empty`](pym-config-kdl.md#allow-empty); the dashboard's `Log available at` and `didn't send` lines |
 
 So `debug` and `trace` show the same lines as `info`. Whatever `log-level` is, `pym` writes its other lines to standard error, such as the errors that end a verification, the andon line, the live HTML log's lines, the dashboard's other lines, the lines about stored results, and the bug report.
 

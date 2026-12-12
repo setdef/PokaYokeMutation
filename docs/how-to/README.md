@@ -22,7 +22,7 @@ Each guide starts from a situation in your own project and takes you to a result
 
 ## Speed and time limits
 
-- [How to make a verification take less time](speed-up-a-verification.md): read where a verification's time goes, and cut it with a narrower scope, more processes, stored results, or faster poka-yokes, or end it after the green rabbit test.
+- [How to make a verification take less time](speed-up-a-verification.md): read where a verification's time goes, and cut it with a narrower scope, more processes, stored results, or faster poka-yokes.
 - [How to verify only what changed since the last verification](reuse-results.md): turn on `incremental`, keep the stored results between CI runs, and throw them away with `force`.
 - [How to set the time limits for red rabbits and the green rabbit test](set-time-limits.md): set the time limits for a slow machine, when red rabbits get [`Timeout`](../reference/glossary.md#timeout) or the [green rabbit test](../reference/glossary.md#green-rabbit-test) runs past its limit.
 

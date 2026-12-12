@@ -6,17 +6,17 @@ This page of the **Poka-Yoke Mutation** documentation has the rules by which [`p
 
 ## The example on this page
 
-The examples come from one [verification](glossary.md#verification) of Acme's shop in [`docs/examples/shop/first/`](../examples/shop/first/), with the `clear-text` reporter and the default zones. `lib/invoice.rb` defines `Invoice`, whose `discount` compares `subtotal >= DISCOUNT_THRESHOLD`. `test/invoice_test.rb` holds three [poka-yokes](glossary.md#poka-yoke): they check the subtotal, and the total of a subtotal of $99.99 and of $200. None of them checks the total of a subtotal of exactly $100, the threshold, and none calls `overdue?`. `pym` made 28 red rabbits from `lib/invoice.rb`, and ended the verification with this table and line:
+The examples come from one [verification](glossary.md#verification) of Acme's shop, with the `clear-text` reporter and the default zones. `lib/invoice.rb` defines `Invoice`, whose `discount` compares `subtotal >= DISCOUNT_THRESHOLD`. `test/invoice_test.rb` holds four [poka-yokes](glossary.md#poka-yoke): they check the subtotal, the discount on a subtotal of $60 and of $150, and the total. None of them checks the discount on a subtotal of exactly $100, the threshold, and none calls `overdue?`. `pym` made 18 red rabbits from `lib/invoice.rb`, and ended the verification with this table and line:
 
 ```text
 ------------|--------------------|------------|-----------|--------------------|---------------|----------------|----------------|
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
- invoice.rb | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
+All files   | 44.44 |       9.09 |         10 |         0 |                  1 |             7 |              0 |              0 |
+ invoice.rb | 44.44 |       9.09 |         10 |         0 |                  1 |             7 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 21.43%, in the yellow zone.
+Miss rate 44.44%, in the red zone.
 ```
 
 [Reporters and their logs](reporters-and-logs.md) describes each part of the clear-text log and the other logs.
@@ -31,11 +31,9 @@ In the JSON log and the HTML log, `pym` writes each status as the value that the
 
 **Definition.** A red rabbit that `pym` hasn't run through your poka-yokes yet.
 
-**The rule.** Each red rabbit that `pym` will run through your poka-yokes is `Pending` from the end of the [green rabbit test](glossary.md#green-rabbit-test) until it gets a final status. A red rabbit that gets its final status before any red rabbit runs (`Ignored`, `CompileError`, or `NoControls`) is never `Pending`. With [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), `pym` ends the verification before it runs a red rabbit, so each of them is still `Pending` at the end.
+**The rule.** Each red rabbit that `pym` will run through your poka-yokes is `Pending` from the end of the [green rabbit test](glossary.md#green-rabbit-test) until it gets a final status. A red rabbit that gets its final status before any red rabbit runs (`Ignored`, `CompileError`, or `NoControls`) is never `Pending`.
 
-**Where it shows.** In the [live HTML log](reporters-and-logs.md#the-live-html-log), while the verification goes on, and, with `green-rabbit-test-only`, in the clear-text log's `# Pending` column. `pym` writes every other log once each red rabbit has its final status.
-
-**Counts.** Not counted in either miss rate. The [minimum miss rate](#minimum-miss-rate) counts it as detected.
+**Where it shows.** Only in the [live HTML log](reporters-and-logs.md#the-live-html-log), while the verification goes on. `pym` writes every other log once each red rabbit has its final status. `Pending` is in neither the counts nor the miss rates.
 
 ### `Ignored`
 
@@ -70,13 +68,13 @@ In the JSON log and the HTML log, `pym` writes each status as the value that the
 
 A [static red rabbit](glossary.md#static-red-rabbit) is the exception: `pym` runs it through every poka-yoke that accepted your unchanged code, so it gets `NoControls` only when no poka-yoke did.
 
-**Where it shows.** In the clear-text log, `pym` lists it under its file as a miss, with `[NoControls]`, its language construct, its place, and its change, and counts it in the `# no controls` column. In the JSON log and the HTML log, `pym` writes it as `NoCoverage`. One of the five in the example:
+**Where it shows.** In the clear-text log, `pym` lists it under its file as a miss, with `[NoControls]`, its language construct, its place, and its change, and counts it in the `# no controls` column. In the JSON log and the HTML log, `pym` writes it as `NoCoverage`. One of the seven in the example:
 
 ```text
 [NoControls] EqualityOperator
-lib/invoice.rb:41:5
--       today > @due_on
-+       today >= @due_on
+lib/invoice.rb:44:5
+-       today > due_on
++       today >= due_on
 ```
 
 **Counts.** Missed.
@@ -113,12 +111,13 @@ lib/invoice.rb:41:5
 
 ```text
 [FalselyAccepted] EqualityOperator
-lib/invoice.rb:31:6
--       (subtotal >= DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
-+       (subtotal > DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
+lib/invoice.rb:29:6
+-       (subtotal >= DISCOUNT_THRESHOLD) ? (subtotal * DISCOUNT_RATE).round : 0
++       (subtotal > DISCOUNT_THRESHOLD) ? (subtotal * DISCOUNT_RATE).round : 0
 Controls:
     test_no_discount_below_the_threshold
-    test_ten_percent_off_from_the_threshold
+    test_ten_percent_off_above_the_threshold
+    test_total_takes_off_the_discount
 ```
 
 **Counts.** Missed.
@@ -149,7 +148,7 @@ Each final status falls into one of three counts:
 | Missed | `FalselyAccepted`, `NoControls` |
 | Not counted | `Ignored`, `CompileError`, `RuntimeError` |
 
-Detected and missed red rabbits are the ones that could be missed. Both miss rates are the same with or without a red rabbit that isn't counted. In the example, 22 red rabbits were detected (22 rejected, none with `Timeout`), 6 were missed (1 falsely accepted, 5 with no controls), and none was left out.
+Detected and missed red rabbits are the ones that could be missed. Both miss rates are the same with or without a red rabbit that isn't counted. In the example, 10 red rabbits were detected (10 rejected, none with `Timeout`), 8 were missed (1 falsely accepted, 7 with no controls), and none was left out.
 
 ## Miss rates
 
@@ -167,7 +166,7 @@ miss rate = 100 × missed ÷ (detected + missed)
 
 **Where it shows.** The clear-text table's `total` column, for every file and folder and for `All files`, and the line after the table, for the whole verification. The JSON log doesn't contain a miss rate: it contains each red rabbit's status, from which Stryker's tools compute a mutation score, which is 100 minus the miss rate. [Reporters and their logs](reporters-and-logs.md) has the details.
 
-**Example.** 100 × 6 ÷ (22 + 6) = 21.428…, shown as `21.43`.
+**Example.** 100 × 8 ÷ (10 + 8) = 44.444…, shown as `44.44`.
 
 ### Miss rate based on controlled red rabbits
 
@@ -183,38 +182,7 @@ When red rabbits could be missed and none of them was detected or falsely accept
 
 **Where it shows.** The clear-text table's `controlled` column. `pym` doesn't compare it with `andon`.
 
-**Example.** 100 × 1 ÷ (22 + 1) = 4.3478…, shown as `4.35`. By the rule, a file whose two red rabbits both have no controls has a miss rate of 100% and a miss rate based on controlled red rabbits of 100%.
-
-### Minimum miss rate
-
-**Definition.** The lowest miss rate that a full verification of the same code can give, as a percentage. `pym` gives it in place of the miss rate with [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), where it runs the [green rabbit test](glossary.md#green-rabbit-test) and doesn't run a red rabbit through your poka-yokes.
-
-**The rule.**
-
-```text
-minimum miss rate = 100 × no controls ÷ (no controls + pending)
-```
-
-The red rabbits with no controls are missed, whatever the pending ones turn out to be. Each pending red rabbit that your poka-yokes detect keeps the miss rate at the minimum, each one falsely accepted raises it, and each one that ends with `RuntimeError` leaves the count, which raises it too when a red rabbit has no controls.
-
-When `pym` doesn't find a red rabbit that is pending or has no controls, the minimum miss rate is n/a.
-
-**Where it shows.** In the clear-text table's `at least` column, for every file and folder and for `All files`, and in the line after the table. `pym` doesn't show a zone for it, because a full verification can give a miss rate in a higher zone.
-
-**Example.** With `--green-rabbit-test-only`, `pym` ends the verification of the example with this table and line:
-
-```text
-------------|-------------|---------------|-----------|----------------|
-            | % Miss rate |               |           |                |
-File        |    at least | # no controls | # Pending | # CompileError |
-------------|-------------|---------------|-----------|----------------|
-All files   |       17.86 |             5 |        23 |              0 |
- invoice.rb |       17.86 |             5 |        23 |              0 |
-------------|-------------|---------------|-----------|----------------|
-Miss rate at least 17.86%: 5 red rabbits have no controls, and 23 haven't run through your poka-yokes.
-```
-
-100 × 5 ÷ (5 + 23) = 17.857…, shown as `17.86`. The full verification's miss rate, 21.43%, is higher, because your poka-yokes falsely accepted one of the 23.
+**Example.** 100 × 1 ÷ (10 + 1) = 9.0909…, shown as `9.09`. By the rule, a file whose two red rabbits both have no controls has a miss rate of 100% and a miss rate based on controlled red rabbits of 100%.
 
 ### A miss rate of n/a
 
@@ -230,7 +198,7 @@ Miss rate n/a: 0 red rabbits detected or missed.
 
 ### Rounding and comparison
 
-`pym` shows a miss rate in the logs with two decimals, rounded half up: 21.428… is `21.43`. It compares the exact fraction, not the shown number, with the zones and with `andon`. For example, 1 missed of 3 is 33.333…%, shown as `33.33`, and it is over an `andon` of `33.33`.
+`pym` shows a miss rate in the logs with two decimals, rounded half up: 44.444… is `44.44`. It compares the exact fraction, not the shown number, with the zones and with `andon`. For example, 1 missed of 3 is 33.333…%, shown as `33.33`, and it is over an `andon` of `33.33`.
 
 ## Zones
 
@@ -245,9 +213,9 @@ Miss rate n/a: 0 red rabbits detected or missed.
 | Over `zone.red` | Red |
 | n/a | None |
 
-**Where it shows.** In the clear-text table, `pym` colors each miss rate, of both kinds, for each file and folder, by its zone, and grays n/a. In the line after the table, it prints the zone of the whole verification's miss rate in words, so the zone shows even when `pym` writes without color: `Miss rate 21.43%, in the yellow zone.` In the JSON log, `pym` writes the zones as Stryker's thresholds, 100 minus each value; [Reporters and their logs](reporters-and-logs.md#json) has the details.
+**Where it shows.** In the clear-text table, `pym` colors each miss rate, of both kinds, for each file and folder, by its zone, and grays n/a. In the line after the table, it prints the zone of the whole verification's miss rate in words, so the zone shows even when `pym` writes without color: `Miss rate 44.44%, in the red zone.` In the JSON log, `pym` writes the zones as Stryker's thresholds, 100 minus each value; [Reporters and their logs](reporters-and-logs.md#json) has the details.
 
-**Example.** With the defaults, 21.43 is over 20 and at or below 40, so the whole verification's miss rate is in the yellow zone, and 4.35 is at or below 20, in the green zone.
+**Example.** With the defaults, 44.44 is over 40, so the whole verification's miss rate is in the red zone, and 9.09 is at or below 20, in the green zone.
 
 [About the zones and the andon cord](../explanation/zones-and-the-andon-cord.md) is about choosing the values.
 
@@ -261,20 +229,12 @@ Miss rate n/a: 0 red rabbits detected or missed.
 - when the miss rate is at or below `andon`;
 - when the miss rate is n/a.
 
-With [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), `pym` compares the [minimum miss rate](#minimum-miss-rate) with `andon` in the same way. When the minimum is over `andon`, a full verification of the same code would pull the cord too. Without a pull, the miss rate isn't over `andon` so far, which isn't a pass.
-
 When `pym` finishes a verification without a pull, it exits with status 0. [The `pym` command](pym-command.md#exit-statuses-of-pym-verify) lists every exit status.
 
 **Where it shows.** After the logs, `pym` writes this line to standard error, and exits with status 1:
 
 ```text
-Andon cord pulled: the miss rate, 21.43%, is over 20% (andon).
+Andon cord pulled: the miss rate, 44.44%, is over 25% (andon).
 ```
 
-With `green-rabbit-test-only`, the line says "at least":
-
-```text
-Andon cord pulled: the miss rate, at least 17.86%, is over 15% (andon).
-```
-
-**Example.** When `pym` verifies the example again with `--andon 20`, it pulls the cord, because 21.43 is over 20. With `--andon 25`, or with `andon` left out, it exits with status 0.
+**Example.** When `pym` verifies the example again with `--andon 25`, it pulls the cord, because 44.44 is over 25. With `--andon 50`, or with `andon` left out, it exits with status 0.

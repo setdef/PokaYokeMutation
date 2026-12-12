@@ -38,10 +38,10 @@ version-files:
     after: ""
   - path: docs/how-to/install-pym.md
     before: "`pym-"
-    after: "-arm64-darwin.gem` for"
+    after: "-arm64-darwin.gem` on a Mac"
   - path: docs/how-to/install-pym.md
     before: "`pym-"
-    after: "-x64-mingw-ucrt.gem` for"
+    after: "-x64-mingw-ucrt.gem` on Windows"
   - path: docs/how-to/install-pym.md
     before: "   pym-"
     after: "-arm64-darwin.gem: OK"

@@ -191,9 +191,9 @@ ruby bin/verify-three-times
 ```
 
 ```text
-Verification 1: Miss rate 3.85%, in the green zone. Rejected on a locked database: 0.
-Verification 2: Miss rate 3.85%, in the green zone. Rejected on a locked database: 0.
-Verification 3: Miss rate 3.85%, in the green zone. Rejected on a locked database: 0.
+Verification 1: Miss rate 4.55%, in the green zone. Rejected on a locked database: 0.
+Verification 2: Miss rate 4.55%, in the green zone. Rejected on a locked database: 0.
+Verification 3: Miss rate 4.55%, in the green zone. Rejected on a locked database: 0.
 ```
 
 Notice that every line ends with `Rejected on a locked database: 0.`, and that the miss rate is the same in all three verifications. Look in the folder `storage`: beside `test.sqlite3`, it now holds a database file for each number that a process got, `test-0.sqlite3` and up, each with the `-shm` and `-wal` files that SQLite keeps beside a database.
@@ -209,9 +209,9 @@ ruby bin/verify-three-times --concurrency 1
 ```
 
 ```text
-Verification 1: Miss rate 3.85%, in the green zone. Rejected on a locked database: 0.
-Verification 2: Miss rate 3.85%, in the green zone. Rejected on a locked database: 0.
-Verification 3: Miss rate 3.85%, in the green zone. Rejected on a locked database: 0.
+Verification 1: Miss rate 4.55%, in the green zone. Rejected on a locked database: 0.
+Verification 2: Miss rate 4.55%, in the green zone. Rejected on a locked database: 0.
+Verification 3: Miss rate 4.55%, in the green zone. Rejected on a locked database: 0.
 ```
 
 The miss rate is the same as with a database for each process. Compare the script's last line, how long the three verifications took, with its last line in the previous section: with one process at a time, they take longer. How much longer depends on how many processors your computer has and on what else it is doing, so the times aren't shown here. With the hook, you keep as many processes at once as `concurrency` allows, and no two of them collide.
@@ -276,14 +276,14 @@ The entry for the red rabbit at the threshold is gone, and the log ends with the
                        |        % Miss rate |            |           |                    |               |                |                |
 File                   | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 -----------------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files              |  0.00 |       0.00 |         26 |         0 |                  0 |             0 |              0 |              0 |
+All files              |  0.00 |       0.00 |         22 |         0 |                  0 |             0 |              0 |              0 |
  application_record.rb |  0.00 |       0.00 |          1 |         0 |                  0 |             0 |              0 |              0 |
- invoice.rb            |  0.00 |       0.00 |         24 |         0 |                  0 |             0 |              0 |              0 |
+ invoice.rb            |  0.00 |       0.00 |         20 |         0 |                  0 |             0 |              0 |              0 |
  line_item.rb          |  0.00 |       0.00 |          1 |         0 |                  0 |             0 |              0 |              0 |
 -----------------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
 Miss rate 0.00%, in the green zone.
 ```
 
-Your new poka-yoke rejected the red rabbit at the threshold, and your poka-yokes rejected all 26 red rabbits.
+Your new poka-yoke rejected the red rabbit at the threshold, and your poka-yokes rejected all 22 red rabbits.
 
 You can now verify a Rails app whose poka-yokes share a database: see when its processes collide, give each process a database of its own, and trust the miss rate that follows. In the next tutorial, [Keep the miss rate down as the code changes](keep-the-miss-rate-down.md), we keep a shop's miss rate down over a series of commits.

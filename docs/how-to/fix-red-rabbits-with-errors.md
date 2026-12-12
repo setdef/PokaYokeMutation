@@ -6,13 +6,13 @@ A red rabbit with [`RuntimeError`](../reference/glossary.md#runtimeerror) or [`C
 
 ## Find the red rabbits and their reasons
 
-The clear-text log has a column for each of these statuses in its table, but doesn't list these red rabbits. In this table, from a verification of `lib/invoice_command.rb` in Acme's shop, one red rabbit has `RuntimeError`, and the miss rate, 37.50%, is 3 misses out of the other eight:
+The clear-text log has a column for each of these statuses in its table, but doesn't list these red rabbits. In this table, from a verification of `lib/invoice_command.rb` in Acme's shop, one red rabbit has `RuntimeError`, and the miss rate, 42.86%, is 3 misses out of the other seven:
 
 ```text
 File                | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 --------------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files           | 37.50 |      16.67 |          5 |         0 |                  1 |             2 |              0 |              1 |
- invoice_command.rb | 37.50 |      16.67 |          5 |         0 |                  1 |             2 |              0 |              1 |
+All files           | 42.86 |      20.00 |          4 |         0 |                  1 |             2 |              0 |              1 |
+ invoice_command.rb | 42.86 |      20.00 |          4 |         0 |                  1 |             2 |              0 |              1 |
 ```
 
 To see which red rabbit it is, and why, open the HTML log, `reports/mutation/mutation.html`, and choose the red rabbit marked `RuntimeError`: its details show "Reason for the RuntimeError status". Or add the `json` reporter, which writes each red rabbit to `reports/mutation/mutation.json` with its status and its `statusReason`:

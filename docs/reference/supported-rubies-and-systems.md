@@ -68,9 +68,9 @@ Your poka-yokes loaded Minitest 5.26.2, and the minitest test runner takes Minit
 
 ## Systems
 
-`pym` installs as a platform gem, which carries the program and the Ruby it runs on. There is a gem for each of these platforms, and the one to take is for your project's Ruby, whose platform `ruby -e "puts Gem::Platform.local"` prints, and not for your computer. A Windows computer with an ARM64 processor can run a Ruby built for x64, under emulation, and that Ruby needs the gem for x64. A gem for another platform installs, and then `pym` stops with `Gem::GemNotFoundException`. [How to install Poka-Yoke Mutation](../how-to/install-pym.md) has the steps.
+`pym` installs as a platform gem, which carries the program and the Ruby it runs on. There is a gem for each of seven platforms:
 
-| System that your project's Ruby is built for | RubyGems platform |
+| System | RubyGems platform |
 | - | - |
 | Linux on x86_64, with glibc 2.28 or later | `x86_64-linux` |
 | Linux on ARM64, with glibc 2.28 or later | `aarch64-linux` |

@@ -42,22 +42,20 @@ Run `pym verify`, and read the File column of the miss-rate table at the end of 
             |         % Miss rate |            |           |                    |               |                |                |
 File        |  total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   |  25.00 |       4.00 |         48 |         0 |                  2 |            14 |              0 |              0 |
- rates      | 100.00 |     100.00 |          0 |         0 |                  0 |             4 |              0 |              0 |
-  table.rb  | 100.00 |     100.00 |          0 |         0 |                  0 |             4 |              0 |              0 |
- coupon.rb  |  48.00 |      13.33 |         13 |         0 |                  2 |            10 |              0 |              0 |
- invoice.rb |   0.00 |       0.00 |         35 |         0 |                  0 |             0 |              0 |              0 |
+All files   |  24.53 |       4.76 |         40 |         0 |                  2 |            11 |              0 |              0 |
+ rates      | 100.00 |     100.00 |          0 |         0 |                  0 |             2 |              0 |              0 |
+  table.rb  | 100.00 |     100.00 |          0 |         0 |                  0 |             2 |              0 |              0 |
+ coupon.rb  |  52.38 |      16.67 |         10 |         0 |                  2 |             9 |              0 |              0 |
+ invoice.rb |   0.00 |       0.00 |         30 |         0 |                  0 |             0 |              0 |              0 |
 ------------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 25.00%, in the yellow zone.
+Miss rate 24.53%, in the yellow zone.
 ```
 
-The generated file is in scope, and its four [red rabbits](../reference/glossary.md#red-rabbit) have [no controls](../reference/glossary.md#nocontrols). The template isn't in the table: before the green rabbit test, `pym` printed this warning on standard error:
+The generated file is in scope, and its two [red rabbits](../reference/glossary.md#red-rabbit) have [no controls](../reference/glossary.md#nocontrols). The template isn't in the table: before the green rabbit test, `pym` printed this warning on standard error:
 
 ```text
 Warning: pym leaves out 1 ERB template, which the default scope patterns match, because it doesn't make red rabbits from ERB templates. Name the files you want in scope, as in --scope "lib/**/*.rb", to choose your own.
 ```
-
-While you work on the patterns, add `--green-rabbit-test-only`. `pym` then ends the verification after the green rabbit test, without running a red rabbit through your poka-yokes, and the File column of its table lists the same files. [`green-rabbit-test-only`](../reference/pym-config-kdl.md#green-rabbit-test-only) has the details.
 
 ## Write the patterns in the configuration file
 
@@ -79,11 +77,11 @@ Run `pym verify` again. The table has only the files you chose, and `pym` doesn'
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 20.00 |       4.00 |         48 |         0 |                  2 |            10 |              0 |              0 |
- coupon.rb  | 48.00 |      13.33 |         13 |         0 |                  2 |            10 |              0 |              0 |
- invoice.rb |  0.00 |       0.00 |         35 |         0 |                  0 |             0 |              0 |              0 |
+All files   | 21.57 |       4.76 |         40 |         0 |                  2 |             9 |              0 |              0 |
+ coupon.rb  | 52.38 |      16.67 |         10 |         0 |                  2 |             9 |              0 |              0 |
+ invoice.rb |  0.00 |       0.00 |         30 |         0 |                  0 |             0 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 20.00%, in the green zone.
+Miss rate 21.57%, in the yellow zone.
 ```
 
 Keep these in mind as you write the patterns:
@@ -97,8 +95,6 @@ Keep these in mind as you write the patterns:
   ```
 
 Leave a file out of scope when nobody writes its code by hand, as with the generated rates, or when it isn't yours to verify. A file left out takes its misses out of the [miss rate](../reference/glossary.md#miss-rate) too, so don't narrow the scope to hide a miss in code you maintain. [Choose a countermeasure for the miss](answer-a-miss.md) instead, or, for a red rabbit you accept, [grant a deviation permit](grant-a-permit.md).
-
-A generated table of numbers costs the most to keep in scope. `pym` makes a [`NumberLiteral`](../reference/language-constructs.md#numberliteral) red rabbit from each number in it. Once your poka-yokes load the file, each of those red rabbits in a constant is a [static red rabbit](../reference/glossary.md#static-red-rabbit), because Ruby builds the constant as the file loads, and `pym` runs each through every poka-yoke that accepted your unchanged code. Leave the file out of scope. If code that people write shares the file with the table, grant a deviation permit for `NumberLiteral` on the table's lines instead.
 
 ## Verify a few files from the command line
 
@@ -141,8 +137,8 @@ In the shop, bash finds one file, the generated one. `pym` makes red rabbits fro
           |         % Miss rate |            |           |                    |               |                |                |
 File      |  total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ----------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files | 100.00 |     100.00 |          0 |         0 |                  0 |             4 |              0 |              0 |
- table.rb | 100.00 |     100.00 |          0 |         0 |                  0 |             4 |              0 |              0 |
+All files | 100.00 |     100.00 |          0 |         0 |                  0 |             2 |              0 |              0 |
+ table.rb | 100.00 |     100.00 |          0 |         0 |                  0 |             2 |              0 |              0 |
 ----------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
 Miss rate 100.00%, in the red zone.
 ```

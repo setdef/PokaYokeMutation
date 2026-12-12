@@ -81,35 +81,6 @@ Each step does one thing:
 
 Don't pipe `pym`'s output into a program that stops reading early, such as `head`: `pym` then ends with status 141 before it finishes the verification.
 
-## Run the green rabbit test alone on a branch
-
-When a full verification takes too long for every push, run it on your main branch, and end it after the [green rabbit test](../reference/glossary.md#green-rabbit-test) on the others. With [`green-rabbit-test-only`](../reference/pym-config-kdl.md#green-rabbit-test-only), `pym` runs your poka-yokes once, reports each [red rabbit](../reference/glossary.md#red-rabbit) with [no controls](../reference/glossary.md#nocontrols), and gives a [minimum miss rate](../reference/statuses-counts-and-miss-rates.md#minimum-miss-rate). A full verification of the same code can't give a lower one.
-
-In the job's `run` step, put these lines in place of `pym verify` and the line after it, with your main branch's name for `main`:
-
-```sh
-if [ "$GITHUB_REF" = refs/heads/main ]; then
-  pym verify
-else
-  pym verify --green-rabbit-test-only
-fi
-status=$?
-```
-
-`pym` compares both with the same `andon`, and the step handles each exit status as before:
-
-- **Status 1:** the minimum miss rate is over `andon`, so a full verification would pull the cord too. For Acme's shop with `andon` set to 10, the line is:
-
-  ```text
-  Andon cord pulled: the miss rate, at least 17.65%, is over 10% (andon).
-  ```
-
-- **Status 0:** the miss rate isn't over `andon` so far. That isn't a pass: your poka-yokes can still falsely accept red rabbits that haven't run through them, and only the full verification shows how many.
-
-On a branch, `pym` doesn't write the HTML log, so the job has no log to keep. The clear-text log, in the output of the `run` step, lists each red rabbit with no controls.
-
-To have `pym` pull the cord on a branch for any red rabbit with no controls, whatever `andon` is in the configuration file, add `--andon 0` there: `pym verify --green-rabbit-test-only --andon 0`.
-
 ## Answer a failed build
 
 Open the failed build's log, and read the last lines of the step that runs `pym`.

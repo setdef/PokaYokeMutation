@@ -17,8 +17,6 @@ After the green rabbit test, before it runs any red rabbit through your poka-yok
 In the green rabbit test, 7 poka-yokes accepted your unchanged code in 0 seconds: 3 ms inside the poka-yokes and 2 ms outside them, which pym adds to each red rabbit's time limit.
 ```
 
-To read these times alone, run `pym verify --green-rabbit-test-only`. With [`green-rabbit-test-only`](../reference/pym-config-kdl.md#green-rabbit-test-only), `pym` ends the verification after the green rabbit test.
-
 Before you change a red rabbit's limit, weigh what each mistake costs. A red rabbit with `Timeout` counts as [detected](../reference/glossary.md#detected). With a limit that is too short, a red rabbit that your poka-yokes would have falsely accepted gets `Timeout` instead, so the log lists it as detected and the [miss rate](../reference/glossary.md#miss-rate) comes out lower than it is. With a limit that is too long, `pym` waits longer for the poka-yokes that never finish, and the verification takes that much longer. When you are unsure, raise the limit.
 
 ## If the green rabbit test takes longer than its limit
@@ -36,7 +34,7 @@ Your poka-yokes took more than 0.0 minutes in the green rabbit test, the limit i
    green-rabbit-test-timeout-minutes 15
    ```
 
-3. Run `pym verify --green-rabbit-test-only` on that machine. `pym` ends after the green rabbit test, and ends with exit status 2 again only if the limit is still too short or the test fails for another reason.
+3. Run `pym verify` again on that machine.
 
 The value is in minutes, and may have a fraction: `0.5` is 30 seconds. If the green rabbit test ends with status 2 for another reason, such as a [false alarm](../reference/glossary.md#false-alarm), [How to fix a verification that ends with status 2](fix-a-verification-that-cant-finish.md) covers each cause.
 

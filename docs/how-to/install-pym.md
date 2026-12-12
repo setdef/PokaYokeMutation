@@ -2,32 +2,21 @@
 
 This guide installs `pym`, the command of **Poka-Yoke Mutation**, for a Ruby project that has a bundle: a `Gemfile` (or `gems.rb`) and its lockfile, with `bundle install` already run. When you finish, `pym --version` prints the version, and `pym verify` runs your [poka-yokes](../reference/glossary.md#poka-yoke) on your project's Ruby, inside your project's bundle.
 
-The examples use Acme's shop, a Ruby library with Minitest poka-yokes, on a Mac with Apple silicon. On Linux and Windows the steps are the same, with the gem for your Ruby's platform; where a command differs, the step shows each.
+The examples use Acme's shop, a Ruby library with Minitest poka-yokes, on a Mac with Apple silicon. On Linux and Windows the steps are the same, with the gem for that platform; where a command differs, the step shows each.
 
 ## Before you start
 
 Check that your computer and your project's Ruby are on [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md). That page lists the platforms that a gem is published for and the Rubies that `pym` supports. RubyGems refuses to install the gem on a Ruby older than 3.3.
 
-## Download the gem for your Ruby's platform
+## Download the gem for your platform
 
 `pym` comes as a platform gem: one gem for each platform, which holds `pym` and the Ruby that runs it, so each gem is tens of megabytes. Nothing of it goes into your project's bundle.
 
 1. Open the latest release on the [releases page](https://github.com/setdef/PokaYokeMutation/releases).
-2. Find the platform of your project's Ruby. In your project's folder, where a Ruby version manager picks the project's Ruby, run the command below. It uses double quotes, so that it runs in cmd.exe and PowerShell as well as in Bash, Zsh, and Fish:
-
-   ```console
-   $ ruby -e "puts Gem::Platform.local"
-   arm64-darwin-27
-   ```
-
-   The gem has to match the platform of that Ruby, which can differ from the platform of your computer. On macOS, the Rubies of one Mac can print different numbers after `arm64-darwin-`, such as `arm64-darwin-25` and `arm64-darwin-27`. The gem's name ends with `arm64-darwin`, with no number, and it fits each of them.
-
-   > **Warning:** RubyGems installs a gem for another platform than your Ruby's without an error, and `pym` then stops with `Gem::GemNotFoundException`: `can't find gem pym (>= 0.a) with executable pym`. A Windows computer with an ARM64 processor can run a Ruby built for x64, under emulation. That Ruby prints `x64-mingw-ucrt`, so it needs the `x64-mingw-ucrt` gem, and the `aarch64-mingw-ucrt` gem, which is the one for the computer's processor, fails that way on it.
-
-3. Download the gem whose name ends in that platform, such as
-   `pym-0.1.2-arm64-darwin.gem` for `arm64-darwin-27` or
-   `pym-0.1.2-x64-mingw-ucrt.gem` for `x64-mingw-ucrt`. [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md#systems) lists the platforms. Download `SHA256SUMS` from the same release.
-4. Check the gem against `SHA256SUMS`, in the folder where you downloaded both.
+2. Download the gem whose name ends in your platform, such as
+   `pym-0.1.2-arm64-darwin.gem` on a Mac with Apple silicon or
+   `pym-0.1.2-x64-mingw-ucrt.gem` on Windows. Download `SHA256SUMS` from the same release.
+3. Check the gem against `SHA256SUMS`, in the folder where you downloaded both.
 
    On macOS:
 
@@ -93,14 +82,6 @@ pym verify
 ```text
 In the green rabbit test, 2 poka-yokes accepted your unchanged code in 0 seconds: 1 ms inside the poka-yokes and 0 ms outside them, which pym adds to each red rabbit's time limit.
 ```
-
-To check the setup without waiting for every red rabbit to run through your poka-yokes, end the verification after the green rabbit test, with [`green-rabbit-test-only`](../reference/pym-config-kdl.md#green-rabbit-test-only):
-
-```sh
-pym verify --green-rabbit-test-only
-```
-
-Its log lists the poka-yokes that `pym` found, and its table lists the files that `pym` made red rabbits from.
 
 If `pym` ends with exit status 2 before that line, [How to fix a verification that ends with status 2](fix-a-verification-that-cant-finish.md) has what to do for each cause.
 

@@ -32,9 +32,9 @@ $ pym verify
 In the green rabbit test, 3 poka-yokes accepted your unchanged code in 0 seconds: 0 ms inside the poka-yokes and 0 ms outside them, which pym adds to each red rabbit's time limit.
 
 All poka-yokes/invoice_test.rb
-  ✓ test_no_discount_below_the_threshold (rejected 14)
+  ✓ test_no_discount_below_the_threshold (rejected 11)
   ✓ test_subtotal_adds_each_price_times_its_quantity (rejected 1)
-  ✓ test_ten_percent_off_from_the_threshold (rejected 7)
+  ✓ test_ten_percent_off_from_the_threshold (rejected 5)
 
 [NoControls] BlockStatement
 lib/invoice.rb:41:5
@@ -70,27 +70,27 @@ lib/invoice.rb:41:5
 -       today > @due_on
 +       today <= @due_on
 
-Ran 1.04 poka-yokes per red rabbit on average.
+Ran 0.96 poka-yokes per red rabbit on average.
 ------------|--------------------|------------|-----------|--------------------|---------------|----------------|----------------|
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
- invoice.rb | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
+All files   | 26.09 |       5.56 |         17 |         0 |                  1 |             5 |              0 |              0 |
+ invoice.rb | 26.09 |       5.56 |         17 |         0 |                  1 |             5 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 21.43%, in the yellow zone.
+Miss rate 26.09%, in the yellow zone.
 ```
 
 The times in the first line differ from run to run. At a terminal, `pym` also writes in color and draws a progress bar.
 
-First, in the [green rabbit test](docs/reference/glossary.md#green-rabbit-test), `pym` ran the poka-yokes on the unchanged code, and all three passed. Then it made 28 red rabbits. The poka-yokes rejected 22 of them and missed 6:
+First, in the [green rabbit test](docs/reference/glossary.md#green-rabbit-test), `pym` ran the poka-yokes on the unchanged code, and all three passed. Then it made 23 red rabbits. The poka-yokes rejected 17 of them and missed 6:
 
 - **One red rabbit falsely accepted.** With the discount starting above $100 instead of at $100, both poka-yokes that run that line still pass, because neither tests a subtotal of exactly $100. The countermeasure is to strengthen one of them with that case.
 - **Five red rabbits with no controls.** No poka-yoke calls `overdue?`, so any change to line 41 goes unnoticed. The countermeasure is to implement a poka-yoke for it, or delete the method if nothing needs it.
 
 `pym` also wrote the same log as a web page, `reports/mutation/mutation.html`, where you can find each red rabbit's change in your code.
 
-Run with `--andon 20`, the same verification ends with exit status 1 and the line `Andon cord pulled: the miss rate, 21.43%, is over 20% (andon).`, and a CI job that runs it fails the build on that status. `pym` pulls the [andon](docs/reference/glossary.md#andon) cord, and the people who land commits answer it. In the tutorial [Find the defects your poka-yokes miss](docs/tutorials/find-what-your-poka-yokes-miss.md), you take this shop through those countermeasures, until your poka-yokes miss none.
+Run with `--andon 25`, the same verification ends with exit status 1 and the line `Andon cord pulled: the miss rate, 26.09%, is over 25% (andon).`, and a CI job that runs it fails the build on that status. `pym` pulls the [andon](docs/reference/glossary.md#andon) cord, and the people who land commits answer it. In the tutorial [Find the defects your poka-yokes miss](docs/tutorials/find-what-your-poka-yokes-miss.md), you take this shop through those countermeasures, until the miss rate is in the green [zone](docs/reference/glossary.md#zone).
 
 ## Compatibility
 
@@ -99,9 +99,9 @@ Run with `--andon 20`, the same verification ends with exit status 1 and the lin
 | Ruby that runs your poka-yokes | 4.0 and 4.1 |
 | Test runners | Minitest 6, and rspec-core 3.13 or a later 3.x release |
 | Rails | Through Minitest or RSpec |
-| Linux | x86_64 and ARM64, with glibc 2.28 or later, or with musl |
+| Linux | x86_64, with glibc |
 | macOS | Apple silicon |
-| Windows | x64 and ARM64 |
+| Windows | x64 |
 
 `pym` runs your poka-yokes on Ruby 3.3 and 3.4 too, but Poka-Yoke Mutation doesn't support them, and `pym` prints a notice at the start of each verification there. RubyGems refuses to install it on a Ruby older than 3.3. [Supported Rubies, test runners, and systems](docs/reference/supported-rubies-and-systems.md) has what `pym` does outside this table, and the problems known on Ruby 3.3 and 3.4.
 
@@ -113,7 +113,7 @@ On Windows, where Ruby has no `fork`, `pym` refuses a Minitest class that includ
 
 `pym` comes as a gem for each platform, which contains the Ruby that runs `pym` itself. It isn't on RubyGems.org, and it doesn't go in your project's `Gemfile`.
 
-1. From the [latest release](https://github.com/setdef/PokaYokeMutation/releases/latest), download the gem for the platform of your project's Ruby, which can differ from your computer's, and `SHA256SUMS`, and check the gem against `SHA256SUMS`. In your project's folder, `ruby -e "puts Gem::Platform.local"` prints that platform. A gem for another platform installs, and then `pym` stops with `Gem::GemNotFoundException`.
+1. From the [latest release](https://github.com/setdef/PokaYokeMutation/releases/latest), download the gem for your platform and `SHA256SUMS`, and check the gem against `SHA256SUMS`.
 2. In your project's folder, so that your Ruby version manager picks the project's Ruby, install the gem from the file. On Linux, for example:
 
    ```console

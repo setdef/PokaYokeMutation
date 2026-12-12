@@ -39,10 +39,10 @@ A mutation score is the share of the mutants that your tests detected, so higher
 
 ### Language constructs and mutators
 
-`pym` simulates errors in 17 language constructs. Their names are StrykerJS's mutator names, and you write them the same way in a deviation permit or in [`permit`](pym-config-kdl.md#permit):
+`pym` simulates errors in 16 language constructs. Their names are StrykerJS's mutator names, and you write them the same way in a deviation permit or in [`permit`](pym-config-kdl.md#permit):
 
 - In both: `ArithmeticOperator`, `ArrayDeclaration`, `AssignmentOperator`, `BlockStatement`, `BooleanLiteral`, `CallExpression`, `ConditionalExpression`, `EqualityOperator`, `LogicalOperator`, `MethodExpression`, `ObjectLiteral`, `OptionalChaining`, `Regex`, `StringLiteral`, and `UnaryOperator`.
-- In `pym` alone: `NumberLiteral`, for number literals, and `RangeOperator`, for Ruby's ranges.
+- In `pym` alone: `RangeOperator`, for Ruby's ranges.
 - In StrykerJS alone: `ArrowFunction` and `UpdateOperator`.
 
 The names match, but `pym` simulates errors in Ruby's syntax, so its changes differ from those StrykerJS makes in JavaScript. [Language constructs](language-constructs.md) lists the changes in each.
@@ -103,7 +103,6 @@ In `.config/pym/config.kdl` and on the command line, the options of `pym` have n
 | `timeoutMS` | [`timeout-ms`](pym-config-kdl.md#timeout-ms), in the same formula |
 | `timeoutFactor` | [`timeout-factor`](pym-config-kdl.md#timeout-factor), in the same formula |
 | `dryRunTimeoutMinutes` | [`green-rabbit-test-timeout-minutes`](pym-config-kdl.md#green-rabbit-test-timeout-minutes) |
-| `dryRunOnly` | [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), with [a minimum miss rate](#dryrunonly-and-green-rabbit-test-only) |
 | `mutator.excludedMutations` | [`permit`](pym-config-kdl.md#permit) |
 | `allowEmpty` | [`allow-empty`](pym-config-kdl.md#allow-empty) |
 | `incremental` | [`incremental`](pym-config-kdl.md#incremental) |
@@ -136,16 +135,6 @@ zone {
 andon 40
 ```
 
-### `dryRunOnly` and `green-rabbit-test-only`
-
-With `dryRunOnly`, StrykerJS ends after the dry run and doesn't report on the mutants that no test covers. With `green-rabbit-test-only`, `pym` ends after the green rabbit test too, and reports what the test found:
-
-- `pym` lists each red rabbit with no controls, StrykerJS's `NoCoverage`.
-- `pym` gives a [minimum miss rate](statuses-counts-and-miss-rates.md#minimum-miss-rate): 100 minus the highest mutation score that a full verification of the same code can give.
-- `pym` pulls the andon cord, with exit status 1, when the minimum miss rate is over `andon`. Exit status 0 means that the miss rate isn't over `andon` so far.
-
-In both, the reports of an earlier run stay as they are.
-
 ### The dashboard's address
 
 StrykerJS's `dashboard.baseUrl` ends with `/api/reports`, as in its default, `https://dashboard.stryker-mutator.io/api/reports`. In `pym`, `dashboard.base-url` is the dashboard's address alone, `https://dashboard.stryker-mutator.io` by default, and `pym` adds `/api/reports` to it. Leave `/api/reports` off a value you copy from StrykerJS. Both send the API key from `STRYKER_DASHBOARD_API_KEY`. With `mutationScore` in `dashboard.report-type`, `pym` sends 100 minus the miss rate.
@@ -163,6 +152,7 @@ StrykerJS's `dashboard.baseUrl` ends with `/api/reports`, as in its default, `ht
 | `ignoreStatic` | No option: `pym` runs each static red rabbit through every poka-yoke that accepted your unchanged code |
 | `commandRunner` | No counterpart: `test-runner` is `minitest` or `rspec` |
 | `buildCommand` | No counterpart |
+| `dryRunOnly` | No counterpart |
 | `disableBail` | No counterpart |
 | `maxTestRunnerReuse` | No counterpart: `pym` starts one process for each red rabbit |
 | `testRunnerNodeArgs` | No counterpart |

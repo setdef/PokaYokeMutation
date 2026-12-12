@@ -120,7 +120,7 @@ LATE_FEE_MESSAGE = "A late fee applies to this invoice.".freeze
 The warning that `pym verify` printed for a misspelled name in `lib/invoice.rb`:
 
 ```text
-lib/invoice.rb:23: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
+lib/invoice.rb:23: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
 ```
 
 ## The reason

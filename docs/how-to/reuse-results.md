@@ -29,7 +29,7 @@ Running every red rabbit through your poka-yokes, and storing the results in rep
 Run `pym verify` again without changing anything. This time `pym` reuses every stored result:
 
 ```text
-Reusing the stored results of 50 red rabbits from the verification of 2026-12-06 22:55:54 UTC: none of the files, options, or Ruby that those results rest on has changed, so pym doesn't run those red rabbits through your poka-yokes again.
+Reusing the stored results of 42 red rabbits from the verification of 2026-12-06 22:55:54 UTC: none of the files, options, or Ruby that those results rest on has changed, so pym doesn't run those red rabbits through your poka-yokes again.
 ```
 
 `pym` lists a reused red rabbit in the log as it does any other, with its status. In the JSON and HTML logs, its status reason starts with the verification that `pym` reused it from.
@@ -41,7 +41,7 @@ Read that line after each verification. It says what `pym` reused, what it ran, 
 **You changed only files of poka-yokes.** `pym` runs the red rabbits that the changed poka-yokes reach, the [static red rabbits](../reference/glossary.md#static-red-rabbit), and any without a stored result, and reuses the rest. Here is the line after you strengthen an assertion in `test/coupon_test.rb`:
 
 ```text
-Reusing the stored results of 32 red rabbits from the verification of 2026-12-06 22:55:54 UTC, running 18 red rabbits through your poka-yokes, and storing the results in reports/pym-incremental.json: only files of poka-yokes changed since the verification of 2026-12-06 22:55:54 UTC, so the red rabbits that run through your poka-yokes are those that the changed poka-yokes reach, the static ones, and any without a stored result.
+Reusing the stored results of 29 red rabbits from the verification of 2026-12-06 22:55:54 UTC, running 13 red rabbits through your poka-yokes, and storing the results in reports/pym-incremental.json: only files of poka-yokes changed since the verification of 2026-12-06 22:55:54 UTC, so the red rabbits that run through your poka-yokes are those that the changed poka-yokes reach, the static ones, and any without a stored result.
 ```
 
 **You changed anything else that the results rest on.** `pym` runs every red rabbit through your poka-yokes again, and says what changed: the files in [scope](../reference/glossary.md#scope), the options that the results rest on, the project's Ruby, the Ruby or the Prism that `pym` runs with, or the files that your poka-yokes loaded. After you change one file in scope, `pym` runs every red rabbit through your poka-yokes again, not only that file's. Here is the line after you add a comment to `lib/coupon.rb`:
