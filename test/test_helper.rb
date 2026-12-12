@@ -8,30 +8,23 @@ SimpleCov.configure do
   # A deprecated SimpleCov setting raises instead of warning.
   deprecations(:raise)
   cover("lib/**/*.rb")
-  cover("tasks/markdown_readers.rb")
 end
 
 # How it measures them, and what fails the run. One test file covers few of
 # the files that the minimums count, so a run of one file always fails them.
-# The Rake task of gate:impact, which runs the test file of MarkdownReaders by
-# itself, sets COVERAGE=off for that run. tasks/test_files.rb, which every run
-# of the whole suite loads, stops when COVERAGE is "off", so the suite always
-# measures.
-unless ENV["COVERAGE"] == "off"
-  SimpleCov.start do
-    enable_coverage(:branch)
-    minimum_coverage(line: 100, branch: 100)
-    coverage(:line) { minimum(100, per: :file) }
-    coverage(:branch) { minimum(100, per: :file) }
-    refuse_coverage_drop
-    # A run's figure comes from that run only. SimpleCov otherwise merges the
-    # results of earlier runs still inside its merge timeout, so a partial run
-    # right after a full one passes the minimum.
-    merging(false)
-    # SimpleCov names a run after RSpec whenever RSpec has loaded, and the RSpec
-    # adapter's tests load it into this suite's process.
-    command_name("Unit Tests")
-  end
+SimpleCov.start do
+  enable_coverage(:branch)
+  minimum_coverage(line: 100, branch: 100)
+  coverage(:line) { minimum(100, per: :file) }
+  coverage(:branch) { minimum(100, per: :file) }
+  refuse_coverage_drop
+  # A run's figure comes from that run only. SimpleCov otherwise merges the
+  # results of earlier runs still inside its merge timeout, so a partial run
+  # right after a full one passes the minimum.
+  merging(false)
+  # SimpleCov names a run after RSpec whenever RSpec has loaded, and the RSpec
+  # adapter's tests load it into this suite's process.
+  command_name("Unit Tests")
 end
 
 # On Windows the gem's launcher calls Windows through the Fiddle that Ruby

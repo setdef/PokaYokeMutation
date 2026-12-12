@@ -7,13 +7,5 @@
 #
 # test/fixtures holds sample projects, whose own tests run only inside the
 # processes that a test of Poka-Yoke Mutation starts in them.
-#
-# The suite always measures coverage. test/test_helper.rb skips SimpleCov when
-# COVERAGE is "off", which the Rake task of gate:impact sets for the run of
-# one test file, so a run of the whole suite from a shell that still has that
-# setting would pass without the coverage minimums.
-if ENV["COVERAGE"] == "off"
-  abort("The whole suite always measures coverage, so don't run it with COVERAGE=off. Unset COVERAGE.")
-end
 
 (Dir.glob("test/**/*.rb") - Dir.glob("test/fixtures/**/*")).shuffle.each { |file| require(file) }
