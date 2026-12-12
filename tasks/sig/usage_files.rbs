@@ -1,8 +1,7 @@
 # A file that the usage command, which `mise.toml` pins, writes from
 # `pym.usage.kdl` with `usage generate`, and that the gem ships: the man
 # page, and the completion script of each shell that usage has one for.
-# `rake docs:usage_files` writes each file, and a test fails when a file
-# differs from what the task writes now.
+# `rake docs:usage_files` writes each file.
 class UsageFile < Data
   # The man page, `man/pym.1`.
   MAN: UsageFile

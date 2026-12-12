@@ -4,7 +4,7 @@
     option's entry, then an entry for each flag without one, the exit statuses, and the examples. Every fact on the
     page comes from pym.usage.kdl; this template holds only the page's structure. A heading's anchor is the one that
     GitHub gives it: lowercase, with a hyphen for each space, and without the dots. -#}
-<!-- rake docs:usage_pages writes this page from pym.usage.kdl, through tasks/usage_pages/pym_command.md.tera. Edit those, not this page: a test fails when the page differs from what the task writes. -->
+<!-- rake docs:usage_pages writes this page from pym.usage.kdl, through tasks/usage_pages/pym_command.md.tera. Edit those, not this page, and run the task again. -->
 
 # The `{{ spec.bin }}` command
 

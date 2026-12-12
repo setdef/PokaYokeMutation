@@ -17,7 +17,7 @@ class ConfigSchema
   HEADER = [
     "// The KDL Schema of .config/pym/config.kdl, the configuration file of",
     "// Poka-Yoke Mutation. `rake config:schema` writes it from the options that",
-    "// pym takes, and a test fails when the two differ.",
+    "// pym takes.",
   ].freeze
   INDENT = "    "
   KDL_TYPES = { "web address": "string", "whole number": "number" }.freeze

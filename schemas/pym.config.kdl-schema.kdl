@@ -1,6 +1,6 @@
 // The KDL Schema of .config/pym/config.kdl, the configuration file of
 // Poka-Yoke Mutation. `rake config:schema` writes it from the options that
-// pym takes, and a test fails when the two differ.
+// pym takes.
 document {
     info {
         title "The configuration file of Poka-Yoke Mutation"

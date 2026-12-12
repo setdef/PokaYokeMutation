@@ -1,4 +1,4 @@
-<!-- rake docs:language_constructs writes this page from tasks/language_constructs.yml and the error simulator. Edit those, not this page: a test fails when the page differs from what the task writes. -->
+<!-- rake docs:language_constructs writes this page from tasks/language_constructs.yml and the error simulator. Edit those, not this page, and run the task again. -->
 
 # Language constructs
 

@@ -5,7 +5,7 @@
     pym.usage.kdl; this template holds only the page's structure. usage names a value's type as Usage's grammar of
     types does, and the page names it in words, as a KDL file writes it: a whole number, a number, #true or #false, a
     string, #null, or a list of them. -#}
-<!-- rake docs:usage_pages writes this page from pym.usage.kdl, through tasks/usage_pages/pym_config_kdl.md.tera. Edit those, not this page: a test fails when the page differs from what the task writes. -->
+<!-- rake docs:usage_pages writes this page from pym.usage.kdl, through tasks/usage_pages/pym_config_kdl.md.tera. Edit those, not this page, and run the task again. -->
 {%- set verify = spec.cmd.subcommands.verify %}
 {%- set file = verify.flags | filter(attribute="name", value="config-file") | first %}
 

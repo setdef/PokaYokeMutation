@@ -2,8 +2,7 @@
 # from `pym.usage.kdl` with `usage generate markdown`, through a Tera
 # template under `tasks/usage_pages/` that takes the place of usage's whole
 # page, and that `PageMarkup` marks up with the glossary's terms.
-# `rake docs:usage_pages` writes each page, and a test fails when a page
-# differs from what the task writes now.
+# `rake docs:usage_pages` writes each page.
 class UsagePage < Data
   ROOT: String
 

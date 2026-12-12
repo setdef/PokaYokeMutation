@@ -28,8 +28,8 @@ class UsageSettings
     "// rake usage:settings writes the rest of this file, the options of the configuration file, in the order of",
     "// PokaYokeMutation::Orchestrator::Configure::Config::OPTIONS: in the flagset that pym verify uses, the flag",
     "// of each, and in the config block, the option itself. It writes each one's flag, type, default, and choices",
-    "// from the code, and its prose from tasks/usage_settings.yml. Edit those, not this part: a test fails when it",
-    "// differs from what the task writes. Usage reads settings files in TOML, JSON, and YAML alone, and pym reads",
+    "// from the code, and its prose from tasks/usage_settings.yml. Edit those, not this part, and then run the",
+    "// task to write it again. Usage reads settings files in TOML, JSON, and YAML alone, and pym reads",
     "// its KDL file itself, so the file is a source of the kind \"kdl\", which Usage leaves to the program that",
     "// declares it, and not a `file` (https://usage.jdx.dev/spec/reference/config).",
   ].freeze

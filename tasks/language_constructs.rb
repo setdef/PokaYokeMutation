@@ -21,7 +21,7 @@ class LanguageConstructs
   PATH = "docs/reference/language-constructs.md"
   ENTRIES = File.expand_path("language_constructs.yml", File.dirname(__FILE__))
   NOTE = "<!-- rake docs:language_constructs writes this page from tasks/language_constructs.yml and the error " \
-    "simulator. Edit those, not this page: a test fails when the page differs from what the task writes. -->"
+    "simulator. Edit those, not this page, and run the task again. -->"
   private_constant(:NOTE)
 
   # The red rabbits of one language construct that pym makes from a piece of

@@ -1,9 +1,8 @@
 # The prose about each option of the configuration file, by the option's name
 # in the file. `rake usage:settings` writes the options into pym.usage.kdl
 # from the code, which holds every other fact about them (the flag, the type,
-# the default, and the choices), and from these entries, and a test fails when
-# pym.usage.kdl differs from what the task writes. `pym verify --help` shows
-# each help, and the reference page of the configuration file, which
+# the default, and the choices), and from these entries. `pym verify --help`
+# shows each help, and the reference page of the configuration file, which
 # `rake docs:usage_pages` writes from pym.usage.kdl, shows all of an entry.
 #
 # Write plain text, as pym prints it. The page writes pym and its commands,
