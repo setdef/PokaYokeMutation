@@ -14,8 +14,8 @@ Check that your computer and your project's Ruby are on [Supported Rubies, test 
 
 1. Open the latest release on the [releases page](https://github.com/setdef/PokaYokeMutation/releases).
 2. Download the gem whose name ends in your platform, such as
-   `pym-0.1.4-arm64-darwin.gem` on a Mac with Apple silicon or
-   `pym-0.1.4-x64-mingw-ucrt.gem` on Windows. Download `SHA256SUMS` from the same release.
+   `pym-0.1.5-arm64-darwin.gem` on a Mac with Apple silicon or
+   `pym-0.1.5-x64-mingw-ucrt.gem` on Windows. Download `SHA256SUMS` from the same release.
 3. Check the gem against `SHA256SUMS`, in the folder where you downloaded both.
 
    On macOS:
@@ -33,13 +33,13 @@ Check that your computer and your project's Ruby are on [Supported Rubies, test 
    Each prints the gem's name followed by `OK`:
 
    ```text
-   pym-0.1.4-arm64-darwin.gem: OK
+   pym-0.1.5-arm64-darwin.gem: OK
    ```
 
    On Windows, in PowerShell, `Get-FileHash` prints the gem's SHA-256 in capital letters. Compare it with the gem's line in `SHA256SUMS`, which has the same digits and letters in lowercase:
 
    ```powershell
-   Get-FileHash .\pym-0.1.4-x64-mingw-ucrt.gem
+   Get-FileHash .\pym-0.1.5-x64-mingw-ucrt.gem
    ```
 
    If the two differ, delete the gem and download it again. Don't install a gem whose hash doesn't match.
@@ -53,8 +53,8 @@ Check that your computer and your project's Ruby are on [Supported Rubies, test 
 3. Install the gem from the file you downloaded, with `--local`, so that RubyGems installs that file and doesn't look for `pym` on RubyGems.org:
 
    ```console
-   $ gem install --local --no-document ~/Downloads/pym-0.1.4-arm64-darwin.gem
-   Successfully installed pym-0.1.4-arm64-darwin
+   $ gem install --local --no-document ~/Downloads/pym-0.1.5-arm64-darwin.gem
+   Successfully installed pym-0.1.5-arm64-darwin
    1 gem installed
    ```
 
@@ -68,7 +68,7 @@ In your project's folder, run `pym --version`. It prints the version of the gem:
 
 ```console
 $ pym --version
-0.1.4
+0.1.5
 ```
 
 Then start a [verification](../reference/glossary.md#verification). Without a configuration file, `pym verify` takes each option's default; [`pym init`](../reference/pym-command.md) writes the file if you want one first. Run `pym` by name, not through `bundle exec`:
