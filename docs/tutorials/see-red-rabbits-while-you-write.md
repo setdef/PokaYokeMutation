@@ -74,7 +74,7 @@ People often get stuck at this step, getting the extension to start `pym`, and u
 
 In Visual Studio Code, choose **File > Open Folder**, and open your copy of the folder. When Visual Studio Code asks whether you trust the authors of the files in the folder, answer yes: the extension starts `pym`, which runs red rabbits through the shop's poka-yokes, and Visual Studio Code keeps the extension turned off in a folder you don't trust.
 
-The extension starts `pym serve stdio` in the folder and asks `pym` for every red rabbit it would make from the files in its [scope](../reference/glossary.md#scope). Open the Testing view, from the beaker in the Activity Bar. Under the folder's name, Visual Studio Code lists `lib`, then `invoice.rb`, and under it the 32 red rabbits that `pym` would make from `lib/invoice.rb`. Each one has the name of its [language construct](../reference/glossary.md#language-construct) and its place, such as `EqualityOperator (Ln 53, Col 6)`. `pym` hasn't run any of them through your poka-yokes yet.
+The extension starts `pym serve stdio` in the folder and asks `pym` for every red rabbit it would make from the files in its [scope](../reference/glossary.md#scope). Open the Testing view, from the beaker in the Activity Bar. Under the folder's name, Visual Studio Code lists `lib`, then `invoice.rb`, and under it the 40 red rabbits that `pym` would make from `lib/invoice.rb`. Each one has the name of its [language construct](../reference/glossary.md#language-construct) and its place, such as `EqualityOperator (Ln 53, Col 6)`. `pym` hasn't run any of them through your poka-yokes yet.
 
 If the Testing view stays empty, open the Output panel (**View > Output**), and choose **Stryker Mutator** from its list. The extension writes there what it did, and each line that starts with `[Server]` is a line that `pym` printed. A line that says the server process couldn't start, or exited, usually means that `strykerMutator.server.path` isn't the path of `pym`.
 
@@ -84,7 +84,7 @@ Open `lib/invoice.rb`. Open the Command Palette (**View > Command Palette**), an
 
 `pym` starts a [verification](../reference/glossary.md#verification) of that one file: it runs the [green rabbit test](../reference/glossary.md#green-rabbit-test), then runs each red rabbit through its [controls](../reference/glossary.md#controls). As each red rabbit's result comes in, Visual Studio Code marks it in the Testing view and beside its line in `lib/invoice.rb`. A red rabbit that your poka-yokes [rejected](../reference/glossary.md#rejected) is marked as passed, and a [miss](../reference/glossary.md#miss) is marked as failed.
 
-When the verification ends, 31 red rabbits are marked as passed, and one is marked as failed: an `EqualityOperator (Ln 53, Col 6)`, at the line of `late_fee`. Visual Studio Code shows its message, `EqualityOperator Survived`, under line 53.
+When the verification ends, 38 red rabbits are marked as passed, and two are marked as failed: an `EqualityOperator (Ln 53, Col 6)`, at the line of `late_fee`, and a `NumberLiteral (Ln 11, Col 16)`, at the line of `GRACE_DAYS`. Visual Studio Code shows the message of the first, `EqualityOperator Survived`, under line 53.
 
 The extension writes its messages in Stryker Mutator's words: `Survived` is what **Poka-Yoke Mutation** calls falsely accepted, `Killed` is rejected, and `NoCoverage` is no controls. [Reporters and their logs](../reference/reporters-and-logs.md) lists each status by both names.
 
@@ -118,6 +118,6 @@ The day is January 7, 2027, the last day of the week of grace. With `>`, the inv
  end
 ```
 
-Go back to `lib/invoice.rb`, and run **Stryker Mutator: Run Mutation Tests for File** again. This time all 32 red rabbits are marked as passed. In the Test Results panel, the entry of the red rabbit at line 53 whose change is `>` to `>=` lists `InvoiceTest#test_no_late_fee_on_the_last_day_of_grace` under "Killed by tests": your new poka-yoke rejected it.
+Go back to `lib/invoice.rb`, and run **Stryker Mutator: Run Mutation Tests for File** again. This time all 40 red rabbits are marked as passed. In the Test Results panel, the entry of the red rabbit at line 53 whose change is `>` to `>=` lists `InvoiceTest#test_no_late_fee_on_the_last_day_of_grace` under "Killed by tests": your new poka-yoke rejected it. It rejected the red rabbit at line 11 too, which makes `GRACE_DAYS` 0, so that the invoice has its late fee from the day after the due day.
 
 You can now write a poka-yoke while Visual Studio Code shows which red rabbits your poka-yokes reject, and find, from a red rabbit they falsely accepted, the case they miss. To set up the extension in a project of your own, see [How to see red rabbits in your editor](../how-to/see-red-rabbits-in-an-editor.md).

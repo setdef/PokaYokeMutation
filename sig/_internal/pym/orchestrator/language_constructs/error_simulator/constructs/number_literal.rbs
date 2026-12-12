@@ -1,0 +1,41 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of writing the wrong number: a number other than zero
+          # becomes zero, and zero becomes one, each of the literal's kind: an
+          # integer, a float, a rational, or an imaginary number. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change.
+          #
+          # The edit covers the whole literal, its sign included, so `-1`
+          # becomes `0`, and `UnaryOperator` still makes `1` of it. No Stryker
+          # tool changes number literals. The pair is the one Stryker4s planned in
+          # [stryker4s#11](https://github.com/stryker-mutator/stryker4s/issues/11),
+          # and matches `StringLiteral`, which empties a string and fills an
+          # empty one. `n` to `-n`, which a Stryker.NET maintainer accepted in
+          # [stryker-net#2849](https://github.com/stryker-mutator/stryker-net/issues/2849),
+          # leaves every zero alone, and after a `+` or a `-` it makes the
+          # change that `ArithmeticOperator` makes.
+          module NumberLiteral
+            def self.name: () -> String
+
+            # The edits at `node`: one for an integer, a float, a rational, or an
+            # imaginary literal, and none for any other node, or for the number
+            # inside an imaginary literal.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   to its parent. The errors read the parent, to leave out the number
+            #   inside an imaginary literal.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+            private def self.replacement: (Prism::node node) -> String?
+
+            SUFFIXES: Hash[Class, String]
+          end
+        end
+      end
+    end
+  end
+end

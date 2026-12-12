@@ -59,8 +59,8 @@ The [log](../reference/glossary.md#error-proofing-verification-log) ends with th
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   |  0.00 |       0.00 |         24 |         0 |                  0 |             0 |              0 |              0 |
- invoice.rb |  0.00 |       0.00 |         24 |         0 |                  0 |             0 |              0 |              0 |
+All files   |  0.00 |       0.00 |         29 |         0 |                  0 |             0 |              0 |              0 |
+ invoice.rb |  0.00 |       0.00 |         29 |         0 |                  0 |             0 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
 Miss rate 0.00%, in the green zone.
 ```
@@ -157,15 +157,15 @@ ruby bin/ci
 After the line about the [green rabbit test](../reference/glossary.md#green-rabbit-test), `pym` prints this:
 
 ```text
-Andon cord pulled: the miss rate, 17.24%, is over 10% (andon).
+Andon cord pulled: the miss rate, 19.44%, is over 10% (andon).
 
 All poka-yokes/invoice_test.rb
-  ✓ test_a_subtotal_at_the_threshold_gets_ten_percent_off (rejected 15)
-  ✓ test_a_subtotal_below_the_threshold_gets_no_discount (rejected 2)
+  ✓ test_a_subtotal_at_the_threshold_gets_ten_percent_off (rejected 18)
+  ✓ test_a_subtotal_below_the_threshold_gets_no_discount (rejected 4)
   ✓ test_an_invoice_is_not_overdue_on_the_day_it_is_due (rejected 4)
   ✓ test_an_invoice_is_overdue_the_day_after_it_is_due (rejected 2)
   ~ test_an_invoice_without_items_has_a_subtotal_of_zero (control of 3)
-  ~ test_the_discount_is_ten_percent_of_the_subtotal (control of 15)
+  ~ test_the_discount_is_ten_percent_of_the_subtotal (control of 17)
   ✓ test_the_subtotal_adds_each_price_times_its_quantity (rejected 1)
 
 [NoControls] BlockStatement
@@ -193,19 +193,29 @@ lib/invoice.rb:50:5
 -       overdue?(day) ? 5_00 : 0
 +       false ? 5_00 : 0
 
-Ran 1.10 poka-yokes per red rabbit on average.
+[NoControls] NumberLiteral
+lib/invoice.rb:50:21
+-       overdue?(day) ? 5_00 : 0
++       overdue?(day) ? 0 : 0
+
+[NoControls] NumberLiteral
+lib/invoice.rb:50:28
+-       overdue?(day) ? 5_00 : 0
++       overdue?(day) ? 5_00 : 1
+
+Ran 1.06 poka-yokes per red rabbit on average.
 ------------|--------------------|------------|-----------|--------------------|---------------|----------------|----------------|
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 17.24 |       0.00 |         24 |         0 |                  0 |             5 |              0 |              0 |
- invoice.rb | 17.24 |       0.00 |         24 |         0 |                  0 |             5 |              0 |              0 |
+All files   | 19.44 |       0.00 |         29 |         0 |                  0 |             7 |              0 |              0 |
+ invoice.rb | 19.44 |       0.00 |         29 |         0 |                  0 |             7 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 17.24%, in the red zone.
+Miss rate 19.44%, in the red zone.
 CI: the build fails, because pym pulled the andon cord.
 ```
 
-`pym` made five red rabbits from the line of `late_fee`, and each has the status [`NoControls`](../reference/glossary.md#nocontrols): no poka-yoke ran that line, so none could reject them. They are 5 of the 29 red rabbits in the miss rate, which makes it 17.24%, over the `andon` of 10. So `pym` pulled the andon cord: it printed the line `Andon cord pulled` and exited with status 1, and the script failed the build.
+`pym` made seven red rabbits from the line of `late_fee`, and each has the status [`NoControls`](../reference/glossary.md#nocontrols): no poka-yoke ran that line, so none could reject them. They are 7 of the 36 red rabbits in the miss rate, which makes it 19.44%, over the `andon` of 10. So `pym` pulled the andon cord: it printed the line `Andon cord pulled` and exited with status 1, and the script failed the build.
 
 A pull of the cord is a call for help, and your commit stays where it is. Whoever answers the failed build decides what to do next. Here, we answer it with a [countermeasure](../reference/glossary.md#countermeasure).
 
@@ -256,7 +266,7 @@ Miss rate 0.00%, in the green zone.
 CI: the build passes.
 ```
 
-Your new poka-yokes rejected the five red rabbits, the miss rate is back to 0%, and the build passes. Commit the countermeasure:
+Your new poka-yokes rejected the seven red rabbits, the miss rate is back to 0%, and the build passes. Commit the countermeasure:
 
 ```sh
 git add .
@@ -304,10 +314,10 @@ pym verify
 ```
 
 ```text
-Reusing the stored results of 29 red rabbits from the verification of 2026-12-06 21:43:25 UTC: none of the files, options, or Ruby that those results rest on has changed, so pym doesn't run those red rabbits through your poka-yokes again.
+Reusing the stored results of 36 red rabbits from the verification of 2026-12-06 21:43:25 UTC: none of the files, options, or Ruby that those results rest on has changed, so pym doesn't run those red rabbits through your poka-yokes again.
 ```
 
-This time `pym` reused the stored results of all 29 red rabbits, and didn't run any of them through your poka-yokes. In your log, the date and time are those of your first verification with `incremental` on. The log and the miss rate are the same as before, because nothing they rest on has changed. [About reusing stored results](../explanation/stored-results.md) discusses when a stored result still holds. Commit the configuration:
+This time `pym` reused the stored results of all 36 red rabbits, and didn't run any of them through your poka-yokes. In your log, the date and time are those of your first verification with `incremental` on. The log and the miss rate are the same as before, because nothing they rest on has changed. [About reusing stored results](../explanation/stored-results.md) discusses when a stored result still holds. Commit the configuration:
 
 ```sh
 git add .
@@ -347,10 +357,10 @@ pym verify
 ```
 
 ```text
-Reusing the stored results of 16 red rabbits from the verification of 2026-12-06 21:43:25 UTC, running 13 red rabbits through your poka-yokes, and storing the results in reports/pym-incremental.json: only files of poka-yokes changed since the verification of 2026-12-06 21:43:25 UTC, so the red rabbits that run through your poka-yokes are those that the changed poka-yokes reach, the static ones, and any without a stored result.
+Reusing the stored results of 19 red rabbits from the verification of 2026-12-06 21:43:25 UTC, running 17 red rabbits through your poka-yokes, and storing the results in reports/pym-incremental.json: only files of poka-yokes changed since the verification of 2026-12-06 21:43:25 UTC, so the red rabbits that run through your poka-yokes are those that the changed poka-yokes reach, the static ones, and any without a stored result.
 ```
 
-Only a file of poka-yokes changed, so `pym` ran 13 red rabbits through your poka-yokes: those that the poka-yokes of `test/late_fee_test.rb` reach, such as the red rabbits of `late_fee` and of `overdue?`, which `late_fee` calls, and the [static red rabbits](../reference/glossary.md#static-red-rabbit), whose code runs once, when its file loads. For the other 16, such as the red rabbits of `discount`, which no poka-yoke of `test/late_fee_test.rb` calls, `pym` reused the stored results. Commit the change:
+Only a file of poka-yokes changed, so `pym` ran 17 red rabbits through your poka-yokes: those that the poka-yokes of `test/late_fee_test.rb` reach, such as the red rabbits of `late_fee` and of `overdue?`, which `late_fee` calls, and the [static red rabbits](../reference/glossary.md#static-red-rabbit), whose code runs once, when its file loads. For the other 19, such as the red rabbits of `discount`, which no poka-yoke of `test/late_fee_test.rb` calls, `pym` reused the stored results. Commit the change:
 
 ```sh
 git add .

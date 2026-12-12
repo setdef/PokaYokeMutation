@@ -17,7 +17,7 @@ class EndToEndBundleTest < Minitest::Test
       gemfile = File.join(root, "Gemfile")
       # The BUNDLE_FROZEN of the environment that ran `pym` reached the
       # project's processes, as every BUNDLE_ variable of it does.
-      expected = [0, "", %w[Killed Killed], [File.realpath(gemfile), "bundled", "false"], true]
+      expected = [0, "", %w[Killed Killed Killed], [File.realpath(gemfile), "bundled", "false"], true]
 
       assert_equal(
         expected,

@@ -39,10 +39,10 @@ A mutation score is the share of the mutants that your tests detected, so higher
 
 ### Language constructs and mutators
 
-`pym` simulates errors in 16 language constructs. Their names are StrykerJS's mutator names, and you write them the same way in a deviation permit or in [`permit`](pym-config-kdl.md#permit):
+`pym` simulates errors in 17 language constructs. Their names are StrykerJS's mutator names, and you write them the same way in a deviation permit or in [`permit`](pym-config-kdl.md#permit):
 
 - In both: `ArithmeticOperator`, `ArrayDeclaration`, `AssignmentOperator`, `BlockStatement`, `BooleanLiteral`, `CallExpression`, `ConditionalExpression`, `EqualityOperator`, `LogicalOperator`, `MethodExpression`, `ObjectLiteral`, `OptionalChaining`, `Regex`, `StringLiteral`, and `UnaryOperator`.
-- In `pym` alone: `RangeOperator`, for Ruby's ranges.
+- In `pym` alone: `NumberLiteral`, for number literals, and `RangeOperator`, for Ruby's ranges.
 - In StrykerJS alone: `ArrowFunction` and `UpdateOperator`.
 
 The names match, but `pym` simulates errors in Ruby's syntax, so its changes differ from those StrykerJS makes in JavaScript. [Language constructs](language-constructs.md) lists the changes in each.

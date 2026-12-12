@@ -89,7 +89,7 @@ class EndToEndTest < Minitest::Test
   def test_a_run_whose_miss_rate_is_over_andon_exits_with_status_one
     outcome = pym("--scope", "lib/shop/price.rb", "--andon", "0", "--log-level", "warn")
 
-    said = "Andon cord pulled: the miss rate, 33.33%, is over 0% (andon).\n"
+    said = "Andon cord pulled: the miss rate, 25.00%, is over 0% (andon).\n"
 
     assert_equal([1, said], [outcome.status, outcome.err])
   end

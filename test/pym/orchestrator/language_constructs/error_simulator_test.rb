@@ -26,6 +26,7 @@ module PokaYokeMutation
       EqualityOperator
       LogicalOperator
       MethodExpression
+      NumberLiteral
       ObjectLiteral
       OptionalChaining
       RangeOperator
@@ -51,6 +52,16 @@ module PokaYokeMutation
       parsed = ErrorSimulator::ParsedFile.of("lib/a.rb", Prism.parse("total = a + b\n"))
 
       assert_equal(["a - b"], ErrorSimulator::Walk.new(parsed, policy: SilentPolicy.of).red_rabbits.map(&:replacement))
+    end
+
+    def test_a_number_with_a_sign_becomes_zero_and_loses_its_sign_in_two_red_rabbits
+      parsed = ErrorSimulator::ParsedFile.of("lib/a.rb", Prism.parse("parts = code.split(':', -1)\n"))
+      red_rabbits = ErrorSimulator::Walk.new(parsed, policy: SilentPolicy.of).red_rabbits
+      numbers = red_rabbits.filter_map do |red_rabbit|
+        [red_rabbit.construct_name, red_rabbit.replacement] unless red_rabbit.construct_name == "StringLiteral"
+      end
+
+      assert_equal([%w[NumberLiteral 0], %w[UnaryOperator 1]], numbers)
     end
   end
 end

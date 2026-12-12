@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Added
+
+- `pym` makes [red rabbits](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) from number literals, in a 17th [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct), `NumberLiteral`. In each, an integer, float, rational, or imaginary number other than zero becomes a zero of the same kind, and a zero becomes a one: `retries = 3` becomes `retries = 0`, `line_items[0]` becomes `line_items[1]`, and `rate = 0.1` becomes `rate = 0.0`. You name it in a [deviation permit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#deviation-permit) comment or in `permit` as you name the other language constructs.
+
 ## [0.1.2] - 2026-12-11
 
 ### Added

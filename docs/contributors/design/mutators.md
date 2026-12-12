@@ -8,7 +8,7 @@ Every rule here serves one aim: each miss should be worth a countermeasure. A re
 
 Each Stryker tool reports the same names, so a log from `pym` reads like one from StrykerJS and the Stryker Dashboard can compare them. A construct whose errors match a Stryker mutator's takes the name as StrykerJS spells it in the `mutatorName` it reports. The other sources don't fit: the shared supported-mutators page uses titles with spaces and per-pair names that no tool reports, Stryker.NET reports one name and accepts another in its configuration, and Stryker4s spells `Regex` as `RegularExpression`.
 
-A construct that no Stryker tool mutates follows the organization's naming rule from [stryker-handbook#11](https://github.com/stryker-mutator/stryker-handbook/issues/11): named for the construct, language-neutral, singular, and ending in Operator, Literal, Expression, Statement, or Declaration. `RangeOperator` is the one such name. Every name is letters only, because StrykerJS's grammar for disabling mutators, which deviation permit comments follow, accepts only letters, commas, and spaces in its list. The swap of the operands of `<=>` sits under `EqualityOperator`, because the same thread merged the proposed "Compare Operator" group into it.
+A construct that no Stryker tool mutates follows the organization's naming rule from [stryker-handbook#11](https://github.com/stryker-mutator/stryker-handbook/issues/11): named for the construct, language-neutral, singular, and ending in Operator, Literal, Expression, Statement, or Declaration. `NumberLiteral` and `RangeOperator` are the two such names. Every name is letters only, because StrykerJS's grammar for disabling mutators, which deviation permit comments follow, accepts only letters, commas, and spaces in its list. The swap of the operands of `<=>` sits under `EqualityOperator`, because the same thread merged the proposed "Compare Operator" group into it.
 
 Where the sources disagree on the pairs, the errors follow StrykerJS's code, because the name is StrykerJS's: someone who knows what StrykerJS's `EqualityOperator` makes finds the same pairs here. An edit covers the whole node it changes, as StrykerJS's edits do, so the log's `replacement` reads as code by itself: `a + b` becomes `a - b`, not `-`.
 
@@ -32,7 +32,6 @@ Weapon regeX has no Ruby version, so the error simulator applies the same edits 
 | Stryker.NET's C# and .NET mutators | The methods that matter in Ruby are in `MethodExpression`. |
 | `nil` | `nil` and `false` behave alike in a condition, and any other value raises at once. |
 | Symbols | A symbol nobody defines raises at the first poka-yoke that reaches it, which shows nothing that controls don't. |
-| Number literals | No Stryker tool changes them, and the boundary errors of `EqualityOperator` and `RangeOperator` cover the values where off-by-one mistakes matter. |
 | The shape of a `case`/`in` pattern, flip-flops, `defined?`, `yield`, `super` | No Stryker tool has a counterpart, and their red rabbits mostly raise or change nothing a poka-yoke sees. |
 
 ## Permits and defaults

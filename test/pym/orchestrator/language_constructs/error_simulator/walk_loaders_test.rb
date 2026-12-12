@@ -54,8 +54,8 @@ module PokaYokeMutation
 
     def test_a_method_that_holds_a_loader_and_other_statements_still_gets_its_red_rabbits
       assert_equal(
-        [["BlockStatement", "require \"json\"\n  puts 1", "nil"], ["CallExpression", "puts 1", "nil"]],
-        red_rabbits("def f\n  require \"json\"\n  puts 1\nend\n")
+        [["BlockStatement", "require \"json\"\n  puts total", "nil"], ["CallExpression", "puts total", "nil"]],
+        red_rabbits("def f\n  require \"json\"\n  puts total\nend\n")
       )
     end
   end

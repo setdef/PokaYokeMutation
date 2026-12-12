@@ -75,14 +75,14 @@ Below its entries, the [log](../reference/glossary.md#error-proofing-verificatio
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 21.57 |       4.76 |         40 |         0 |                  2 |             9 |              0 |              0 |
- coupon.rb  | 52.38 |      16.67 |         10 |         0 |                  2 |             9 |              0 |              0 |
- invoice.rb |  0.00 |       0.00 |         30 |         0 |                  0 |             0 |              0 |              0 |
+All files   | 20.00 |       4.00 |         48 |         0 |                  2 |            10 |              0 |              0 |
+ coupon.rb  | 48.00 |      13.33 |         13 |         0 |                  2 |            10 |              0 |              0 |
+ invoice.rb |  0.00 |       0.00 |         35 |         0 |                  0 |             0 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 21.57%, in the yellow zone.
+Miss rate 20.00%, in the green zone.
 ```
 
-Notice that every miss is in the row of `coupon.rb`: two red rabbits [falsely accepted](../reference/glossary.md#falselyaccepted), and nine with [no controls](../reference/glossary.md#nocontrols). Above the table, the log has an entry for each of them. We answer them one kind at a time.
+Notice that every miss is in the row of `coupon.rb`: two red rabbits [falsely accepted](../reference/glossary.md#falselyaccepted), and ten with [no controls](../reference/glossary.md#nocontrols). Above the table, the log has an entry for each of them. We answer them one kind at a time.
 
 ## A line that no poka-yoke checks
 
@@ -122,17 +122,17 @@ Before you verify again, predict what the log says about the red rabbit with the
 pym verify
 ```
 
-The entry is gone: the poka-yoke [rejected](../reference/glossary.md#rejected) the red rabbit. The miss rate is now in the green [zone](../reference/glossary.md#zone):
+The entry is gone: the poka-yoke [rejected](../reference/glossary.md#rejected) the red rabbit, and the miss rate is lower. It was in the green [zone](../reference/glossary.md#zone) already:
 
 ```text
-Miss rate 19.61%, in the green zone.
+Miss rate 18.33%, in the green zone.
 ```
 
-A miss rate in the green zone doesn't mean that every miss has its answer. Ten misses are left, and we answer each of them.
+A miss rate in the green zone doesn't mean that every miss has its answer. Eleven misses are left, and we answer each of them.
 
 ## Code that nothing calls
 
-Each of the nine entries with no controls is a red rabbit whose change is in `Coupon.parse`, such as this one:
+Each of the ten entries with no controls is a red rabbit whose change is in `Coupon.parse`, such as this one:
 
 ```text
 [NoControls] MethodExpression
@@ -170,10 +170,10 @@ Verify again:
 pym verify
 ```
 
-The code is gone, and its nine misses with it:
+The code is gone, and its ten misses with it:
 
 ```text
-Miss rate 2.38%, in the green zone.
+Miss rate 2.00%, in the green zone.
 ```
 
 ## A red rabbit that the team accepts
@@ -247,13 +247,13 @@ pym verify
 `pym` warns about the name, and lists the names it takes:
 
 ```text
-lib/coupon.rb:13: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
+lib/coupon.rb:13: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
 ```
 
 The permit doesn't cover the red rabbit now, so your poka-yokes falsely accept it again, and the miss is back:
 
 ```text
-Miss rate 2.38%, in the green zone.
+Miss rate 2.00%, in the green zone.
 ```
 
 `pym` warns and goes on with the verification, so read the warnings each time you write a permit. Put the name right again:
@@ -280,8 +280,8 @@ pym verify -s lib/coupon.rb
 ```
 
 ```text
-All files  |  0.00 |       0.00 |         11 |         0 |                  0 |             0 |              0 |              0 |
- coupon.rb |  0.00 |       0.00 |         11 |         0 |                  0 |             0 |              0 |              0 |
+All files  |  0.00 |       0.00 |         14 |         0 |                  0 |             0 |              0 |              0 |
+ coupon.rb |  0.00 |       0.00 |         14 |         0 |                  0 |             0 |              0 |              0 |
 ```
 
 `pym` still ran the green rabbit test with every poka-yoke, and made red rabbits from `lib/coupon.rb` alone. The miss rate is that file's, so verify the whole shop before you count the work done.
@@ -295,9 +295,9 @@ pym verify
 ```
 
 ```text
-All files   |  0.00 |       0.00 |         41 |         0 |                  0 |             0 |              0 |              0 |
- coupon.rb  |  0.00 |       0.00 |         11 |         0 |                  0 |             0 |              0 |              0 |
- invoice.rb |  0.00 |       0.00 |         30 |         0 |                  0 |             0 |              0 |              0 |
+All files   |  0.00 |       0.00 |         49 |         0 |                  0 |             0 |              0 |              0 |
+ coupon.rb  |  0.00 |       0.00 |         14 |         0 |                  0 |             0 |              0 |              0 |
+ invoice.rb |  0.00 |       0.00 |         35 |         0 |                  0 |             0 |              0 |              0 |
 ```
 
 ```text

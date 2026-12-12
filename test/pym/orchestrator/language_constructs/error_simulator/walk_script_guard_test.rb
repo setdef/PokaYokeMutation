@@ -36,6 +36,16 @@ module PokaYokeMutation
       assert_equal([%w[BlockStatement main nil]], red_rabbits("main unless (__FILE__ == $0 ? true : false)"))
     end
 
+    def test_a_number_in_a_condition_that_holds_the_script_guard_is_not_changed
+      assert_equal([%w[BlockStatement main nil]], red_rabbits("main if __FILE__ == $0 && ARGV.size > 1"))
+    end
+
+    def test_a_number_in_the_body_of_a_condition_that_holds_the_script_guard_is_changed
+      expected = [["BlockStatement", "main(2)", "nil"], %w[NumberLiteral 2 0]]
+
+      assert_equal(expected, red_rabbits("main(2) if __FILE__ == $0"))
+    end
+
     def test_the_body_of_a_condition_that_holds_the_script_guard_keeps_its_red_rabbits
       expected = [["ArithmeticOperator", "a + b", "a - b"], ["BlockStatement", "main(a + b)", "nil"]]
 
@@ -54,7 +64,11 @@ module PokaYokeMutation
     end
 
     def test_an_operand_that_holds_no_script_guard_keeps_its_red_rabbits
-      expected = [["ConditionalExpression", "ready == 1", "true"], ["EqualityOperator", "ready == 1", "ready != 1"]]
+      expected = [
+        ["ConditionalExpression", "ready == 1", "true"],
+        ["EqualityOperator", "ready == 1", "ready != 1"],
+        %w[NumberLiteral 1 0],
+      ]
 
       assert_equal(expected, red_rabbits("__FILE__ == $0 && ready == 1"))
     end

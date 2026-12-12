@@ -21,15 +21,15 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
    ```text
    All poka-yokes
      coupon_test.rb
-       ✓ test_has_a_line_for_the_invoice (rejected 4)
-       ✓ test_refuses_0_percent (rejected 3)
-       ~ test_refuses_more_than_100_percent (control of 6)
-       ~ test_takes_from_1_to_100_percent_off (control of 4)
-       ✓ test_takes_its_percentage_off (rejected 3)
+       ✓ test_has_a_line_for_the_invoice (rejected 5)
+       ✓ test_refuses_0_percent (rejected 4)
+       ~ test_refuses_more_than_100_percent (control of 8)
+       ~ test_takes_from_1_to_100_percent_off (control of 6)
+       ✓ test_takes_its_percentage_off (rejected 4)
      invoice_test.rb
-       ✓ test_coupon_comes_off_after_the_discount (rejected 19)
+       ✓ test_coupon_comes_off_after_the_discount (rejected 22)
        ✓ test_discount_at_the_threshold (rejected 3)
-       ✓ test_no_discount_below_the_threshold (rejected 2)
+       ✓ test_no_discount_below_the_threshold (rejected 4)
        ✓ test_not_overdue_on_the_day_it_is_due (rejected 3)
        ✓ test_overdue_after_the_day_it_is_due (rejected 2)
        ✓ test_subtotal_adds_each_line_item (rejected 1)
@@ -38,7 +38,7 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
    and, after the entries:
 
    ```text
-   Ran 1.16 poka-yokes per red rabbit on average.
+   Ran 1.33 poka-yokes per red rabbit on average.
    ```
 
    Many red rabbits run through a poka-yoke with a high count. If that poka-yoke is also slow, it is where the time goes.
@@ -51,7 +51,7 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
 pym verify -s lib/invoice.rb
 ```
 
-In Acme's shop, `pym` then makes 30 red rabbits from `lib/invoice.rb`, in place of 51 from both files, and the [miss rate](../reference/glossary.md#miss-rate) is that file's alone. Keep the whole scope for the verification your CI build runs, so that its miss rate covers all your code.
+In Acme's shop, `pym` then makes 35 red rabbits from `lib/invoice.rb`, in place of 60 from both files, and the [miss rate](../reference/glossary.md#miss-rate) is that file's alone. Keep the whole scope for the verification your CI build runs, so that its miss rate covers all your code.
 
 To leave a folder out for good, such as generated code that no poka-yoke is meant for, change `scope` in the configuration file. [How to choose the files `pym` makes red rabbits from](choose-the-files.md) has the patterns and how to quote them.
 
@@ -131,13 +131,13 @@ In Acme's shop, the log ends with the table and the [minimum miss rate](../refer
             | % Miss rate |               |           |                |
 File        |    at least | # no controls | # Pending | # CompileError |
 ------------|-------------|---------------|-----------|----------------|
-All files   |       17.65 |             9 |        42 |              0 |
- coupon.rb  |       42.86 |             9 |        12 |              0 |
- invoice.rb |        0.00 |             0 |        30 |              0 |
+All files   |       16.67 |            10 |        50 |              0 |
+ coupon.rb  |       40.00 |            10 |        15 |              0 |
+ invoice.rb |        0.00 |             0 |        35 |              0 |
 ------------|-------------|---------------|-----------|----------------|
-Miss rate at least 17.65%: 9 red rabbits have no controls, and 42 haven't run through your poka-yokes.
+Miss rate at least 16.67%: 10 red rabbits have no controls, and 50 haven't run through your poka-yokes.
 ```
 
-A full verification can't give a lower miss rate, and it can give a higher one: here, 21.57%, because the poka-yokes falsely accept 2 of the other 42 red rabbits. So keep running a full verification, such as on your main branch or every night. [How to fail your CI build when `pym` pulls the andon cord](fail-the-ci-build.md#run-the-green-rabbit-test-alone-on-a-branch) has a job that does both.
+A full verification can't give a lower miss rate, and it can give a higher one: here, 20.00%, because the poka-yokes falsely accept 2 of the other 50 red rabbits. So keep running a full verification, such as on your main branch or every night. [How to fail your CI build when `pym` pulls the andon cord](fail-the-ci-build.md#run-the-green-rabbit-test-alone-on-a-branch) has a job that does both.
 
 If you run your poka-yokes once more under a coverage tool to find code that none of them runs, this verification can take the place of that run. It doesn't measure line or branch coverage, though: code from which `pym` doesn't make a red rabbit isn't in the log.

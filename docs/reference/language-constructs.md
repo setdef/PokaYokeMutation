@@ -4,7 +4,7 @@
 
 ![Pym, the red rabbit, measures a ruby on a stand with calipers, in front of a shield and a gear, beside a stack of books.](../images/calipers.webp)
 
-A [language construct](glossary.md#language-construct) is a part of your code that Ruby's syntax allows, such as an array literal or a `&&`. `pym` [simulates errors](glossary.md#error) in the 16 language constructs on this page, and each [red rabbit](glossary.md#red-rabbit)'s change lands in one of them.
+A [language construct](glossary.md#language-construct) is a part of your code that Ruby's syntax allows, such as an array literal or a `&&`. `pym` [simulates errors](glossary.md#error) in the 17 language constructs on this page, and each [red rabbit](glossary.md#red-rabbit)'s change lands in one of them.
 
 Each entry's heading is the language construct's name. Write it in a [deviation permit comment](deviation-permit-comments.md) in any case of letters, or in the [`permit`](pym-config-kdl.md#permit) option in the case of letters that the heading shows. [How to grant a deviation permit for red rabbits](../how-to/grant-a-permit.md) has the steps.
 
@@ -314,6 +314,30 @@ A call, with a receiver, of a method in the table: `pym` swaps it for its counte
 What `pym` leaves alone:
 
 - A call with no receiver, as in `first` in a class that defines it.
+
+## `NumberLiteral`
+
+An integer, a float, a rational, or an imaginary literal, with its sign. `pym` replaces a number other than zero with a zero of the same kind, such as `0`, `0.0`, or `0r`, and a zero with a one, such as `1`, `1.0`, or `1r`.
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+
+| Original | Red rabbit |
+| - | - |
+| `retries = 3` | `retries = 0` |
+| `first_item = line_items[0]` | `first_item = line_items[1]` |
+| `rate = 0.1` | `rate = 0.0` |
+| `discount = 0.0` | `discount = 1.0` |
+| `half = 0.5r` | `half = 0r` |
+| `parts = code.split(":", -1)` | `parts = code.split(":", 0)` |
+
+<!-- SPDX-SnippetEnd -->
+
+What `pym` leaves alone:
+
+- The keyword `__LINE__`.
+- A check of whether Ruby runs the file as a script, as in `main if __FILE__ == $0 && ARGV.size > 1`.
 
 ## `ObjectLiteral`
 

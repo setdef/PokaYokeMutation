@@ -348,6 +348,22 @@ entries:
   - text: A call with no receiver, as in `first` in a class that defines it.
     checks:
     - def head = first
+- name: NumberLiteral
+  covers: An integer, a float, a rational, or an imaginary literal, with its sign. `pym` replaces a number other than zero with a zero of the same kind, such as `0`, `0.0`, or `0r`, and a zero with a one, such as `1`, `1.0`, or `1r`.
+  examples:
+  - retries = 3
+  - first_item = line_items[0]
+  - rate = 0.1
+  - discount = 0.0
+  - half = 0.5r
+  - parts = code.split(":", -1)
+  left_alone:
+  - text: The keyword `__LINE__`.
+    checks:
+    - line = __LINE__
+  - text: A check of whether Ruby runs the file as a script, as in `main if __FILE__ == $0 && ARGV.size > 1`.
+    checks:
+    - main if __FILE__ == $0 && ARGV.size > 1
 - name: ObjectLiteral
   covers: A hash literal in braces that isn't empty.
   examples:

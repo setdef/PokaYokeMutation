@@ -31,8 +31,8 @@ class SeeRedRabbitsWhileYouWriteTest < Minitest::Test
   SAYS = {
     discovered: /the (\d+) red rabbits that `pym` would make/,
     passed: /, (\d+) red rabbits are marked as passed/,
-    failed: /one is marked as failed: an `([^`]+)`/,
-    message: /its message, `([^`]+)`/,
+    failed: /two are marked as failed: an `([^`]+)`, at the line of `late_fee`, and a `([^`]+)`/,
+    message: /the message of the first, `([^`]+)`/,
     passed_after: /all (\d+) red rabbits are marked as passed/,
     killed_by: /lists `([^`]+)` under "Killed by tests"/,
   }.freeze
@@ -87,13 +87,14 @@ class SeeRedRabbitsWhileYouWriteTest < Minitest::Test
     { discovered:, **before, **after_change(extension, missed) }
   end
 
-  # The red rabbit that the first verification missed, and its facts.
+  # The first red rabbit that the first verification missed, and the facts of the verification.
   private def verification(extension)
     results = extension.run_file(FILE)
-    missed = results.find { |each| !extension.passed?(each) }
+    failed = results.reject { |each| extension.passed?(each) }
+    missed = failed.first
     facts = {
       passed: results.count { |each| extension.passed?(each) },
-      failed: extension.label(missed),
+      failed: failed.map { |each| extension.label(each) },
       message: extension.message(missed),
       change: "#{missed[:replacement]}\n",
     }
@@ -115,11 +116,16 @@ class SeeRedRabbitsWhileYouWriteTest < Minitest::Test
   # The facts that the page states.
   private def said
     text = File.read(File.join(__dir__, "../../docs", PAGE))
-    numbers = %i[discovered passed passed_after]
-    facts = SAYS.to_h { |name, pattern| [name, text[pattern, 1]] }
-    facts = facts.merge(numbers.to_h { |name| [name, Integer(facts[name], 10)] })
-    facts = facts.merge(change: block("A red rabbit at the end of the week of grace", "text"))
+    facts = stated(text).merge(change: block("A red rabbit at the end of the week of grace", "text"))
     facts.slice(:discovered, :passed, :failed, :message, :change, :passed_after, :killed_by)
+  end
+
+  # Each fact that +text+ states by the words around it: a count as an
+  # Integer, and the red rabbits marked as failed as a list of their labels.
+  private def stated(text)
+    facts = SAYS.to_h { |name, pattern| [name, text[pattern, 1]] }
+    counts = %i[discovered passed passed_after].to_h { |name| [name, Integer(facts[name], 10)] }
+    facts.merge(counts, failed: text.match(SAYS[:failed]).captures)
   end
 
   # The settings that the page writes, which the test starts `pym` with,

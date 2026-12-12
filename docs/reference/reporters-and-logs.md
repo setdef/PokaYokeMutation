@@ -4,7 +4,7 @@ A reporter is a part of `pym` that writes one form of the [error-proofing verifi
 
 The entries describe a full verification. With [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), `pym` writes [the clear-text log alone, in a shorter form](#the-log-of-the-green-rabbit-test-alone).
 
-In a verification, `pym` writes the clear-text log to standard output, and every other line it prints to standard error. The samples come from `pym verify` on Acme's shop, whose `lib/invoice.rb` defines `Invoice` and whose poka-yokes are in `test/invoice_test.rb`.
+In a verification, `pym` writes the clear-text log to standard output, and every other line it prints to standard error. The samples come from `pym verify` on Acme's shop in [`docs/examples/shop/first/`](../examples/shop/first/), whose `lib/invoice.rb` defines `Invoice` and whose poka-yokes are in `test/invoice_test.rb`.
 
 ## `clear-text`
 
@@ -17,53 +17,53 @@ In a verification, `pym` writes the clear-text log to standard output, and every
 ```text
 
 All poka-yokes/invoice_test.rb
-  ✓ test_discount_above_the_threshold (rejected 13)
-  ✓ test_no_discount_below_the_threshold (rejected 2)
-  ✓ test_subtotal_adds_each_line_item (rejected 1)
+  ✓ test_no_discount_below_the_threshold (rejected 14)
+  ✓ test_subtotal_adds_each_price_times_its_quantity (rejected 1)
+  ✓ test_ten_percent_off_from_the_threshold (rejected 7)
 
 [NoControls] BlockStatement
-lib/invoice.rb:33:5
+lib/invoice.rb:41:5
 -       today > @due_on
 +       nil
 
 [NoControls] ConditionalExpression
-lib/invoice.rb:33:5
+lib/invoice.rb:41:5
 -       today > @due_on
 +       true
 
 [NoControls] ConditionalExpression
-lib/invoice.rb:33:5
+lib/invoice.rb:41:5
 -       today > @due_on
 +       false
 
 [FalselyAccepted] EqualityOperator
-lib/invoice.rb:25:5
--       subtotal >= DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0
-+       subtotal > DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0
+lib/invoice.rb:31:6
+-       (subtotal >= DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
++       (subtotal > DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
 Controls:
-    test_discount_above_the_threshold
     test_no_discount_below_the_threshold
+    test_ten_percent_off_from_the_threshold
 
 
 [NoControls] EqualityOperator
-lib/invoice.rb:33:5
+lib/invoice.rb:41:5
 -       today > @due_on
 +       today >= @due_on
 
 [NoControls] EqualityOperator
-lib/invoice.rb:33:5
+lib/invoice.rb:41:5
 -       today > @due_on
 +       today <= @due_on
 
-Ran 0.95 poka-yokes per red rabbit on average.
+Ran 1.04 poka-yokes per red rabbit on average.
 ------------|--------------------|------------|-----------|--------------------|---------------|----------------|----------------|
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 27.27 |       5.88 |         16 |         0 |                  1 |             5 |              0 |              0 |
- invoice.rb | 27.27 |       5.88 |         16 |         0 |                  1 |             5 |              0 |              0 |
+All files   | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
+ invoice.rb | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 27.27%, in the yellow zone.
+Miss rate 21.43%, in the yellow zone.
 ```
 
 **What each part means.** The log has five parts, in this order.
@@ -79,7 +79,7 @@ Miss rate 27.27%, in the yellow zone.
    - `Controls:`, for a red rabbit falsely accepted: the first three of its controls, then `and 1 more poka-yoke` or `and N more poka-yokes` when it has more. For a [static red rabbit](glossary.md#static-red-rabbit) falsely accepted, the line is `Ran this red rabbit through every poka-yoke.` instead.
 3. **The average:** the number of poka-yokes that ran to a result, over the number of red rabbits, `Ignored` ones included, to two decimal places. When the verification has no red rabbits at all, the line is `Ran 0 red rabbits through your poka-yokes.`
 4. **The table:** a row for all files, then a row for each folder and file, indented under its folder. Its columns are the [miss rate](glossary.md#miss-rate) (`total`), the [miss rate based on controlled red rabbits](glossary.md#miss-rate-based-on-controlled-red-rabbits) (`controlled`), and the count of red rabbits with each status. A miss rate that has no value is `n/a`. The table has no column for red rabbits with the status `Ignored`.
-5. **The miss rate line:** the whole verification's miss rate and its [zone](glossary.md#zone), as `Miss rate 27.27%, in the yellow zone.` When no red rabbit was detected or missed, the line is `Miss rate n/a: 0 red rabbits detected or missed.`
+5. **The miss rate line:** the whole verification's miss rate and its [zone](glossary.md#zone), as `Miss rate 21.43%, in the yellow zone.` When no red rabbit was detected or missed, the line is `Miss rate n/a: 0 red rabbits detected or missed.`
 
 When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pulled: ...` to standard error after the log. [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md) has the rule.
 
@@ -127,29 +127,29 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
           "mutatorName": "ArithmeticOperator",
           "replacement": "price / quantity",
           "location": {
-            "start": { "line": 21, "column": 41 },
-            "end": { "line": 21, "column": 57 }
+            "start": { "line": 26, "column": 36 },
+            "end": { "line": 26, "column": 52 }
           },
           "status": "Killed",
-          "statusReason": "Failure:\nInvoiceTest#test_subtotal_adds_each_line_item [test/invoice_test.rb:11]:\nExpected: 35\n  Actual: 6\n",
+          "statusReason": "Failure:\nInvoiceTest#test_subtotal_adds_each_price_times_its_quantity [test/invoice_test.rb:19]:\nExpected: 6000\n  Actual: 2250\n",
           "coveredBy": [
-            "InvoiceTest#test_discount_above_the_threshold",
             "InvoiceTest#test_no_discount_below_the_threshold",
-            "InvoiceTest#test_subtotal_adds_each_line_item"
+            "InvoiceTest#test_subtotal_adds_each_price_times_its_quantity",
+            "InvoiceTest#test_ten_percent_off_from_the_threshold"
           ],
           "killedBy": [
-            "InvoiceTest#test_subtotal_adds_each_line_item"
+            "InvoiceTest#test_subtotal_adds_each_price_times_its_quantity"
           ],
-          "testsCompleted": 3,
+          "testsCompleted": 2,
           "static": false
         },
         {
-          "id": "14",
+          "id": "15",
           "mutatorName": "BlockStatement",
           "replacement": "nil",
           "location": {
-            "start": { "line": 33, "column": 5 },
-            "end": { "line": 33, "column": 20 }
+            "start": { "line": 41, "column": 5 },
+            "end": { "line": 41, "column": 20 }
           },
           "status": "NoCoverage",
           "static": false
@@ -161,8 +161,8 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
     "test/invoice_test.rb": {
       "tests": [
         {
-          "id": "InvoiceTest#test_discount_above_the_threshold",
-          "name": "test_discount_above_the_threshold"
+          "id": "InvoiceTest#test_no_discount_below_the_threshold",
+          "name": "test_no_discount_below_the_threshold"
         }
       ]
     }
@@ -257,9 +257,9 @@ pym didn't send the log to the dashboard: dashboard.project, dashboard.version, 
 ```text
 
 All poka-yokes/invoice_test.rb
-  ~ test_no_discount_below_the_threshold (control of 15)
-  ~ test_subtotal_adds_each_price_times_its_quantity (control of 7)
-  ~ test_ten_percent_off_from_the_threshold (control of 17)
+  ~ test_no_discount_below_the_threshold (control of 17)
+  ~ test_subtotal_adds_each_price_times_its_quantity (control of 8)
+  ~ test_ten_percent_off_from_the_threshold (control of 19)
 
 [NoControls] BlockStatement
 lib/invoice.rb:41:5
@@ -270,10 +270,10 @@ lib/invoice.rb:41:5
             | % Miss rate |               |           |                |
 File        |    at least | # no controls | # Pending | # CompileError |
 ------------|-------------|---------------|-----------|----------------|
-All files   |       21.74 |             5 |        18 |              0 |
- invoice.rb |       21.74 |             5 |        18 |              0 |
+All files   |       17.86 |             5 |        23 |              0 |
+ invoice.rb |       17.86 |             5 |        23 |              0 |
 ------------|-------------|---------------|-----------|----------------|
-Miss rate at least 21.74%: 5 red rabbits have no controls, and 18 haven't run through your poka-yokes.
+Miss rate at least 17.86%: 5 red rabbits have no controls, and 23 haven't run through your poka-yokes.
 ```
 
 **What each part means.** The log has four parts, in this order.

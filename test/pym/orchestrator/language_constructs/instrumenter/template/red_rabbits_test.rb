@@ -47,7 +47,7 @@ module PokaYokeMutation
       locals = "title = 'Shop'\nitems = [1, 2]\npaid = true\n"
       result = assert_template(source, red_rabbits, locals:, visible: false)
 
-      assert_equal([12, [[2, :no_switch_site]]], [red_rabbits.size, template_skips(result)])
+      assert_equal([14, [[2, :no_switch_site]]], [red_rabbits.size, template_skips(result)])
     end
 
     # A red rabbit's offsets are the template's, so its location, which the log
