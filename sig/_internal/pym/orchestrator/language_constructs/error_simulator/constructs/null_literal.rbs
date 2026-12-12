@@ -3,7 +3,7 @@ module PokaYokeMutation
     module LanguageConstructs
       module ErrorSimulator
         module Constructs
-          # The errors of writing `nil` where a value belongs: `nil` becomes the
+          # The error of writing a value where `nil` belongs: `nil` becomes the
           # string `"pym was here!"`, the filler that `StringLiteral` also uses.
           # [Language constructs](../../../../../../../docs/reference/language-constructs.md)
           # lists every change.
@@ -11,8 +11,10 @@ module PokaYokeMutation
           # No Stryker tool changes a null literal. Ruby's `nil` is an object that
           # answers messages such as `to_s` and `nil?`, which JavaScript's `null`
           # and C#'s `null` don't, and where code only tests truth, `false` would
-          # behave as `nil` and no poka-yoke could reject it. The string stands in
-          # as a value that most code raises at when it uses it.
+          # behave as `nil` and no poka-yoke could reject it. Of the fillers that
+          # [Language constructs and their
+          # errors](../../../../../../../docs/contributors/design/mutators.md#the-filler-for-nil)
+          # lists, the string is the one that Ruby raises for at the fewest sites.
           module NullLiteral
             def self.name: () -> String
 

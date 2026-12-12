@@ -28,7 +28,7 @@ A `SymbolLiteral` red rabbit in the call's argument list, a block argument such 
 `NullLiteral` replaces `nil` with `"pym was here!"`, the filler of `StringLiteral`, wherever `nil` is written. Ruby's `nil` is an object that answers `to_s`, `to_a`, and `nil?`, so the reason that no Stryker tool changes `null` doesn't hold for it. These replacements lost, on [#84](https://github.com/setdef/PokaYokeMutation/issues/84)'s probes of Ruby 4.0 and of the `nil` literals in this repository and three Rails applications:
 
 - **`false`.** Wherever code only tests truth (`if x`, `x || d`, `||=`), the red rabbit behaves as the original, so no poka-yoke can reject it. At `&.`, `to_a`, or `to_i` it raises at its first use, which checks the code and not the poka-yokes.
-- **`true`.** It reverses every test of truth, so a miss at one repeats what `ConditionalExpression` already shows at the code that reads the value.
+- **`true`.** Ruby raises `NoMethodError` for it at `x&.length` and `x.to_i`, where it raises nothing for `nil` or `"pym was here!"`.
 - **A value of the kind the site needs.** Ruby gives no type at parse time to choose it, and Stryker.NET's counterpart asks Roslyn's semantic model.
 - **Removing `nil`.** `return nil` and `return` give the same value, and `x = nil` in a parameter list raises `ArgumentError` at every call.
 - **Only a `nil` that is compared or matched.** Between 0.6% and 1.3% of the literals read are, and it leaves every other `nil` unchanged.
