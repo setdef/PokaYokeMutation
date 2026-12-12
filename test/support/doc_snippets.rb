@@ -30,17 +30,6 @@ class DocSnippets
     end
   end
 
-  # Each fenced block under +heading+, in the page's order, as its language
-  # and its code, so that a test can read the commands, the code, and the
-  # output that a section of a tutorial shows, in the order a reader meets
-  # them. A heading that the page lacks raises.
-  def blocks(heading)
-    found = @blocks.filter_map { |where, language, code| [language, code] if where == heading }
-    raise(ArgumentError, "No blocks under #{heading}.") if found.empty?
-
-    found
-  end
-
   # The one snippet of Ruby under +heading+: a right one, or, with +wrong+,
   # one that the page marks as wrong.
   def ruby(heading, wrong: false)

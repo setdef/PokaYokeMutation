@@ -211,11 +211,10 @@ end
 # waiting (see DiskWaits): a test that waits for a busy disk goes on once the
 # disk catches up, where a test that hangs never does. The count also stops
 # while the test waits for something that has a bound elsewhere (see
-# TimeBound.unbounded), and, for a bound made with `begins`, it starts when
-# that holds. A scheduled task raises the error in the test's thread, the way
-# Timeout does, but one that a pause cancels and a resume schedules again,
-# and one that finds that the disk's waits left the bound short of its
-# seconds schedules again for the rest.
+# TimeBound.unbounded). A scheduled task raises the error in the test's
+# thread, the way Timeout does, but one that a pause cancels and a resume
+# schedules again, and one that finds that the disk's waits left the bound
+# short of its seconds schedules again for the rest.
 class TimeBound < Module
   # The bound on a test, and on each run that tests share.
   SECONDS = 60
@@ -223,13 +222,12 @@ class TimeBound < Module
 
   # The countdown of one bound, on the thread that makes it.
   class Clock
-    POLL = 0.01
     RUNNING = :time_bound_clocks
-    private_constant(:POLL, :RUNNING)
+    private_constant(:RUNNING)
 
-    def self.bounding(seconds, error, begins, waits)
+    def self.bounding(seconds, error, waits)
       outer = running
-      clock = new(seconds, error, begins, waits)
+      clock = new(seconds, error, waits)
       Thread.current.thread_variable_set(RUNNING, [*outer, clock])
       yield
     ensure
@@ -246,24 +244,23 @@ class TimeBound < Module
       Thread.current.thread_variable_get(RUNNING) || []
     end
 
-    def initialize(seconds, error, begins, waits)
+    def initialize(seconds, error, waits)
       @left = seconds
       @error = error
-      @begins = begins
       @waits = waits
       @target = Thread.current
       @lock = Mutex.new
       @task = nil
       @since = nil
       @over = false
-      @lock.synchronize { resume }
+      @lock.synchronize { count }
     end
 
     def paused
       @lock.synchronize { halt }
       yield
     ensure
-      @lock.synchronize { resume }
+      @lock.synchronize { count }
     end
 
     def finish
@@ -273,27 +270,10 @@ class TimeBound < Module
       end
     end
 
-    private def resume
-      @begins ? look : count
-    end
-
     private def halt
       @task&.cancel
       @left -= now - @since if @since
       @since = nil
-    end
-
-    private def look
-      @task = Concurrent::ScheduledTask.execute(POLL) { @lock.synchronize { begin_if_ready } }
-    end
-
-    private def begin_if_ready
-      return if @over || @since
-
-      return look unless @begins.call
-
-      @begins = nil
-      count
     end
 
     private def count
@@ -316,13 +296,12 @@ class TimeBound < Module
 
   # Gives the value of the block, which fails with Timeout::Error and
   # `message` once `seconds` have passed in it, less the time spent in
-  # unbounded and the seconds of `waits`, a DiskWaits, and counted from when
-  # `begins`, a callable, returns true. The error that the block sees is
-  # Timeout::ExitException, which Timeout turns to Timeout::Error where it
-  # leaves the block.
-  def self.limit(seconds, message, begins: nil, waits: DiskWaits.suite, &)
+  # unbounded and the seconds in which the disk kept the tests waiting (see
+  # DiskWaits). The error that the block sees is Timeout::ExitException,
+  # which Timeout turns to Timeout::Error where it leaves the block.
+  def self.limit(seconds, message, &)
     error = Timeout::ExitException.new(message)
-    Clock.bounding(seconds, error, begins, waits, &)
+    Clock.bounding(seconds, error, DiskWaits.suite, &)
   rescue Timeout::ExitException => e
     raise(Timeout::Error, message) if e.equal?(error)
 
@@ -336,10 +315,10 @@ class TimeBound < Module
     Clock.stopped(&)
   end
 
-  def initialize(seconds, begins: nil, waits: DiskWaits.suite)
+  def initialize(seconds)
     super()
     message = "The test ran past its bound of #{seconds} seconds."
-    define_method(:run) { TimeBound.limit(seconds, message, begins:, waits:) { super() } }
+    define_method(:run) { TimeBound.limit(seconds, message) { super() } }
   end
 end
 
