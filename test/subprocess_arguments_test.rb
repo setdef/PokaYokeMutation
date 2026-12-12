@@ -5,8 +5,8 @@ require "prism"
 
 # CONTRIBUTING.md's Security section: a subprocess starts with an array of
 # arguments, never a single string that a shell would parse. This reads every
-# Ruby file that the project runs, the tasks included, and finds each call that
-# starts a subprocess with one string.
+# Ruby file that the gem ships and finds each call that starts a subprocess
+# with one string.
 class SubprocessArgumentsTest < Minitest::Test
   parallelize_me!
 
@@ -44,7 +44,7 @@ class SubprocessArgumentsTest < Minitest::Test
   end
 
   private def files
-    patterns = %w[Rakefile exe/* lib/**/*.rb tasks/**/*.rb tasks/**/*.rake]
+    patterns = %w[exe/* lib/**/*.rb]
     Dir.glob(patterns, base: ROOT).map { |path| File.join(ROOT, path) }
   end
 

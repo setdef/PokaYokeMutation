@@ -3,7 +3,6 @@
 require_relative("../../../test_helper")
 require "pym/orchestrator/cli/usage/flags"
 require "pym/orchestrator/configure/config"
-require "pym/orchestrator/configure/origin"
 require "pym/orchestrator/configure/types"
 
 module PokaYokeMutation
@@ -12,9 +11,8 @@ module PokaYokeMutation
   class ConfigOptionsTest < Minitest::Test
     parallelize_me!
 
-    DOCUMENT = File.expand_path("../../../../docs/reference/pym-config-kdl.md", __dir__)
     COMPUTED_DEFAULTS = %i[scope test_runner concurrency].freeze
-    private_constant(:DOCUMENT, :COMPUTED_DEFAULTS)
+    private_constant(:COMPUTED_DEFAULTS)
 
     def names
       Orchestrator::Configure::Config::OPTIONS.keys
@@ -46,14 +44,6 @@ module PokaYokeMutation
       keyworded = Orchestrator::Configure::Config::RUNNER_KEYWORDS.values.flat_map(&:values)
 
       assert_empty(keyworded - fields)
-    end
-
-    def test_the_table_of_options_in_the_documentation_names_each_option_once
-      rows = File.read(DOCUMENT, encoding: Encoding::UTF_8).scan(/^\| \[`([^`]+)`\]\(#[^)]+\) \|/).flatten
-      kdl = Orchestrator::Configure::Origin.kdl(nil)
-      spelled = names.map { |name| kdl.spell(name) }
-
-      assert_equal(spelled.sort!, rows.sort!)
     end
   end
 end

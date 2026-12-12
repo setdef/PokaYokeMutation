@@ -36,29 +36,23 @@ class MarkdownReaders
   # the link check, with what reads it.
   FILES = {
     "CHANGELOG.md": "RubyGems packs it into the gem, from the gemspec's list, and CI's release job reads it",
-    "README.md": "RubyGems packs it into the gem, from the gemspec's list, and test/user_page_versions_test.rb " \
-      "reads it for the lines that state pym's version",
-    "docs/README.md": "test/user_page_versions_test.rb reads it for the lines that state pym's version, and the " \
-      "strings \"README.md\" in pym.gemspec and in two tests resolve to it from docs/, where DocSnippets.of looks",
+    "README.md": "RubyGems packs it into the gem, from the gemspec's list",
+    "docs/README.md": "the strings \"README.md\" in pym.gemspec and in tests resolve to it from docs/, where " \
+      "DocSnippets.of looks",
     "docs/reference/glossary.md": "rake docs:usage_pages reads its headings to link each term on the pages that " \
-      "it writes, which test/usage_pages_test.rb compares",
+      "it writes",
     "docs/reference/language-constructs.md": "test/language_constructs_test.rb compares it with what " \
       "rake docs:language_constructs writes",
-    "docs/reference/pym-command.md": "test/usage_pages_test.rb compares it with what rake docs:usage_pages writes",
-    "docs/reference/pym-config-kdl.md": "test/usage_pages_test.rb compares it with what rake docs:usage_pages " \
-      "writes, and test/pym/orchestrator/configure/config_options_test.rb checks the options it lists",
-    "docs/how-to/verify-a-rails-app.md": "test/doc_snippets_test.rb reads it, and the tests of a Rails project " \
-      "run its snippets through test/support/doc_snippets.rb",
+    "docs/reference/pym-command.md": "rake docs:usage_pages writes it",
+    "docs/reference/pym-config-kdl.md": "rake docs:usage_pages writes it",
+    "docs/how-to/verify-a-rails-app.md": "the tests of a Rails project run its snippets through " \
+      "test/support/doc_snippets.rb",
   }.freeze
   public_constant(:FILES)
 
   # Each folder whose files a check reads whole, Markdown included, with what
   # reads it. No string has the path of a file there.
   FOLDERS = {
-    "docs/explanation/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
-    "docs/how-to/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
-    "docs/reference/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
-    "docs/tutorials/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
     "test/fixtures/": "the tests copy a sample project's folder into a project they run, and some list its files",
   }.freeze
   public_constant(:FOLDERS)
