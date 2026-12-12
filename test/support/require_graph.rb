@@ -7,8 +7,9 @@ require_relative("../test_helper")
 # `require` of a file that isn't in the load path (a gem, or the standard
 # library) leaves the graph.
 class RequireGraph
-  # `sources` gives the real path of a path, the SourceFacts of a file, and
-  # whether a folder holds a name.
+  # `sources` gives the real path of a path, the facts of a file, whose
+  # `loads` lists the statements that load files, and whether a folder holds a
+  # name.
   def initialize(load_path, sources)
     @load_path = load_path
     @sources = sources
