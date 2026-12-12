@@ -268,7 +268,7 @@ entries:
     in :paid | :shipped then remind
     end
   left_alone:
-  - text: "A pattern match that raises when the pattern doesn't match, as in `order => { status: }`."
+  - text: "A pattern match that raises when the pattern doesn't match, as in `order => { status: }`, though `pym` drops each alternative of its pattern."
     checks:
     - 'order => { status: }'
   - text: The literals `true` and `false`, which `BooleanLiteral` covers.

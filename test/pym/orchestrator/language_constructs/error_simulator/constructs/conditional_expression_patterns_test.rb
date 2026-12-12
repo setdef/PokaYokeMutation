@@ -42,6 +42,10 @@ module PokaYokeMutation
       assert_empty(edits("x => Integer\n"))
     end
 
+    def test_a_required_pattern_match_keeps_its_value_and_loses_each_alternative
+      assert_equal(["x => B\n", "x => A\n"], changed("x => A | B\n"))
+    end
+
     def test_a_case_in_gets_no_red_rabbit_for_its_clauses
       assert_empty(edits("case x\nin [Integer, y] then 1\nend\n"))
     end

@@ -191,7 +191,7 @@ The condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`; an `&&
 
 What `pym` leaves alone:
 
-- A pattern match that raises when the pattern doesn't match, as in `order => { status: }`.
+- A pattern match that raises when the pattern doesn't match, as in `order => { status: }`, though `pym` drops each alternative of its pattern.
 - The literals `true` and `false`, which `BooleanLiteral` covers.
 - A check of whether Ruby runs the file as a script, as in `main if __FILE__ == $0`.
 
