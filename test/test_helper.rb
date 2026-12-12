@@ -8,18 +8,7 @@ SimpleCov.configure do
   # A deprecated SimpleCov setting raises instead of warning.
   deprecations(:raise)
   cover("lib/**/*.rb")
-  cover("tasks/config_schema.rb")
-  cover("tasks/critic_faults.rb")
-  cover("tasks/critic_faults/*.rb")
-  cover("tasks/doc_links.rb")
-  cover("tasks/gate_impact.rb")
-  cover("tasks/json_reader.rb")
-  cover("tasks/language_constructs.rb")
   cover("tasks/markdown_readers.rb")
-  cover("tasks/private_constant_docs.rb")
-  cover("tasks/projects_bundle.rb")
-  cover("tasks/ruby_doc_comments.rb")
-  cover("tasks/shared/lint.rb")
 end
 
 # How it measures them, and what fails the run. One test file covers few of

@@ -69,10 +69,6 @@ class SignatureReaders
     "tasks/signature_readers.rb": "this list names sig/, and gate:impact gives comments_alone? the two texts of " \
       "a changed signature, whose tokens it compares but for comment lines and whitespace",
     "tasks/shared/steep.rake": "steep:no_untyped reads every line of the signatures under sig/ but comment lines",
-    "test/private_constant_docs_test.rb": "its messages name sig/_internal/, and it reads no signature of the " \
-      "repository",
-    "test/private_constant_docs_hook_test.rb": "its messages name sig/_internal/, and it reads no signature of " \
-      "the repository",
   }.freeze
   public_constant(:FILES)
 
