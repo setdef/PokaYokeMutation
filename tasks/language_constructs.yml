@@ -380,6 +380,17 @@ entries:
   - text: A call with no receiver, as in `first` in a class that defines it.
     checks:
     - def head = first
+- name: NullLiteral
+  covers: The literal `nil`. `pym` replaces it with the string `"pym was here!"`, the filler that `StringLiteral` also uses.
+  examples:
+  - "@coupon = nil"
+  - 'pay(invoice, coupon: nil)'
+  - return nil if invoice.paid?
+  - |-
+    case coupon
+    when nil then 0
+    end
+  left_alone: []
 - name: NumberLiteral
   covers: An integer, a float, a rational, or an imaginary literal, with its sign. `pym` replaces a number other than zero with a zero of the same kind, such as `0`, `0.0`, or `0r`, and a zero with a one, such as `1`, `1.0`, or `1r`.
   examples:

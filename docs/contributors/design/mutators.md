@@ -8,7 +8,7 @@ Every rule here serves one aim: each miss should be worth a countermeasure. A re
 
 Each Stryker tool reports the same names, so a log from `pym` reads like one from StrykerJS and the Stryker Dashboard can compare them. A construct whose errors match a Stryker mutator's takes the name as StrykerJS spells it in the `mutatorName` it reports. The other sources don't fit: the shared supported-mutators page uses titles with spaces and per-pair names that no tool reports, Stryker.NET reports one name and accepts another in its configuration, and Stryker4s spells `Regex` as `RegularExpression`.
 
-A construct that no Stryker tool mutates follows the organization's naming rule from [stryker-handbook#11](https://github.com/stryker-mutator/stryker-handbook/issues/11): named for the construct, language-neutral, singular, and ending in Operator, Literal, Expression, Statement, or Declaration. `NumberLiteral`, `RangeOperator`, and `SymbolLiteral` are the three such names. Every name is letters only, because StrykerJS's grammar for disabling mutators, which deviation permit comments follow, accepts only letters, commas, and spaces in its list. The swap of the operands of `<=>` sits under `EqualityOperator`, because the same thread merged the proposed "Compare Operator" group into it.
+A construct that no Stryker tool mutates follows the organization's naming rule from [stryker-handbook#11](https://github.com/stryker-mutator/stryker-handbook/issues/11): named for the construct, language-neutral, singular, and ending in Operator, Literal, Expression, Statement, or Declaration. `NullLiteral`, `NumberLiteral`, `RangeOperator`, and `SymbolLiteral` are the four such names. Every name is letters only, because StrykerJS's grammar for disabling mutators, which deviation permit comments follow, accepts only letters, commas, and spaces in its list. The swap of the operands of `<=>` sits under `EqualityOperator`, because the same thread merged the proposed "Compare Operator" group into it.
 
 Where the sources disagree on the pairs, the errors follow StrykerJS's code, because the name is StrykerJS's: someone who knows what StrykerJS's `EqualityOperator` makes finds the same pairs here. An edit covers the whole node it changes, as StrykerJS's edits do, so the log's `replacement` reads as code by itself: `a + b` becomes `a - b`, not `-`.
 
@@ -23,6 +23,18 @@ A `SymbolLiteral` red rabbit in the call's argument list, a block argument such 
 - **Only a symbol that is itself an argument.** `before_save :normalize, if: :draft?` would lose its removal to the key and the value of `if:`, which are names of the same kind.
 - **Every symbol inside the call.** A symbol in a block, as in `included do ... end`, is a name that the block's code uses, and a call's block holds other statements whose red rabbits already show whether the call runs.
 
+## The filler for `nil`
+
+`NullLiteral` replaces `nil` with `"pym was here!"`, the filler of `StringLiteral`, wherever `nil` is written. Ruby's `nil` is an object that answers `to_s`, `to_a`, and `nil?`, so the reason that no Stryker tool changes `null` doesn't hold for it. These replacements lost, on [#84](https://github.com/setdef/PokaYokeMutation/issues/84)'s probes of Ruby 4.0 and of the `nil` literals in this repository and three Rails applications:
+
+- **`false`.** Wherever code only tests truth (`if x`, `x || d`, `||=`), the red rabbit behaves as the original, so no poka-yoke can reject it. At `&.`, `to_a`, or `to_i` it raises at its first use, which checks the code and not the poka-yokes.
+- **`true`.** It reverses every test of truth, so a miss at one repeats what `ConditionalExpression` already shows at the code that reads the value.
+- **A value of the kind the site needs.** Ruby gives no type at parse time to choose it, and Stryker.NET's counterpart asks Roslyn's semantic model.
+- **Removing `nil`.** `return nil` and `return` give the same value, and `x = nil` in a parameter list raises `ArgumentError` at every call.
+- **Only a `nil` that is compared or matched.** Between 0.6% and 1.3% of the literals read are, and it leaves every other `nil` unchanged.
+
+Of the fillers, `"pym was here!"` raises at the fewest sites. `""`, `[]`, and `{}` behave as `nil` at more, in `blank?`, `to_s`, `to_a`, and ActiveModel's cast of `""` to `nil`. ActiveModel casts `"pym was here!"` to `nil` for a datetime attribute too, so the red rabbit at `where(deleted_at: nil)` keeps the query's meaning, and a miss there asks for no countermeasure.
+
 ## Regular expressions
 
 The `Regex` errors are those of level 1 of [Weapon regeX](https://github.com/stryker-mutator/weapon-regex), which StrykerJS and Stryker4s run, with Ruby's string anchors `\A`, `\z`, and `\Z` added to anchor removal, and one error from level 2: a line anchor becomes a string anchor. In Ruby, `^` and `$` match at every line, so a pattern that validates input with them accepts a string with a newline in it, and a miss of `^` to `\A` shows that no poka-yoke sends one. A negation goes both ways, as Stryker.NET's does.
@@ -35,7 +47,6 @@ Weapon regeX has no Ruby version, so the error simulator applies the same edits 
 | - | - |
 | `UpdateOperator`, `ArrowFunction` | Ruby has no `++` or `--`, and a block or lambda always has a body of statements, which `BlockStatement` empties. |
 | Stryker.NET's C# and .NET mutators | The methods that matter in Ruby are in `MethodExpression`. |
-| `nil` | `nil` and `false` behave alike in a condition, and any other value raises at once. |
 | `defined?`, and the parts of a `case`/`in` pattern other than its alternatives, its ranges, and the match `x in P` | No Stryker tool mutates them. Stryker.NET's pattern mutators swap `or` and `and` patterns, negate an `is` pattern, and change a relational pattern's operator. Ruby has no `and` or `not` pattern, so `ConditionalExpression` drops an alternative of `A \| B` and makes `x in P` `true` and `false`, and `RangeOperator` changes the dots of a range in a pattern. |
 
 ## Permits and defaults

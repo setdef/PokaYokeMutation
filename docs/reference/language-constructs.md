@@ -4,7 +4,7 @@
 
 ![Pym, the red rabbit, measures a ruby on a stand with calipers, in front of a shield and a gear, beside a stack of books.](../images/calipers.webp)
 
-A [language construct](glossary.md#language-construct) is a part of your code that Ruby's syntax allows, such as an array literal or a `&&`. `pym` [simulates errors](glossary.md#error) in the 18 language constructs on this page, and each [red rabbit](glossary.md#red-rabbit)'s change lands in one of them.
+A [language construct](glossary.md#language-construct) is a part of your code that Ruby's syntax allows, such as an array literal or a `&&`. `pym` [simulates errors](glossary.md#error) in the 19 language constructs on this page, and each [red rabbit](glossary.md#red-rabbit)'s change lands in one of them.
 
 Each entry's heading is the language construct's name. Write it in a [deviation permit comment](deviation-permit-comments.md) in any case of letters, or in the [`permit`](pym-config-kdl.md#permit) option in the case of letters that the heading shows. [How to grant a deviation permit for red rabbits](../how-to/grant-a-permit.md) has the steps.
 
@@ -325,6 +325,23 @@ A call, with a receiver, of a method in the table: `pym` swaps it for its counte
 What `pym` leaves alone:
 
 - A call with no receiver, as in `first` in a class that defines it.
+
+## `NullLiteral`
+
+The literal `nil`. `pym` replaces it with the string `"pym was here!"`, the filler that `StringLiteral` also uses.
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+
+| Original | Red rabbit |
+| - | - |
+| `@coupon = nil` | `@coupon = "pym was here!"` |
+| `pay(invoice, coupon: nil)` | `pay(invoice, coupon: "pym was here!")` |
+| `return nil if invoice.paid?` | `return "pym was here!" if invoice.paid?` |
+| `when nil then 0` | `when "pym was here!" then 0` |
+
+<!-- SPDX-SnippetEnd -->
 
 ## `NumberLiteral`
 

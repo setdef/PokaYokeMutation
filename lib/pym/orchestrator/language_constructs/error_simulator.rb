@@ -10,6 +10,7 @@ require_relative "error_simulator/constructs/conditional_expression"
 require_relative "error_simulator/constructs/equality_operator"
 require_relative "error_simulator/constructs/logical_operator"
 require_relative "error_simulator/constructs/method_expression"
+require_relative "error_simulator/constructs/null_literal"
 require_relative "error_simulator/constructs/number_literal"
 require_relative "error_simulator/constructs/object_literal"
 require_relative "error_simulator/constructs/optional_chaining"
@@ -35,6 +36,7 @@ module PokaYokeMutation
           Constructs::EqualityOperator,
           Constructs::LogicalOperator,
           Constructs::MethodExpression,
+          Constructs::NullLiteral,
           Constructs::NumberLiteral,
           Constructs::ObjectLiteral,
           Constructs::OptionalChaining,

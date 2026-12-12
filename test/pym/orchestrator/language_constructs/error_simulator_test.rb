@@ -26,6 +26,7 @@ module PokaYokeMutation
       EqualityOperator
       LogicalOperator
       MethodExpression
+      NullLiteral
       NumberLiteral
       ObjectLiteral
       OptionalChaining

@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The errors of writing `nil` where a value belongs: `nil` becomes the
+          # string `"pym was here!"`, the filler that `StringLiteral` also uses.
+          # [Language constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change.
+          #
+          # No Stryker tool changes a null literal. Ruby's `nil` is an object that
+          # answers messages such as `to_s` and `nil?`, which JavaScript's `null`
+          # and C#'s `null` don't, and where code only tests truth, `false` would
+          # behave as `nil` and no poka-yoke could reject it. The string stands in
+          # as a value that most code raises at when it uses it.
+          module NullLiteral
+            def self.name: () -> String
+
+            # The edits at `node`: one for the literal `nil`, and none for any
+            # other node.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   to its parent. The errors read none of them.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+            FILLER: String
+          end
+        end
+      end
+    end
+  end
+end

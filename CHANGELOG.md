@@ -7,6 +7,7 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 ### Added
 
 - `pym` makes red rabbits from patterns and flip-flops. In the `ConditionalExpression` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct), `paid = (order.status in :paid | :shipped)` becomes `paid = (true)` and `paid = (false)`, and each alternative of `:paid | :shipped` is dropped in turn, in a pattern match or in a `case`/`in`. In the `RangeOperator` language construct, a flip-flop such as `show(invoice) if (invoice.id == first_id)..(invoice.id == last_id)` gets `...` for `..`, and the other way round.
+- `pym` makes red rabbits from `nil`, in a 19th [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct), `NullLiteral`. In each, `nil` becomes `"pym was here!"`, the string that `StringLiteral` fills an empty string with: `@coupon = nil` becomes `@coupon = "pym was here!"`, and `pay(invoice, coupon: nil)` becomes `pay(invoice, coupon: "pym was here!")`. A miss shows that no poka-yoke sends a value other than `nil` there, or that none checks what the code does with one. You name it in a [deviation permit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#deviation-permit) comment or in `permit` as you name the other language constructs.
 
 ### Changed
 
