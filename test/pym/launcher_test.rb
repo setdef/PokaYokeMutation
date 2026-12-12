@@ -73,27 +73,93 @@ module PokaYokeMutation
       assert_equal([KillOnClose, Unneeded], [jobs.first.class, jobs.last])
     end
 
-    def test_a_kill_of_the_launcher_ends_the_app
-      Dir.mktmpdir("pym-launcher-") do |folder|
-        app = File.join(folder, "app")
-        started = File.join(folder, "started")
-        pid = Process.spawn(*PymPaths::RUBY, "-e", LAUNCHER, "#{app}.lock", started)
+    # The launcher with the stand-in app, started in a folder that goes when
+    # the block ends, with the variables that +environment+ gives for the
+    # folder.
+    class Launch
+      include ChildProcesses
 
-        assert(Polling.within?(SECONDS) { File.exist?(started) }, "The app never started.")
-        kill_and_reap(pid)
+      def self.in_folder(environment = -> (_folder) { {} })
+        Dir.mktmpdir("pym-launcher-") do |folder|
+          launch = new(folder)
+          launch.start(environment.call(folder))
+          yield(launch)
+        ensure
+          launch&.stop
+        end
+      end
 
-        assert(Polling.within?(SECONDS) { ended_by_lock?(app) }, "The app still runs.")
-      ensure
-        end_app(started)
+      def initialize(folder)
+        @app = File.join(folder, "app")
+        @started = File.join(folder, "started")
+        @errors = File.join(folder, "errors")
+        @pid = nil
+      end
+
+      def start(environment)
+        @pid = Process.spawn(environment, *PymPaths::RUBY, "-e", LAUNCHER, "#{@app}.lock", @started, err: @errors)
+      end
+
+      def started?
+        File.exist?(@started)
+      end
+
+      # Whether the app started or the launcher ended without it.
+      def settled?
+        started? || !running?(@pid)
+      end
+
+      def errors
+        File.read(@errors)
+      end
+
+      def kill_launcher
+        kill_and_reap(@pid)
+      end
+
+      def app_ended?
+        ended_by_lock?(@app)
+      end
+
+      # Kills the launcher and the app, and waits for the app to end, so that
+      # it has no file open in the folder as the folder goes.
+      def stop
+        kill_launcher if @pid
+        Process.kill(:KILL, Integer(File.read(@started))) if File.size?(@started)
+        Polling.within?(SECONDS) { app_ended? } if File.exist?("#{@app}.lock")
+      rescue Errno::ESRCH, Errno::EPERM, ArgumentError
+        nil
       end
     end
 
-    # Kills the stand-in app when a test fails with it running, so that the
-    # folder it holds a file in can be deleted.
-    private def end_app(started)
-      Process.kill(:KILL, Integer(File.read(started))) if File.size?(started)
-    rescue Errno::ESRCH, Errno::EPERM, ArgumentError
-      nil
+    def test_a_kill_of_the_launcher_ends_the_app
+      Launch.in_folder do |launch|
+        assert(Polling.within?(SECONDS) { launch.started? }, "The app never started.")
+        launch.kill_launcher
+
+        assert(Polling.within?(SECONDS) { launch.app_ended? }, "The app still runs.")
+      end
+    end
+
+    # The launcher, inside a bundle whose Gemfile lists no gem, so no Fiddle,
+    # as a project's that lists only `pym` doesn't. Bundler refuses a plain
+    # require of a Fiddle that the bundle doesn't lock, which matters on
+    # Windows, where the launcher loads Fiddle.
+    def test_the_app_starts_inside_a_bundle_that_holds_no_fiddle
+      Launch.in_folder(method(:in_bundle)) do |launch|
+        Polling.within?(SECONDS) { launch.settled? }
+
+        assert_predicate(launch, :started?, launch.errors)
+      end
+    end
+
+    # The environment of a process that sets up the bundle of an empty Gemfile
+    # in +folder+ and of no other.
+    private def in_bundle(folder)
+      gemfile = File.join(folder, "Gemfile")
+      File.write(gemfile, "")
+      gone = ENV.keys.grep(/\A(?:BUNDLE|BUNDLER)_/).push("RUBYLIB", "GEM_HOME", "GEM_PATH").to_h { |name| [name, nil] }
+      { **gone, BUNDLE_GEMFILE: gemfile, RUBYOPT: "-rbundler/setup" }.transform_keys(&:to_s)
     end
   end
 end

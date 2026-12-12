@@ -65,8 +65,9 @@ module PokaYokeMutation
           end
 
           # This system's job: `Unneeded` where `Process.setpgid` exists, and
-          # otherwise one `KillOnClose`, made when this file loads, so loading
-          # this file on Windows loads Fiddle.
+          # otherwise one `KillOnClose`, made when `job/system.rb` loads, so
+          # loading that file on Windows loads Fiddle, and loading `job.rb`
+          # alone doesn't.
           SYSTEM: _Joining
         end
       end

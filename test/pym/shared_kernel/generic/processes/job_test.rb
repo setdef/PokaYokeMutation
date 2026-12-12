@@ -2,6 +2,7 @@
 
 require_relative("../../../../test_helper")
 require "pym/shared_kernel/generic/processes/job"
+require "pym/shared_kernel/generic/processes/job/system"
 require "pym/shared_kernel/generic/processes/job_objects"
 
 module PokaYokeMutation

@@ -56,8 +56,7 @@ module PokaYokeMutation
             end
           end
 
-          SYSTEM = { true => Unneeded, false => KillOnClose }[Process.respond_to?(:setpgid)].for_this_process
-          public_constant(:Refused, :Unneeded, :KillOnClose, :SYSTEM)
+          public_constant(:Refused, :Unneeded, :KillOnClose)
         end
       end
     end

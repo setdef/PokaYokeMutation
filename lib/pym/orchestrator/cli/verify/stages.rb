@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative("../../../shared_kernel/generic/processes/job")
+require_relative("../../../shared_kernel/generic/processes/job/system")
 require_relative("../../../shared_kernel/language_constructs/syntax")
 require_relative("../../../shared_kernel/protocol/cache")
 require_relative("../../cleanup/left_folders")

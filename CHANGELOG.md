@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, `bundle exec pym` starts in a project whose bundle doesn't lock `fiddle`, such as one whose Gemfile lists only `pym`. Before, every `pym` command there stopped with `cannot load such file -- fiddle/import (LoadError)`.
+
 ## [0.1.5] - 2026-12-12
 
 ### Added

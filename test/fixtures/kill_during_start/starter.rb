@@ -9,7 +9,7 @@ require "pym/orchestrator/isolation"
 require "pym/orchestrator/isolation/fresh_folder"
 require "pym/project_process/children"
 require "pym/project_process/forking"
-require "pym/shared_kernel/generic/processes/job"
+require "pym/shared_kernel/generic/processes/job/system"
 require "pym/shared_kernel/protocol/test_runner_recipe"
 require "pym/shared_kernel/verification/red_rabbit_test"
 
