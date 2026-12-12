@@ -40,6 +40,12 @@ module PokaYokeMutation
       assert_empty(sources.flat_map { |source| changed(source) })
     end
 
+    def test_a_name_that_is_already_pym_was_here_of_its_kind_gets_no_red_rabbit
+      sources = [":@pym_was_here", ":@@pym_was_here", ":$pym_was_here", ":PymWasHere", "{ PymWasHere: 1 }"]
+
+      assert_empty(sources.flat_map { |source| changed(source) })
+    end
+
     def test_a_name_that_a_call_as_the_file_loads_needs_defined_gets_no_red_rabbit
       assert_empty(DEFINED_NAMES.flat_map { |source| edits("class Invoice\n  #{source}\nend\n") })
     end
@@ -53,7 +59,9 @@ module PokaYokeMutation
     def test_a_name_at_such_a_call_in_a_method_or_block_gets_its_red_rabbit
       sources = ["def hide = private(:total)", "included { private_constant :RATE }", "-> { undef_method :total }"]
 
-      assert_equal([":pym_was_here"] * 3, sources.flat_map { |source| replacements(source) })
+      expected = [":pym_was_here", ":PymWasHere", ":pym_was_here"]
+
+      assert_equal(expected, sources.flat_map { |source| replacements(source) })
     end
 
     def test_a_name_given_to_another_call_inside_a_visibility_call_gets_its_red_rabbit

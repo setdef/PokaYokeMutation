@@ -11,6 +11,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` removes a `yield` and a bare `super` that stands as a statement, in the `CallExpression` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct): a `yield` in `each_item`, or the `super` in an `initialize`, becomes `nil`. A `super` with an argument list, and a `yield` or `super` whose value is used, keep no red rabbit.
 - `pym` makes red rabbits from patterns and flip-flops. In the `ConditionalExpression` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct), `paid = (order.status in :paid | :shipped)` becomes `paid = (true)` and `paid = (false)`, and each alternative of `:paid | :shipped` is dropped in turn, in a pattern match or in a `case`/`in`. In the `RangeOperator` language construct, a flip-flop such as `show(invoice) if (invoice.id == first_id)..(invoice.id == last_id)` gets `...` for `..`, and the other way round.
 
+### Changed
+
+- The `SymbolLiteral` red rabbit of a symbol that holds the name of an instance variable, a class variable, a global variable, or a constant keeps that kind of name, as a mistake in it would: `instance_variable_get(:@total)` becomes `instance_variable_get(:@pym_was_here)`, and `:Total` becomes `:PymWasHere`. Before, each became `:pym_was_here`, which Ruby rejects with a `NameError` where it accepts a mistaken name of the same kind, so such a red rabbit was easier for your poka-yokes to reject than the mistake it simulates.
+
 ## [0.1.3] - 2026-12-12
 
 ### Added

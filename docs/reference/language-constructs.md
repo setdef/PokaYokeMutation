@@ -469,7 +469,7 @@ What `pym` leaves alone:
 
 ## `SymbolLiteral`
 
-A symbol, such as `:paid`, `:"paid in full"`, or `%s(paid)`, and a symbol written as a hash key or a keyword name, such as `status:`, as a word of `%i[]` or `%I[]`, or as a name in `alias` or `undef`. `pym` replaces it with `:pym_was_here`, spelled to fit where it stands: `pym_was_here:` for a key or a keyword name, and the bare word `pym_was_here` in `%i[]`, `%I[]`, `alias`, and `undef`. A key that stands for its value keeps the value, so `{ total: }` becomes `{ pym_was_here: total }`.
+A symbol, such as `:paid`, `:"paid in full"`, or `%s(paid)`, and a symbol written as a hash key or a keyword name, such as `status:`, as a word of `%i[]` or `%I[]`, or as a name in `alias` or `undef`. `pym` replaces it with `:pym_was_here`, spelled to fit where it stands: `pym_was_here:` for a key or a keyword name, and the bare word `pym_was_here` in `%i[]`, `%I[]`, `alias`, and `undef`. A key that stands for its value keeps the value, so `{ total: }` becomes `{ pym_was_here: total }`. A name keeps its kind, as a mistake in it would: `:@total` becomes `:@pym_was_here`, `:@@total` becomes `:@@pym_was_here`, `:$total` becomes `:$pym_was_here`, and `:Total` becomes `:PymWasHere`.
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -489,12 +489,13 @@ A symbol, such as `:paid`, `:"paid in full"`, or `%s(paid)`, and a symbol writte
 | `alias_method :amount, :total` | `alias_method :pym_was_here, :total` |
 | `paid = (invoice in { status: :paid })` | `paid = (invoice in { pym_was_here: :paid })` |
 | `paid = (invoice in { status: :paid })` | `paid = (invoice in { status: :pym_was_here })` |
+| `total = instance_variable_get(:@total)` | `total = instance_variable_get(:@pym_was_here)` |
 
 <!-- SPDX-SnippetEnd -->
 
 What `pym` leaves alone:
 
-- A symbol that is already `:pym_was_here`, whose red rabbit would be your code unchanged.
+- A symbol that is already what the red rabbit would write, such as `:pym_was_here` or `:@pym_was_here`, whose red rabbit would be your code unchanged.
 - A name that has to be defined already where Ruby reads it as the file loads, so that any other name raises `NameError` there: an argument of `private`, `protected`, `public`, `module_function`, `private_class_method`, `public_class_method`, `private_constant`, `public_constant`, `undef_method`, or `remove_method`, the old name in `alias` or `alias_method`, and a name in `undef`, in the body of a class, a module, or a singleton class, or at the top level of a file. In a method or a block, these names get their red rabbits.
 - A keyword parameter of a method, as in `def add(price, quantity: 1)`.
 

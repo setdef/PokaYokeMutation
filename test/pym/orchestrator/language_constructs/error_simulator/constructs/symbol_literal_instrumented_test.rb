@@ -61,6 +61,20 @@ module PokaYokeMutation
       assert_equal(3, assert_errors_site(source, construct_errors, holder: holders).size)
     end
 
+    def test_a_name_of_each_kind
+      source = "code = 7\np [:@total, :@@total, :$total, :Total, :\"@\#{code}\"]\n"
+      holders = [*[Prism::SymbolNode] * 4, Prism::InterpolatedSymbolNode]
+
+      assert_equal(5, assert_errors_site(source, construct_errors, holder: holders).size)
+    end
+
+    def test_a_name_as_a_key_and_a_word_of_a_symbol_array
+      source = "p({ Total: 1, \"@total\": 2 }, %i[@total $total])\n"
+      holders = [Prism::HashNode, Prism::HashNode, Prism::ArrayNode, Prism::ArrayNode]
+
+      assert_equal(4, assert_errors_site(source, construct_errors, holder: holders).size)
+    end
+
     def test_a_block_argument
       assert_equal(1, assert_errors_site("p [1, 2].map(&:succ)\n", construct_errors, holder: Prism::SymbolNode).size)
     end

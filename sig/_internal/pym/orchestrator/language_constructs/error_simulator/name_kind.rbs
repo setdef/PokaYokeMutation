@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The name that a red rabbit writes in place of the name that a symbol
+        # holds, of the same kind: `@pym_was_here` for an instance variable's,
+        # `@@pym_was_here` for a class variable's, `$pym_was_here` for a
+        # global's, `PymWasHere` for a constant's, and `pym_was_here` for any
+        # other. A mistake in a name keeps its kind, and Ruby raises nothing for
+        # `instance_variable_defined?(:@totl)` or `const_defined?(:Strng)`,
+        # where it raises `NameError` for a name of another kind.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/name_kind"
+        #
+        # symbol = Prism.parse(":@total").value.statements.body.first
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::NameKind.replacement(symbol)
+        # # => "@pym_was_here"
+        # ```
+        module NameKind
+          # The name for `node`. The kind comes from the first characters of the
+          # symbol, or, for an interpolated symbol, of its text before the first
+          # interpolation.
+          def self.replacement: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node) -> String
+
+          private def self.leading_text: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node) -> String
+
+          WORD: String
+        end
+      end
+    end
+  end
+end

@@ -8,8 +8,13 @@ module PokaYokeMutation
           # keyword name becomes `pym_was_here:`, a name in `alias` or `undef`
           # and a word of `%i[]` become the bare word, and every other symbol
           # becomes `:pym_was_here`. A key that stands for its value, as in
-          # `{ total: }`, keeps the value: `{ pym_was_here: total }`. [Language
-          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # `{ total: }`, keeps the value: `{ pym_was_here: total }`. A name keeps
+          # its kind, as a mistake in it would: `:@total`, `:@@total`, `:$total`,
+          # and `:Total` become `:@pym_was_here`, `:@@pym_was_here`,
+          # `:$pym_was_here`, and `:PymWasHere`, because Ruby raises nothing for
+          # `instance_variable_defined?(:@totl)` or `const_defined?(:Strng)`,
+          # and raises `NameError` for a name of another kind (`NameKind`).
+          # [Language constructs](../../../../../../../docs/reference/language-constructs.md)
           # lists every change.
           #
           # No Stryker tool changes symbols. A Ruby symbol is the name of a
@@ -32,13 +37,13 @@ module PokaYokeMutation
             #   its value, and a name that has to be defined.
             def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
 
-            private def self.written?: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node) -> bool
+            private def self.written?: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node, String word) -> bool
 
-            private def self.spelling: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node, Prism::node? parent) -> String
+            private def self.spelling: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node, String word, Prism::node? parent) -> String
+
+            private def self.key: (String word) -> String
 
             private def self.shorthand: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node, Prism::node? parent) -> String
-
-            WORD: String
           end
         end
       end

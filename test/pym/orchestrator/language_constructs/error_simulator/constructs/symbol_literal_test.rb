@@ -10,24 +10,6 @@ module PokaYokeMutation
 
     include ConstructErrorsCase
 
-    DEFINED_NAMES = [
-      "private_constant :RATE",
-      "public_constant(:RATE)",
-      "private :total, :tax",
-      "protected :total",
-      "public :total",
-      "module_function :total",
-      "private_class_method :build",
-      "public_class_method :build",
-      "undef_method :total",
-      "remove_method :total",
-      "private %i[total tax]",
-      "private(*%i[total tax])",
-      "private [:total]",
-      "Invoice.private_constant :RATE",
-    ].freeze
-    private_constant(:DEFINED_NAMES)
-
     def construct_errors
       Orchestrator::LanguageConstructs::ErrorSimulator::Constructs::SymbolLiteral
     end

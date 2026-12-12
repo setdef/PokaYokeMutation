@@ -465,7 +465,7 @@ entries:
     checks:
     - code = :"SAVE10"
 - name: SymbolLiteral
-  covers: 'A symbol, such as `:paid`, `:"paid in full"`, or `%s(paid)`, and a symbol written as a hash key or a keyword name, such as `status:`, as a word of `%i[]` or `%I[]`, or as a name in `alias` or `undef`. `pym` replaces it with `:pym_was_here`, spelled to fit where it stands: `pym_was_here:` for a key or a keyword name, and the bare word `pym_was_here` in `%i[]`, `%I[]`, `alias`, and `undef`. A key that stands for its value keeps the value, so `{ total: }` becomes `{ pym_was_here: total }`.'
+  covers: 'A symbol, such as `:paid`, `:"paid in full"`, or `%s(paid)`, and a symbol written as a hash key or a keyword name, such as `status:`, as a word of `%i[]` or `%I[]`, or as a name in `alias` or `undef`. `pym` replaces it with `:pym_was_here`, spelled to fit where it stands: `pym_was_here:` for a key or a keyword name, and the bare word `pym_was_here` in `%i[]`, `%I[]`, `alias`, and `undef`. A key that stands for its value keeps the value, so `{ total: }` becomes `{ pym_was_here: total }`. A name keeps its kind, as a mistake in it would: `:@total` becomes `:@pym_was_here`, `:@@total` becomes `:@@pym_was_here`, `:$total` becomes `:$pym_was_here`, and `:Total` becomes `:PymWasHere`.'
   examples:
   - self.status = :paid
   - 'reminder = { invoice_id: id, due_on: }'
@@ -475,11 +475,13 @@ entries:
   - closed = %i[paid void]
   - alias_method :amount, :total
   - 'paid = (invoice in { status: :paid })'
+  - 'total = instance_variable_get(:@total)'
   left_alone:
-  - text: A symbol that is already `:pym_was_here`, whose red rabbit would be your code unchanged.
+  - text: A symbol that is already what the red rabbit would write, such as `:pym_was_here` or `:@pym_was_here`, whose red rabbit would be your code unchanged.
     checks:
     - self.status = :pym_was_here
     - 'reminder = { pym_was_here: id }'
+    - total = instance_variable_get(:@pym_was_here)
   - text: 'A name that has to be defined already where Ruby reads it as the file loads, so that any other name raises `NameError` there: an argument of `private`, `protected`, `public`, `module_function`, `private_class_method`, `public_class_method`, `private_constant`, `public_constant`, `undef_method`, or `remove_method`, the old name in `alias` or `alias_method`, and a name in `undef`, in the body of a class, a module, or a singleton class, or at the top level of a file. In a method or a block, these names get their red rabbits.'
     checks:
     - |-

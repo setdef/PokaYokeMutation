@@ -3,6 +3,7 @@
 require "prism"
 require_relative "../defined_name"
 require_relative "../edit"
+require_relative "../name_kind"
 
 module PokaYokeMutation
   module Orchestrator
@@ -10,9 +11,6 @@ module PokaYokeMutation
       module ErrorSimulator
         module Constructs
           module SymbolLiteral
-            WORD = "pym_was_here"
-            private_constant(:WORD)
-
             def self.name
               "SymbolLiteral"
             end
@@ -20,25 +18,31 @@ module PokaYokeMutation
             def self.edits(node, ancestors)
               case node
               when Prism::SymbolNode, Prism::InterpolatedSymbolNode
-                return [] if written?(node) || DefinedName.at?(node, ancestors)
+                word = NameKind.replacement(node)
+                return [] if written?(node, word) || DefinedName.at?(node, ancestors)
 
-                [Edit.over(node.location, spelling(node, ancestors.last))]
+                [Edit.over(node.location, spelling(node, word, ancestors.last))]
               else []
               end
             end
 
-            def self.written?(node)
-              node.is_a?(Prism::SymbolNode) && node.unescaped == WORD
+            def self.written?(node, word)
+              node.is_a?(Prism::SymbolNode) && node.unescaped == word
             end
             private_class_method(:written?)
 
-            def self.spelling(node, parent)
-              if !node.opening_loc && !node.closing_loc then WORD
-              elsif !node.closing.to_s.end_with?(":") then ":#{WORD}"
-              else "#{WORD}:#{shorthand(node, parent)}"
+            def self.spelling(node, word, parent)
+              if !node.opening_loc && !node.closing_loc then word
+              elsif !node.closing.to_s.end_with?(":") then ":#{word}"
+              else "#{key(word)}:#{shorthand(node, parent)}"
               end
             end
             private_class_method(:spelling)
+
+            def self.key(word)
+              word.match?(/\A[@$]/) ? %("#{word}") : word
+            end
+            private_class_method(:key)
 
             def self.shorthand(node, parent)
               # A key with no value, as in { total: } or the pattern in { total: },
