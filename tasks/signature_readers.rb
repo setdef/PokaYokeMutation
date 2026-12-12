@@ -121,7 +121,8 @@ class SignatureReaders
   # +signatures+ holds the paths of the repository's signatures, from its
   # root.
   def self.faults(sources, signatures)
-    named = sources.filter_map { |path, source| path if names?(source, signatures) }
+    held = holders(signatures)
+    named = sources.filter_map { |path, source| path if names?(source, signatures, held) }
     given = sources.map(&:first)
     unlisted = (named - listed).map do |path|
       "A string in #{path} names a signature or a folder of them, and SignatureReaders::FILES doesn't list #{path}."
@@ -143,11 +144,16 @@ class SignatureReaders
   # folder that holds one, with a +/+ in it, or is a pattern with +.rbs+ in it
   # that matches a signature. A word without a +/+, such as +sig+, is as often
   # a method's name, as in Sorbet's +sig+, as a folder's.
-  private_class_method def self.names?(source, signatures)
-    paths = signatures + signatures.flat_map { |path| ancestors(path) }
+  private_class_method def self.names?(source, signatures, held)
     words(source).any? do |word|
-      word.match?(GLOB) ? pattern_names?(word, signatures) : path_names?(word, paths)
+      word.match?(GLOB) ? pattern_names?(word, signatures) : path_names?(word, held)
     end
+  end
+
+  # The paths of +signatures+ and of the folders that hold them, found once
+  # for every file that +faults+ reads, in a Set that answers in constant time.
+  private_class_method def self.holders(signatures)
+    Set.new(signatures + signatures.flat_map { |path| ancestors(path) })
   end
 
   # The words of the strings in +source+. A NUL separates words too, as in
@@ -162,10 +168,10 @@ class SignatureReaders
     word.include?(EXTENSION) && signatures.any? { |path| File.fnmatch?(word, path, MATCH) }
   end
 
-  # Whether +word+ has a +/+ in it and, but for a +/+ at its end, is one of
-  # +paths+.
-  private_class_method def self.path_names?(word, paths)
-    word.include?("/") && paths.include?(word.chomp("/"))
+  # Whether +word+ has a +/+ in it and, but for a +/+ at its end, is in
+  # +held+, the Set of the paths that +holders+ gives.
+  private_class_method def self.path_names?(word, held)
+    word.include?("/") && held.include?(word.chomp("/"))
   end
 
   # The folders that hold +path+, from the outermost: "a" and "a/b" for

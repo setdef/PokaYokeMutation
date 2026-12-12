@@ -108,6 +108,31 @@ class SignatureReadersTest < Minitest::Test
     assert_empty(faults(%(# Reads signatures/a.rbs.\nx = 1\n)))
   end
 
+  # Signatures that count how many times anything lists the folders that hold
+  # them, which the check needs once and not once for each Ruby file.
+  class CountedSignatures < Array
+    attr_reader :listed
+
+    def initialize(*)
+      super
+      @listed = 0
+    end
+
+    def flat_map(...)
+      @listed += 1
+      super
+    end
+  end
+
+  def test_the_folders_that_hold_signatures_are_listed_once_for_all_the_files
+    signatures = CountedSignatures.new(SIGNATURES)
+    sources = Array.new(3) { |index| ["test/a#{index}_test.rb", %(File.read("signatures/a.rbs"))] }
+
+    SignatureReaders.faults(sources, signatures)
+
+    assert_equal(1, signatures.listed)
+  end
+
   def test_a_listed_file_that_names_no_signature_is_a_fault
     assert_equal(
       ["SignatureReaders::FILES lists Rakefile, whose strings name no signature or folder of them."],
