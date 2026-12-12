@@ -47,16 +47,6 @@ class MarkdownReaders
     "docs/reference/pym-command.md": "test/usage_pages_test.rb compares it with what rake docs:usage_pages writes",
     "docs/reference/pym-config-kdl.md": "test/usage_pages_test.rb compares it with what rake docs:usage_pages " \
       "writes, and test/pym/orchestrator/configure/config_options_test.rb checks the options it lists",
-    "docs/tutorials/find-what-your-poka-yokes-miss.md": "test/tutorials/find_what_your_poka_yokes_miss_test.rb " \
-      "follows its steps and compares its output with what its commands print",
-    "docs/tutorials/answer-every-kind-of-miss.md": "test/tutorials/answer_every_kind_of_miss_test.rb follows " \
-      "its steps and compares its output with what pym prints",
-    "docs/tutorials/verify-a-rails-app.md": "test/tutorials/verify_a_rails_app_test.rb follows its steps and " \
-      "compares its output with what its commands print",
-    "docs/tutorials/keep-the-miss-rate-down.md": "test/tutorials/keep_the_miss_rate_down_test.rb takes its " \
-      "steps through test/support/tutorial_page.rb and compares each output it shows with what its command prints",
-    "docs/tutorials/see-red-rabbits-while-you-write.md": "test/tutorials/see_red_rabbits_while_you_write_test.rb " \
-      "starts pym with the words of its settings and compares what it says the editor shows with what pym sends",
     "docs/how-to/verify-a-rails-app.md": "test/doc_snippets_test.rb reads it, and the tests of a Rails project " \
       "run its snippets through test/support/doc_snippets.rb",
   }.freeze
@@ -65,16 +55,6 @@ class MarkdownReaders
   # Each folder whose files a check reads whole, Markdown included, with what
   # reads it. No string has the path of a file there.
   FOLDERS = {
-    "docs/examples/shop/first/": "test/tutorials/find_what_your_poka_yokes_miss_test.rb copies it into the folder " \
-      "where it takes the steps of docs/tutorials/find-what-your-poka-yokes-miss.md",
-    "docs/examples/shop/coupons/": "test/tutorials/answer_every_kind_of_miss_test.rb copies it into a project " \
-      "that it runs",
-    "docs/examples/shop/changes/": "test/support/tutorial_page.rb copies it into the folder where it takes the " \
-      "steps of docs/tutorials/keep-the-miss-rate-down.md",
-    "docs/examples/shop/rails/": "test/tutorials/verify_a_rails_app_test.rb copies it into the folder where it " \
-      "takes the steps of docs/tutorials/verify-a-rails-app.md",
-    "docs/examples/shop/editor/": "test/tutorials/see_red_rabbits_while_you_write_test.rb copies it into the " \
-      "folder where it takes the steps of docs/tutorials/see-red-rabbits-while-you-write.md",
     "docs/explanation/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
     "docs/how-to/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
     "docs/reference/": "test/user_page_versions_test.rb reads each page, for the lines that state pym's version",
