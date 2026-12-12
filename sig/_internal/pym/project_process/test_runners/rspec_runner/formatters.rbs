@@ -3,7 +3,10 @@ module PokaYokeMutation
     module TestRunners
       class RSpecRunner
         # The formatters that the `rspec` command would make for the project,
-        # by their names in its options. The adapter makes none of them.
+        # by their names in its options. The adapter makes none of them, and
+        # loads their code as the `rspec` command does, so that a spec can use
+        # what a formatter requires, such as `StringIO`, as it can under the
+        # `rspec` command.
         class Formatters
           # Takes every `--format` and `--out` out of `settings`, the options
           # that `ConfigurationOptions` merged, before RSpec applies them, and
@@ -14,9 +17,24 @@ module PokaYokeMutation
           # such as `"progress"` or `"MyFormatter"`.
           def initialize: (Array[String] names) -> void
 
+          # Loads the class of each formatter, or of RSpec's default formatter
+          # when there are none, as RSpec finds it, without making a formatter.
+          # RSpec's default formatter is `progress` unless the project's
+          # configuration sets another. Call it once RSpec has loaded the spec
+          # files, as the `rspec` command loads its default formatter's class
+          # before the first example runs.
+          #
+          # Raises ArgumentError for a name that is neither one of RSpec's
+          # formatters nor a class's name, and LoadError for the name of a
+          # class that isn't defined and that no file on the load path
+          # defines, as the `rspec` command does.
+          def load: () -> void
+
           private
 
           @names: Array[String]
+
+          def names: () -> Array[String | Class]
         end
       end
     end

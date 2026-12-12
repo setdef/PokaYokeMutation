@@ -47,9 +47,10 @@ module PokaYokeMutation
 
           def self.load_specs(args, files)
             options = Options.read(args, files)
-            Formatters.taken_from(options.options)
+            formatters = Formatters.taken_from(options.options)
             ::RSpec::Core::Runner.new(options).setup($stderr, $stderr)
             NonExampleFailure.check(NonExampleFailure::LOADING)
+            formatters.load
           end
           private_class_method(:load_specs)
 

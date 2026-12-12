@@ -13,7 +13,8 @@ module PokaYokeMutation
       # `SPEC_OPTS`, and finds the spec files from the current folder, as the
       # `rspec` command does, so build the adapter in the project's root. The
       # adapter drops every `--format` and `--out`, so no formatter writes a
-      # file, and turns `--dry-run` off.
+      # file, though it loads the code of the formatters that the `rspec`
+      # command would make, as that command does. It turns `--dry-run` off.
       #
       # Each poka-yoke is one example. Its ID is the example's `id`, such as
       # `"./spec/shop/discount_spec.rb[1:2]"`, and its name the example's full
@@ -66,7 +67,9 @@ module PokaYokeMutation
         # location is nil.
         #
         # Raises `NonExampleFailure` when RSpec reports an error while it loads
-        # a file, LoadError when a pattern of `files` matches a folder, and
+        # a file, LoadError when a pattern of `files` matches a folder,
+        # ArgumentError or LoadError for a formatter that RSpec can't find, as
+        # the `rspec` command does, and
         # `SharedKernel::Generic::UnsupportedError`, naming both releases, for
         # an rspec-core that the adapter doesn't take.
         def load_poka_yokes: () -> Array[SharedKernel::Verification::PokaYoke]

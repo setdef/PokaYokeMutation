@@ -29,9 +29,27 @@ class RSpecProcessTest < Minitest::Test
     ".rspec": "--default-path checks\n",
     "checks/a_spec.rb": "RSpec.describe('A') { it('b') { nil } }\n",
   }.freeze
+  # A spec that uses a library of Ruby's that rspec-core's default formatter
+  # requires, without requiring it.
+  STRING_IO = { "spec/io_spec.rb": "RSpec.describe('IO') { it('writes') { StringIO.new.puts('a') } }\n" }.freeze
+  # A formatter that .rspec names, which the rspec command finds in a file on
+  # the load path named after it, and a spec that relies on its class.
+  NAMED_FORMATTER = {
+    ".rspec": "--format ShopFormatter\n",
+    "spec/shop_formatter.rb": <<~RUBY,
+      class ShopFormatter
+        RSpec::Core::Formatters.register(self)
+
+        def initialize(_output)
+          File.write("made.txt", "")
+        end
+      end
+    RUBY
+    "spec/shop_spec.rb": "RSpec.describe('Shop') { it('formats') { raise unless defined?(ShopFormatter) } }\n",
+  }.freeze
   LISTED = "module PokaYokeMutation; " \
     "puts(ProjectProcess::TestRunners::RSpecRunner.new(Dir.pwd).load_poka_yokes.map(&:id)); end"
-  private_constant(:ELSEWHERE, :LISTED, :USUAL, :USUAL_IDS)
+  private_constant(:ELSEWHERE, :LISTED, :NAMED_FORMATTER, :STRING_IO, :USUAL, :USUAL_IDS)
 
   def test_the_adapter_loads_no_rspec_until_it_loads_the_poka_yokes
     output, = run_in(minitest_project(USUAL), <<~RUBY)
@@ -65,6 +83,20 @@ class RSpecProcessTest < Minitest::Test
     output, = run_in(minitest_project(ELSEWHERE), LISTED)
 
     assert_equal("./checks/a_spec.rb[1:1]\n", output)
+  end
+
+  def test_a_spec_can_use_what_the_default_formatter_loads_as_it_can_under_the_rspec_command
+    output, = run_chosen(minitest_project(STRING_IO), "./spec/io_spec.rb[1:1]")
+
+    assert_equal("finished ./spec/io_spec.rb[1:1] passed", output.last)
+  end
+
+  def test_a_spec_can_use_the_class_of_a_formatter_that_dot_rspec_names_and_the_adapter_makes_no_formatter
+    root = minitest_project(NAMED_FORMATTER)
+    output, = run_chosen(root, "./spec/shop_spec.rb[1:1]")
+
+    assert_equal("finished ./spec/shop_spec.rb[1:1] passed", output.last)
+    refute_path_exists(File.join(root, "made.txt"))
   end
 
   def test_a_spec_file_that_raises_while_it_loads_raises_a_non_example_failure

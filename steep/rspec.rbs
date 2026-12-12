@@ -37,6 +37,18 @@ module RSpec
       def with_suite_hooks: [T] () { () -> T } -> T
 
       def loaded_spec_files: () -> Set[String]
+
+      def formatter_loader: () -> Formatters::Loader
+
+      def default_formatter: () -> (String | Class)
+    end
+
+    module Formatters
+      class Loader
+        private
+
+        def find_formatter: (String | Class formatter_to_use) -> Class
+      end
     end
 
     class World

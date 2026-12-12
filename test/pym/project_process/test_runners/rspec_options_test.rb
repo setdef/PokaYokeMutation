@@ -64,6 +64,13 @@ module PokaYokeMutation
       refute(settings.key?(:formatters))
     end
 
+    def test_a_formatter_that_rspec_cant_find_raises_as_it_does_for_the_rspec_command
+      formatters = Formatters.taken_from(Options.read(["--format", "nope", "--out", "rspec.txt"]).options)
+      error = assert_raises(ArgumentError) { formatters.load }
+
+      assert_match(/\AFormatter 'nope' unknown/, error.message)
+    end
+
     def test_a_failure_outside_any_example_raises_once
       RSpec.world.non_example_failure = true
       error = assert_raises(NonExampleFailure) { NonExampleFailure.check(NonExampleFailure::RUNNING) }

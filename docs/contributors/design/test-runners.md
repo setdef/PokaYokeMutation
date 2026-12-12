@@ -71,6 +71,16 @@ The adapter sets RSpec up with `Runner#setup`, the step the `rspec` command take
 
 The adapter tells RSpec the spec files by writing them into the options that `ConfigurationOptions` has merged, and sets `--pattern` to RSpec's default, which begins with `**`, so RSpec doesn't gather other spec files from the current folder. Adding the files to the arguments lost because `SPEC_OPTS`, which RSpec reads last, would replace them, and a name that starts with `-` would read as an option. A pattern that matches a folder raises `LoadError`, because RSpec loads every file of a folder.
 
+### The formatters' code
+
+The adapter takes every `--format` and `--out` out of the options before RSpec applies them, because RSpec opens a formatter's `--out` file when it makes the formatter, which empties a file of the project's. The `rspec` command still loads each formatter's class, with what its file requires, before the first example runs, and a spec can come to use what the command loaded without requiring it: `BaseFormatter`, which the formatters `progress`, `documentation`, `html`, `json`, and `failures` are built on, requires `stringio` as it loads. So once the spec files have loaded, `Formatters#load` finds the class of each formatter that the options list, or of the default formatter when they list none, with `Formatters::Loader#find_formatter`, the method RSpec calls to find a class before it makes the formatter. For a class that isn't defined, `find_formatter` requires the file named after it, as it does for the `rspec` command. Three other ways lost:
+
+- **Requiring `stringio`.** It covers only the formatters built on `BaseFormatter`, and loads `stringio` for a project whose formatters aren't built on it, where a spec that uses `StringIO` fails under the `rspec` command. It also keeps a copy of what rspec-core's files require, which a release can change.
+- **Letting RSpec make the formatters, writing to the null device.** Each formatter's `initialize` would run, which in a project's formatter can do anything, and RSpec would hand the formatters every message and deprecation it reports while the examples run.
+- **Copying `find_formatter`'s names for RSpec's formatters.** A second copy of them, and of how RSpec finds a project's formatter, would drift from RSpec's.
+
+The `rspec` command loads a formatter that the options list while it applies them, before the spec files, and the default formatter once they have loaded. The adapter loads both once the spec files have loaded, so code that runs as a spec file loads can't use what a listed formatter loads.
+
 ### Context hooks around each example
 
 The adapter runs each chosen example inside a separate run of the `before(:context)` and `after(:context)` hooks of its groups. If the chosen examples of a group shared one run of its hooks, an example that depends on a sibling's leftovers would pass in the green rabbit test and fail in a red rabbit test that left the sibling out, which would count as rejecting the red rabbit.
@@ -91,6 +101,7 @@ The adapter depends on these parts of rspec-core 3.13, which are public unless t
 - `RSpec::Core::Version::STRING`;
 - `RSpec::Core::ConfigurationOptions.new(args)` and its `options` hash, with the keys `:formatters`, `:dry_run`, `:default_path`, `:files_or_directories_to_run`, and `:pattern`, which the adapter changes before RSpec applies them;
 - `RSpec::Core::Runner.new(options)` and `#setup(err, out)`;
+- `Configuration#default_formatter`, `Configuration#formatter_loader`, `@private`, and the loader's `find_formatter`, which rspec-core keeps private;
 - `RSpec.world.example_groups`, `@private`;
 - `ExampleGroup.descendants` and `.descendant_filtered_examples`, both `@private`;
 - `RSpec.world.filtered_examples`, `@private`, which the adapter writes, and `ExampleGroup.reset_memoized`, `@private`;
@@ -103,7 +114,7 @@ The adapter depends on these parts of rspec-core 3.13, which are public unless t
 
 ## What the adapters don't do
 
-- Neither runs its framework's reporters or formatters, the project's included, so a plugin's report or a formatter's file isn't written, and RSpec doesn't save example statuses to `example_status_persistence_file_path`.
+- Neither runs its framework's reporters or formatters, the project's included, so a plugin's report or a formatter's file isn't written, and RSpec doesn't save example statuses to `example_status_persistence_file_path`. The RSpec adapter loads the formatters' code all the same, as [The formatters' code](#the-formatters-code) says.
 - Neither lists a test that another test defines while it runs.
 - The Minitest adapter doesn't run a class that includes `ActiveSupport::Testing::Isolation` where Rails would start a new Ruby process for each test, as on Windows.
 - The Minitest adapter doesn't tell apart two poka-yokes of one class name and one method name in one file; it refuses them.

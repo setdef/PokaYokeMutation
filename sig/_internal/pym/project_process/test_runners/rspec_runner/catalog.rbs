@@ -7,10 +7,11 @@ module PokaYokeMutation
         class Catalog
           # Requires `rspec/core`, sets RSpec up with `args` as the `rspec`
           # command does, which loads the spec files, and returns the catalog of
-          # the groups that the files defined. Raises `NonExampleFailure` when
-          # RSpec reports an error while it loads a file, and
-          # `SharedKernel::Generic::UnsupportedError` for an rspec-core that the
-          # adapter doesn't take.
+          # the groups that the files defined. Loads the code of the formatters
+          # that the `rspec` command would make, as `Formatters#load` says.
+          # Raises `NonExampleFailure` when RSpec reports an error while it
+          # loads a file, and `SharedKernel::Generic::UnsupportedError` for an
+          # rspec-core that the adapter doesn't take.
           #
           # - `files`: the whole paths of the spec files to load in place of
           #   those that the options choose, as `Options.read` takes them, or
@@ -39,7 +40,7 @@ module PokaYokeMutation
 
           def self.require_rspec: () -> nil
 
-          def self.load_specs: (Array[String] args, Array[String]? files) -> nil
+          def self.load_specs: (Array[String] args, Array[String]? files) -> void
         end
       end
     end
