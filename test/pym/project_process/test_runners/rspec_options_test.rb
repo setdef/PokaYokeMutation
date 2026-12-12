@@ -3,19 +3,21 @@
 require_relative("../../../support/rspec_project")
 
 module PokaYokeMutation
-  # The options that the RSpec adapter gives RSpec, and how it hears of an
-  # error that RSpec reported outside any example, without loading a project.
-  # A test that reads RSpec's options doesn't apply them, so the options this
-  # process's RSpec runs with stay as they were.
+  # The options that the RSpec adapter gives RSpec, the formatters it takes out
+  # of them, and how it hears of an error that RSpec reported outside any
+  # example, without loading a project. A test that reads RSpec's options
+  # doesn't apply them, so the options this process's RSpec runs with stay as
+  # they were.
   class RSpecOptionsTest < Minitest::Test
     parallelize_me!
 
     Options = ProjectProcess::TestRunners::RSpecRunner::Options
+    Formatters = ProjectProcess::TestRunners::RSpecRunner::Formatters
     NonExampleFailure = ProjectProcess::TestRunners::RSpecRunner::NonExampleFailure
     FAILED_RUNNING = "RSpec reported an error outside any example while it ran the chosen examples, and wrote it " \
       "to standard error. The rspec command reports a failure for such an error, whatever the examples did, so " \
       "pym can't tell whether your poka-yokes accepted the code."
-    private_constant(:NonExampleFailure, :Options, :FAILED_RUNNING)
+    private_constant(:Formatters, :NonExampleFailure, :Options, :FAILED_RUNNING)
 
     def setup
       super
@@ -51,10 +53,15 @@ module PokaYokeMutation
       assert_equal("cannot load such file -- #{__dir__}", error.message)
     end
 
-    def test_formatters_are_left_out_and_a_dry_run_is_turned_off
-      settings = Options.read(["--format", "progress", "--out", "rspec.txt", "--dry-run"]).options
+    def test_a_dry_run_is_turned_off
+      assert_same(false, Options.read(["--dry-run"]).options[:dry_run])
+    end
 
-      assert_equal([nil, false], settings.values_at(:formatters, :dry_run))
+    def test_the_formatters_are_taken_out_of_the_options
+      settings = Options.read(["--format", "progress", "--out", "rspec.txt"]).options
+      Formatters.taken_from(settings)
+
+      refute(settings.key?(:formatters))
     end
 
     def test_a_failure_outside_any_example_raises_once

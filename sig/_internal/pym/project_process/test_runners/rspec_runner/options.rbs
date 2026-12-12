@@ -2,13 +2,13 @@ module PokaYokeMutation
   module ProjectProcess
     module TestRunners
       class RSpecRunner
-        # RSpec's options as the `rspec` command reads them, with three changed
+        # RSpec's options as the `rspec` command reads them, with two changed
         # for the adapter.
         module Options
           # The options from `args`, `.rspec`, `.rspec-local`, `~/.rspec`, and
-          # `SPEC_OPTS`, with every `--format` and `--out` left out, `--dry-run`
-          # off, and the default path, `spec` unless the options set another, as
-          # the files to run when the options name none.
+          # `SPEC_OPTS`, with `--dry-run` off, and the default path, `spec`
+          # unless the options set another, as the files to run when the options
+          # name none.
           #
           # - `files`: the whole paths of the spec files to load, in place of
           #   those that the options name and of the default path, with a

@@ -3,6 +3,7 @@
 require_relative "../framework_release"
 require_relative "../index"
 require_relative "chosen_example"
+require_relative "formatters"
 require_relative "non_example_failure"
 require_relative "options"
 
@@ -45,7 +46,9 @@ module PokaYokeMutation
           private_class_method(:require_rspec)
 
           def self.load_specs(args, files)
-            ::RSpec::Core::Runner.new(Options.read(args, files)).setup($stderr, $stderr)
+            options = Options.read(args, files)
+            Formatters.taken_from(options.options)
+            ::RSpec::Core::Runner.new(options).setup($stderr, $stderr)
             NonExampleFailure.check(NonExampleFailure::LOADING)
           end
           private_class_method(:load_specs)

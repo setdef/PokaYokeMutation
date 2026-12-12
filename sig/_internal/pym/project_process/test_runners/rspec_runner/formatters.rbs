@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module TestRunners
+      class RSpecRunner
+        # The formatters that the `rspec` command would make for the project,
+        # by their names in its options. The adapter makes none of them.
+        class Formatters
+          # Takes every `--format` and `--out` out of `settings`, the options
+          # that `ConfigurationOptions` merged, before RSpec applies them, and
+          # returns the formatters that those options list.
+          def self.taken_from: (::RSpec::Core::option_settings settings) -> Formatters
+
+          # The formatters with `names`, in the forms that `--format` takes,
+          # such as `"progress"` or `"MyFormatter"`.
+          def initialize: (Array[String] names) -> void
+
+          private
+
+          @names: Array[String]
+        end
+      end
+    end
+  end
+end

@@ -18,9 +18,6 @@ module PokaYokeMutation
           end
 
           def self.for_a_run(settings, files)
-            # RSpec opens a formatter's --out file when it configures the
-            # formatter, which would empty a file of the project's.
-            settings.delete(:formatters)
             # A dry run reports every example passed without running it.
             settings[:dry_run] = false
             files ? choose(settings, files) : default_path(settings)
