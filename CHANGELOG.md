@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.1.6] - 2026-12-12
+
 ### Fixed
 
 - On Windows, `bundle exec pym` starts in a project whose bundle doesn't lock `fiddle`, such as one whose Gemfile lists only `pym`. Before, every `pym` command there stopped with `cannot load such file -- fiddle/import (LoadError)`.
@@ -82,7 +84,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.5...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.6...HEAD
+[0.1.6]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.6
 [0.1.5]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.5
 [0.1.4]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.4
 [0.1.3]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.3
