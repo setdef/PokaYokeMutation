@@ -117,8 +117,8 @@ On Windows, where Ruby has no `fork`, `pym` refuses a Minitest class that includ
 2. In your project's folder, so that your Ruby version manager picks the project's Ruby, install the gem from the file. On Linux, for example:
 
    ```console
-   $ gem install --local --no-document pym-0.1.5-x86_64-linux.gem
-   Successfully installed pym-0.1.5-x86_64-linux
+   $ gem install --local --no-document pym-0.1.6-x86_64-linux.gem
+   Successfully installed pym-0.1.6-x86_64-linux
    1 gem installed
    ```
 
@@ -126,7 +126,7 @@ On Windows, where Ruby has no `fork`, `pym` refuses a Minitest class that includ
 
    ```console
    $ pym --version
-   0.1.5
+   0.1.6
    ```
 
 `pym` runs your poka-yokes on the Ruby that you installed it with, inside your project's bundle, so install it with each Ruby whose poka-yokes you verify. [How to install Poka-Yoke Mutation](docs/how-to/install-pym.md) has the checksum command for each system, the man page, and the shell completions.
