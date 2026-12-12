@@ -254,7 +254,7 @@ entries:
         nil
       end
 - name: ConditionalExpression
-  covers: The condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`; an `&&`, an `||`, an `and`, or an `or`; and a comparison with `==`, `!=`, `<`, `<=`, `>`, or `>=`. A loop's condition becomes only the value that ends the loop at once. A comparison or one of those four operators that is an operand of an `&&` or an `and` becomes `true`, and one that is an operand of an `||` or an `or` becomes `false`.
+  covers: The condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`; an `&&`, an `||`, an `and`, or an `or`; a comparison with `==`, `!=`, `<`, `<=`, `>`, or `>=`; and a pattern match with `in`. A loop's condition becomes only the value that ends the loop at once. A comparison, a pattern match, or one of those four operators that is an operand of an `&&` or an `and` becomes `true`, and one that is an operand of an `||` or an `or` becomes `false`. `pym` also drops each alternative of a pattern written as `A | B`, in a pattern match or in a `case`/`in`.
   examples:
   - remind if overdue?(today)
   - 'fee = subtotal >= threshold ? 0 : shipping'
@@ -262,7 +262,15 @@ entries:
   - remind until paid?
   - late = overdue?(today) && subtotal > 0
   - free = member? || subtotal >= threshold
+  - paid = (order.status in :paid | :shipped)
+  - |-
+    case order.status
+    in :paid | :shipped then remind
+    end
   left_alone:
+  - text: "A pattern match that raises when the pattern doesn't match, as in `order => { status: }`."
+    checks:
+    - 'order => { status: }'
   - text: The literals `true` and `false`, which `BooleanLiteral` covers.
     checks:
     - late = true
@@ -411,11 +419,12 @@ entries:
     - self&.total
     - code = "save10"&.upcase
 - name: RangeOperator
-  covers: A range with an end, written with `..` or `...`.
+  covers: 'A range with an end, written with `..` or `...`, and a flip-flop: a range with an end that is the condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`.'
   examples:
   - first_items = line_items[0..2]
   - first_items = line_items[0...2]
   - on_time = (..due_on).cover?(today)
+  - show(invoice) if (invoice.id == first_id)..(invoice.id == last_id)
   left_alone:
   - text: A range without an end, as in `line_items[1..]`.
     checks:

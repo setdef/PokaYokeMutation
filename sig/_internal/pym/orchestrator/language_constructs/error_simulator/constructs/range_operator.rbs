@@ -4,15 +4,17 @@ module PokaYokeMutation
       module ErrorSimulator
         module Constructs
           # The error of writing `..` for `...`, or the other way, in a range
-          # that has an end. [Language
+          # that has an end, or in a flip-flop. [Language
           # constructs](../../../../../../../docs/reference/language-constructs.md)
           # lists every change, and what these errors leave alone.
           module RangeOperator
             def self.name: () -> String
 
-            # The edits at `node`: one for a range that has an end, and none for any
-            # other node.
+            # The edits at `node`: one for a range that has an end, or a flip-flop,
+            # and none for any other node.
             def self.edits: (Prism::node node, Array[Prism::node] _ancestors) -> Array[Edit]
+
+            private def self.swapped: (Prism::RangeNode | Prism::FlipFlopNode node) -> Array[Edit]
           end
         end
       end

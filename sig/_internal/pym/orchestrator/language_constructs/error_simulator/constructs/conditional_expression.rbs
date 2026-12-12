@@ -4,16 +4,18 @@ module PokaYokeMutation
       module ErrorSimulator
         module Constructs
           # The errors of a condition that always holds or never does: a
-          # condition, a comparison, or a logical operator becomes `true` or
-          # `false`. [Language
+          # condition, a comparison, a logical operator, or a pattern match
+          # such as `x in Integer` becomes `true` or `false`. An alternative of a
+          # pattern's `A | B` is dropped too. [Language
           # constructs](../../../../../../../docs/reference/language-constructs.md)
           # lists every change, and what these errors leave alone.
           module ConditionalExpression
             def self.name: () -> String
 
             # The edits at `node`: `true` and `false`, or one of them, when `node` is
-            # a condition, or a comparison or a logical operator, and none for any
-            # other node.
+            # a condition, a comparison, a logical operator, or a pattern match,
+            # and one for each alternative when `node` is a pattern's outermost
+            # `A | B`, and none for any other node.
             #
             # - `ancestors`: Array of Prism::node, the nodes above it, from the root
             #   of the file to its parent. The errors read them to tell a condition
@@ -21,6 +23,8 @@ module PokaYokeMutation
             def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
 
             COMPARISONS: Array[Symbol]
+
+            OPERATORS: Array[Class]
 
             ANYWHERE: Array[String]
 

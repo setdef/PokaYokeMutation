@@ -98,5 +98,27 @@ module PokaYokeMutation
 
       assert_sites(4, source, holder: [Prism::AndNode, Prism::AndNode, Prism::CallNode, Prism::CallNode])
     end
+
+    def test_a_pattern_match_that_is_a_value
+      assert_sites(2, "def int?(x)\n  x in Integer\nend\np [int?(1), int?(:a)]\n", holder: Prism::MatchPredicateNode)
+    end
+
+    def test_a_pattern_match_as_an_operand_of_and
+      source = "def f(a, x) = a && (x in Integer)\np [f(1, 1), f(1, :a)]\n"
+
+      assert_sites(3, source, holder: [Prism::AndNode, Prism::AndNode, Prism::MatchPredicateNode])
+    end
+
+    def test_the_alternatives_of_a_pattern_in_a_case_in
+      source = "def pick(x)\n  case x\n  in 1 | 2 then :low\n  else :other\n  end\nend\np [pick(1), pick(2), pick(3)]\n"
+
+      assert_sites(2, source, holder: Prism::CaseMatchNode)
+    end
+
+    def test_the_alternatives_of_a_pattern_in_a_pattern_match
+      source = "def low?(x)\n  x in 1 | 2 | 3\nend\np [low?(1), low?(2), low?(3), low?(4)]\n"
+
+      assert_sites(5, source, holder: Prism::MatchPredicateNode)
+    end
   end
 end

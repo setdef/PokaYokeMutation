@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The errors of dropping an alternative of a pattern: `A | B | C`
+        # loses `A`, `B`, or `C`. `Constructs::ConditionalExpression` makes
+        # them.
+        module Alternatives
+          # The edits at `node`: one for each alternative when `node` is the
+          # outermost alternation of a chain, each replacing the chain with the
+          # alternatives that stay, and none for any other node.
+          #
+          # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+          #   of the file to its parent.
+          def self.dropping: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+          private def self.of: (Prism::node node) -> Array[Prism::node]
+
+          private def self.without: (Prism::AlternationPatternNode node, Array[Prism::node] alternatives, Integer index) -> String
+
+          private def self.leaving: (Array[Prism::node] alternatives, Integer index) -> [Integer, Integer]
+        end
+      end
+    end
+  end
+end

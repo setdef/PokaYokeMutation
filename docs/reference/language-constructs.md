@@ -160,7 +160,7 @@ What `pym` leaves alone:
 
 ## `ConditionalExpression`
 
-The condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`; an `&&`, an `||`, an `and`, or an `or`; and a comparison with `==`, `!=`, `<`, `<=`, `>`, or `>=`. A loop's condition becomes only the value that ends the loop at once. A comparison or one of those four operators that is an operand of an `&&` or an `and` becomes `true`, and one that is an operand of an `||` or an `or` becomes `false`.
+The condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`; an `&&`, an `||`, an `and`, or an `or`; a comparison with `==`, `!=`, `<`, `<=`, `>`, or `>=`; and a pattern match with `in`. A loop's condition becomes only the value that ends the loop at once. A comparison, a pattern match, or one of those four operators that is an operand of an `&&` or an `and` becomes `true`, and one that is an operand of an `||` or an `or` becomes `false`. `pym` also drops each alternative of a pattern written as `A | B`, in a pattern match or in a `case`/`in`.
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -180,11 +180,18 @@ The condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`; an `&&
 | `free = member? \|\| subtotal >= threshold` | `free = true` |
 | `free = member? \|\| subtotal >= threshold` | `free = false` |
 | `free = member? \|\| subtotal >= threshold` | `free = member? \|\| false` |
+| `paid = (order.status in :paid \| :shipped)` | `paid = (true)` |
+| `paid = (order.status in :paid \| :shipped)` | `paid = (false)` |
+| `paid = (order.status in :paid \| :shipped)` | `paid = (order.status in :shipped)` |
+| `paid = (order.status in :paid \| :shipped)` | `paid = (order.status in :paid)` |
+| `in :paid \| :shipped then remind` | `in :shipped then remind` |
+| `in :paid \| :shipped then remind` | `in :paid then remind` |
 
 <!-- SPDX-SnippetEnd -->
 
 What `pym` leaves alone:
 
+- A pattern match that raises when the pattern doesn't match, as in `order => { status: }`.
 - The literals `true` and `false`, which `BooleanLiteral` covers.
 - A check of whether Ruby runs the file as a script, as in `main if __FILE__ == $0`.
 
@@ -384,7 +391,7 @@ What `pym` leaves alone:
 
 ## `RangeOperator`
 
-A range with an end, written with `..` or `...`.
+A range with an end, written with `..` or `...`, and a flip-flop: a range with an end that is the condition of an `if`, an `unless`, a `while`, an `until`, or a `? :`.
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -395,6 +402,7 @@ A range with an end, written with `..` or `...`.
 | `first_items = line_items[0..2]` | `first_items = line_items[0...2]` |
 | `first_items = line_items[0...2]` | `first_items = line_items[0..2]` |
 | `on_time = (..due_on).cover?(today)` | `on_time = (...due_on).cover?(today)` |
+| `show(invoice) if (invoice.id == first_id)..(invoice.id == last_id)` | `show(invoice) if (invoice.id == first_id)...(invoice.id == last_id)` |
 
 <!-- SPDX-SnippetEnd -->
 

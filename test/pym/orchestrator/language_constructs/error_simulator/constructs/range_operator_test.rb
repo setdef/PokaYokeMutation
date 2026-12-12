@@ -72,6 +72,27 @@ module PokaYokeMutation
       assert_equal(["f(a...b)", "s[1...2]"], changed("f(a..b)") + changed("s[1..2]"))
     end
 
+    def test_a_flip_flop_with_two_dots_becomes_one_with_three
+      assert_equal(["r << i if (i == 2)...(i == 4)"], changed("r << i if (i == 2)..(i == 4)"))
+    end
+
+    def test_a_flip_flop_with_three_dots_becomes_one_with_two
+      assert_equal(["r << i if (i == 2)..(i == 4)"], changed("r << i if (i == 2)...(i == 4)"))
+    end
+
+    def test_a_flip_flop_in_a_while_or_a_ternary
+      assert_equal(
+        ["work while (i == 2)...(i == 4)", "((a)...(b)) ? x : y"],
+        changed("work while (i == 2)..(i == 4)") + changed("((a)..(b)) ? x : y")
+      )
+    end
+
+    def test_the_edit_of_a_flip_flop_covers_the_whole_flip_flop
+      edit = edits("r << i if (i == 2)..(i == 4)\n").first
+
+      assert_equal([10, 28, "(i == 2)...(i == 4)"], [edit.start_offset, edit.end_offset, edit.replacement])
+    end
+
     def test_makes_a_red_rabbit_for_each_range_in_the_order_of_the_tree
       assert_equal(["(a..b)...c", "(a...b)..c"], changed("(a..b)..c"))
     end

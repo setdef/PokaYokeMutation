@@ -62,5 +62,23 @@ module PokaYokeMutation
     def test_a_range_with_an_endless_range_beside_it
       assert_sites(1, "p [(1..3).to_a, (1..).first(2)]\n")
     end
+
+    def test_a_flip_flop
+      source = "r = []\n[1, 2, 3, 4, 5, 6].each { |i| r << i if (i == 2)..(i == 2) }\np r\n"
+
+      assert_sites(1, source, holder: Prism::IfNode)
+    end
+
+    def test_a_flip_flop_with_three_dots
+      source = "r = []\n[1, 2, 3, 4, 5, 6].each { |i| r << i if (i == 2)...(i == 2) }\np r\n"
+
+      assert_sites(1, source, holder: Prism::IfNode)
+    end
+
+    def test_a_flip_flop_in_a_while
+      source = "r = []\ni = 0\nwhile (i += 1) < 6\n  r << i if (i == 2)..(i == 2)\nend\np r\n"
+
+      assert_sites(1, source, holder: Prism::IfNode)
+    end
   end
 end

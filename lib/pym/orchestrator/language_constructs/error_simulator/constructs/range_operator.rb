@@ -15,13 +15,22 @@ module PokaYokeMutation
             end
 
             def self.edits(node, _ancestors)
-              # An endless range iterates, slices, and tests membership the same way
-              # with either operator. A flip-flop is a FlipFlopNode, not a RangeNode.
-              return [] unless node.is_a?(Prism::RangeNode) && node.right
-
-              swapped = node.exclude_end? ? ".." : "..."
-              [Edit.over(node.location, NodeText.replacing(node, [[node.operator_loc, swapped]]))]
+              case node
+              when Prism::RangeNode, Prism::FlipFlopNode then swapped(node)
+              else []
+              end
             end
+
+            def self.swapped(node)
+              # An endless range iterates, slices, and tests membership the same way
+              # with either operator. A flip-flop is a FlipFlopNode, not a RangeNode, and the
+              # operator decides whether it tests its end where it turned on.
+              return [] unless node.right
+
+              operator = node.exclude_end? ? ".." : "..."
+              [Edit.over(node.location, NodeText.replacing(node, [[node.operator_loc, operator]]))]
+            end
+            private_class_method(:swapped)
           end
         end
       end

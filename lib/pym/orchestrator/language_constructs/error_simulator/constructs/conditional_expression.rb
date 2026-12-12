@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "prism"
+require_relative "../alternatives"
 require_relative "../condition_values"
 require_relative "../edit"
 require_relative "../operand_values"
@@ -17,6 +18,9 @@ module PokaYokeMutation
             COMPARISONS = %i[== != < <= > >=].freeze
             private_constant(:COMPARISONS)
 
+            OPERATORS = [Prism::AndNode, Prism::OrNode, Prism::MatchPredicateNode].freeze
+            private_constant(:OPERATORS)
+
             ANYWHERE = %w[true false].freeze
             private_constant(:ANYWHERE)
 
@@ -25,7 +29,8 @@ module PokaYokeMutation
             end
 
             def self.edits(node, ancestors)
-              replacements(node, ancestors).map { |text| Edit.over(node.location, text) }
+              values = replacements(node, ancestors).map { |text| Edit.over(node.location, text) }
+              values + Alternatives.dropping(node, ancestors)
             end
 
             def self.replacements(node, ancestors)
@@ -64,7 +69,7 @@ module PokaYokeMutation
             private_class_method(:parenthesized?)
 
             def self.operator?(node)
-              node.is_a?(Prism::AndNode) || node.is_a?(Prism::OrNode) || OperatorCall.of(node, COMPARISONS).is_a?(Prism::CallNode)
+              OPERATORS.include?(node.class) || OperatorCall.of(node, COMPARISONS).is_a?(Prism::CallNode)
             end
             private_class_method(:operator?)
           end
