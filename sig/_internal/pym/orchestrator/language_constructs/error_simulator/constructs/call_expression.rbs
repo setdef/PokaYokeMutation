@@ -21,8 +21,6 @@ module PokaYokeMutation
 
             KEPT: Array[Symbol]
 
-            LOAD_TIME: Array[singleton(Prism::Node)]
-
             private def self.removable?: (Prism::CallNode call) -> bool
 
             private def self.statement?: (Prism::CallNode node, Array[Prism::node] ancestors) -> bool

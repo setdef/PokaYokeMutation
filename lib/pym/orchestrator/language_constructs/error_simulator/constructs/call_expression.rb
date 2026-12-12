@@ -3,8 +3,10 @@
 require "prism"
 require_relative "../../source_code/bodies"
 require_relative "../edit"
+require_relative "../load_time"
 require_relative "../place"
 require_relative "../sites"
+require_relative "../visibility"
 
 module PokaYokeMutation
   module Orchestrator
@@ -12,21 +14,8 @@ module PokaYokeMutation
       module ErrorSimulator
         module Constructs
           module CallExpression
-            KEPT = %i[
-              freeze
-              private
-              protected
-              public
-              module_function
-              private_constant
-              public_constant
-              private_class_method
-              public_class_method
-            ].freeze
+            KEPT = [:freeze, *Visibility::NAMES].freeze
             private_constant(:KEPT)
-
-            LOAD_TIME = [Prism::ProgramNode, Prism::ClassNode, Prism::ModuleNode, Prism::SingletonClassNode].freeze
-            private_constant(:LOAD_TIME)
 
             def self.name
               "CallExpression"
@@ -50,7 +39,7 @@ module PokaYokeMutation
               place = Place.of(node, ancestors)
               owner = place.grandparent
               place.parent.is_a?(Prism::StatementsNode) &&
-                (SourceCode::Bodies.owner?(owner) || LOAD_TIME.include?(owner.class))
+                (SourceCode::Bodies.owner?(owner) || LoadTime.owner?(owner))
             end
             private_class_method(:statement?)
           end

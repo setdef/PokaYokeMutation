@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # The calls that set the visibility of a method or a constant.
+        module Visibility
+          # The names of those calls, which each take the names of methods or
+          # constants that are already defined.
+          NAMES: Array[Symbol]
+        end
+      end
+    end
+  end
+end

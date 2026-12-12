@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Tells code that runs as its file loads: a statement of the file itself,
+        # or of a class, module, or singleton class body, and not of a method,
+        # block, or lambda.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/load_time"
+        #
+        # tree = Prism.parse("class A\nend\n").value
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::LoadTime.owner?(tree.statements.body.first)
+        # # => true
+        # ```
+        module LoadTime
+          # Whether `node`, which may be nil, holds statements that run as the
+          # file loads.
+          def self.owner?: (Prism::node? node) -> bool
+
+          OWNERS: Array[singleton(Prism::Node)]
+        end
+      end
+    end
+  end
+end
