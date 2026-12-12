@@ -1,16 +1,15 @@
 # frozen_string_literal: true
 
-require_relative("../support/minitest_hook")
 require_relative("../support/rails_fixtures_project")
 require_relative("../test_helper")
 
 # Runs `pym verify` as a user runs it, in a fresh process, on a Rails 8.1 app
 # with ActiveRecord on SQLite, Minitest tests that count on a fixture that
-# `fixtures :all` loads, and the test helper that the docs show with its
-# `before_setup` hook, which the test takes from the how-to for a Rails app, as
-# it takes the form that the page shows as wrong. The run happens where Ruby has fork
-# and where it hasn't, which the tests check by taking fork out of Ruby, as a
-# system with no fork, such as Windows, has it taken out already. The tests
+# `fixtures :all` loads, and a test helper that gives each process a database
+# of its own with a `before_setup` hook, or with a `setup` block in its place.
+# The run happens where Ruby has fork and where it hasn't, which the tests
+# check by taking fork out of Ruby, as a system with no fork, such as Windows,
+# has it taken out already. The tests
 # run the app in processes of their own, and the gems it needs are the ones
 # that the bundle locks, so none reaches the network or a database server.
 class EndToEndRailsDatabaseTest < Minitest::Test
@@ -49,16 +48,16 @@ class EndToEndRailsDatabaseTest < Minitest::Test
   end
 
   private def assert_judged(forkless:)
-    outcome = fixtures_rails_run(MinitestHook.new.right, *FOUR_AT_ONCE, forkless:)
+    outcome = fixtures_rails_run(HOOKED_HELPER, *FOUR_AT_ONCE, forkless:)
 
     assert_equal([0, JUDGED], [outcome.status, judged_by_line(outcome.report)])
     refute_locked(outcome)
   end
 
-  # The page says that Rails has loaded the fixtures into the database in
-  # `database.yml` by then, so a test that counts on them fails.
+  # Rails has loaded the fixtures into the database in `database.yml` by the
+  # time a setup block runs, so a test that counts on them fails.
   private def assert_green_rabbit_test_fails(forkless:)
-    outcome = fixtures_rails_run(MinitestHook.new.wrong, *FOUR_AT_ONCE, forkless:)
+    outcome = fixtures_rails_run(SETUP_BLOCK_HELPER, *FOUR_AT_ONCE, forkless:)
 
     assert_equal([2, nil], [outcome.status, outcome.report])
     assert_match(/False alarm in the green rabbit test: the poka-yoke ProductTest#test_\w+ rejected/, outcome.err)

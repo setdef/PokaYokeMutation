@@ -47,7 +47,40 @@ module RailsFixturesProject
       end
     end
   RUBY
-  private_constant(:FIXTURE_GEMS, :PRODUCTS, :PRODUCT_TESTS)
+  # The test helper that gives each process a database of its own, named for
+  # its slot, with a `before_setup` hook that ends with `super`, so that Rails
+  # loads the fixtures into that database.
+  HOOKED_HELPER = <<~'RUBY'
+    # test/test_helper.rb
+    ENV["RAILS_ENV"] ||= "test"
+    require_relative "../config/environment"
+    require "rails/test_help"
+
+    module ActiveSupport
+      class TestCase
+        parallelize(workers: :number_of_processors)
+        fixtures :all
+
+        # Connects this process to a database of its own, named for its slot,
+        # and loads the schema into it once, before Rails loads the fixtures.
+        def before_setup
+          worker = ENV.fetch("PYM_WORKER", nil)
+          database = "storage/test-#{worker}.sqlite3"
+          if worker && ActiveRecord::Base.connection_db_config.database != database
+            settings = ActiveRecord::Base.connection_db_config.configuration_hash
+            ActiveRecord::Base.establish_connection(settings.merge(database:))
+            ActiveRecord::Migration.suppress_messages { load(Rails.root.join("db/schema.rb")) }
+          end
+          super
+        end
+      end
+    end
+  RUBY
+  # The same helper with the hook's lines, without `super`, in a `setup` block,
+  # which runs after Rails has loaded the fixtures into the database that
+  # `database.yml` names, so the process's own database has none of them.
+  SETUP_BLOCK_HELPER = HOOKED_HELPER.sub("def before_setup", "setup do").sub("      super\n", "").freeze
+  private_constant(:FIXTURE_GEMS, :PRODUCTS, :PRODUCT_TESTS, :HOOKED_HELPER, :SETUP_BLOCK_HELPER)
   public_constant(:FIXTURE_ENVIRONMENT)
 
   def fixtures_rails_app(helper, forkless: false)

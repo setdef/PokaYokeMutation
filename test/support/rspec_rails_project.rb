@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative("../test_helper")
-require_relative("doc_snippets")
 require_relative("locked_gems")
 require_relative("rails_project")
 require_relative("rspec_rails_install")
@@ -34,10 +33,22 @@ module RSpecRailsProject
     sqlite_shop_files(forkless:).merge(shop_files, installed, "spec/rails_helper.rb": helper)
   end
 
-  # What the how-to for a Rails app adds to the spec helper, so that each
-  # process has a database of its own.
+  # What the spec helper adds, so that each process has a database of its own,
+  # named for its slot.
   def run_database
-    DocSnippets.of("how-to/verify-a-rails-app.md").ruby("With rspec-rails")
+    <<~'RUBY'
+      # spec/rails_helper.rb
+      RSpec.configure do |config|
+        config.before(:suite) do
+          worker = ENV.fetch("PYM_WORKER", nil)
+          if worker
+            settings = ActiveRecord::Base.connection_db_config.configuration_hash
+            ActiveRecord::Base.establish_connection(settings.merge(database: "storage/test-#{worker}.sqlite3"))
+            ActiveRecord::Migration.suppress_messages { load(Rails.root.join("db/schema.rb")) }
+          end
+        end
+      end
+    RUBY
   end
 
   def rspec_rails_run(*flags, forkless: false)
