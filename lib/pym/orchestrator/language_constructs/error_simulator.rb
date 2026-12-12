@@ -16,6 +16,7 @@ require_relative "error_simulator/constructs/optional_chaining"
 require_relative "error_simulator/constructs/range_operator"
 require_relative "error_simulator/constructs/regex"
 require_relative "error_simulator/constructs/string_literal"
+require_relative "error_simulator/constructs/symbol_literal"
 require_relative "error_simulator/constructs/unary_operator"
 require_relative "error_simulator/names"
 
@@ -40,12 +41,14 @@ module PokaYokeMutation
           Constructs::RangeOperator,
           Constructs::Regex,
           Constructs::StringLiteral,
+          Constructs::SymbolLiteral,
           Constructs::UnaryOperator,
         ].to_h { |errors| [errors.name, errors] }
         private_constant(:BY_NAME)
         ALL = BY_NAME.fetch_values(*NAMES).freeze
         FALLBACKS = [Constructs::CallExpression].freeze
-        public_constant(:ALL, :FALLBACKS)
+        COMPANIONS = [Constructs::SymbolLiteral].freeze
+        public_constant(:ALL, :FALLBACKS, :COMPANIONS)
       end
     end
   end

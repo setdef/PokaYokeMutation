@@ -4,7 +4,7 @@
 
 ![Pym, the red rabbit, measures a ruby on a stand with calipers, in front of a shield and a gear, beside a stack of books.](../images/calipers.webp)
 
-A [language construct](glossary.md#language-construct) is a part of your code that Ruby's syntax allows, such as an array literal or a `&&`. `pym` [simulates errors](glossary.md#error) in the 17 language constructs on this page, and each [red rabbit](glossary.md#red-rabbit)'s change lands in one of them.
+A [language construct](glossary.md#language-construct) is a part of your code that Ruby's syntax allows, such as an array literal or a `&&`. `pym` [simulates errors](glossary.md#error) in the 18 language constructs on this page, and each [red rabbit](glossary.md#red-rabbit)'s change lands in one of them.
 
 Each entry's heading is the language construct's name. Write it in a [deviation permit comment](deviation-permit-comments.md) in any case of letters, or in the [`permit`](pym-config-kdl.md#permit) option in the case of letters that the heading shows. [How to grant a deviation permit for red rabbits](../how-to/grant-a-permit.md) has the steps.
 
@@ -152,7 +152,7 @@ What `pym` leaves alone:
 - A call of `freeze`, `private`, `protected`, `public`, `module_function`, `private_constant`, `public_constant`, `private_class_method`, or `public_class_method`.
 - A call of `require`, `require_relative`, `load`, or `autoload`, and a `sig` block that gives a method's types.
 - A call that is the only statement of its body. Replacing it with `nil` is the same change as emptying the body, which `pym` makes once, as a `BlockStatement` red rabbit.
-- A call that holds the change of another red rabbit, as in `send_receipt(total + fee)`, where `pym` changes the `+`.
+- A call that holds the change of another red rabbit, as in `send_receipt(total + fee)`, where `pym` changes the `+`. The call keeps its red rabbit beside a `SymbolLiteral` change in its arguments, as in `before_save :normalize_email`.
 
 ## `ConditionalExpression`
 
@@ -454,6 +454,37 @@ What `pym` leaves alone:
 - The argument of `require`, `require_relative`, `load`, or `autoload`.
 - A plain string given first to `Regexp.new`, whose pattern `Regex` covers.
 - A symbol, as in `:"SAVE10"`.
+
+## `SymbolLiteral`
+
+A symbol, such as `:paid`, `:"paid in full"`, or `%s(paid)`, and a symbol written as a hash key or a keyword name, such as `status:`, as a word of `%i[]` or `%I[]`, or as a name in `alias` or `undef`. `pym` replaces it with `:pym_was_here`, spelled to fit where it stands: `pym_was_here:` for a key or a keyword name, and the bare word `pym_was_here` in `%i[]`, `%I[]`, `alias`, and `undef`. A key that stands for its value keeps the value, so `{ total: }` becomes `{ pym_was_here: total }`.
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+
+| Original | Red rabbit |
+| - | - |
+| `self.status = :paid` | `self.status = :pym_was_here` |
+| `reminder = { invoice_id: id, due_on: }` | `reminder = { pym_was_here: id, due_on: }` |
+| `reminder = { invoice_id: id, due_on: }` | `reminder = { invoice_id: id, pym_was_here: due_on }` |
+| `notify(customer, via: :email)` | `notify(customer, pym_was_here: :email)` |
+| `notify(customer, via: :email)` | `notify(customer, via: :pym_was_here)` |
+| `before_save :normalize_email` | `before_save :pym_was_here` |
+| `prices = line_items.map(&:price)` | `prices = line_items.map(&:pym_was_here)` |
+| `closed = %i[paid void]` | `closed = %i[pym_was_here void]` |
+| `closed = %i[paid void]` | `closed = %i[paid pym_was_here]` |
+| `alias_method :amount, :total` | `alias_method :pym_was_here, :total` |
+| `paid = (invoice in { status: :paid })` | `paid = (invoice in { pym_was_here: :paid })` |
+| `paid = (invoice in { status: :paid })` | `paid = (invoice in { status: :pym_was_here })` |
+
+<!-- SPDX-SnippetEnd -->
+
+What `pym` leaves alone:
+
+- A symbol that is already `:pym_was_here`, whose red rabbit would be your code unchanged.
+- A name that has to be defined already where Ruby reads it as the file loads, so that any other name raises `NameError` there: an argument of `private`, `protected`, `public`, `module_function`, `private_class_method`, `public_class_method`, `private_constant`, `public_constant`, `undef_method`, or `remove_method`, the old name in `alias` or `alias_method`, and a name in `undef`, in the body of a class, a module, or a singleton class, or at the top level of a file. In a method or a block, these names get their red rabbits.
+- A keyword parameter of a method, as in `def add(price, quantity: 1)`.
 
 ## `UnaryOperator`
 

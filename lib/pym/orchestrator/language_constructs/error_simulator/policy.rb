@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../error_simulator"
+require_relative "fallback_rule"
 require_relative "permits/directives"
 
 module PokaYokeMutation
@@ -13,19 +14,25 @@ module PokaYokeMutation
 
           attr_reader :log
 
-          def initialize(log:, fallbacks: FALLBACKS, permitted: [], directives: Permits::Directives.none(log:))
-            @fallbacks = fallbacks
+          def initialize(
+            log:, fallbacks: FALLBACKS, companions: COMPANIONS, permitted: [], directives: Permits::Directives.none(log:)
+          )
+            @rule = FallbackRule.new(fallbacks:, companions:)
             @permitted = permitted
             @directives = directives
             @log = log
           end
 
           def reading(directives)
-            self.class.new(fallbacks: @fallbacks, permitted: @permitted, directives:, log: @log)
+            self.class.new(**@rule.to_h, permitted: @permitted, directives:, log: @log)
           end
 
           def fallback?(candidate)
-            @fallbacks.include?(candidate.construct_errors)
+            @rule.fallback?(candidate)
+          end
+
+          def companion?(candidate)
+            @rule.companion?(candidate)
           end
 
           def reason(candidate)

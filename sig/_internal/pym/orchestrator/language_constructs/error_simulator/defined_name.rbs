@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Tells a symbol that has to be the name of a method or a constant that
+        # is already defined, at a call that runs as the file loads, so that any
+        # other name raises `NameError` there: an argument of a visibility call
+        # (`Visibility::NAMES`), of `undef_method`, or of `remove_method`, the
+        # old name in `alias` or `alias_method`, and a name in `undef`.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/defined_name"
+        #
+        # tree = Prism.parse("private_constant :RATE").value
+        # call = tree.statements.body.first
+        # ancestors = [tree, tree.statements, call, call.arguments]
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::DefinedName.at?(call.arguments.arguments.first, ancestors)
+        # # => true
+        # ```
+        module DefinedName
+          # Whether `node` stands where it has to be the name of something
+          # already defined. Such a call in a method, a block, or a lambda gives
+          # false, because it raises only when a poka-yoke runs it.
+          #
+          # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+          #   of the file to its parent.
+          def self.at?: (Prism::node node, Array[Prism::node] ancestors) -> bool
+
+          private def self.reader: (Prism::node node, Array[Prism::node] ancestors) -> [Prism::node, Array[Prism::node]]?
+
+          private def self.calling: (Prism::node node, Array[Prism::node] ancestors) -> [Prism::node, Array[Prism::node]]?
+
+          private def self.named?: (Prism::CallNode call, Prism::ArgumentsNode arguments, Prism::node node) -> bool
+
+          CALLS: Array[Symbol]
+
+          LISTS: Array[singleton(Prism::Node)]
+        end
+      end
+    end
+  end
+end

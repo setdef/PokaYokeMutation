@@ -40,7 +40,7 @@ module PokaYokeMutation
           end
 
           private def chosen(candidates)
-            occupancy = Occupancy.new(candidates)
+            occupancy = Occupancy.new(candidates, @policy)
             candidates.select { |candidate| !@policy.fallback?(candidate) || occupancy.alone?(candidate) }
           end
         end

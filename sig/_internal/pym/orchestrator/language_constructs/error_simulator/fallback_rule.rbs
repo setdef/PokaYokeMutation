@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Which errors a walk makes red rabbits of only where no other live red
+        # rabbit is, on the site or inside it, and which errors' red rabbits in
+        # a fallback's argument list leave the fallback's red rabbit beside
+        # them.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "pym/orchestrator/language_constructs/error_simulator"
+        # require "pym/orchestrator/language_constructs/error_simulator/fallback_rule"
+        #
+        # simulator = PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator
+        # rule = simulator::FallbackRule.new(fallbacks: simulator::FALLBACKS, companions: simulator::COMPANIONS)
+        # rule.companions.map(&:name)
+        # # => ["SymbolLiteral"]
+        # ```
+        class FallbackRule < Data
+          # The errors whose red rabbits yield to every other live red rabbit.
+          attr_reader fallbacks: Array[_LanguageConstructErrors]
+
+          # The errors whose red rabbits in a fallback's argument list leave the
+          # fallback's red rabbit beside them.
+          attr_reader companions: Array[_LanguageConstructErrors]
+
+          def self.new: (fallbacks: Array[_LanguageConstructErrors], companions: Array[_LanguageConstructErrors]) -> instance
+                      | (Array[_LanguageConstructErrors] fallbacks, Array[_LanguageConstructErrors] companions) -> instance
+
+          # Whether `candidate`'s errors are a fallback.
+          def fallback?: (Candidate candidate) -> bool
+
+          # Whether `candidate`'s errors are a companion of the fallbacks.
+          def companion?: (Candidate candidate) -> bool
+
+          def to_h: () -> { fallbacks: Array[_LanguageConstructErrors], companions: Array[_LanguageConstructErrors] }
+        end
+      end
+    end
+  end
+end

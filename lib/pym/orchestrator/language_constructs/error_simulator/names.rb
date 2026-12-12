@@ -21,6 +21,7 @@ module PokaYokeMutation
           RangeOperator
           Regex
           StringLiteral
+          SymbolLiteral
           UnaryOperator
         ].freeze
         public_constant(:NAMES)

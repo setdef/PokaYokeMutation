@@ -13,7 +13,7 @@ module PokaYokeMutation
           # option lists, with the name of that language construct.
           PERMIT_REASON: String
 
-          @fallbacks: Array[_LanguageConstructErrors]
+          @rule: FallbackRule
           @permitted: Array[String]
           @directives: Permits::Directives
           @log: Orchestrator::Log
@@ -23,16 +23,21 @@ module PokaYokeMutation
 
           # - `fallbacks`: the errors whose red rabbits yield to every other
           #   live red rabbit, `ErrorSimulator::FALLBACKS` by default.
+          # - `companions`: the errors whose red rabbits in a fallback's
+          #   argument list leave the fallback's red rabbit beside them,
+          #   `ErrorSimulator::COMPANIONS` by default.
           # - `permitted`: the names that the `permit` option lists, matched
           #   exactly, letter case included. None by default.
           # - `directives`: what the file's permit comments say; nothing by
           #   default.
-          def initialize: (log: Orchestrator::Log, ?fallbacks: Array[_LanguageConstructErrors], ?permitted: Array[String], ?directives: Permits::Directives) -> void
+          def initialize: (log: Orchestrator::Log, ?fallbacks: Array[_LanguageConstructErrors], ?companions: Array[_LanguageConstructErrors], ?permitted: Array[String], ?directives: Permits::Directives) -> void
 
           # The same policy, with the permit comments of one file.
           def reading: (Permits::Directives directives) -> Policy
 
           def fallback?: (Candidate candidate) -> bool
+
+          def companion?: (Candidate candidate) -> bool
 
           # Why `candidate`'s red rabbit is `Ignored`, or nil when it is live. A
           # comment's reason wins over the option's.

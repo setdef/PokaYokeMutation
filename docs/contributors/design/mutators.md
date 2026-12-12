@@ -8,7 +8,7 @@ Every rule here serves one aim: each miss should be worth a countermeasure. A re
 
 Each Stryker tool reports the same names, so a log from `pym` reads like one from StrykerJS and the Stryker Dashboard can compare them. A construct whose errors match a Stryker mutator's takes the name as StrykerJS spells it in the `mutatorName` it reports. The other sources don't fit: the shared supported-mutators page uses titles with spaces and per-pair names that no tool reports, Stryker.NET reports one name and accepts another in its configuration, and Stryker4s spells `Regex` as `RegularExpression`.
 
-A construct that no Stryker tool mutates follows the organization's naming rule from [stryker-handbook#11](https://github.com/stryker-mutator/stryker-handbook/issues/11): named for the construct, language-neutral, singular, and ending in Operator, Literal, Expression, Statement, or Declaration. `NumberLiteral` and `RangeOperator` are the two such names. Every name is letters only, because StrykerJS's grammar for disabling mutators, which deviation permit comments follow, accepts only letters, commas, and spaces in its list. The swap of the operands of `<=>` sits under `EqualityOperator`, because the same thread merged the proposed "Compare Operator" group into it.
+A construct that no Stryker tool mutates follows the organization's naming rule from [stryker-handbook#11](https://github.com/stryker-mutator/stryker-handbook/issues/11): named for the construct, language-neutral, singular, and ending in Operator, Literal, Expression, Statement, or Declaration. `NumberLiteral`, `RangeOperator`, and `SymbolLiteral` are the three such names. Every name is letters only, because StrykerJS's grammar for disabling mutators, which deviation permit comments follow, accepts only letters, commas, and spaces in its list. The swap of the operands of `<=>` sits under `EqualityOperator`, because the same thread merged the proposed "Compare Operator" group into it.
 
 Where the sources disagree on the pairs, the errors follow StrykerJS's code, because the name is StrykerJS's: someone who knows what StrykerJS's `EqualityOperator` makes finds the same pairs here. An edit covers the whole node it changes, as StrykerJS's edits do, so the log's `replacement` reads as code by itself: `a + b` becomes `a - b`, not `-`.
 
@@ -17,6 +17,11 @@ Where the sources disagree on the pairs, the errors follow StrykerJS's code, bec
 `CallExpression`'s errors make a red rabbit of a call only where no other construct's errors make a live one on the call or anywhere inside it: its receiver, its arguments, or its block. StrykerJS keeps its call removal under the same condition, and Stryker.NET drops a block's removal when another mutant lies inside it. A red rabbit inside already shows whether any poka-yoke checks that code, so removing the call would add a second miss that shows the same thing, at the cost of another red rabbit test. Without the rule, `CallExpression` makes more than twice as many red rabbits.
 
 Only live red rabbits count, because an ignored one runs through no poka-yoke and shows nothing: with `StringLiteral` permitted, `notify("Saved")` keeps its removal.
+
+A `SymbolLiteral` red rabbit in the call's argument list, a block argument such as `&:save` included, is the exception: `before_save :normalize` gets both the renamed symbol and the removal (`ErrorSimulator::COMPANIONS`). A symbol there is the name of what the call works on, and a wrong one often makes the call raise when it runs: on ActiveRecord 8.1, `validates :pym_was_here, presence: true` and `before_save :pym_was_here` raise `NoMethodError` on the next save, where removing either call saves. So a missed rename shows that no poka-yoke runs the code, and a missed removal, beside a rejected rename, shows that poka-yokes run it and none checks what the call does. A changed string or number in the arguments still leaves the call running, and its miss already shows what the removal's would. These lost:
+
+- **Only a symbol that is itself an argument.** `before_save :normalize, if: :draft?` would lose its removal to the key and the value of `if:`, which are names of the same kind.
+- **Every symbol inside the call.** A symbol in a block, as in `included do ... end`, is a name that the block's code uses, and a call's block holds other statements whose red rabbits already show whether the call runs.
 
 ## Regular expressions
 
@@ -31,7 +36,6 @@ Weapon regeX has no Ruby version, so the error simulator applies the same edits 
 | `UpdateOperator`, `ArrowFunction` | Ruby has no `++` or `--`, and a block or lambda always has a body of statements, which `BlockStatement` empties. |
 | Stryker.NET's C# and .NET mutators | The methods that matter in Ruby are in `MethodExpression`. |
 | `nil` | `nil` and `false` behave alike in a condition, and any other value raises at once. |
-| Symbols | A symbol nobody defines raises at the first poka-yoke that reaches it, which shows nothing that controls don't. |
 | The shape of a `case`/`in` pattern, flip-flops, `defined?`, `yield`, `super` | No Stryker tool has a counterpart, and their red rabbits mostly raise or change nothing a poka-yoke sees. |
 
 ## Permits and defaults
@@ -44,12 +48,13 @@ No site is left out by default: a call to a logger gets the same red rabbits as 
 
 ## Sites that get no red rabbit
 
-At each of these sites, the listed constructs' errors never make a red rabbit; every other construct's errors still make theirs. The comments in `sites.rb`, `script_guard.rb`, and each construct's file give the details.
+At each of these sites, the listed constructs' errors never make a red rabbit; every other construct's errors still make theirs. The comments in `sites.rb`, `script_guard.rb`, `defined_name.rb`, and each construct's file give the details.
 
 | Site | Which errors leave it, and why |
 | - | - |
 | A receiverless `require`, `require_relative`, `load`, or `autoload`, and `autoload` on a module: its arguments, its removal, and the call as a condition | Every construct's. A changed path loads another file or raises `LoadError`, and a removed one raises `NameError` or changes nothing. Each such red rabbit is static, so it would cost a fresh process and every poka-yoke. StrykerJS's string-literal mutator skips `require()`'s argument the same way. |
 | The removal of `private`, `protected`, `public`, `module_function`, `private_constant`, `public_constant`, `private_class_method`, or `public_class_method` | `CallExpression`'s. No Stryker tool changes visibility, and only a poka-yoke that expects `NoMethodError` would reject it. |
+| A symbol at a call that runs as the file loads and has to find a method or constant of that name: an argument of the calls in the row above, of `undef_method`, or of `remove_method`, the old name in `alias` or `alias_method`, and a name in `undef` | `SymbolLiteral`'s. Any other name raises `NameError` as the file loads, so the red rabbit shows only whether the file loads. Where the file loads before the poka-yokes start, it gets `RuntimeError`, which is never a miss and asks for no countermeasure, at the cost of a fresh process. In a method or a block, such a call raises only when a poka-yoke runs it, so its names keep their red rabbits. `defined_name.rb` holds the list. |
 | `freeze`, and the `-` or `+` before a string literal | `CallExpression`'s, `MethodExpression`'s, and `UnaryOperator`'s. Only a poka-yoke that expects `FrozenError` would reject it, so it would be missed on every frozen constant. |
 | A condition or an operand of a logical operator that holds `__FILE__ == $0` or `__FILE__ != $0`, and everything inside it | Every construct's, because such a red rabbit runs the file's script code inside the poka-yokes' process. The body that the condition guards gets its red rabbits. |
 | A receiverless `sig` with a block, and everything inside it | Every construct's. It is a [Sorbet](https://sorbet.org) type signature, the counterpart of the type annotations that StrykerJS never changes. |

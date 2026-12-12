@@ -12,14 +12,22 @@ module PokaYokeMutation
         # require "prism"
         # require "pym/orchestrator/language_constructs/error_simulator/load_time"
         #
-        # tree = Prism.parse("class A\nend\n").value
-        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::LoadTime.owner?(tree.statements.body.first)
+        # tree = Prism.parse("class A\n  validate\nend\n").value
+        # body = tree.statements.body.first.body
+        # ancestors = [tree, tree.statements, tree.statements.body.first, body]
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::LoadTime.statement?(body.body.first, ancestors)
         # # => true
         # ```
         module LoadTime
           # Whether `node`, which may be nil, holds statements that run as the
           # file loads.
           def self.owner?: (Prism::node? node) -> bool
+
+          # Whether `node` stands as a statement that runs as the file loads.
+          #
+          # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+          #   of the file to its parent.
+          def self.statement?: (Prism::node node, Array[Prism::node] ancestors) -> bool
 
           OWNERS: Array[singleton(Prism::Node)]
         end

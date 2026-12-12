@@ -32,6 +32,7 @@ module PokaYokeMutation
       RangeOperator
       Regex
       StringLiteral
+      SymbolLiteral
       UnaryOperator
     ].freeze
     private_constant(:CATALOG)
@@ -46,6 +47,10 @@ module PokaYokeMutation
 
     def test_lists_call_expression_as_the_one_fallback
       assert_equal([ErrorSimulator::Constructs::CallExpression], ErrorSimulator::FALLBACKS)
+    end
+
+    def test_lists_symbol_literal_as_the_one_companion
+      assert_equal([ErrorSimulator::Constructs::SymbolLiteral], ErrorSimulator::COMPANIONS)
     end
 
     def test_a_walk_asks_the_errors_of_every_language_construct_in_the_list_when_given_none

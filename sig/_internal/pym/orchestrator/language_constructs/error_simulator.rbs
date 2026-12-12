@@ -17,6 +17,12 @@ module PokaYokeMutation
         # The errors in `ALL` whose red rabbit a walk makes only where no other
         # live red rabbit is, on its site or inside it: `CallExpression`.
         FALLBACKS: Array[_LanguageConstructErrors]
+
+        # The errors in `ALL` whose live red rabbits in a fallback's argument
+        # list leave the fallback's red rabbit beside them: `SymbolLiteral`. A
+        # renamed argument shows whether any poka-yoke runs the call, and its
+        # removal whether any checks what the call does.
+        COMPANIONS: Array[_LanguageConstructErrors]
       end
     end
   end

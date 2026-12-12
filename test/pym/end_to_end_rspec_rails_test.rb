@@ -25,6 +25,7 @@ class EndToEndRSpecRailsTest < Minitest::Test
   JUDGED = {
     ["app/models/product.rb", 3] => [["Killed", [MODEL_SPEC], [MODEL_SPEC]]],
     ["app/models/product.rb", 7] => [["Killed", [MODEL_SPEC], [MODEL_SPEC]], ["Survived", [MODEL_SPEC], nil]],
+    ["app/controllers/products_controller.rb", 3] => [["Killed", [REQUEST_SPEC], [REQUEST_SPEC]]],
     ["app/controllers/products_controller.rb", 4] => [["Killed", [REQUEST_SPEC], [REQUEST_SPEC]]],
     ["app/controllers/products_controller.rb", 8] => [
       ["Killed", [REQUEST_SPEC], [REQUEST_SPEC]], ["NoCoverage", nil, nil], ["Survived", [REQUEST_SPEC], nil]

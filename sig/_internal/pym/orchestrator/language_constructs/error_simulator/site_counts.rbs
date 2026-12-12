@@ -1,0 +1,40 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # How many candidates are on each node of a file, so a walk can tell
+        # whether any is on a node or inside it. A node is inside another when
+        # the other's tree holds it, so a heredoc's body is inside the call that
+        # holds the heredoc.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/site_counts"
+        #
+        # call = Prism.parse("f(1)").value.statements.body.first
+        # counts = PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::SiteCounts.new
+        # counts.add(call.arguments.arguments.first)
+        # counts.held?(call)
+        # # => true
+        # ```
+        class SiteCounts
+          @counts: Hash[Prism::node, Integer]
+
+          # No candidate on any node.
+          def initialize: () -> void
+
+          # Counts one more candidate on `site`, and returns how many it has.
+          def add: (Prism::node site) -> Integer
+
+          # How many candidates are on `node` itself.
+          def on: (Prism::node node) -> Integer
+
+          # Whether a candidate is on `node` or on a node inside it.
+          def held?: (Prism::node node) -> bool
+        end
+      end
+    end
+  end
+end

@@ -1,0 +1,47 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        module Constructs
+          # The error of writing the wrong symbol: a symbol becomes
+          # `:pym_was_here`, spelled as its place needs it. A hash key or a
+          # keyword name becomes `pym_was_here:`, a name in `alias` or `undef`
+          # and a word of `%i[]` become the bare word, and every other symbol
+          # becomes `:pym_was_here`. A key that stands for its value, as in
+          # `{ total: }`, keeps the value: `{ pym_was_here: total }`. [Language
+          # constructs](../../../../../../../docs/reference/language-constructs.md)
+          # lists every change.
+          #
+          # No Stryker tool changes symbols. A Ruby symbol is the name of a
+          # method, an attribute, a key, or a declaration's target, and Ruby
+          # raises nothing when it evaluates one that nothing defines, so a
+          # wrong one is a defect that a poka-yoke has to reject. The errors are
+          # a companion of `CallExpression`'s (`ErrorSimulator::COMPANIONS`).
+          module SymbolLiteral
+            def self.name: () -> String
+
+            # The edits at `node`: one for a symbol or an interpolated symbol,
+            # and none for any other node, for a symbol that is already
+            # `pym_was_here`, whose red rabbit would be the original, or for a
+            # symbol that has to be the name of something already defined as the
+            # file loads (`DefinedName`), whose red rabbit always raises there
+            # and gets `RuntimeError`.
+            #
+            # - `ancestors`: Array of Prism::node, the nodes above it, from the root
+            #   to its parent. The errors read them to tell a key that stands for
+            #   its value, and a name that has to be defined.
+            def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]
+
+            private def self.written?: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node) -> bool
+
+            private def self.spelling: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node, Prism::node? parent) -> String
+
+            private def self.shorthand: (Prism::SymbolNode | Prism::InterpolatedSymbolNode node, Prism::node? parent) -> String
+
+            WORD: String
+          end
+        end
+      end
+    end
+  end
+end

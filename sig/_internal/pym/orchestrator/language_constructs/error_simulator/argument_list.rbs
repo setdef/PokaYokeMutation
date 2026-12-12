@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      module ErrorSimulator
+        # Tells the part of a call that its argument list holds.
+        #
+        # ## Examples
+        #
+        # ```ruby
+        # require "prism"
+        # require "pym/orchestrator/language_constructs/error_simulator/argument_list"
+        #
+        # call = Prism.parse("items.each(&:save)").value.statements.body.first
+        # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::ArgumentList.of?(call, call.block)
+        # # => true
+        # ```
+        module ArgumentList
+          # Whether `child` is written in the argument list of `node`: the
+          # arguments of a call, or its block argument, as in `each(&:save)`,
+          # and not its receiver or a block in braces or `do ... end`. Any node
+          # but a call gives false.
+          def self.of?: (Prism::node node, Prism::node child) -> bool
+        end
+      end
+    end
+  end
+end
