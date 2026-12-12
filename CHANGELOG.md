@@ -6,14 +6,19 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ### Added
 
-- `pym` makes [red rabbits](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) from symbols, in an 18th [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct), `SymbolLiteral`. In each, a symbol becomes `:pym_was_here`, spelled to fit where it stands: `self.status = :paid` becomes `self.status = :pym_was_here`, `notify(customer, via: :email)` becomes `notify(customer, pym_was_here: :email)`, and `%i[paid void]` becomes `%i[pym_was_here void]`. A call that is a whole statement, such as `before_save :normalize_email`, still gets its `CallExpression` red rabbit beside them. `pym` leaves alone a name that Ruby needs defined as the file loads, such as the argument of `private_constant`. You name it in a [deviation permit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#deviation-permit) comment or in `permit` as you name the other language constructs.
-- `pym` makes red rabbits from a string written as a hash key with `=>`: `rates = { "SAVE10" => 0.1 }` becomes `rates = { "" => 0.1 }`, in the `StringLiteral` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct). A key written with a colon is a symbol, which `SymbolLiteral` covers.
-- `pym` removes a `yield` and a bare `super` that stands as a statement, in the `CallExpression` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct): a `yield` in `each_item`, or the `super` in an `initialize`, becomes `nil`. A `super` with an argument list, and a `yield` or `super` whose value is used, keep no red rabbit.
 - `pym` makes red rabbits from patterns and flip-flops. In the `ConditionalExpression` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct), `paid = (order.status in :paid | :shipped)` becomes `paid = (true)` and `paid = (false)`, and each alternative of `:paid | :shipped` is dropped in turn, in a pattern match or in a `case`/`in`. In the `RangeOperator` language construct, a flip-flop such as `show(invoice) if (invoice.id == first_id)..(invoice.id == last_id)` gets `...` for `..`, and the other way round.
 
 ### Changed
 
 - The `SymbolLiteral` red rabbit of a symbol that holds the name of an instance variable, a class variable, a global variable, or a constant keeps that kind of name, as a mistake in it would: `instance_variable_get(:@total)` becomes `instance_variable_get(:@pym_was_here)`, and `:Total` becomes `:PymWasHere`. Before, each became `:pym_was_here`, which Ruby rejects with a `NameError` where it accepts a mistaken name of the same kind, so such a red rabbit was easier for your poka-yokes to reject than the mistake it simulates.
+
+## [0.1.4] - 2026-12-12
+
+### Added
+
+- `pym` makes [red rabbits](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) from symbols, in an 18th [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct), `SymbolLiteral`. In each, a symbol becomes `:pym_was_here`, spelled to fit where it stands: `self.status = :paid` becomes `self.status = :pym_was_here`, `notify(customer, via: :email)` becomes `notify(customer, pym_was_here: :email)`, and `%i[paid void]` becomes `%i[pym_was_here void]`. A call that is a whole statement, such as `before_save :normalize_email`, still gets its `CallExpression` red rabbit beside them. `pym` leaves alone a name that Ruby needs defined as the file loads, such as the argument of `private_constant`. You name it in a [deviation permit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#deviation-permit) comment or in `permit` as you name the other language constructs.
+- `pym` makes red rabbits from a string written as a hash key with `=>`: `rates = { "SAVE10" => 0.1 }` becomes `rates = { "" => 0.1 }`, in the `StringLiteral` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct). A key written with a colon is a symbol, which `SymbolLiteral` covers.
+- `pym` removes a `yield` and a bare `super` that stands as a statement, in the `CallExpression` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct): a `yield` in `each_item`, or the `super` in an `initialize`, becomes `nil`. A `super` with an argument list, and a `yield` or `super` whose value is used, keep no red rabbit.
 
 ## [0.1.3] - 2026-12-12
 
@@ -70,7 +75,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.3...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.4...HEAD
+[0.1.4]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.4
 [0.1.3]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.3
 [0.1.2]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.2
 [0.1.1]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.1
