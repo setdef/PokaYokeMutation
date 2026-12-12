@@ -2,6 +2,7 @@
 
 require_relative("support/required_constants")
 require_relative("support/run_limits")
+require_relative("support/work_progress")
 require_relative("test_helper")
 
 # Checks that each test file loads the files that define the constants it
@@ -14,7 +15,8 @@ require_relative("test_helper")
 # work to do and no wait that can hang. How long that takes depends on the
 # computer: on Windows, the first read of a file after a checkout can take
 # milliseconds, and a busy computer took 53 seconds for what an idle one does
-# in 2. So the test's own bound is the ceiling that runs have (see RunLimits),
+# in 2. So the test is bound by the work and not by the time: it fails once
+# it has read no file for the RunLimits' stalled seconds (see WorkProgress),
 # which only a runaway reaches, in place of the bound that the suite gives a
 # test.
 #
@@ -25,19 +27,25 @@ class ConstantsLoadedTest < Minitest::Test
   parallelize_me!
 
   ROOT = File.expand_path("..", __dir__)
-  CEILING_MESSAGE = "The check was still reading files after #{RunLimits::CEILING_SECONDS} seconds.".freeze
-  private_constant(:ROOT, :CEILING_MESSAGE)
+  private_constant(:ROOT)
 
   def test_every_test_file_loads_the_files_that_define_the_constants_it_mentions
-    lacking = TimeBound.unbounded { TimeBound.limit(RunLimits::CEILING_SECONDS, CEILING_MESSAGE) { missing_constants } }
+    lacking = TimeBound.unbounded do
+      WorkProgress.watching("The check", stalled: RunLimits::STALLED_SECONDS) { |progress| missing_constants(progress) }
+    end
 
     assert_empty(lacking.reject { |_path, names| names.empty? }, "These files mention constants they do not load")
   end
 
-  private def missing_constants
+  private def missing_constants(progress)
     required = RequiredConstants.new([File.join(ROOT, "lib"), File.join(ROOT, "test")])
-    project_files.each { |path| required.add(path) }
-    test_files.to_h { |path| [path.delete_prefix("#{ROOT}/"), required.missing_from(path)] }
+    project_files.each do |path|
+      required.add(path)
+      progress.step
+    end
+    test_files.to_h do |path|
+      [path.delete_prefix("#{ROOT}/"), required.missing_from(path).tap { progress.step }]
+    end
   end
 
   private def project_files
