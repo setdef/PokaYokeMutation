@@ -27,10 +27,28 @@ module PokaYokeMutation
       assert_equal(1, assert_errors_site("p('a'.upcase)\n", construct_errors, holder: Prism::StringNode).size)
     end
 
-    def test_a_string_that_is_a_hash_value
+    def test_a_string_that_is_a_hash_value_and_a_string_that_is_its_key
       source = "h = { 'a' => 'b' }\np h\n"
 
+      assert_equal(2, assert_errors_site(source, construct_errors, holder: Prism::StringNode).size)
+    end
+
+    def test_a_string_that_is_a_hash_key
+      source = "h = { 'a' => 1 }\np h\n"
+
       assert_equal(1, assert_errors_site(source, construct_errors, holder: Prism::StringNode).size)
+    end
+
+    def test_a_string_that_is_the_key_of_a_keyword_argument
+      source = "def f(**o) = o\np f('a' => 1)\n"
+
+      assert_equal(1, assert_errors_site(source, construct_errors, holder: Prism::StringNode).size)
+    end
+
+    def test_an_interpolated_string_that_is_a_hash_key
+      source = "n = 1\nh = { \"a\#{n}\" => 1 }\np h\n"
+
+      assert_equal(1, assert_errors_site(source, construct_errors, holder: Prism::InterpolatedStringNode).size)
     end
 
     def test_a_string_in_a_when_clause

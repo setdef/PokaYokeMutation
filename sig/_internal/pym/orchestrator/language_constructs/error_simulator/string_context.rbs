@@ -3,8 +3,8 @@ module PokaYokeMutation
     module LanguageConstructs
       module ErrorSimulator
         # Where a string literal stands: the nodes above it, which show whether
-        # it is a string or a part of something else, such as a hash key, an
-        # element of `%w[]`, or a piece of an interpolated literal.
+        # it is a string or a part of something else, such as an element of
+        # `%w[]` or a piece of an interpolated literal.
         #
         # ## Examples
         #
@@ -16,7 +16,7 @@ module PokaYokeMutation
         # hash = tree.statements.body.first
         # key = hash.elements.first.key
         # PokaYokeMutation::Orchestrator::LanguageConstructs::ErrorSimulator::StringContext.new(node: key, ancestors: [tree, tree.statements, hash, hash.elements.first]).mutable?
-        # # => false
+        # # => true
         # ```
         class StringContext < Data
           # The string literal.
@@ -31,8 +31,8 @@ module PokaYokeMutation
           # Whether `node`, which may be nil, is a `%w[]` or `%W[]` array.
           def self.word_array?: (Prism::node? node) -> bool
 
-          # Whether the literal is a string to change. It isn't when it is the
-          # key of a hash pair, an element of a `%w[]` or `%W[]` array, a part
+          # Whether the literal is a string to change. It isn't when it is an
+          # element of a `%w[]` or `%W[]` array, a part
           # of an interpolated literal such as `"a" "b"`, inside an
           # interpolation at any depth, or the first argument of `Regexp.new`
           # when that is a string with no interpolation.
@@ -45,8 +45,6 @@ module PokaYokeMutation
           private def parent: () -> Prism::node?
 
           private def part?: () -> bool
-
-          private def key?: () -> bool
 
           private def word?: () -> bool
 

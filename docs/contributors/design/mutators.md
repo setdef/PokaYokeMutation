@@ -36,7 +36,7 @@ Weapon regeX has no Ruby version, so the error simulator applies the same edits 
 | `UpdateOperator`, `ArrowFunction` | Ruby has no `++` or `--`, and a block or lambda always has a body of statements, which `BlockStatement` empties. |
 | Stryker.NET's C# and .NET mutators | The methods that matter in Ruby are in `MethodExpression`. |
 | `nil` | `nil` and `false` behave alike in a condition, and any other value raises at once. |
-| The shape of a `case`/`in` pattern, flip-flops, `defined?`, `yield`, `super` | No Stryker tool has a counterpart, and their red rabbits mostly raise or change nothing a poka-yoke sees. |
+| The shape of a `case`/`in` pattern, flip-flops, `defined?` | No Stryker tool has a counterpart, and their red rabbits mostly raise or change nothing a poka-yoke sees. |
 
 ## Permits and defaults
 

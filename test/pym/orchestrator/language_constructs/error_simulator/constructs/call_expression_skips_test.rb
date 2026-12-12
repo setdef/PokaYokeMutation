@@ -74,8 +74,20 @@ module PokaYokeMutation
       assert_empty(edits("class Order\n  sig {}\n  def save; end\nend\n"))
     end
 
-    def test_makes_no_red_rabbit_of_super_or_yield
-      assert_empty(edits("def save\n  super\n  super(1)\n  yield\nend\n"))
+    def test_makes_no_red_rabbit_of_a_super_with_an_argument_list
+      assert_empty(edits("def save\n  super(1)\n  super()\nend\n"))
+    end
+
+    def test_makes_no_red_rabbit_of_a_yield_or_a_super_whose_value_is_used
+      sources = [
+        "def save\n  total = yield\n  total\nend\n",
+        "def save\n  return super\nend\n",
+        "def save\n  x = (yield)\n  x\nend\n",
+        "def save\n  \"\#{yield}\"\nend\n",
+        "def save\n  defined?(super)\nend\n",
+      ]
+
+      assert_empty(sources.flat_map { |source| edits(source) })
     end
   end
 end

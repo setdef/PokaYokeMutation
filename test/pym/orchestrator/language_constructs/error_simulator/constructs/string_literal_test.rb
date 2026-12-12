@@ -106,8 +106,28 @@ module PokaYokeMutation
       assert_equal(['""', '"pym was here!"', '""'], replacements("f('a', '', \"b\#{c}\")"))
     end
 
-    def test_makes_a_red_rabbit_of_the_value_of_a_hash_pair_and_not_of_its_key
-      assert_equal(["{ \"rate\" => \"\" }"], changed(%({ "rate" => "a" })))
+    def test_makes_a_red_rabbit_of_the_key_of_a_hash_pair_and_of_its_value
+      assert_equal(["{ \"\" => \"a\" }", "{ \"rate\" => \"\" }"], changed(%({ "rate" => "a" })))
+    end
+
+    def test_makes_a_red_rabbit_of_each_key_written_with_a_rocket
+      assert_equal(['""', '""'], replacements(%({ "rate" => 0.1, 'cap' => 50 })))
+    end
+
+    def test_an_empty_key_becomes_text
+      assert_equal(['"pym was here!"'], replacements(%({ "" => 0.1 })))
+    end
+
+    def test_makes_a_red_rabbit_of_an_interpolated_key_as_a_whole
+      assert_equal(['""'], replacements("{ \"rate\#{n}\" => 0.1 }"))
+    end
+
+    def test_makes_a_red_rabbit_of_the_key_of_a_keyword_argument_written_with_a_rocket
+      assert_equal(['""'], replacements(%(f("rate" => 0.1))))
+    end
+
+    def test_makes_no_red_rabbit_of_the_key_written_with_a_colon_which_is_a_symbol
+      assert_empty(edits(%({ "rate": 0.1 })))
     end
 
     def test_makes_a_red_rabbit_of_an_element_of_a_bracketed_array

@@ -22,16 +22,25 @@ module PokaYokeMutation
             end
 
             def self.edits(node, ancestors)
-              return [] unless node.is_a?(Prism::CallNode) && removable?(node) && statement?(node, ancestors)
+              return [] unless removable?(node) && statement?(node, ancestors)
 
               [Edit.over(node.location, "nil")]
             end
 
-            def self.removable?(call)
+            def self.removable?(node)
+              case node
+              when Prism::CallNode then removable_call?(node)
+              when Prism::YieldNode, Prism::ForwardingSuperNode then true
+              else false
+              end
+            end
+            private_class_method(:removable?)
+
+            def self.removable_call?(call)
               !call.attribute_write? && !KEPT.include?(call.name) && !Sites.loader?(call) &&
                 !Sites.type_signature?(call)
             end
-            private_class_method(:removable?)
+            private_class_method(:removable_call?)
 
             def self.statement?(node, ancestors)
               # pym leaves alone a call whose value something reads, as StrykerJS

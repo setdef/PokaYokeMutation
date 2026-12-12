@@ -26,7 +26,7 @@ module PokaYokeMutation
           end
 
           def mutable?
-            !(part? || key? || word? || interpolated? || pattern?)
+            !(part? || word? || interpolated? || pattern?)
           end
 
           private def parent
@@ -35,11 +35,6 @@ module PokaYokeMutation
 
           private def part?
             INTERPOLATED.include?(parent.class)
-          end
-
-          private def key?
-            pair = parent
-            pair.is_a?(Prism::AssocNode) && pair.key.equal?(node)
           end
 
           private def word?

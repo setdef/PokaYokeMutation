@@ -3,16 +3,16 @@ module PokaYokeMutation
     module LanguageConstructs
       module ErrorSimulator
         module Constructs
-          # The error of leaving out a call that stands as a statement: the call
-          # becomes `nil`. It is a fallback (`ErrorSimulator::FALLBACKS`).
+          # The error of leaving out a call, a `yield`, or a bare `super` that stands
+          # as a statement: it becomes `nil`. It is a fallback (`ErrorSimulator::FALLBACKS`).
           # [Language
           # constructs](../../../../../../../docs/reference/language-constructs.md)
           # lists every change, and what these errors leave alone.
           module CallExpression
             def self.name: () -> String
 
-            # The edits at `node`: one for a call that stands as a statement, and
-            # none for any other node.
+            # The edits at `node`: one for a call, a `yield`, or a bare `super` that
+            # stands as a statement, and none for any other node.
             #
             # - `ancestors`: Array of Prism::node, the nodes above it, from the root
             #   of the file to its parent. The errors read them to tell a
@@ -21,9 +21,11 @@ module PokaYokeMutation
 
             KEPT: Array[Symbol]
 
-            private def self.removable?: (Prism::CallNode call) -> bool
+            private def self.removable?: (Prism::node node) -> bool
 
-            private def self.statement?: (Prism::CallNode node, Array[Prism::node] ancestors) -> bool
+            private def self.removable_call?: (Prism::CallNode call) -> bool
+
+            private def self.statement?: (Prism::node node, Array[Prism::node] ancestors) -> bool
           end
         end
       end

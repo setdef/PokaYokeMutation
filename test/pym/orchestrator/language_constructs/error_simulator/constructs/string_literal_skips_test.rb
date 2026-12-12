@@ -14,18 +14,6 @@ module PokaYokeMutation
       Orchestrator::LanguageConstructs::ErrorSimulator::Constructs::StringLiteral
     end
 
-    def test_makes_no_red_rabbit_of_the_key_of_a_hash_pair
-      assert_empty(edits(%({ "rate" => 0.1, 'cap' => 50 })))
-    end
-
-    def test_makes_no_red_rabbit_of_an_interpolated_key_of_a_hash_pair
-      assert_empty(edits("{ \"rate\#{n}\" => 0.1 }"))
-    end
-
-    def test_makes_no_red_rabbit_of_the_key_of_a_keyword_argument_written_with_a_rocket
-      assert_empty(edits(%(f("rate" => 0.1))))
-    end
-
     def test_makes_no_red_rabbit_of_an_element_of_a_percent_w_array
       assert_empty(edits("%w[a b]"))
     end

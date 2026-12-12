@@ -47,6 +47,22 @@ module PokaYokeMutation
       assert_sites(2, "log = []\nlog.push(<<~A)\n  saved\nA\np log\n")
     end
 
+    def test_a_yield
+      source = "def each\n  yield 1\n  yield 2\nend\nseen = []\neach { |n| seen.push(n) }\np seen\n"
+
+      assert_sites(4, source, holder: [Prism::YieldNode, Prism::YieldNode, Prism::CallNode, Prism::CallNode])
+    end
+
+    def test_a_bare_super_in_initialize
+      source = [
+        "class A\n  def initialize\n    @a = 1\n  end\nend\n",
+        "class B < A\n  def initialize\n    super\n    @b = 2\n  end\nend\n",
+        "p B.new.instance_variables\n",
+      ].join
+
+      assert_sites(2, source, holder: [Prism::ForwardingSuperNode, Prism::CallNode])
+    end
+
     def test_a_call_in_a_class_body
       assert_sites(2, "class Order\n  attr_accessor :total\nend\np Order.method_defined?(:total)\n")
     end

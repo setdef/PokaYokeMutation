@@ -86,6 +86,32 @@ module PokaYokeMutation
       assert_equal(["x = 1\nnil\n"], changed("x = 1\norder.items.clear\n"))
     end
 
+    def test_removes_a_yield_that_stands_as_a_statement
+      assert_equal(["def each\n  nil\n  @items\nend\n"], changed("def each\n  yield\n  @items\nend\n"))
+    end
+
+    def test_removes_a_yield_with_arguments
+      assert_equal(["def each\n  nil\n  @items\nend\n"], changed("def each\n  yield 1, 2\n  @items\nend\n"))
+    end
+
+    def test_removes_a_yield_in_a_block
+      assert_equal(["nil\n", "@items.each { |item| nil }\n"], changed("@items.each { |item| yield item }\n"))
+    end
+
+    def test_removes_a_bare_super_that_stands_as_a_statement
+      source = "def initialize(name)\n  super\n  @name = name\nend\n"
+
+      assert_equal(["def initialize(name)\n  nil\n  @name = name\nend\n"], changed(source))
+    end
+
+    def test_removes_a_bare_super_with_a_block
+      assert_equal(["def each\n  nil\n  1\nend\n"], changed("def each\n  super { |item| item }\n  1\nend\n"))
+    end
+
+    def test_removes_the_last_statement_of_a_method_that_is_a_bare_super
+      assert_equal(["def save\n  nil\nend\n"], changed("def save\n  super\nend\n"))
+    end
+
     def test_removes_a_call_to_load_or_require_with_a_receiver
       assert_equal(["config.load(path)", "loader.require(name)"], removed("config.load(path)\nloader.require(name)\n"))
     end

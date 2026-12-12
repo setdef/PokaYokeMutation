@@ -133,7 +133,7 @@ entries:
     - main if __FILE__ == $0
     - main unless __FILE__ != $PROGRAM_NAME
 - name: CallExpression
-  covers: 'A method call that is a whole statement: in a body that `BlockStatement` covers, in the body of a class, a module, or a singleton class, or at the top level of a file. `pym` replaces the call with `nil`.'
+  covers: 'A method call, a `yield`, or a `super` with no argument list that is a whole statement: in a body that `BlockStatement` covers, in the body of a class, a module, or a singleton class, or at the top level of a file. `pym` replaces it with `nil`.'
   examples:
   - |-
     def pay
@@ -144,7 +144,31 @@ entries:
     class Invoice
       attr_reader :total
     end
+  - |-
+    def each_item
+      yield first_item
+      yield last_item
+    end
+  - |-
+    class Invoice < Document
+      def initialize(customer)
+        super
+        @customer = customer
+      end
+    end
   left_alone:
+  - text: A `yield` or a `super` whose value is used, as in `total = yield`, and a `super` with an argument list, as in `super(customer)`.
+    checks:
+    - |-
+      def each_item
+        total = yield
+        total
+      end
+    - |-
+      def initialize(customer)
+        super(customer)
+        @customer = customer
+      end
   - text: A call whose value is assigned, as in `receipt = send_receipt(customer)`.
     checks:
     - |-
@@ -410,15 +434,13 @@ entries:
     checks:
     - code.match?(/#{prefix}\d/)
 - name: StringLiteral
-  covers: A string literal, in quotes, as a heredoc, or as adjacent literals. `pym` replaces a string that has interpolation as a whole.
+  covers: A string literal, in quotes, as a heredoc, or as adjacent literals, and a string written as a hash key with `=>`. `pym` replaces a string that has interpolation as a whole.
   examples:
   - note = "Thank you for your order."
   - note = ""
   - 'label = "Total: #{format("%.2f", total)}"'
+  - 'rates = { "SAVE10" => 0.1 }'
   left_alone:
-  - text: A hash key, as in `{ "SAVE10" => 0.1 }`.
-    checks:
-    - rates = { "SAVE10" => 0.1 }
   - text: The words of `%w[]` and `%W[]`.
     checks:
     - codes = %w[SAVE10 WELCOME]

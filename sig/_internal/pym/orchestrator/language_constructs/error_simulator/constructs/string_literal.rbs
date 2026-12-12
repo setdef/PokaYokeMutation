@@ -14,7 +14,7 @@ module PokaYokeMutation
             # description lists.
             #
             # - `ancestors`: Array of Prism::node, the nodes above it, from the root
-            #   to its parent. The errors read them to tell a key, a part, a word,
+            #   to its parent. The errors read them to tell a part, a word,
             #   a string inside an interpolation, and the argument of `Regexp.new`
             #   from a string.
             def self.edits: (Prism::node node, Array[Prism::node] ancestors) -> Array[Edit]

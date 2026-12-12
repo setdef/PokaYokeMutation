@@ -132,7 +132,7 @@ What `pym` leaves alone:
 
 ## `CallExpression`
 
-A method call that is a whole statement: in a body that `BlockStatement` covers, in the body of a class, a module, or a singleton class, or at the top level of a file. `pym` replaces the call with `nil`.
+A method call, a `yield`, or a `super` with no argument list that is a whole statement: in a body that `BlockStatement` covers, in the body of a class, a module, or a singleton class, or at the top level of a file. `pym` replaces it with `nil`.
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -142,11 +142,15 @@ A method call that is a whole statement: in a body that `BlockStatement` covers,
 | - | - |
 | `send_receipt(customer)` | `nil` |
 | `attr_reader :total` | `nil` |
+| `yield first_item` | `nil` |
+| `yield last_item` | `nil` |
+| `super` | `nil` |
 
 <!-- SPDX-SnippetEnd -->
 
 What `pym` leaves alone:
 
+- A `yield` or a `super` whose value is used, as in `total = yield`, and a `super` with an argument list, as in `super(customer)`.
 - A call whose value is assigned, as in `receipt = send_receipt(customer)`.
 - An attribute write, as in `self.status = :paid`.
 - A call of `freeze`, `private`, `protected`, `public`, `module_function`, `private_constant`, `public_constant`, `private_class_method`, or `public_class_method`.
@@ -433,7 +437,7 @@ What `pym` leaves alone:
 
 ## `StringLiteral`
 
-A string literal, in quotes, as a heredoc, or as adjacent literals. `pym` replaces a string that has interpolation as a whole.
+A string literal, in quotes, as a heredoc, or as adjacent literals, and a string written as a hash key with `=>`. `pym` replaces a string that has interpolation as a whole.
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -444,12 +448,12 @@ A string literal, in quotes, as a heredoc, or as adjacent literals. `pym` replac
 | `note = "Thank you for your order."` | `note = ""` |
 | `note = ""` | `note = "pym was here!"` |
 | `label = "Total: #{format("%.2f", total)}"` | `label = ""` |
+| `rates = { "SAVE10" => 0.1 }` | `rates = { "" => 0.1 }` |
 
 <!-- SPDX-SnippetEnd -->
 
 What `pym` leaves alone:
 
-- A hash key, as in `{ "SAVE10" => 0.1 }`.
 - The words of `%w[]` and `%W[]`.
 - The argument of `require`, `require_relative`, `load`, or `autoload`.
 - A plain string given first to `Regexp.new`, whose pattern `Regex` covers.
