@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.1.5] - 2026-12-12
+
 ### Added
 
 - `pym` makes red rabbits from patterns and flip-flops. In the `ConditionalExpression` [language construct](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#language-construct), `paid = (order.status in :paid | :shipped)` becomes `paid = (true)` and `paid = (false)`, and each alternative of `:paid | :shipped` is dropped in turn, in a pattern match or in a `case`/`in`. In the `RangeOperator` language construct, a flip-flop such as `show(invoice) if (invoice.id == first_id)..(invoice.id == last_id)` gets `...` for `..`, and the other way round.
@@ -76,7 +78,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.4...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.5...HEAD
+[0.1.5]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.5
 [0.1.4]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.4
 [0.1.3]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.3
 [0.1.2]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.2
