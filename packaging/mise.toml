@@ -1,0 +1,8 @@
+# Fledge runs on Ruby 4.1, and the app it builds carries the Ruby of the
+# runtime that Fledge downloads for this computer's platform, whatever Ruby
+# runs Fledge. On Linux and macOS that is Ruby 4.1.0-preview1, below. On
+# Windows mise installs no Ruby 4.1, so Fledge runs on the Ruby that
+# ../mise.toml installs there, from Fledge's own runtime for the computer's
+# processor, which mise reads here too.
+[tools]
+ruby = { version = "4.1.0-preview1", os = ["linux", "macos"] }

@@ -4,11 +4,6 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
-### Changed
-
-- The `aarch64-linux` gem runs on glibc 2.39 or later, which Debian 13, Ubuntu 24.04, and AlmaLinux 10 have. It ran on glibc 2.28 or later, and doesn't start on Debian 12, Ubuntu 22.04, AlmaLinux 9, or an older Linux. The `x86_64-linux` gem still runs on glibc 2.28 or later.
-- `pym` runs on Ruby 4.1.0-preview2, where it ran on a snapshot of Ruby's master of 2026-12-09. The preview lacks a fix that the snapshot had, which matters to the `dashboard` reporter: when the certificate of the dashboard's server has a malformed `subjectAltName`, verifying its hostname raises an OpenSSL error or a `NoMethodError`, where it should fail. The reporter reports an OpenSSL error as a failed upload, and a `NoMethodError` isn't among the errors it reports that way.
-
 ### Removed
 
 - A release has no gem for Linux with musl, such as Alpine: `x86_64-linux-musl` and `aarch64-linux-musl`. A release has a gem for each of five platforms: `x86_64-linux`, `aarch64-linux`, `arm64-darwin`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`.
