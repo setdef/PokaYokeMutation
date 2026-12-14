@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-14
+
 ### Removed
 
 - A release has no gem for Linux with musl, such as Alpine: `x86_64-linux-musl` and `aarch64-linux-musl`. A release has a gem for each of five platforms: `x86_64-linux`, `aarch64-linux`, `arm64-darwin`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`.
@@ -88,7 +90,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.1.6...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.0
 [0.1.6]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.6
 [0.1.5]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.5
 [0.1.4]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.4
