@@ -17,7 +17,7 @@ Two Rubies take part in a [verification](glossary.md#verification). Your project
 | Minitest | 6 | `pym` stops with exit status 2 |
 | rspec-core | 3.13, or a later 3.x release | `pym` stops with exit status 2 |
 | Rails | Through Minitest or RSpec | See [Rails](#rails) |
-| Linux | x86_64 and ARM64, with glibc 2.28 or later | No gem for other Linux platforms |
+| Linux | x86_64, with glibc 2.28 or later, and ARM64, with glibc 2.39 or later | No gem for other Linux platforms |
 | macOS | Apple silicon (arm64) | No gem for Intel Macs |
 | Windows | x64 and ARM64 | No gem for 32-bit Windows |
 
@@ -73,12 +73,12 @@ Your poka-yokes loaded Minitest 5.26.2, and the minitest test runner takes Minit
 | System | RubyGems platform |
 | - | - |
 | Linux on x86_64, with glibc 2.28 or later | `x86_64-linux` |
-| Linux on ARM64, with glibc 2.28 or later | `aarch64-linux` |
+| Linux on ARM64, with glibc 2.39 or later | `aarch64-linux` |
 | macOS on Apple silicon | `arm64-darwin` |
 | Windows on x64 | `x64-mingw-ucrt` |
 | Windows on ARM64 | `aarch64-mingw-ucrt` |
 
-The glibc Linux gems run on glibc 2.28 or later, which Debian 10, AlmaLinux 8, Ubuntu 20.04, and the releases after them have. `ldd --version` prints the version of your glibc.
+The `x86_64-linux` gem runs on glibc 2.28 or later, which Debian 10, AlmaLinux 8, Ubuntu 20.04, and the releases after them have. The `aarch64-linux` gem runs on glibc 2.39 or later, which Debian 13, AlmaLinux 10, Ubuntu 24.04, and the releases after them have. `ldd --version` prints the version of your glibc.
 
 What differs between them:
 

@@ -2,7 +2,7 @@
 # the gate on Linux, the tests on the oldest Prism the orchestrator parses
 # with, and the platform gem's build for each platform. Every gate waits for
 # Cutter's version job. Cutter's release job (see its comment below) comes
-# after the gates. The tests with the projects on Ruby's master are not part
+# after the gates. The tests with the projects on the tests' Ruby are not part
 # of it: projects-on-master.yml runs them once a day. A run ends when the
 # last job of it does. In every run, the platform gems' build waits for the
 # other gates, and the release job for all of them. Cutter releases in the

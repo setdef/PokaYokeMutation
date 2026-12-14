@@ -74,23 +74,25 @@ jobs:
   # platform's failure cancels the rest. Fledge builds an app only for the
   # platform it runs on, so each platform builds its app, on a runner of its
   # processor.
-  # packaging/mise.toml and mise.toml pin the Ruby 4.1 that Fledge runs on,
-  # and the Rust that compiles the ferro gems from source on every platform,
-  # which mise installs here. Cutter publishes each platform's gem in a
-  # release: the gem carries the version that Cutter's version workflow names
-  # for the run, which Cutter's release job releases the run as, so Cutter
-  # publishes the gem that this job built.
+  # mise.toml pins the Ruby 4.1 that Fledge runs on, and the Rust that
+  # compiles the ferro gems from source on every platform, which mise
+  # installs here. Cutter publishes each platform's gem in a release: the gem
+  # carries the version that Cutter's version workflow names for the run,
+  # which Cutter's release job releases the run as, so Cutter publishes the
+  # gem that this job built.
   #
   # A compiled file needs the glibc it was compiled against or a newer one,
-  # and Fledge compiles the app's gems where it builds the app, so the two
-  # glibc Linux platforms run the job in PyPA's manylinux_2_28 image for their
-  # processor, AlmaLinux 8 with glibc 2.28, the oldest glibc that Fledge
-  # v0.19.0's runtime runs on. Each digest is the one that Fledge v0.19.0's
-  # runtime/sources.yml pins for the image it builds that Linux runtime in.
-  # GitHub runs every step of the job in the container, so check.rb runs the
-  # x86_64 gem on glibc 2.28 too, and build.rb refuses an app that needs a
-  # newer glibc. On every other platform the expression gives an empty image,
-  # which GitHub reads as no container.
+  # and Fledge compiles the app's gems where it builds the app. Fledge's
+  # default runtime for x86_64 Linux runs on glibc 2.28, so that platform
+  # runs the job in PyPA's manylinux_2_28 image, AlmaLinux 8 with glibc 2.28.
+  # The digest is the one that Fledge v0.28.0's runtime/sources.yml pins for
+  # the image it builds that runtime in. GitHub runs every step of the job in
+  # the container, so check.rb runs the gem on glibc 2.28 too, and build.rb
+  # refuses an app that needs a newer glibc. Fledge's default runtime for
+  # ARM64 Linux runs on glibc 2.39, which Ubuntu 24.04 has, so that platform
+  # builds on GitHub's Ubuntu 24.04 runner for ARM64 with no container. On
+  # every other platform the expression gives an empty image, which GitHub
+  # reads as no container.
   app:
     name: The app, ${{ matrix.platform }}
     needs: [gate, prism-floor]
@@ -109,10 +111,8 @@ jobs:
           - platform: x86_64-linux
             os: ubuntu-latest
             check: true
-            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.08-1@sha256:7b5703aadd717d6713068e4b088f2112377b303ca887904d560361a1d1e753ad
-          - platform: aarch64-linux
-            os: ubuntu-24.04-arm
-            container: quay.io/pypa/manylinux_2_28_aarch64:2026.12.08-1@sha256:ad6bdfde3385d3777b359fa9a6e54a952336271dd0a96f428b62e09c9aaf853b
+            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.11-1@sha256:a68affc83eb85ea2d53c3ae9a72166148da53633b0a0e78b09b4ada08d958f5e
+          - { platform: aarch64-linux, os: ubuntu-24.04-arm }
           - { platform: arm64-darwin, os: macos-latest }
           - { platform: x64-mingw-ucrt, os: windows-latest }
           - { platform: aarch64-mingw-ucrt, os: windows-11-arm }

@@ -1,5 +1,5 @@
-# The tests with the projects that they verify on Ruby's master, the Ruby that
-# the tests run on, where the gate runs those projects on Ruby 4.0, once a day.
+# The tests with the projects that they verify on the Ruby that the tests run
+# on, where the gate runs those projects on Ruby 4.0, once a day.
 # A failed scheduled run of this workflow is how a failure shows: neither
 # ci.yml nor the build cop (build-cop.yml) follows it. A person can start it
 # by hand.
