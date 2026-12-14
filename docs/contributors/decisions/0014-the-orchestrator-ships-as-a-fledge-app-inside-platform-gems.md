@@ -45,7 +45,7 @@ Option 2 lost because the project reuses before it builds, and a parser and a fo
 
 How the platform gems are built and checked is in [docs/contributors/design/packaging.md](../design/packaging.md), and how a project process finds the project's Ruby and bundle is in [docs/contributors/design/loading-and-isolation.md](../design/loading-and-isolation.md#two-kinds-of-process).
 
-Confidence: the platform gems that the release built ran a verification on Linux, macOS, and Windows when installed with `gem install`, and probes showed the same through a project's Gemfile under `bundle exec`. CI checks less: the `app` job builds and packs the gem for each of the seven platforms, and installs and runs it for the two x86_64 Linux platforms only, so nothing in CI runs the gems of the other five. The probes above are a recorded comparison that supports option 1 over option 3. No comparison with options 2, 4, 5, or 6 was recorded.
+Confidence: the platform gems that the release built ran a verification on Linux, macOS, and Windows when installed with `gem install`, and probes showed the same through a project's Gemfile under `bundle exec`. CI checks less: the `app` job builds and packs the gem for each of the five platforms, and installs and runs it for x86_64 Linux only, so nothing in CI runs the gems of the other four. The probes above are a recorded comparison that supports option 1 over option 3. No comparison with options 2, 4, 5, or 6 was recorded.
 
 ### Consequences
 
@@ -62,4 +62,4 @@ Confidence: the platform gems that the release built ran a verification on Linux
 
 ### Confirmation
 
-The platform gem check that CI runs for the two x86_64 Linux platforms before a release. No test runs the gems of the other platforms.
+The platform gem check that CI runs for x86_64 Linux before a release. No test runs the gems of the other platforms.
