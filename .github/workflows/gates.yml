@@ -67,22 +67,19 @@ jobs:
 
   # The orchestrator built into a Fledge app for each platform, as
   # packaging/build.rb builds it, packed into the platform gem by
-  # packaging/gem.rb, and, for the two x86_64 Linux platforms, checked by
-  # packaging/check.rb, which installs the gem with Ruby 4.0 and runs it, with
-  # that Ruby as the project's Ruby. Every other platform only builds the app
-  # and packs the gem. The job starts once every other job of the run has
-  # passed, and one platform's failure cancels the rest. Fledge builds an app
-  # only for the platform it runs on, so each platform builds its app, on a
-  # runner of its processor.
+  # packaging/gem.rb, and, for x86_64 Linux, checked by packaging/check.rb,
+  # which installs the gem with Ruby 4.0 and runs it, with that Ruby as the
+  # project's Ruby. Every other platform only builds the app and packs the
+  # gem. The job starts once every other job of the run has passed, and one
+  # platform's failure cancels the rest. Fledge builds an app only for the
+  # platform it runs on, so each platform builds its app, on a runner of its
+  # processor.
   # packaging/mise.toml and mise.toml pin the Ruby 4.1 that Fledge runs on,
   # and the Rust that compiles the ferro gems from source on every platform,
-  # which mise installs here. Fledge builds a musl app only on a musl Linux,
-  # so the two musl platforms build and pack in Alpine containers instead,
-  # which packaging/alpine.sh starts with the runner's Docker, and the x86_64
-  # one checks too. Cutter publishes each platform's gem in a release: the gem
-  # carries the version that Cutter's version workflow names for the run,
-  # which Cutter's release job releases the run as, so Cutter publishes the
-  # gem that this job built.
+  # which mise installs here. Cutter publishes each platform's gem in a
+  # release: the gem carries the version that Cutter's version workflow names
+  # for the run, which Cutter's release job releases the run as, so Cutter
+  # publishes the gem that this job built.
   #
   # A compiled file needs the glibc it was compiled against or a newer one,
   # and Fledge compiles the app's gems where it builds the app, so the two
@@ -93,8 +90,7 @@ jobs:
   # GitHub runs every step of the job in the container, so check.rb runs the
   # x86_64 gem on glibc 2.28 too, and build.rb refuses an app that needs a
   # newer glibc. On every other platform the expression gives an empty image,
-  # which GitHub reads as no container; the musl platforms start their Alpine
-  # containers from the runner itself.
+  # which GitHub reads as no container.
   app:
     name: The app, ${{ matrix.platform }}
     needs: [gate, prism-floor]
@@ -120,15 +116,12 @@ jobs:
           - { platform: arm64-darwin, os: macos-latest }
           - { platform: x64-mingw-ucrt, os: windows-latest }
           - { platform: aarch64-mingw-ucrt, os: windows-11-arm }
-          - { platform: x86_64-linux-musl, os: ubuntu-latest, alpine: true, check: true }
-          - { platform: aarch64-linux-musl, os: ubuntu-24.04-arm, alpine: true }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
-      - if: ${{ !matrix.alpine }}
-        uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
         with:
           version: 2026.11.10
           working_directory: packaging
@@ -148,26 +141,16 @@ jobs:
           rm lib/pym/version.rb.orig
 
       - name: Build the app
-        if: ${{ !matrix.alpine }}
         working-directory: packaging
         run: mise x -- bundle install && mise x -- bundle exec ruby build.rb
 
       - name: Pack the gem
-        if: ${{ !matrix.alpine }}
         run: mise x ruby@4.0 -- ruby packaging/gem.rb
 
       # The check runs on a Ruby of the gem's platform, as a user's would.
       - name: Check the gem
-        if: ${{ !matrix.alpine && matrix.check }}
+        if: ${{ matrix.check }}
         run: mise x ruby@4.0 -- ruby packaging/check.rb
-
-      - name: Build, pack, and check the gem in Alpine
-        if: ${{ matrix.alpine && matrix.check }}
-        run: sh packaging/alpine.sh
-
-      - name: Build and pack the gem in Alpine
-        if: ${{ matrix.alpine && !matrix.check }}
-        run: sh packaging/alpine.sh unchecked
 
       # sed leaves a VERSION line of another form as it was, and a release
       # would publish that gem under the run's version.
@@ -196,10 +179,10 @@ jobs:
     name: The gems for a release
     needs: [app]
     runs-on: ubuntu-latest
-    # The merge copies the seven gems between GitHub's artifact storage and
+    # The merge copies the five gems between GitHub's artifact storage and
     # the runner. 1.5 times the longest successful run of this job among the
     # latest 20 completed runs of CI on trunk on 2026-12-10: 41 seconds, in CI
-    # run 48510526858, rounded up to a whole minute.
+    # run 48510526858, which merged seven gems, rounded up to a whole minute.
     timeout-minutes: 2
     steps:
       - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

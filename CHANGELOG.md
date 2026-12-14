@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Removed
+
+- A release has no gem for Linux with musl, such as Alpine: `x86_64-linux-musl` and `aarch64-linux-musl`. A release has a gem for each of five platforms: `x86_64-linux`, `aarch64-linux`, `arm64-darwin`, `x64-mingw-ucrt`, and `aarch64-mingw-ucrt`.
+
 ## [0.1.6] - 2026-12-12
 
 ### Fixed

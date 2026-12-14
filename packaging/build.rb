@@ -25,13 +25,8 @@ spec.files.each do |file|
 end
 FileUtils.cp_r(File.join(__dir__, "app", "."), project)
 # A fledge.kdl makes the folder a project of its own, which Fledge names
-# after the folder, at the version it gives. On musl Linux the extensions
-# that Rust compiles for the ferro gems load libgcc_s.so.1, which neither musl
-# nor Fledge's runtime has and Fledge can't carry on Linux, so the app names
-# it as a library of the system, which the app checks for when it starts.
-manifest = "version \"#{spec.version}\"\n"
-manifest += "linux {\n    system-libraries \"libgcc_s.so.1\"\n}\n" if RbConfig::CONFIG["host_os"].end_with?("musl")
-File.write(File.join(project, "fledge.kdl"), manifest)
+# after the folder, at the version it gives.
+File.write(File.join(project, "fledge.kdl"), "version \"#{spec.version}\"\n")
 fledge = Gem.bin_path("fledge", "fledge")
 system(RbConfig.ruby, fledge, "build", project, "--out", File.join(work, "dist"), exception: true)
 

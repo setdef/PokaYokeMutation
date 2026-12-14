@@ -17,7 +17,7 @@ Two Rubies take part in a [verification](glossary.md#verification). Your project
 | Minitest | 6 | `pym` stops with exit status 2 |
 | rspec-core | 3.13, or a later 3.x release | `pym` stops with exit status 2 |
 | Rails | Through Minitest or RSpec | See [Rails](#rails) |
-| Linux | x86_64 and ARM64, with glibc 2.28 or later, or with musl | No gem for other Linux platforms |
+| Linux | x86_64 and ARM64, with glibc 2.28 or later | No gem for other Linux platforms |
 | macOS | Apple silicon (arm64) | No gem for Intel Macs |
 | Windows | x64 and ARM64 | No gem for 32-bit Windows |
 
@@ -68,14 +68,12 @@ Your poka-yokes loaded Minitest 5.26.2, and the minitest test runner takes Minit
 
 ## Systems
 
-`pym` installs as a platform gem, which carries the program and the Ruby it runs on. There is a gem for each of seven platforms:
+`pym` installs as a platform gem, which carries the program and the Ruby it runs on. There is a gem for each of five platforms:
 
 | System | RubyGems platform |
 | - | - |
 | Linux on x86_64, with glibc 2.28 or later | `x86_64-linux` |
 | Linux on ARM64, with glibc 2.28 or later | `aarch64-linux` |
-| Linux on x86_64, with musl, such as Alpine | `x86_64-linux-musl` |
-| Linux on ARM64, with musl | `aarch64-linux-musl` |
 | macOS on Apple silicon | `arm64-darwin` |
 | Windows on x64 | `x64-mingw-ucrt` |
 | Windows on ARM64 | `aarch64-mingw-ucrt` |
