@@ -17,7 +17,7 @@ The orchestrator never loads the project's code, and a project process never ins
 
 ### The project's Ruby
 
-Every project process runs the project's Ruby: the Ruby that runs the launcher, which the user's version manager, `PATH`, or `bundle exec` chose, and for which the project installed its gems. The launcher passes its path and version to the app in `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION`, and the orchestrator reads them once, as a verification starts, and parses the project's files and plain red rabbits with that version's syntax, so a file reads as the Ruby that loads it reads it. Every process that the verification starts has both variables unset, and `PYM_PROJECT_SEARCH_PATH`, which [The project's `PATH`](#the-projects-path) describes.
+Every project process runs the project's Ruby: the Ruby that runs the launcher, which the user's version manager, `PATH`, or `bundle exec` chose, and for which the project installed its gems. The launcher passes its path and version to the app in `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION`, and the orchestrator reads them once, as a verification starts, and parses the project's files and plain red rabbits with that version's syntax, so a file reads as the Ruby that loads it reads it. Every process that the verification starts has all three variables unset: these two and `PYM_PROJECT_SEARCH_PATH`, which [The project's `PATH`](#the-projects-path) describes.
 
 Another Ruby fails without an error. In a probe, project processes on the app's Ruby ran a project without a Gemfile against the app's Minitest, and stopped a project with a Gemfile for lack of its gems. These lost:
 
