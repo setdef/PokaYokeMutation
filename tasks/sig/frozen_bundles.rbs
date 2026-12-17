@@ -1,9 +1,15 @@
 module FrozenBundles
+  interface _Capture
+    def call: (Hash[String, String?] environment, *String command) -> [String, Process::Status]
+  end
+
   GEMFILES: Array[String]
 
   SCRIPT: String
 
-  def self.fault: (String root, String gemfile) -> String
+  def self.fault: (String root, String gemfile, ?_Capture capture) -> String
+
+  private def self.environment: (String root, String gemfile, ?Hash[String, String] current, ?Hash[String, String] original) -> Hash[String, String?]
 
   def self.faults: (String root) -> Hash[String, String]
 end

@@ -40,6 +40,20 @@ class FrozenBundlesTest < Minitest::Test
     end
   end
 
+  # A process-wide swap of the environment, as Bundler.with_original_env does
+  # for as long as its block runs, would start the processes of the tests that
+  # run beside this one in the original environment.
+  def test_a_check_leaves_the_environment_of_this_process_as_it_was
+    in_bundles(SOURCE) do |root|
+      before = ENV.values_at("BUNDLE_GEMFILE", "RUBYOPT")
+      during = nil
+      capture = -> (*) { [(during = ENV.values_at("BUNDLE_GEMFILE", "RUBYOPT")), Struct.new(:success?).new(true)] }
+      FrozenBundles.fault(root, "Gemfile", capture)
+
+      assert_equal(before, during)
+    end
+  end
+
   private def in_bundles(gemfile)
     Dir.mktmpdir do |root|
       FrozenBundles::GEMFILES.each do |path|

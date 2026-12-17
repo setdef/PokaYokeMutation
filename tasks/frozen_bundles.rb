@@ -29,12 +29,23 @@ module FrozenBundles
   # The faults of +gemfile+, a path from +root+, as the text that Bundler gives
   # for them: empty when a frozen install would take the lockfile as it is.
   # The Ruby that checks starts outside this process's bundle, whose RUBYOPT
-  # would set up the bundle of the gate instead.
-  def self.fault(root, gemfile)
-    # String keys, which Ruby wants and RuboCop's Style/StringHashKeys forbids in a literal.
-    environment = { BUNDLE_GEMFILE: File.join(root, gemfile), BUNDLE_FROZEN: "true" }.transform_keys(&:to_s)
-    out, status = Bundler.with_original_env { Open3.capture2e(environment, RbConfig.ruby, "-e", SCRIPT) }
+  # would set up the bundle of the gate instead. The environment goes to the
+  # new process alone: Bundler.with_original_env swaps the environment of this
+  # whole process while its block runs, and the tests that run beside this one
+  # in other threads would start their processes in it.
+  def self.fault(root, gemfile, capture = Open3.method(:capture2e))
+    out, status = capture.call(environment(root, gemfile), RbConfig.ruby, "-e", SCRIPT)
     status.success? ? "" : "#{gemfile}: #{out}"
+  end
+
+  # The variables of a process that checks +gemfile+, a path from +root+:
+  # those that this process had before Bundler changed them, and every other
+  # variable of +current+ unset, which a spawn takes as nil.
+  def self.environment(root, gemfile, current = ENV.to_h, original = Bundler.original_env)
+    # String keys, which Ruby wants and RuboCop's Style/StringHashKeys forbids in a literal.
+    own = { BUNDLE_GEMFILE: File.join(root, gemfile), BUNDLE_FROZEN: "true" }.transform_keys(&:to_s)
+    unset = current.transform_values { nil }
+    unset.merge(original, own)
   end
 
   # The faults of every bundle in GEMFILES, as a Hash of each Gemfile's path
@@ -47,4 +58,5 @@ module FrozenBundles
 
   public_constant(:GEMFILES)
   private_constant(:SCRIPT)
+  private_class_method(:environment)
 end

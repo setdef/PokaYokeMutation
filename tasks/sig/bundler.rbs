@@ -2,5 +2,8 @@
 module Bundler
   # Runs the block with the environment that the process had before Bundler
   # changed it, and returns the block's result.
+  # The environment that the process had before Bundler changed it.
+  def self.original_env: () -> Hash[String, String]
+
   def self.with_original_env: [T] () { () -> T } -> T
 end
