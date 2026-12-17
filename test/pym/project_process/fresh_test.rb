@@ -35,7 +35,10 @@ module PokaYokeMutation
 
     def called(runner, paths, sent, ending)
       input = sending(sent)
-      ProjectProcess::Fresh.new(runner, *paths, input:).call(*ending, GreenRabbitTestPokaYokes)
+      start = ProjectProcess::FreshStart.new(
+        ProjectProcess::NewGroups.new(SharedKernel::Generic::Processes::RecordedGroups.new(nil)), input
+      )
+      ProjectProcess::Fresh.new(runner, *paths, start).call(*ending, GreenRabbitTestPokaYokes)
     ensure
       input&.close
     end

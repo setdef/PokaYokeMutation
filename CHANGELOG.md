@@ -6,6 +6,7 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ### Fixed
 
+- On Linux and macOS, a process that your poka-yokes start in a process group of its own with `pgroup: true` to `Process.spawn`, `Kernel#spawn`, or `IO.popen`, as selenium-webdriver starts chromedriver and Chrome for a Rails system test, ends with the process that runs its red rabbit's poka-yokes. Before, it ran until you ended it.
 - On Windows, a process that your poka-yokes start, such as a browser for a Rails system test, ends with the process that runs its red rabbit's poka-yokes. Before, it ran until `pym` ended.
 
 ## [0.2.1] - 2026-12-17

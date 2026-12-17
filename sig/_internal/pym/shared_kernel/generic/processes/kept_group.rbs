@@ -15,12 +15,16 @@ module PokaYokeMutation
 
           @keeper: Integer?
 
+          @recorded: RecordedGroups
+
           # Starts the group's keeper, or makes the job.
           #
           # - `keeper_environment`: as `Process.spawn` takes it: a variable
           #   given nil is unset, and the keeper inherits the rest.
           # - `process`, `system`: for tests.
-          def initialize: (Hash[String, String?] keeper_environment, ?singleton(::Process) process, ?ProcessGroup::system system) -> void
+          # - `recorded`: where the process records the process groups that
+          #   it starts, which die with it. By default, nowhere.
+          def initialize: (Hash[String, String?] keeper_environment, ?singleton(::Process) process, ?ProcessGroup::system system, ?RecordedGroups recorded) -> void
 
           # The group's ID, or the job's handle, until it is released, and nil
           # after.
@@ -43,7 +47,9 @@ module PokaYokeMutation
           def adopt: (Integer pid) -> nil
 
           # Kills the group, or ends every process in the job, as
-          # `ProcessGroup.kill` does. Does nothing once it has been released.
+          # `ProcessGroup.kill` does, and then each process group that the
+          # process recorded, as `RecordedGroups#kill` does. Does nothing once
+          # it has been released.
           def kill: () -> nil
 
           # Kills what is left, once, and releases it. Does nothing once it

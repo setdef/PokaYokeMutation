@@ -75,7 +75,7 @@ module PokaYokeMutation
   )
   run = RedRabbitTest.new(red_rabbit:, static: true, poka_yoke_ids: [], controls: [], timeout_ms: 60_000)
   if MODE == "forked"
-    forking = ProjectProcess::Forking.new(Streams, KilledOnStart)
+    forking = ProjectProcess::Forking.new(Streams, SharedKernel::Generic::Processes::Host.with(KilledOnStart))
     ProjectProcess::Children.new(forking, nil).start(run, Work)
   else
     folder = Orchestrator::Isolation::FreshFolder.new(Dir.mktmpdir("run-", Dir.pwd))

@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What a fresh process does before it loads the project's code: it waits
+    # for the line that lets it start, as `ReleaseWait.started` does, and
+    # starts to record the process groups that the poka-yokes start.
+    class FreshStart
+      @groups: NewGroups
+
+      @input: IO
+
+      # - `groups`: what records the groups. By default, nothing.
+      # - `input`: where the line comes. By default, standard input.
+      def initialize: (?NewGroups groups, ?IO input) -> void
+
+      # Waits for the line, and installs `groups`.
+      def call: () -> nil
+    end
+  end
+end

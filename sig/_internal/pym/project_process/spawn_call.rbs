@@ -1,0 +1,28 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The arguments and the keyword options of one call of `Process.spawn`,
+    # `Kernel#spawn`, or `IO.popen`, as `NewGroups`'s hooks get them.
+    class SpawnCall < Data
+      # The values of `pgroup` with which `Process.spawn` starts a group of the
+      # new process's own.
+      NEW: Array[bool | Integer]
+
+      # The arguments, a Hash of options after the command among them.
+      %a{pure} attr_reader arguments: Array[Object]
+
+      # The keyword options.
+      %a{pure} attr_reader options: Hash[Symbol, Object]
+
+      def self.new: (Array[Object] arguments, Hash[Symbol, Object] options) -> instance
+                  | (arguments: Array[Object], options: Hash[Symbol, Object]) -> instance
+
+      # Whether the call starts a process group of the new process's own, with
+      # `pgroup: true` or `pgroup: 0`.
+      def new_group?: () -> bool
+
+      private
+
+      def pgroup: () -> Object
+    end
+  end
+end

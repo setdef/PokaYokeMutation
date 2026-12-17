@@ -254,7 +254,7 @@ module PokaYokeMutation
     # FakeProcess::PID, as started in a group of this system's, whose keeper
     # starts first where the system has groups.
     def fake_child(process = FakeProcess.new)
-      SharedKernel::Generic::Processes::ChildProcess.started({}, process, stand_in_system(process)) { FakeProcess::PID }
+      SharedKernel::Generic::Processes::ChildProcess.started({}, stand_in_host(process)) { FakeProcess::PID }
     end
 
     def before_setup

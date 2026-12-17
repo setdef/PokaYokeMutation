@@ -9,34 +9,27 @@ module PokaYokeMutation
     # for its lines and one for its standard error, in a new process
     # group. It needs `fork`, which Windows lacks.
     class Forking
-      @streams: _ForkedStreams
+      @host: SharedKernel::Generic::Processes::Host
 
-      @process: singleton(::Process)
+      @recorded: SharedKernel::Generic::Processes::RecordedGroups
 
-      @system: SharedKernel::Generic::Processes::ProcessGroup::system
-
-      @finisher: Finisher
+      @child: ForkedChild
 
       # - `streams`: what each child does to its streams.
-      # - `process`, `system`: for tests.
-      def initialize: (_ForkedStreams streams, ?singleton(::Process) process, ?SharedKernel::Generic::Processes::ProcessGroup::system system) -> void
+      # - `host`: for tests.
+      # - `recorded`: where each child, from the moment it is forked, records
+      #   the process groups that its poka-yokes start, which die with the
+      #   child's group. By default, nowhere.
+      def initialize: (_ForkedStreams streams, ?SharedKernel::Generic::Processes::Host host, ?recorded: SharedKernel::Generic::Processes::RecordedGroups) -> void
 
       # Starts the keeper of a new process group, forks a child that joins the
       # group and does `work` through `child`, and returns the child, the read
       # end of its pipe of lines, and its pipe of standard error. The child is
-      # in the group when this returns, so a kill of the group ends it.
+      # in the group when this returns, so a kill of the group ends it. The
+      # child runs `ForkedChild#call`.
       def start: (_ForkedWork work) -> [SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe]
 
-      # What the child runs right after the fork: it joins the process group, as
-      # `GroupJoin` does, does what `ForkedStreams` does to its streams, does
-      # its work writing to its pipe, and ends with `exit!` through `Finisher`.
-      # When any of these raises, the error is written to the pipe as the work's
-      # error, and the process ends the same way.
-      def child: (ChildStart start) -> void
-
       private
-
-      def settle: (ChildStart start) -> void
 
       def forked: (_ForkedWork work, IO writer) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
 

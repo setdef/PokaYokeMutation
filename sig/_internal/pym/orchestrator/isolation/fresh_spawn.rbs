@@ -31,7 +31,9 @@ module PokaYokeMutation
 
         # Starts the process as `call` does, in `folder`, with the read end of
         # a new `ReleasePipe` as its standard input, and gives the process, its
-        # pipe of standard error, and the pipe.
+        # pipe of standard error, and the pipe. The process records the process
+        # groups that its poka-yokes start in `folder`'s `groups_path`, and they
+        # die with its group.
         #
         # - `command`: the environment and the words, as `call` takes them.
         def gated: (FreshFolder folder, [Hash[String, String?], Array[String]] command) -> [[SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe], ReleasePipe]
@@ -40,7 +42,11 @@ module PokaYokeMutation
 
         def started_in: (FreshFolder folder, [Hash[String, String?], Array[String]] command, IO input) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
 
-        def started: (singleton(::Process) process) { (SharedKernel::Generic::Processes::KeptGroup group) -> Integer } -> SharedKernel::Generic::Processes::ChildProcess
+        def spawned: ([Hash[String, String?], Array[String]] command, Hash[Symbol | IO, String | IO] streams, SharedKernel::Generic::Processes::RecordedGroups recorded) -> SharedKernel::Generic::Processes::ChildProcess
+
+        def options: (Hash[Symbol | IO, String | IO] streams, SharedKernel::Generic::Processes::KeptGroup group) -> Hash[Symbol | IO, String | IO | Integer | bool]
+
+        def started: (SharedKernel::Generic::Processes::RecordedGroups recorded) { (SharedKernel::Generic::Processes::KeptGroup group) -> Integer } -> SharedKernel::Generic::Processes::ChildProcess
       end
     end
   end

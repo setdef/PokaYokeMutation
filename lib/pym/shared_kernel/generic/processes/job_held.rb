@@ -54,6 +54,12 @@ module PokaYokeMutation
               nil
             end
 
+            def kill_group(_group, _process)
+              # Windows has no process groups, and the job ends every process
+              # that the job's process started.
+              nil
+            end
+
             def release(job, _process)
               windows.close(job)
               nil

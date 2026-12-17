@@ -74,6 +74,10 @@ module PokaYokeMutation
             # is left to end.
             def kill: (Integer job, singleton(::Process) _process) -> nil
 
+            # Nil: Windows has no process groups, and the job ends every
+            # process that its process started.
+            def kill_group: (Integer _group, singleton(::Process) _process) -> nil
+
             # Closes the handle of `job`, which ends whatever is still in it.
             def release: (Integer job, singleton(::Process) _process) -> nil
 

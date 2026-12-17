@@ -24,7 +24,7 @@ module PokaYokeMutation
     end
 
     def forking(process)
-      ProjectProcess::Forking.new(nil, process, SharedKernel::Generic::Processes::ProcessGroup::Grouped)
+      ProjectProcess::Forking.new(nil, SharedKernel::Generic::Processes::Host.new(process:, system: SharedKernel::Generic::Processes::ProcessGroup::Grouped))
     end
 
     # The keeper of the child's group starts before the fork, so the child is

@@ -2,6 +2,7 @@
 
 require "English"
 require_relative "../../shared_kernel/generic/processes/output_pipe"
+require_relative "../../shared_kernel/generic/processes/recorded_groups"
 require_relative "../../shared_kernel/protocol/run_messages/message"
 require_relative "../cleanup/temporary_folders"
 require_relative "../log"
@@ -28,7 +29,11 @@ module PokaYokeMutation
           # Binary, because a text-mode write on Windows turns each LF into
           # CRLF.
           File.binwrite(input, run.to_json)
-          [input, results_path]
+          [input, results_path, groups_path]
+        end
+
+        def groups_path
+          File.join(@path, "groups")
         end
 
         def output_options(errors)
@@ -38,7 +43,8 @@ module PokaYokeMutation
         end
 
         def started(input = File::NULL)
-          SharedKernel::Generic::Processes::OutputPipe.opened { |errors| yield(output_options(errors).merge(in: input)) }
+          recorded = SharedKernel::Generic::Processes::RecordedGroups.new(groups_path)
+          SharedKernel::Generic::Processes::OutputPipe.opened { |errors| yield(output_options(errors).merge(in: input), recorded) }
         end
 
         def started?

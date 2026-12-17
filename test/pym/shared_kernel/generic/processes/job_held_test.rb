@@ -86,6 +86,12 @@ module PokaYokeMutation
       assert_nil(FakeJobs.new(process, assign_process: 0, ended: 0).adopt(FakeWindows::JOB, FakeProcess::PID))
     end
 
+    def test_a_recorded_group_is_left_to_the_job
+      process = FakeProcess.new
+
+      assert_equal([nil, []], [JOB_HELD.new.kill_group(51, process), process.calls])
+    end
+
     def test_a_job_calls_windows_through_fiddle
       assert_instance_of(SharedKernel::Generic::Processes::JobObjects, JOB_HELD.const_get(:WINDOWS).call)
     end

@@ -37,9 +37,10 @@ module PokaYokeMutation
           # block raises, kills the group, releases it, and raises the error
           # again. When the adoption raises, kills and reaps the child as well.
           #
-          # - `keeper_environment`: as `KeptGroup.new` takes it.
-          # - `process`, `system`: for tests.
-          def self.started: (Hash[String, String?] keeper_environment, ?singleton(::Process) process, ?ProcessGroup::system system) { (KeptGroup group) -> Integer } -> ChildProcess
+          # - `keeper_environment`, `recorded`: as `KeptGroup.new` takes them.
+          # - `host`: what starts the child and holds it with what it starts.
+          #   By default, `Process` and this system's way.
+          def self.started: (Hash[String, String?] keeper_environment, ?Host host, ?recorded: RecordedGroups) { (KeptGroup group) -> Integer } -> ChildProcess
 
           # Holds the child `pid`, not yet reaped, that started in `group`.
           #

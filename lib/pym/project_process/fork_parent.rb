@@ -2,6 +2,7 @@
 
 require_relative "../shared_kernel/generic/processes/line_reader"
 require_relative "../shared_kernel/generic/processes/parent_only"
+require_relative "../shared_kernel/generic/processes/recorded_groups"
 require_relative "children"
 require_relative "finisher"
 require_relative "forked_streams"
@@ -18,7 +19,10 @@ module PokaYokeMutation
         descriptor, folder = details
         path = folder.to_s
         relay = Relay.new(taken(descriptor.to_s, process))
-        forking = Forking.new(ForkedStreams)
+        forking = Forking.new(
+          ForkedStreams,
+          recorded: SharedKernel::Generic::Processes::RecordedGroups.new(File.join(path, "groups"))
+        )
         new(runner, Children.new(forking, relay), relay, path)
       end
 

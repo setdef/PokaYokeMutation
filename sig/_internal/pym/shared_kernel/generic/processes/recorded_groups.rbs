@@ -1,0 +1,45 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # The process groups that one process recorded as its code started
+        # them, in a file named for its ID in a folder, one ID to a line, as
+        # `ProjectProcess::NewGroups` writes them: a process that a poka-yoke
+        # starts with `pgroup: true` leaves the group of the poka-yoke's
+        # process, and dies only when its own group is killed.
+        class RecordedGroups
+          @folder: String?
+
+          @pid: Integer?
+
+          # The groups that the process `pid` records in `folder`. With no
+          # folder, or no process yet, there are none.
+          def initialize: (String? folder, ?Integer? pid) -> void
+
+          # The groups that the process `pid` records in the same folder.
+          def of: (Integer pid) -> RecordedGroups
+
+          # Whether there is a folder to record in.
+          def recording?: () -> bool
+
+          # Makes the folder, unless it is there already, or there is none.
+          def open: () -> nil
+
+          # Records `group` as one that this process started, in the file named
+          # for this process's ID. Does nothing without a folder.
+          def record: (Integer group) -> nil
+
+          # Kills each group recorded so far, as `ProcessGroup.kill_group`
+          # does, and deletes the record, so that a second call kills nothing.
+          def kill: (singleton(::Process) process, ProcessGroup::system system) -> nil
+
+          private
+
+          def taken: () -> Array[Integer]
+
+          def recorded: () -> String?
+        end
+      end
+    end
+  end
+end

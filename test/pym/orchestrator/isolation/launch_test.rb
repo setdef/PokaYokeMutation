@@ -71,7 +71,7 @@ module PokaYokeMutation
       fresh = Orchestrator::Isolation::FreshRun.judged(sample_run(7, static: true), Orchestrator::Isolation::FreshFolder.made, 2) { nil }
       fresh.launch(Orchestrator::Isolation::FreshLaunch.new("/cache", "/project", stand_in_host(@process)), RECIPE)
       environment, argv, options = spawned
-      [environment, argv[-2], options, fresh]
+      [environment, argv[-3], options, fresh]
     end
 
     def test_a_fresh_process_starts_with_its_red_rabbit_active_its_slot_and_its_run_in_a_file
@@ -139,7 +139,7 @@ module PokaYokeMutation
 
     def test_a_fresh_run_has_started_a_poka_yoke_once_its_results_begin_with_a_whole_start
       folder = Orchestrator::Isolation::FreshFolder.made
-      results = folder.paths(sample_run(7, static: true)).last
+      results = folder.paths(sample_run(7, static: true))[1]
       started = [folder.started?]
       File.binwrite(results, '{"started":')
       started << folder.started?

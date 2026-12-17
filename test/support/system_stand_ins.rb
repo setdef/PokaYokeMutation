@@ -95,6 +95,10 @@ module PokaYokeMutation
         jobs.kill(job, process)
       end
 
+      def kill_group(group, process)
+        jobs.kill_group(group, process)
+      end
+
       def release(job, process)
         jobs.release(job, process)
       end

@@ -6,9 +6,10 @@ require_relative "../shared_kernel/protocol/run_messages/error"
 require_relative "../shared_kernel/protocol/run_messages/green_rabbit_test"
 require_relative "../shared_kernel/verification/red_rabbit_test"
 require_relative "finisher"
+require_relative "fresh_details"
 require_relative "fresh_green_rabbit_test"
 require_relative "fresh_red_rabbit_test"
-require_relative "release_wait"
+require_relative "fresh_start"
 require_relative "run_report"
 require_relative "runtime/green_rabbit_test_poka_yokes"
 
@@ -20,14 +21,15 @@ module PokaYokeMutation
       private_constant(:OTHER_RED_RABBIT)
 
       def self.build(runner, details)
-        new(runner, details.first.to_s, details[1].to_s)
+        run, results, groups = FreshDetails.of(details)
+        new(runner, run, results, FreshStart.new(groups))
       end
 
-      def initialize(runner, run_path, results_path, input: $stdin)
+      def initialize(runner, run_path, results_path, start = FreshStart.new)
         @runner = runner
         @run_path = run_path
         @results_path = results_path
-        @input = input
+        @start = start
       end
 
       def call(finisher = Finisher.new, holder = ::PokaYokeMutation::Active, green_rabbit_test = Runtime::GreenRabbitTestPokaYokes)
@@ -38,7 +40,7 @@ module PokaYokeMutation
         File.open(@results_path, "wb") do |file|
           report = RunReport.new(file)
           finisher.call(report) do
-            ReleaseWait.started(@input)
+            @start.call
             checked(work(green_rabbit_test), holder.id).call(report)
           end
         end

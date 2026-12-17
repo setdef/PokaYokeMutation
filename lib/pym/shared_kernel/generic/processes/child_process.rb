@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "adoption"
+require_relative "host"
 require_relative "kept_group"
 require_relative "timer"
 
@@ -26,11 +27,12 @@ module PokaYokeMutation
 
           attr_reader :pid
 
-          def self.started(keeper_environment, process = Process, system = ProcessGroup::SYSTEM)
+          def self.started(keeper_environment, host = Host.running, recorded: RecordedGroups.new(nil))
             # The group, and its keeper, come first, so that a KILL of this
             # process at any moment of the start leaves no process in the group
             # with nothing to end it.
-            group = KeptGroup.new(keeper_environment, process, system)
+            process = host.process
+            group = KeptGroup.new(keeper_environment, process, host.system, recorded)
             child = new(group.starting { yield(group) }, group, process)
             Adoption.new(child, group, process).call
           end

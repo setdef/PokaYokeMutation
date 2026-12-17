@@ -46,6 +46,10 @@ module PokaYokeMutation
               process.kill(:KILL, target(group))
             end
 
+            def self.kill_group(group, process)
+              kill(group, process)
+            end
+
             def self.release(keeper, process)
               # The keeper has ended, or the kill of its group has just ended it.
               process.wait2(keeper)
@@ -88,6 +92,10 @@ module PokaYokeMutation
               Sweep.kill(target(group), process)
             end
 
+            def self.kill_group(group, process)
+              kill(group, process)
+            end
+
             def self.release(keeper, process)
               Grouped.release(keeper, process)
             end
@@ -108,13 +116,22 @@ module PokaYokeMutation
             # KILL and no gentler signal first: Ruby turns TERM into an exception
             # that runs every ensure clause and at_exit block, the project's
             # included, with the red rabbit still active.
-            system.kill(id, process)
+            ending { system.kill(id, process) }
+          end
+
+          def self.kill_group(group, process = Process, system = SYSTEM)
+            ending { system.kill_group(group, process) }
+          end
+
+          def self.ending
+            yield
             nil
           rescue Errno::ESRCH, Errno::EPERM
             # Nothing is left to end. macOS refuses to signal a group whose only
             # members have ended and wait to be reaped, with EPERM.
             nil
           end
+          private_class_method(:ending)
         end
       end
     end

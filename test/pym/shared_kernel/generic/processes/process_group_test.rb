@@ -36,7 +36,6 @@ module PokaYokeMutation
     def test_the_system_has_groups_where_process_groups_exist_and_kills_them_until_nothing_runs_on_macos
       groups = RUBY_PLATFORM.include?("darwin") ? ProcessGroup::Swept : ProcessGroup::Grouped
       expected = Process.respond_to?(:setpgid) ? groups : ProcessGroup::JobHeld
-
       system = ProcessGroup::SYSTEM.is_a?(ProcessGroup::JobHeld) ? ProcessGroup::JobHeld : ProcessGroup::SYSTEM
 
       assert_equal(expected, system)
@@ -67,9 +66,21 @@ module PokaYokeMutation
       assert_nil(ProcessGroup::Grouped.release(FakeProcess::PID, Answering.new(Errno::ECHILD)))
     end
 
+    # A group that the test's process started and recorded: Swept kills it
+    # until nothing in it runs, as it kills the test's own group.
+    def test_a_recorded_group_is_killed_as_the_system_kills_a_group
+      grouped = FakeProcess.new
+      swept = Reaching.new(1, Errno::ESRCH)
+      ProcessGroup.kill_group(51, grouped, ProcessGroup::Grouped)
+      ProcessGroup.kill_group(51, swept, ProcessGroup::Swept)
+
+      assert_equal([[[:kill, :KILL, -51]], [[:kill, :KILL, -51]] * 2], [grouped.calls, swept.calls])
+    end
+
     def test_nothing_left_to_end_is_no_error
       [Errno::ESRCH, Errno::EPERM].each do |error|
         assert_nil(ProcessGroup.kill(42, FakeProcess.new(kill_error: error), ProcessGroup::Grouped))
+        assert_nil(ProcessGroup.kill_group(42, FakeProcess.new(kill_error: error), ProcessGroup::Grouped))
       end
     end
 

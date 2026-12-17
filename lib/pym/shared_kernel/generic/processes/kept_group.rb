@@ -1,15 +1,22 @@
 # frozen_string_literal: true
 
 require_relative "process_group"
+require_relative "recorded_groups"
 
 module PokaYokeMutation
   module SharedKernel
     module Generic
       module Processes
         class KeptGroup
-          def initialize(keeper_environment, process = Process, system = ProcessGroup::SYSTEM)
+          def initialize(
+            keeper_environment,
+            process = Process,
+            system = ProcessGroup::SYSTEM,
+            recorded = RecordedGroups.new(nil)
+          )
             @process = process
             @system = system
+            @recorded = recorded
             @keeper = system.keep(keeper_environment, process)
           end
 
@@ -30,6 +37,7 @@ module PokaYokeMutation
           end
 
           def adopt(pid)
+            @recorded = @recorded.of(pid)
             @system.adopt(Integer(@keeper), pid)
           end
 
@@ -39,6 +47,9 @@ module PokaYokeMutation
             keeper = @keeper or return
 
             ProcessGroup.kill(keeper, @process, @system)
+            # After the group, so that no member of the group starts another
+            # group while they die.
+            @recorded.kill(@process, @system)
           end
 
           def kill_rest

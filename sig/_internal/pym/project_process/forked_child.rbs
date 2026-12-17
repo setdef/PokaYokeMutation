@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # What a child that `Forking` forks runs right after the fork.
+    class ForkedChild
+      @streams: _ForkedStreams
+
+      @process: singleton(::Process)
+
+      @recorded: SharedKernel::Generic::Processes::RecordedGroups
+
+      @finisher: Finisher
+
+      # - `streams`: what the child does to its streams.
+      # - `process`: for tests.
+      # - `recorded`: where the child records the process groups that its
+      #   poka-yokes start. By default, nowhere.
+      def initialize: (_ForkedStreams streams, ?singleton(::Process) process, ?SharedKernel::Generic::Processes::RecordedGroups recorded) -> void
+
+      # Joins the process group, as `GroupJoin` does, does what `streams` does
+      # to its streams, starts to record the process groups that its
+      # poka-yokes start, does its work writing to its pipe, and ends with
+      # `exit!` through `Finisher`. When any of these raises, the error is
+      # written to the pipe as the work's error, and the process ends the same
+      # way.
+      def call: (ChildStart start) -> void
+
+      private
+
+      def settle: (ChildStart start) -> void
+    end
+  end
+end

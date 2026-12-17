@@ -19,8 +19,13 @@ module PokaYokeMutation
 
         def initialize: (String path, ?log: Log, ?folders: Cleanup::TemporaryFolders) -> void
 
-        # Writes `run` to its file and gives its path and the messages' path.
-        def paths: (SharedKernel::Protocol::RunMessages::forked run) -> [String, String]
+        # Writes `run` to its file, makes the folder `groups_path`, and gives the
+        # run's path, the messages' path, and `groups_path`.
+        def paths: (SharedKernel::Protocol::RunMessages::forked run) -> [String, String, String]
+
+        # The folder where the process records each process group that its
+        # poka-yokes start.
+        def groups_path: () -> String
 
         # The `Process.spawn` options that put standard input and standard output on
         # the null device and standard error on `errors`.
@@ -31,7 +36,10 @@ module PokaYokeMutation
         # pipe. When the block raises, the pipe is closed.
         #
         # - `input`: the process's standard input.
-        def started: (?(String | IO) input) { (Hash[Symbol, String | IO] streams) -> SharedKernel::Generic::Processes::ChildProcess } -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
+        #
+        # The block also gets where the process records the process groups that
+        # its poka-yokes start, in `groups_path`.
+        def started: (?(String | IO) input) { (Hash[Symbol, String | IO] streams, SharedKernel::Generic::Processes::RecordedGroups recorded) -> SharedKernel::Generic::Processes::ChildProcess } -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
 
         # Whether the messages begin with a whole line for a poka-yoke that started.
         def started?: () -> bool

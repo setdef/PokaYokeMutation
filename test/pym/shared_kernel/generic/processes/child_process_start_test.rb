@@ -23,7 +23,7 @@ module PokaYokeMutation
     # one, and the process joins the keeper's group.
     def test_a_process_starts_in_the_group_of_a_keeper_that_started_first
       process = FakeProcess.new
-      child = ChildProcess.started({}, process, GROUPED) do |group|
+      child = ChildProcess.started({}, SharedKernel::Generic::Processes::Host.new(process:, system: GROUPED)) do |group|
         process.spawn("ruby", group.spawn_options)
       end
 
@@ -35,7 +35,7 @@ module PokaYokeMutation
       process = FakeProcess.new
 
       assert_raises(Errno::ENOENT) do
-        ChildProcess.started({}, process, GROUPED) { raise(Errno::ENOENT, "ruby") }
+        ChildProcess.started({}, SharedKernel::Generic::Processes::Host.new(process:, system: GROUPED)) { raise(Errno::ENOENT, "ruby") }
       end
       assert_equal(
         [%i[spawn keeper], [:kill, :KILL, -FakeProcess::KEEPER], [:wait2, FakeProcess::KEEPER]],
@@ -48,7 +48,10 @@ module PokaYokeMutation
     # it as soon as it has started.
     def test_a_process_on_a_system_without_groups_starts_in_a_group_of_its_own_and_a_job_takes_it
       process = FakeProcess.new
-      ChildProcess.started({}, process, FakeJobs.new(process)) do |group|
+      ChildProcess.started(
+        {},
+        SharedKernel::Generic::Processes::Host.new(process:, system: FakeJobs.new(process))
+      ) do |group|
         process.spawn("ruby", group.spawn_options)
       end
 
@@ -61,7 +64,12 @@ module PokaYokeMutation
       process = FakeProcess.new
 
       assert_raises(SharedKernel::Generic::Processes::Job::Refused) do
-        ChildProcess.started({}, process, FakeJobs.new(process, assign_process: 0)) { FakeProcess::PID }
+        ChildProcess.started(
+          {},
+          SharedKernel::Generic::Processes::Host.new(process:, system: FakeJobs.new(process, assign_process: 0))
+        ) do
+          FakeProcess::PID
+        end
       end
       assert_equal([*keeping_a_job, *refusing, *ending], process.calls)
     end
@@ -70,7 +78,12 @@ module PokaYokeMutation
       process = FakeProcess.new(kill_error: Errno::ESRCH)
 
       assert_raises(SharedKernel::Generic::Processes::Job::Refused) do
-        ChildProcess.started({}, process, FakeJobs.new(process, assign_process: 0)) { FakeProcess::PID }
+        ChildProcess.started(
+          {},
+          SharedKernel::Generic::Processes::Host.new(process:, system: FakeJobs.new(process, assign_process: 0))
+        ) do
+          FakeProcess::PID
+        end
       end
       assert_equal([[:terminate, FakeWindows::JOB], [:close, FakeWindows::JOB]], process.calls.last(2))
     end

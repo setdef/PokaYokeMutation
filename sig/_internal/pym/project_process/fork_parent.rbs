@@ -19,6 +19,10 @@ module PokaYokeMutation
       # and every process that it forks, as
       # `SharedKernel::Generic::Processes::ParentOnly` keeps it.
       #
+      # Each child records the process groups that its poka-yokes start in
+      # the folder `groups` of the parent's folder, and the parent kills them
+      # when it ends the child.
+      #
       # - `details`: the descriptor's number, and the parent's folder.
       # - `process`: for tests.
       def self.build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details, ?singleton(::Process) process) -> ForkParent

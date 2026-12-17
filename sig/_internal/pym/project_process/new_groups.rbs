@@ -1,0 +1,52 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # Records each process group that the project's code starts with
+    # `pgroup: true` (or `0`) to `Process.spawn`, `Kernel#spawn`, or
+    # `IO.popen`, as the spawn returns, as
+    # `SharedKernel::Generic::Processes::RecordedGroups#record` records it. The
+    # spawn itself is left as the code asked for it: the new process still
+    # leads a group of its own.
+    class NewGroups
+      # What `install` prepends `Spawning` to: `Process`, and `Kernel` both as
+      # the module that `Object` includes and as `Kernel.spawn`.
+      SPAWNERS: Array[Module]
+
+      # What `install` prepends `Opening` to: `IO`'s singleton class.
+      OPENERS: Array[Module]
+
+      # A `spawn` that tells its groups each process it started.
+      class Spawning < Module
+        def initialize: (NewGroups groups) -> void
+      end
+
+      # A `popen` that tells its groups each process it started.
+      class Opening < Module
+        def initialize: (NewGroups groups) -> void
+      end
+
+      @recorded: SharedKernel::Generic::Processes::RecordedGroups
+
+      # Prepends `hooking` to each of `targets`.
+      def self.hook: (Array[Module] targets, Module hooking) -> Array[Module]
+
+      # The groups, recorded in `recorded`.
+      def initialize: (SharedKernel::Generic::Processes::RecordedGroups recorded) -> void
+
+      # Opens the record and prepends the hooks, so that each spawn from then
+      # on records its group. Does nothing when the record records nowhere.
+      #
+      # - `spawners`, `openers`: for tests.
+      def install: (?Array[Module] spawners, ?Array[Module] openers) -> nil
+
+      # Records `pid` when `call` starts a group of its own.
+      def started: (SpawnCall call, Integer pid) -> nil
+
+      # A block for `IO.popen` that passes its IO through `opened` to `block`.
+      def opening: (SpawnCall call, Proc block) -> ^(IO io) -> Object
+
+      # As `started`, for the process that `io` reads or writes, and returns
+      # `io`.
+      def opened: (SpawnCall call, IO? io) -> IO?
+    end
+  end
+end

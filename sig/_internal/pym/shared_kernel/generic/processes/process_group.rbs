@@ -36,6 +36,9 @@ module PokaYokeMutation
             # Sends KILL to the group once. Raises as `Process.kill` does.
             def self.kill: (Integer group, singleton(::Process) process) -> Integer
 
+            # As `kill`, for a group that a process started and recorded.
+            def self.kill_group: (Integer group, singleton(::Process) process) -> Integer
+
             # Reaps the keeper `keeper`, which has ended or is ending, and
             # returns nil, also when something else has reaped it.
             def self.release: (Integer keeper, singleton(::Process) process) -> nil
@@ -59,6 +62,9 @@ module PokaYokeMutation
 
             def self.kill: (Integer group, singleton(::Process) process) -> nil
 
+            # As `kill`, for a group that a process started and recorded.
+            def self.kill_group: (Integer group, singleton(::Process) process) -> nil
+
             # As `Grouped.release`.
             def self.release: (Integer keeper, singleton(::Process) process) -> nil
           end
@@ -76,6 +82,14 @@ module PokaYokeMutation
           #   handle elsewhere.
           # - `process`, `system`: for tests.
           def self.kill: (Integer id, ?singleton(::Process) process, ?system system) -> nil
+
+          # Kills `group`, a process group that a process started and recorded,
+          # as `system` does, and returns nil, also when nothing is left to kill.
+          #
+          # - `process`, `system`: for tests.
+          def self.kill_group: (Integer group, ?singleton(::Process) process, ?system system) -> nil
+
+          def self.ending: () { () -> top } -> nil
         end
       end
     end

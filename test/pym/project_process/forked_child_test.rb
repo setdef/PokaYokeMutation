@@ -40,7 +40,7 @@ module PokaYokeMutation
       writer = StringIO.new
       work = Calls.new
       start = ProjectProcess::ChildStart.new(work:, writer:, errors: :errors, group: FakeProcess::KEEPER)
-      ProjectProcess::Forking.new(streams, process).child(start)
+      ProjectProcess::ForkedChild.new(streams, process).call(start)
       [process.calls, writer.string.lines.map { |line| JSON.parse(line) }, work.calls]
     end
 

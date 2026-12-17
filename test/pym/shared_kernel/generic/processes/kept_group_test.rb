@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../../../../support/isolation_stand_ins")
+require "tmpdir"
 
 module PokaYokeMutation
   # How a process's group keeps its ID, on a system with groups. The system is
@@ -62,6 +63,18 @@ module PokaYokeMutation
       kept(process, GROUPED).adopt(FakeProcess::PID)
 
       assert_equal([%i[spawn keeper]], process.calls)
+    end
+
+    def test_a_kill_reaches_the_groups_that_the_process_recorded_after_its_own
+      Dir.mktmpdir do |folder|
+        File.write(File.join(folder, FakeProcess::PID.to_s), "51\n")
+        process = FakeProcess.new
+        group = SharedKernel::Generic::Processes::KeptGroup.new(ENVIRONMENT, process, GROUPED, SharedKernel::Generic::Processes::RecordedGroups.new(folder))
+        group.adopt(FakeProcess::PID)
+        group.kill
+
+        assert_equal([[:kill, :KILL, -FakeProcess::KEEPER], [:kill, :KILL, -51]], process.calls.drop(1))
+      end
     end
 
     def test_a_kill_after_the_release_reaches_nothing

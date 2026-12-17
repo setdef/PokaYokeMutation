@@ -1,0 +1,13 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The details on the command line of a fresh process, as `Fresh` and
+    # `Ahead` take them.
+    module FreshDetails
+      # The path of the file that holds the run, the path of the file for the
+      # results, and what records the process groups that the poka-yokes
+      # start, in the folder that the third detail names, or nowhere without
+      # one.
+      def self.of: (Array[String] details) -> [String, String, NewGroups]
+    end
+  end
+end
