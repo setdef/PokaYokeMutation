@@ -12,6 +12,8 @@ module PokaYokeMutation
 
           @pid: Integer?
 
+          @owner: Integer?
+
           # The groups that the process `pid` records in `folder`. With no
           # folder, or no process yet, there are none.
           def initialize: (String? folder, ?Integer? pid) -> void
@@ -22,11 +24,15 @@ module PokaYokeMutation
           # Whether there is a folder to record in.
           def recording?: () -> bool
 
-          # Makes the folder, unless it is there already, or there is none.
-          def open: () -> nil
+          # Makes the folder, unless it is there already, or there is none, and
+          # fixes the ID that names the file to `owner`, the ID of the process
+          # that its reaper reads, so that a process that this one forks records
+          # in the same file.
+          def open: (?Integer owner) -> nil
 
-          # Records `group` as one that this process started, in the file named
-          # for this process's ID. Does nothing without a folder.
+          # Records `group` as one that this process, or a process that it forked,
+          # started, in the file named for the ID that `open` fixed, or this
+          # process's ID before it. Does nothing without a folder.
           def record: (Integer group) -> nil
 
           # Kills each group recorded so far, as `ProcessGroup.kill_group`

@@ -20,9 +20,13 @@ module PokaYokeMutation
             @folder ? true : false
           end
 
-          def open
+          def open(owner = ::Process.pid)
             folder = @folder or return
 
+            # Fixed here, in the process whose reaper reads the file, so a
+            # process that it forks, as Rails' isolated tests and parallel
+            # workers are, records in the same file under the ID it inherited.
+            @owner = owner
             Dir.mkdir(folder)
             nil
           rescue Errno::EEXIST
@@ -35,7 +39,7 @@ module PokaYokeMutation
             # Opened for each line and closed again, so the project's code never
             # sees a descriptor of it, and the line is in the file as soon as the
             # group exists, before any kill can come.
-            File.open(File.join(folder, ::Process.pid.to_s), "a") { |file| file.puts(group) }
+            File.open(File.join(folder, (@owner || ::Process.pid).to_s), "a") { |file| file.puts(group) }
             nil
           end
 

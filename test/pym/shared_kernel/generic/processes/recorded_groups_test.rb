@@ -58,6 +58,19 @@ module PokaYokeMutation
       assert_equal([[:kill, :KILL, -51]], process.calls)
     end
 
+    # A process that the recording process forks, as Rails' isolated tests and
+    # parallel workers are, keeps the name that it inherited, so the reaper
+    # of the recording process finds the groups that it starts.
+    def test_a_group_is_recorded_under_the_id_that_the_folder_was_opened_by
+      Dir.mktmpdir do |folder|
+        groups = SharedKernel::Generic::Processes::RecordedGroups.new(folder)
+        groups.open(FakeProcess::PID)
+        groups.record(51)
+
+        assert_equal(["51\n"], [File.read(File.join(folder, FakeProcess::PID.to_s))])
+      end
+    end
+
     def test_nowhere_to_record_records_nothing
       nowhere = SharedKernel::Generic::Processes::RecordedGroups.new(nil)
 

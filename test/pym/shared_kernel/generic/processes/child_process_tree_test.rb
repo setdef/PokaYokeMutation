@@ -34,8 +34,48 @@ module PokaYokeMutation
     # starts it, ends with the child too: where the system has groups, by
     # the record, and on Windows by the child's job.
     def test_ending_a_process_ends_what_it_started_in_a_group_of_its_own
+      assert_ends_with_its_child(START)
+    end
+
+    # As Rails' isolated tests and parallel workers do, where the system has
+    # fork: the process that starts it is a fork of the child.
+    def test_ending_a_process_ends_what_a_fork_of_it_started_in_a_group_of_its_own
+      assert_ends_with_its_child(START_IN_A_FORK)
+    end
+
+    # Starts a process in a group of its own, says its ID, and leaves it
+    # running.
+    START = <<~RUBY.freeze
+      own = Process.respond_to?(:setpgid) ? { pgroup: true } : { new_pgroup: true }
+      puts(Process.spawn(*#{LeanRuby::COMMAND.inspect}, "-e", "sleep", **own))
+      $stdout.flush
+    RUBY
+    # Starts it in a fork of the process, where the system has fork.
+    START_IN_A_FORK = <<~RUBY.freeze
+      starting = lambda do
+        #{START}
+      end
+      Process.respond_to?(:fork) ? Process.wait(fork { starting.call; exit!(0) }) : starting.call
+    RUBY
+    private_constant(:START, :START_IN_A_FORK)
+
+    # Records the groups that it starts in the folder that it is given, starts
+    # a process as the script says, and runs on.
+    private def recording(start)
+      <<~RUBY
+        require "pym/project_process/new_groups"
+        module PokaYokeMutation
+          ProjectProcess::NewGroups.new(SharedKernel::Generic::Processes::RecordedGroups.new(ARGV.first)).install
+        end
+        $stdout.binmode
+        #{start}
+        sleep
+      RUBY
+    end
+
+    private def assert_ends_with_its_child(start)
       Dir.mktmpdir do |folder|
-        child, reader = recording_child(folder)
+        child, reader = recording_child(folder, start)
         grandchild = Integer(reader.gets)
         child.end_now
         reader.close
@@ -44,26 +84,11 @@ module PokaYokeMutation
       end
     end
 
-    # Records the groups that it starts in the folder that it is given, starts
-    # a process in a group of its own, says its ID, and runs on.
-    RECORDING = <<~RUBY.freeze
-      require "pym/project_process/new_groups"
-      module PokaYokeMutation
-        ProjectProcess::NewGroups.new(SharedKernel::Generic::Processes::RecordedGroups.new(ARGV.first)).install
-      end
-      own = Process.respond_to?(:setpgid) ? { pgroup: true } : { new_pgroup: true }
-      $stdout.binmode
-      puts(Process.spawn(*#{LeanRuby::COMMAND.inspect}, "-e", "sleep", **own))
-      $stdout.flush
-      sleep
-    RUBY
-    private_constant(:RECORDING)
-
-    private def recording_child(folder)
+    private def recording_child(folder, start)
       reader, writer = IO.pipe
       recorded = SharedKernel::Generic::Processes::RecordedGroups.new(folder)
       child = SharedKernel::Generic::Processes::ChildProcess.started({}, recorded:) do |group|
-        start_process(*PymPaths::LEAN_RUBY, "-e", RECORDING, folder, out: writer, **group.spawn_options)
+        start_process(*PymPaths::LEAN_RUBY, "-e", recording(start), folder, out: writer, **group.spawn_options)
       end
       writer.close
       [child, reader]
