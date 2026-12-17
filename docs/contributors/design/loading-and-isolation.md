@@ -17,7 +17,7 @@ The orchestrator never loads the project's code, and a project process never ins
 
 ### The project's Ruby
 
-Every project process runs the project's Ruby: the Ruby that runs the launcher, which the user's version manager, `PATH`, or `bundle exec` chose, and for which the project installed its gems. The launcher passes its path and version to the app in `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION`, and the orchestrator reads them once, as a verification starts, and parses the project's files and plain red rabbits with that version's syntax, so a file reads as the Ruby that loads it reads it. Every process that the verification starts has both variables unset.
+Every project process runs the project's Ruby: the Ruby that runs the launcher, which the user's version manager, `PATH`, or `bundle exec` chose, and for which the project installed its gems. The launcher passes its path and version to the app in `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION`, and the orchestrator reads them once, as a verification starts, and parses the project's files and plain red rabbits with that version's syntax, so a file reads as the Ruby that loads it reads it. Every process that the verification starts has both variables unset, and `PYM_PROJECT_SEARCH_PATH`, which [The project's `PATH`](#the-projects-path) describes.
 
 Another Ruby fails without an error. In a probe, project processes on the app's Ruby ran a project without a Gemfile against the app's Minitest, and stopped a project with a Gemfile for lack of its gems. These lost:
 
@@ -26,6 +26,21 @@ Another Ruby fails without an error. In a probe, project processes on the app's 
 - **An option for the user to set.** Every verification already has the Ruby that ran the launcher, and a value set to another Ruby would run the poka-yokes against gems installed for another.
 
 When the app's Prism doesn't know the syntax of the project's Ruby, the first parse stops the verification with both versions, rather than parsing with another version's syntax.
+
+### The project's `PATH`
+
+Fledge's launcher puts the app's Ruby first on the `PATH` before the app's program runs, by design, so that a command that a program starts by name is the app's own, as under `ruby main.rb` it is the one that the developer's `PATH` found. A project process that inherited the orchestrator's `PATH` would start the app's `ruby` and `bundle` where the project's own test command starts the project's, so a poka-yoke that starts one by name would run another Ruby.
+
+The launcher runs on the project's Ruby before the app's launcher changes the `PATH`, so it hands the app the `PATH` that it started with in `PYM_PROJECT_SEARCH_PATH`, as it hands the Ruby's path and version. The orchestrator reads the variable once, as a verification starts, and every project process starts with that `PATH`: the fork parent, a fresh process, and a process started ahead, and so each child that the fork parent forks. Where the variable is unset or empty, as when `PYM_PROJECT_RUBY` is set by hand, a project process keeps the `PATH` it inherits. `ChildEnvironment` unsets the variable in every process that the verification starts, the project processes included, so a poka-yoke never sees it.
+
+The other processes that the verification starts keep the `PATH` that the orchestrator has, because none of them looks up a program by it that the project's `PATH` would change: the parse worker and the live log's server start from `RbConfig.ruby`, and need the app's Ruby, a keeper is a `/bin/sh` script that uses only the shell's own commands and, on macOS, starts `RbConfig.ruby`, and the browser's command is `/usr/bin/open` on macOS and Windows' `explorer.exe`, or `xdg-open` elsewhere, which the app's `PATH` still finds, because Fledge's launcher only puts a folder in front.
+
+These lost:
+
+- **Removing the app's Ruby folder from the `PATH` in the orchestrator.** It depends on how Fledge's launcher builds the `PATH`, which Fledge can change, and the orchestrator would have to guess which folder to remove.
+- **Changing Fledge's launcher** so that it keeps the `PATH`. Putting the app's Ruby first is Fledge's design for every app, and Fledge is outside this repository.
+
+On Windows, the launcher reads `ENV["PATH"]`, and a spawn that sets `PATH` leaves the child one path variable with that value. Checked on Windows x64 with Ruby 4.1.0, on a computer whose environment spells the variable `PATH`: a child started with `PATH` set saw one such variable holding the value, and `test/pym/end_to_end_path_test.rb` passed. A computer whose environment spells it `Path` is unchecked.
 
 ### The bundle
 
