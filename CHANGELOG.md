@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.2.2] - 2026-12-17
+
 ### Added
 
 - `ignore-static`, with the flags `--ignore-static` and `--no-ignore-static`, gives the status [`Ignored`](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#ignored) to each [static red rabbit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#static-red-rabbit), a red rabbit in code that runs once, when its file loads, and doesn't run it through your poka-yokes. Without it, `pym` runs each one through every poka-yoke that accepted your unchanged code, each in a fresh process that loads the project again. A red rabbit whose code also runs while a poka-yoke runs still runs through its [controls](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#controls). An `Ignored` red rabbit counts toward no miss rate. The option is `false` by default.
@@ -105,7 +107,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.2...HEAD
+[0.2.2]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.2
 [0.2.1]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.0
 [0.1.6]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.6
