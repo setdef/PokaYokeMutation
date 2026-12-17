@@ -8,8 +8,14 @@ module PokaYokeMutation
 
         %a{pure} attr_reader ruby: Project::Ruby
 
-        def self.new: (root: String, ruby: Project::Ruby) -> instance
-                    | (String root, Project::Ruby ruby) -> instance
+        # The `PATH` that each project process starts with, or nil for the one
+        # that it inherits ([Project::SearchPath]).
+        %a{pure} attr_reader search_path: String?
+
+        def self.new: (root: String, ruby: Project::Ruby, ?search_path: String?) -> instance
+                    | (String root, Project::Ruby ruby, ?String? search_path) -> instance
+
+        def initialize: (root: String, ruby: Project::Ruby, ?search_path: String?) -> void
       end
     end
   end

@@ -1,7 +1,9 @@
 module PokaYokeMutation
   # Starts `pym`'s Fledge app from the gem that carries it, with the words it is
   # given and, in `SharedKernel::Verification::Project::Ruby::PATH_VARIABLE` and
-  # `VERSION_VARIABLE`, the path and version of the Ruby that runs the launcher.
+  # `VERSION_VARIABLE`, the path and version of the Ruby that runs the launcher,
+  # and, in `SharedKernel::Verification::Project::SearchPath::VARIABLE`, the
+  # `PATH` that the launcher started with.
   # The launcher ends with the app's exit status.
   #
   # On Linux and macOS the app replaces the launcher's process. On Windows the
@@ -11,7 +13,7 @@ module PokaYokeMutation
   class Launcher
     # What starts the app: `Kernel`, or a stand-in in tests.
     interface _Process
-      def exec: (Hash[String, String] environment, *String command) -> bot
+      def exec: (Hash[String, String?] environment, *String command) -> bot
     end
 
     # The Windows job of the launcher. It loads Fiddle as `RubyFiddle.load`

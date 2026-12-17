@@ -10,11 +10,15 @@ module PokaYokeMutation
 
         @process: singleton(::Process)
 
-        # - `mode`: the mode of each process.
-        # - `ruby`: the path of the project's Ruby.
-        def initialize: (String mode, String directory, String root, singleton(::Process) process, ruby: String) -> void
+        @search_path: Hash[String, String]
 
-        # Starts the process with `environment`, unsetting each variable that is nil,
+        # - `mode`: the mode of each process.
+        # - `program`: what starts each project process: the project's Ruby, and the
+        #   `PATH` that the process starts with.
+        def initialize: (String mode, String directory, String root, singleton(::Process) process, program: Program) -> void
+
+        # Starts the process with `environment` over its `PATH`, unsetting each
+        # variable that is nil,
         # the words of its command line, and `streams`, and gives it. When the system
         # refuses to start it, the keeper is ended and the error reaches the caller.
         #

@@ -7,7 +7,7 @@ module PokaYokeMutation
         # has `fork`, and otherwise one that starts each process ahead of its red
         # rabbit test;
         # for the static red rabbits, one with a fresh process each. Every process
-        # runs the project's Ruby.
+        # runs the project's Ruby, with the `PATH` that `pym` was started with.
         class Isolations
           CACHE: String
 
@@ -56,7 +56,7 @@ module PokaYokeMutation
 
           def root: () -> String
 
-          def ruby: () -> String
+          def program: () -> Isolation::Program
         end
       end
     end

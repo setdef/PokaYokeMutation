@@ -3,13 +3,15 @@
 require_relative("../../../../support/shipped_pipeline")
 require "pym/shared_kernel/verification/project"
 require "pym/shared_kernel/verification/project/ruby"
+require "pym/shared_kernel/verification/project/search_path"
 require "rbconfig"
 require "stringio"
 
 module PokaYokeMutation
   # Which Ruby the command hands the pipeline as the project's: the one that
   # runs the command, unless the command's environment names another or another
-  # is given, and one Ruby for the whole run.
+  # is given, and one Ruby for the whole run. And which `PATH` the project's
+  # processes get: the one that the launcher handed over, if it did.
   #
   # This class runs serially because ShippedPipeline's Verification stand-in keeps what it was
   # given in instance variables of its class, which every test shares.
@@ -35,6 +37,14 @@ module PokaYokeMutation
       assembler.call(config(reporters: []), streams_of(StringIO.new, StringIO.new), Orchestrator::CLI::Terminal::Color.new(false))
 
       assert_equal(SharedKernel::Verification::Project::Ruby.new(path: RbConfig.ruby, version: RUBY.version), ShippedPipeline::Verification.built.first.ruby)
+    end
+
+    def test_the_projects_processes_get_the_path_that_the_commands_environment_hands_over
+      env = { SharedKernel::Verification::Project::SearchPath::VARIABLE => "/usr/local/bin:/usr/bin" }
+      assembler = assembler_in("/project", env:)
+      assembler.call(config(reporters: []), streams_of(StringIO.new, StringIO.new), Orchestrator::CLI::Terminal::Color.new(false))
+
+      assert_equal("/usr/local/bin:/usr/bin", ShippedPipeline::Verification.built.first.search_path)
     end
   end
 end

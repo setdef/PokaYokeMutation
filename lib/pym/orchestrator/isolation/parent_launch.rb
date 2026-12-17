@@ -1,18 +1,24 @@
 # frozen_string_literal: true
 
-require "rbconfig"
 require_relative "../cleanup/temporary_folders"
 require_relative "command"
 require_relative "fresh_spawn"
 require_relative "launch_site"
 require_relative "output_files"
+require_relative "program"
 
 module PokaYokeMutation
   module Orchestrator
     module Isolation
       class ParentLaunch
-        def initialize(directory, root, process = Process, folders: Cleanup::TemporaryFolders.new, ruby: RbConfig.ruby)
-          @spawn = FreshSpawn.new("fork-parent", directory, root, process, ruby:)
+        def initialize(
+          directory,
+          root,
+          process = Process,
+          folders: Cleanup::TemporaryFolders.new,
+          program: Program.running
+        )
+          @spawn = FreshSpawn.new("fork-parent", directory, root, process, program:)
           @folders = folders
         end
 

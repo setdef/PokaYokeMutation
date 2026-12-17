@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require "rbconfig"
 require_relative "../../shared_kernel/generic/processes/timer"
 require_relative "fresh_run/running"
 require_relative "fresh_spawn"
+require_relative "program"
 
 module PokaYokeMutation
   module Orchestrator
     module Isolation
       class FreshLaunch
-        def initialize(directory, root, process = Process, ruby: RbConfig.ruby)
-          @spawn = FreshSpawn.new("fresh", directory, root, process, ruby:)
+        def initialize(directory, root, process = Process, program: Program.running)
+          @spawn = FreshSpawn.new("fresh", directory, root, process, program:)
         end
 
         def ahead(_window)

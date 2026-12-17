@@ -2,6 +2,7 @@
 
 require_relative("../../../shared_kernel/verification/project")
 require_relative("../../../shared_kernel/verification/project/ruby")
+require_relative("../../../shared_kernel/verification/project/search_path")
 require_relative("../../log")
 require_relative("assembly")
 require_relative("served_runs")
@@ -17,10 +18,11 @@ module PokaYokeMutation
           def initialize(
             root, env:, forks: FORKS, pipeline: nil, find_ruby: -> { SharedKernel::Verification::Project::Ruby.of(env) }
           )
-            # The project's Ruby is looked up only as a verification starts, so that a command that
-            # doesn't verify never reads the variables that name it.
+            # The project's Ruby and PATH are looked up only as a verification starts, so that a command
+            # that doesn't verify never reads the variables that hold them.
             @assembling = lambda do
-              project = SharedKernel::Verification::Project.new(root:, ruby: find_ruby.call)
+              search_path = SharedKernel::Verification::Project::SearchPath.of(env)
+              project = SharedKernel::Verification::Project.new(root:, ruby: find_ruby.call, search_path:)
               Assembly.new(project, env:, forks:, pipeline:)
             end
           end

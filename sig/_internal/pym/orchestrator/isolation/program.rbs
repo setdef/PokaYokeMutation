@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # What starts each project process: the project's Ruby, and the `PATH` that
+      # the process starts with.
+      class Program < Data
+        # The path of the project's Ruby.
+        %a{pure} attr_reader ruby: String
+
+        # The `PATH` that each project process starts with, or nil for the one it
+        # inherits ([SharedKernel::Verification::Project::SearchPath]).
+        %a{pure} attr_reader search_path: String?
+
+        def self.new: (ruby: String, search_path: String?) -> instance
+                    | (String ruby, String? search_path) -> instance
+
+        # The Ruby that runs this process, with the `PATH` that this process
+        # inherits.
+        def self.running: () -> Program
+
+        # What to add to the environment of a project process for its `PATH`.
+        def environment: () -> Hash[String, String]
+      end
+    end
+  end
+end

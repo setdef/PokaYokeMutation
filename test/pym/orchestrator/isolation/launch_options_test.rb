@@ -19,7 +19,8 @@ module PokaYokeMutation
     WORD = '{"files":["plugins/*/test/*_test.rb"]}'
     # A Ruby that isn't the one that runs the suite, as the project's can be.
     RUBY = "/opt/project-ruby/bin/ruby"
-    private_constant(:RECIPE, :RUBY, :WORD)
+    PROGRAM = Isolation::Program.new(ruby: RUBY, search_path: nil)
+    private_constant(:RECIPE, :RUBY, :WORD, :PROGRAM)
 
     def setup
       super
@@ -55,7 +56,7 @@ module PokaYokeMutation
     end
 
     def test_the_parent_starts_with_the_ruby_it_is_given
-      parent = Isolation::ParentLaunch.new("/cache", "/project", @process, ruby: RUBY).call(RECIPE)
+      parent = Isolation::ParentLaunch.new("/cache", "/project", @process, program: PROGRAM).call(RECIPE)
 
       assert_equal(RUBY, spawned_argv.first)
     ensure
@@ -64,7 +65,7 @@ module PokaYokeMutation
 
     def test_a_fresh_process_starts_with_the_ruby_it_is_given
       fresh = Isolation::FreshRun.judged(sample_run(7, static: true), Isolation::FreshFolder.made, 0) { nil }
-      fresh.launch(Isolation::FreshLaunch.new("/cache", "/project", @process, ruby: RUBY), RECIPE)
+      fresh.launch(Isolation::FreshLaunch.new("/cache", "/project", @process, program: PROGRAM), RECIPE)
 
       assert_equal(RUBY, spawned_argv.first)
     ensure
@@ -73,7 +74,7 @@ module PokaYokeMutation
 
     def test_a_process_ahead_of_its_run_starts_with_the_ruby_it_is_given
       ahead = Isolation::FreshRun.judged(sample_run(7), Isolation::FreshFolder.made, 0) { nil }
-      ahead.launch(Isolation::AheadLaunch.new("/cache", "/project", @process, ruby: RUBY), RECIPE)
+      ahead.launch(Isolation::AheadLaunch.new("/cache", "/project", @process, program: PROGRAM), RECIPE)
 
       assert_equal(RUBY, spawned_argv.first)
     ensure
@@ -81,7 +82,7 @@ module PokaYokeMutation
     end
 
     def test_the_green_rabbit_tests_process_where_processes_start_ahead_starts_with_the_ruby_it_is_given
-      launch = Isolation::AheadLaunch.new("/cache", "/project", @process, ruby: RUBY).for_green_rabbit_test
+      launch = Isolation::AheadLaunch.new("/cache", "/project", @process, program: PROGRAM).for_green_rabbit_test
       green_rabbit_test = Isolation::FreshRun.judged(sample_run(8), Isolation::FreshFolder.made, 0) { nil }
       green_rabbit_test.launch(launch, RECIPE)
 

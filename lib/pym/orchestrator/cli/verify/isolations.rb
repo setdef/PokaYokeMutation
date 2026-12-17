@@ -37,18 +37,18 @@ module PokaYokeMutation
 
             # Without fork, each red rabbit test still gets a process of its own, which loads the
             # project while the red rabbit tests before it run.
-            fresh(opening, Isolation::AheadLaunch.new(opening.cache, root, ruby:))
+            fresh(opening, Isolation::AheadLaunch.new(opening.cache, root, program:))
           end
 
           private def forking(opening)
             cache = opening.cache
-            launch = Isolation::ParentLaunch.new(cache, root, folders: temporary, ruby:)
+            launch = Isolation::ParentLaunch.new(cache, root, folders: temporary, program:)
             Isolation::ForkPerRun.new(cache, root, launch, advice: @advice, pulse: opening.pulse)
           end
 
           private def fresh(opening, launch = nil)
             cache = opening.cache
-            launch ||= Isolation::FreshLaunch.new(cache, root, ruby:)
+            launch ||= Isolation::FreshLaunch.new(cache, root, program:)
             Isolation::FreshProcesses.new(cache, root, launch, folders: @folders, pulse: opening.pulse)
           end
 
@@ -60,8 +60,8 @@ module PokaYokeMutation
             @project.root
           end
 
-          private def ruby
-            @project.ruby.path
+          private def program
+            Isolation::Program.new(ruby: @project.ruby.path, search_path: @project.search_path)
           end
         end
       end

@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Fixed
+
+- A poka-yoke that starts `ruby` or `bundle` by name runs the Ruby that your project's own test command runs, where it ran the Ruby that ships inside `pym`. Each process that runs your poka-yokes starts with the `PATH` that you started `pym` with.
+
 ## [0.2.0] - 2026-12-14
 
 ### Removed

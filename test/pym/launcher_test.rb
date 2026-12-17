@@ -5,12 +5,14 @@ require_relative("../fixtures/pym_paths")
 require_relative("../support/child_processes")
 require_relative("../test_helper")
 require "pym/launcher"
+require "pym/shared_kernel/verification/project/search_path"
 require "rbconfig"
 require "tmpdir"
 
 module PokaYokeMutation
-  # Checks the launcher, which starts pym's app with the user's words and the
-  # Ruby that runs the launcher. A stand-in records the start in place of
+  # Checks the launcher, which starts pym's app with the user's words, the
+  # Ruby that runs the launcher, and the PATH that it started with, which the
+  # app's own launcher changes before the app runs. A stand-in records the start in place of
   # the system's exec, and a stand-in app, a Ruby program that holds a lock
   # on a file while it runs, shows whether a KILL of the launcher ends it.
   class LauncherTest < Minitest::Test
@@ -59,12 +61,15 @@ module PokaYokeMutation
     SECONDS = 20
     private_constant(:APP, :LAUNCHER, :SECONDS)
 
-    def test_joins_the_job_and_then_starts_the_app_with_the_words_and_the_ruby_that_runs_the_launcher
+    def test_joins_the_job_and_then_starts_the_app_with_the_words_the_ruby_that_runs_the_launcher_and_its_path
       calls = Calls.new
       Launcher.new(["/opt/pym/Pym", "first"], job: calls, process: calls).call(["verify", "--scope", "lib/*.rb"])
       ruby = { SharedKernel::Verification::Project::Ruby::PATH_VARIABLE => RbConfig.ruby, SharedKernel::Verification::Project::Ruby::VERSION_VARIABLE => RUBY_VERSION }
+      path = { SharedKernel::Verification::Project::SearchPath::VARIABLE => ENV.fetch("PATH") }
 
-      assert_equal([[:join], [:exec, ruby, "/opt/pym/Pym", "first", "verify", "--scope", "lib/*.rb"]], calls.made)
+      words = ["/opt/pym/Pym", "first", "verify", "--scope", "lib/*.rb"]
+
+      assert_equal([[:join], [:exec, ruby.merge(path), *words]], calls.made)
     end
 
     def test_windows_joins_a_job_that_ends_the_app_with_the_launcher_and_other_systems_join_none

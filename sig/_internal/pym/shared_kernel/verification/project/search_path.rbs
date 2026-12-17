@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Verification
+      class Project
+        # The `PATH` that a person started `pym` with. Fledge's launcher for the
+        # app puts the app's Ruby first on the `PATH` of the app, so a project's
+        # process that started with the app's `PATH` would find the app's Ruby
+        # by name. The launcher, which runs before that, hands the `PATH` it
+        # started with to the orchestrator in a variable, and the orchestrator
+        # starts each project process with it.
+        module SearchPath
+          # The variable that holds the `PATH` that the launcher started with.
+          VARIABLE: String
+
+          COMMANDS: String
+
+          # The variable with the `PATH` in `env`, which the launcher hands to the
+          # app. Its value is nil, which a spawn takes as unset, when `env` holds
+          # no `PATH`.
+          def self.running: (?Generic::_Environment env) -> Hash[String, String?]
+
+          # The `PATH` that `env` holds in the variable, or nil when the variable
+          # is unset or empty.
+          def self.of: (Generic::_Environment env) -> String?
+
+          # What to add to the environment of a project's process: its `PATH` when
+          # `search_path` is one, and nothing when it is nil, so that the process
+          # keeps the one it inherits.
+          def self.environment: (String? search_path) -> Hash[String, String]
+        end
+      end
+    end
+  end
+end

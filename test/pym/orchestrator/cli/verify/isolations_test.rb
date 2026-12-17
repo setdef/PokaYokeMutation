@@ -26,8 +26,11 @@ module PokaYokeMutation
     PULSE = SharedKernel::Generic::Processes::Pulse.silent
     private_constant(:RUBY, :PULSE)
 
+    PATH = "/opt/project-ruby/bin:/usr/bin"
+    private_constant(:PATH)
+
     def isolations(forks:)
-      project = SharedKernel::Verification::Project.new(root: Dir.pwd, ruby: RUBY)
+      project = SharedKernel::Verification::Project.new(root: Dir.pwd, ruby: RUBY, search_path: PATH)
       adapters = Orchestrator::CLI::Verify::Isolations.new(project, forks:, advice: Orchestrator::TestRunnerAdvice)
       adapters.for("/cache", PULSE)
     end
@@ -68,14 +71,34 @@ module PokaYokeMutation
       given = {}
       launched(given, :ParentLaunch, :FreshLaunch, forks: true)
 
-      assert_equal([RUBY.path] * 2, [given[:ParentLaunch].last[:ruby], given[:FreshLaunch].last[:ruby]])
+      assert_equal([RUBY.path] * 2, [given[:ParentLaunch].last[:program].ruby, given[:FreshLaunch].last[:program].ruby])
+    end
+
+    def test_where_the_system_forks_every_process_starts_with_the_path_that_the_command_was_started_with
+      given = {}
+      launched(given, :ParentLaunch, :FreshLaunch, forks: true)
+
+      assert_equal(
+        [PATH] * 2,
+        [given[:ParentLaunch].last[:program].search_path, given[:FreshLaunch].last[:program].search_path]
+      )
+    end
+
+    def test_where_the_system_has_no_fork_every_process_starts_with_the_path_that_the_command_was_started_with
+      given = {}
+      launched(given, :AheadLaunch, :FreshLaunch, forks: false)
+
+      assert_equal(
+        [PATH] * 2,
+        [given[:AheadLaunch].last[:program].search_path, given[:FreshLaunch].last[:program].search_path]
+      )
     end
 
     def test_where_the_system_has_no_fork_every_process_runs_the_projects_ruby
       given = {}
       launched(given, :AheadLaunch, :FreshLaunch, forks: false)
 
-      assert_equal([RUBY.path] * 2, [given[:AheadLaunch].last[:ruby], given[:FreshLaunch].last[:ruby]])
+      assert_equal([RUBY.path] * 2, [given[:AheadLaunch].last[:program].ruby, given[:FreshLaunch].last[:program].ruby])
     end
   end
 end

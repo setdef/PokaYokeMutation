@@ -6,6 +6,7 @@ require_relative "../../shared_kernel/verification/red_rabbit_test"
 require_relative "fresh_launch"
 require_relative "fresh_run/ahead"
 require_relative "fresh_spawn"
+require_relative "program"
 require_relative "release_pipe"
 
 module PokaYokeMutation
@@ -16,9 +17,9 @@ module PokaYokeMutation
           "with the red rabbit active. A process that starts ahead loads your code with no red rabbit active."
         private_constant(:STATIC)
 
-        def initialize(directory, root, process = Process, processors = Etc.nprocessors, ruby: RbConfig.ruby)
-          @spawn = FreshSpawn.new("ahead", directory, root, process, ruby:)
-          @green_rabbit_test = FreshLaunch.new(directory, root, process, ruby:)
+        def initialize(directory, root, process = Process, processors = Etc.nprocessors, program: Program.running)
+          @spawn = FreshSpawn.new("ahead", directory, root, process, program:)
+          @green_rabbit_test = FreshLaunch.new(directory, root, process, program:)
           @processors = processors
         end
 
