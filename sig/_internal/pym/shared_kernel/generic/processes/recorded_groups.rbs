@@ -31,8 +31,8 @@ module PokaYokeMutation
           def open: (?Integer owner) -> nil
 
           # Records `group` as one that this process, or a process that it forked,
-          # started, in the file named for the ID that `open` fixed, or this
-          # process's ID before it. Does nothing without a folder.
+          # started, in the file named for the ID that `open` fixed. Does nothing
+          # without a folder, or before `open`.
           def record: (Integer group) -> nil
 
           # Kills each group recorded so far, as `ProcessGroup.kill_group`

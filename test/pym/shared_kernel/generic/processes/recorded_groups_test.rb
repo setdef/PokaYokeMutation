@@ -71,6 +71,14 @@ module PokaYokeMutation
       end
     end
 
+    def test_a_group_started_before_the_folder_is_opened_is_not_recorded
+      Dir.mktmpdir do |folder|
+        SharedKernel::Generic::Processes::RecordedGroups.new(folder).record(51)
+
+        assert_empty(Dir.children(folder))
+      end
+    end
+
     def test_nowhere_to_record_records_nothing
       nowhere = SharedKernel::Generic::Processes::RecordedGroups.new(nil)
 

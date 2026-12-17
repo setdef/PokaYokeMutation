@@ -35,11 +35,12 @@ module PokaYokeMutation
 
           def record(group)
             folder = @folder or return
+            owner = @owner or return
 
             # Opened for each line and closed again, so the project's code never
             # sees a descriptor of it, and the line is in the file as soon as the
             # group exists, before any kill can come.
-            File.open(File.join(folder, (@owner || ::Process.pid).to_s), "a") { |file| file.puts(group) }
+            File.open(File.join(folder, owner.to_s), "a") { |file| file.puts(group) }
             nil
           end
 
