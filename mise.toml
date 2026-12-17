@@ -6,21 +6,28 @@ min_version = "2026.11.10"
 
 [tools]
 # The tests and the pym they start run on the Ruby that pym's Fledge app
-# carries, from Fledge 0.19.0: Ruby's master at fa7fcd4952. On Windows the
-# table below installs it from Fledge's runtime for the computer's
-# processor, which holds that Ruby as Fledge builds it with MSYS2, by the
-# SHA-256 that the release's SHA256SUMS lists. It comes ahead of every Ruby
-# that mise's ruby installs, so that it comes first on the PATH. mise's ruby
-# installs RubyInstaller's builds on Windows, and RubyInstaller builds no
-# Ruby 4.1 that stays downloadable.
-"http:fledge-ruby" = { version = "0.19.0", os = ["windows"], platforms = { windows-x64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-x64-mingw-ucrt.tar.gz", checksum = "sha256:6305fc45aaba4a67c37ff0207f0216c3d77754186967e58198b15bcc6a2080b5", strip_components = 1, bin_path = "ruby/bin" }, windows-arm64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-aarch64-mingw-ucrt.tar.gz", checksum = "sha256:170b27618a0072d6febd86da1a3c3f61c93eb4f65b6f7b86a8f2322d2b4eab76", strip_components = 1, bin_path = "ruby/bin" } } }
-# On Linux and macOS, no one publishes a build of that Ruby for mise, so
-# mise compiles it with ruby-build, from the definition in
-# .config/ruby-build, which RUBY_BUILD_DEFINITIONS names.
+# carries, from Fledge 0.19.0: Ruby's master at fa7fcd4952. mise installs it
+# from Fledge's runtime for the computer's platform, which holds that Ruby as
+# Fledge builds it, by the SHA-256 that the release's SHA256SUMS lists. Fledge
+# publishes no runtime for Intel Macs, and pym has no gem for them either. The
+# archives hold the runtime's folders at the top, which strip_components
+# removes, and on Windows Ruby is in ruby/. This Ruby comes ahead of the
+# `ruby` tool, so that it comes first on the PATH. Nothing else provides it:
+# mise's ruby installs RubyInstaller's builds on Windows, which builds no Ruby
+# 4.1 that stays downloadable, and builds no snapshot of Ruby's master on
+# Linux or macOS. The ruby-build definition that compiled it from the source
+# snapshot that Fledge built its runtimes from stopped working when Fledge
+# deleted that snapshot (issue 160).
+"http:fledge-ruby".version = "0.19.0"
+"http:fledge-ruby".platforms.macos-arm64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-arm64-darwin.tar.gz", checksum = "sha256:b3c8301be2a65fc60203497d627f19f94e49aa68784c685e5d7aec51bfc052ff", strip_components = 1, bin_path = "bin" }
+"http:fledge-ruby".platforms.linux-x64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-x86_64-linux.tar.gz", checksum = "sha256:7cc39c3a7a12433cae47f085bc471478b73d1df4db72af21c841f8d7006dda81", strip_components = 1, bin_path = "bin" }
+"http:fledge-ruby".platforms.linux-arm64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-aarch64-linux.tar.gz", checksum = "sha256:7c3820058bd25e6604e0f8c6d30733096c79fac5334eb35d54bf3b919d0d1187", strip_components = 1, bin_path = "bin" }
+"http:fledge-ruby".platforms.windows-x64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-x64-mingw-ucrt.tar.gz", checksum = "sha256:6305fc45aaba4a67c37ff0207f0216c3d77754186967e58198b15bcc6a2080b5", strip_components = 1, bin_path = "ruby/bin" }
+"http:fledge-ruby".platforms.windows-arm64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-aarch64-mingw-ucrt.tar.gz", checksum = "sha256:170b27618a0072d6febd86da1a3c3f61c93eb4f65b6f7b86a8f2322d2b4eab76", strip_components = 1, bin_path = "ruby/bin" }
 # The projects that the tests verify run on Ruby 4.0, the oldest Ruby the
-# project supports, which comes last, and so after the tests' Ruby on the
-# PATH (see PYM_PROJECT_RUBY, below).
-ruby = [{ version = "4.1.0-dev-fa7fcd4952", os = ["linux", "macos"] }, "4.0"]
+# project supports, which comes after the tests' Ruby on the PATH (see
+# PYM_PROJECT_RUBY, below).
+ruby = "4.0"
 python = "3.14"
 pre-commit = "4.7.0"
 # mise installs the REUSE tool below with uv, so a computer without pipx can
@@ -177,16 +184,13 @@ os = ["windows/x64"]
 platforms.windows-x64 = { url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.6/clang%2Bllvm-23.1.6-x86_64-pc-windows-msvc.tar.zst", checksum = "sha256:7623f582089983c1cb51030cf1996514b19464e5669099571b399e8543770155", strip_components = 1 }
 
 [env]
-# Where ruby-build finds the definition of the Ruby that mise compiles.
-RUBY_BUILD_DEFINITIONS = "{{ config_root }}/.config/ruby-build"
 # The Ruby on which pym starts the processes of the projects that the tests
-# verify: Ruby 4.0, the last of the Rubies above. Project::Ruby reads the two
-# variables, as it will read those that the launcher of pym's Fledge app
-# passes. mise gives a list of two Rubies on Linux and macOS, and Ruby 4.0
-# alone on Windows. Where mise installs no Ruby, as with
+# verify: Ruby 4.0, the one Ruby that the `ruby` tool installs. Project::Ruby
+# reads the two variables, as it will read those that the launcher of pym's
+# Fledge app passes. Where mise installs no Ruby, as with
 # MISE_DISABLE_TOOLS=ruby, both are empty, which Project::Ruby reads as unset.
-PYM_PROJECT_RUBY = { value = '{% if tools.ruby is undefined %}{% elif tools.ruby.path is defined %}{{ tools.ruby.path }}/bin/ruby{% else %}{{ tools.ruby | last | get(key="path") }}/bin/ruby{% endif %}{% if tools.ruby is defined and os() == "windows" %}.exe{% endif %}', tools = true }
-PYM_PROJECT_RUBY_VERSION = { value = '{% if tools.ruby is undefined %}{% elif tools.ruby.path is defined %}{{ tools.ruby.version }}{% else %}{{ tools.ruby | last | get(key="version") }}{% endif %}', tools = true }
+PYM_PROJECT_RUBY = { value = '{% if tools.ruby is defined %}{{ tools.ruby.path }}/bin/ruby{% if os() == "windows" %}.exe{% endif %}{% endif %}', tools = true }
+PYM_PROJECT_RUBY_VERSION = { value = '{% if tools.ruby is defined %}{{ tools.ruby.version }}{% endif %}', tools = true }
 # The folder of the libclang that clang-sys, which bindgen loads libclang
 # with, looks in alone: the wheel's on Linux, LLVM's on x64 Windows, and
 # MSYS2's on ARM64 Windows. On macOS clang-sys finds Xcode's, which an empty

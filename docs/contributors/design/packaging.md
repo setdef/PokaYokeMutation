@@ -24,7 +24,7 @@ The `app` job of `.github/workflows/gates.yml` runs on a runner of each platform
 
 Whoever changes these files works with three Rubies at once, and a mistake about which one runs where fails only on a computer where two of them differ:
 
-- **The Ruby that runs Fledge,** which `packaging/mise.toml` pins, and on Windows `mise.toml`, from Fledge's runtime itself. Fledge needs Ruby 4.1.
+- **The Ruby that runs Fledge,** which `packaging/mise.toml` pins, and on Windows `mise.toml`, from Fledge's runtime itself. Fledge needs Ruby 4.1. `mise.toml` installs that runtime on every platform for the repository's tests, but in `packaging/` the Ruby of `packaging/mise.toml` comes first on the `PATH` on Linux and macOS (checked on macOS with `mise exec -- which -a ruby`).
 - **The app's Ruby,** which Fledge takes from the runtime that it downloads, whatever Ruby runs Fledge. The orchestrator and its parse workers run on it.
 - **The project's Ruby,** which runs the launcher, and whose path and version the launcher passes to the app in `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION`, with the `PATH` that the launcher started with in `PYM_PROJECT_SEARCH_PATH`. Every project process runs on it, so that the project's poka-yokes load the gems that the project installed for it ([The project's Ruby](loading-and-isolation.md#the-projects-ruby), [The project's `PATH`](loading-and-isolation.md#the-projects-path)).
 
