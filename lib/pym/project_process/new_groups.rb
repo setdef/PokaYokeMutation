@@ -6,12 +6,14 @@ require_relative "spawn_call"
 module PokaYokeMutation
   module ProjectProcess
     class NewGroups
-      SPAWNERS = [::Process.singleton_class, ::Kernel, ::Kernel.singleton_class].freeze
+      SPAWNERS = [::Process.singleton_class, ::Kernel.singleton_class].freeze
+      # Where spawn is private, so the project's objects don't gain a public one.
+      PRIVATE_SPAWNERS = [::Kernel].freeze
       OPENERS = [::IO.singleton_class].freeze
-      private_constant(:SPAWNERS, :OPENERS)
+      private_constant(:SPAWNERS, :PRIVATE_SPAWNERS, :OPENERS)
 
       class Spawning < Module
-        def initialize(groups)
+        def initialize(groups, visibility = :public)
           super()
           # Steep can't type a block's super with arguments.
           # steep:ignore:start
@@ -21,6 +23,7 @@ module PokaYokeMutation
             pid
           end
           # steep:ignore:end
+          __send__(visibility, :spawn)
         end
       end
 
@@ -47,13 +50,14 @@ module PokaYokeMutation
         @recorded = recorded
       end
 
-      def install(spawners = SPAWNERS, openers = OPENERS)
+      def install(spawners = SPAWNERS, openers = OPENERS, private_spawners = PRIVATE_SPAWNERS)
         # A process given nowhere to record, as a test's stand-in, records
         # nothing.
         return unless @recorded.recording?
 
         @recorded.open
         NewGroups.hook(spawners, Spawning.new(self))
+        NewGroups.hook(private_spawners, Spawning.new(self, :private))
         NewGroups.hook(openers, Opening.new(self))
         nil
       end

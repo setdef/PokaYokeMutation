@@ -76,6 +76,20 @@ module PokaYokeMutation
       assert_equal([[PID] * 2, PID], [groups, opened])
     end
 
+    # Kernel#spawn is private, and the project's objects stay as they were.
+    def test_a_spawn_that_was_private_stays_private_and_is_recorded
+      kernel = Module.new { private def spawn(*, **) = PID }
+      owner = Class.new { include kernel }
+      host = owner.new
+      groups = Dir.mktmpdir do |folder|
+        ProjectProcess::NewGroups.new(recording(folder)).install([], [], [kernel])
+        host.__send__(:spawn, "chromedriver", pgroup: true)
+        File.read(File.join(folder, Process.pid.to_s))
+      end
+
+      assert_equal([false, "#{PID}\n"], [host.respond_to?(:spawn), groups])
+    end
+
     def test_an_open_that_gives_no_io_records_nothing
       groups = ProjectProcess::NewGroups.new(recording(nil))
 

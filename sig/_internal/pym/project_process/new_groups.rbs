@@ -7,16 +7,21 @@ module PokaYokeMutation
     # spawn itself is left as the code asked for it: the new process still
     # leads a group of its own.
     class NewGroups
-      # What `install` prepends `Spawning` to: `Process`, and `Kernel` both as
-      # the module that `Object` includes and as `Kernel.spawn`.
+      # What `install` prepends `Spawning` to: `Process`, and `Kernel` as
+      # `Kernel.spawn`.
       SPAWNERS: Array[Module]
+
+      # What `install` prepends a private `Spawning` to: `Kernel`, the module
+      # that `Object` includes, where `spawn` is private.
+      PRIVATE_SPAWNERS: Array[Module]
 
       # What `install` prepends `Opening` to: `IO`'s singleton class.
       OPENERS: Array[Module]
 
-      # A `spawn` that tells its groups each process it started.
+      # A `spawn`, public or private as `visibility` says, that tells its groups
+      # each process it started.
       class Spawning < Module
-        def initialize: (NewGroups groups) -> void
+        def initialize: (NewGroups groups, ?(:public | :private) visibility) -> void
       end
 
       # A `popen` that tells its groups each process it started.
@@ -35,8 +40,8 @@ module PokaYokeMutation
       # Opens the record and prepends the hooks, so that each spawn from then
       # on records its group. Does nothing when the record records nowhere.
       #
-      # - `spawners`, `openers`: for tests.
-      def install: (?Array[Module] spawners, ?Array[Module] openers) -> nil
+      # - `spawners`, `openers`, `private_spawners`: for tests.
+      def install: (?Array[Module] spawners, ?Array[Module] openers, ?Array[Module] private_spawners) -> nil
 
       # Records `pid` when `call` starts a group of its own.
       def started: (SpawnCall call, Integer pid) -> nil
