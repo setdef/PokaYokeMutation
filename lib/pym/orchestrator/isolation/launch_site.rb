@@ -22,6 +22,10 @@ module PokaYokeMutation
           @results.writer.fileno.to_s
         end
 
+        def started_by(spawn, environment, words)
+          spawn.call(environment, [*words, descriptor, folder], redirects)
+        end
+
         def redirects
           _, err = OutputFiles.new(@folder).paths("parent")
           results = @results.writer

@@ -20,7 +20,7 @@ module PokaYokeMutation
         #
         # - `words`: the two words of the test runner's recipe, and what the mode
         #   needs.
-        def call: (Hash[String, String?] environment, Array[String] words, Hash[Symbol, String | IO] streams) -> SharedKernel::Generic::Processes::ChildProcess
+        def call: (Hash[String, String?] environment, Array[String] words, Hash[Symbol | IO, String | IO] streams) -> SharedKernel::Generic::Processes::ChildProcess
       end
     end
   end

@@ -5,11 +5,7 @@ module PokaYokeMutation
       # keeper leads. Linux and macOS only: Windows can't pass a pipe beyond the
       # standard ones, and has no `fork` either.
       class ParentLaunch
-        @start: Array[String]
-
-        @root: String
-
-        @process: singleton(::Process)
+        @spawn: FreshSpawn
 
         @folders: Cleanup::TemporaryFolders
 
@@ -26,8 +22,6 @@ module PokaYokeMutation
         private
 
         def spawn: (SharedKernel::Protocol::TestRunnerRecipe recipe, LaunchSite site) -> SharedKernel::Generic::Processes::ChildProcess
-
-        def options: (LaunchSite site, SharedKernel::Generic::Processes::KeptGroup group) -> Hash[Symbol | IO, IO | String | Integer | bool]
       end
     end
   end

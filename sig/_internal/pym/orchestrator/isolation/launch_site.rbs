@@ -18,6 +18,11 @@ module PokaYokeMutation
 
         def descriptor: () -> String
 
+        # Starts the parent with `spawn`, a PokaYokeMutation::Orchestrator::Isolation::FreshSpawn
+        # for the fork parent, with `environment`, the `words` and then the
+        # descriptor and the folder as its command line, and the redirects.
+        def started_by: (FreshSpawn spawn, Hash[String, String?] environment, Array[String] words) -> SharedKernel::Generic::Processes::ChildProcess
+
         # The `Process.spawn` options of the parent: the pipe to it as standard
         # input, standard output on the null device, standard error to a file in the
         # folder, and the results' pipe passed on at `descriptor`.
