@@ -36,6 +36,12 @@ class EndToEndIgnoreStaticTest < Minitest::Test
     )
   end
 
+  def test_the_ignored_red_rabbit_is_still_reported_as_static
+    mutants = ignoring.report["files"][GREETING]["mutants"]
+
+    assert_equal([true], mutants.map { |red_rabbit| red_rabbit["static"] })
+  end
+
   def test_the_ignored_red_rabbit_says_why_and_the_run_passes
     outcome = ignoring
     reasons = outcome.report["files"][GREETING]["mutants"].map { |red_rabbit| red_rabbit["statusReason"] }

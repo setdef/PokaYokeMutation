@@ -23,14 +23,16 @@ module PokaYokeMutation
 
       def self.ids: (Array[SharedKernel::Verification::PokaYokeResult] results) -> Array[String]
 
+      # The `status`, with `reason`, of each of `red_rabbits`, in order, and
+      # whether each is static.
+      def self.results: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, String status, String? reason, ?static: bool) -> Array[RedRabbitResult]
+
       # The results of the red rabbits that don't run: `Ignored` for a file that
-      # loaded before the hook, then `Ignored` for being static, then `NoControls`,
-      # each in order.
+      # loaded before the hook, then `Ignored` for being static, which marks each
+      # result static, then `NoControls`, each in order.
       #
       # - `fates`: the red rabbits by what becomes of them, `:before_hook`, `:static`,
       #   and `:no_controls`.
-      def self.results: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, String status, String? reason) -> Array[RedRabbitResult]
-
       def self.unrun: (Hash[Symbol, Array[SharedKernel::Verification::RedRabbit]] fates) -> Array[RedRabbitResult]
 
       @map: Map

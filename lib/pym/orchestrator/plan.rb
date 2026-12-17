@@ -26,11 +26,13 @@ module PokaYokeMutation
       end
 
       def self.unrun(fates)
-        UNRUN_STATUSES.flat_map { |fate, status| results(fates[fate], status, UNRUN_REASONS[fate]) }
+        UNRUN_STATUSES.flat_map do |fate, status|
+          results(fates[fate], status, UNRUN_REASONS[fate], static: fate == :static)
+        end
       end
 
-      def self.results(red_rabbits, status, reason)
-        red_rabbits.map { |red_rabbit| RedRabbitResult.unrun(red_rabbit, status, reason) }
+      def self.results(red_rabbits, status, reason, static: false)
+        red_rabbits.map { |red_rabbit| RedRabbitResult.unrun(red_rabbit, status, reason, static:) }
       end
 
       def initialize(green_rabbit_test, config)

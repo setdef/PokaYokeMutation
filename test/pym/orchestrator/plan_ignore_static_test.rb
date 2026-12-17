@@ -20,7 +20,7 @@ module PokaYokeMutation
     def test_a_static_red_rabbit_that_no_poka_yoke_reached_is_ignored_with_its_reason
       plan = plan_of([red_rabbit(1)], green_rabbit_test, ignoring)
 
-      ignored = Orchestrator::RedRabbitResult.unrun(red_rabbit(1), "Ignored", REASON)
+      ignored = Orchestrator::RedRabbitResult.unrun(red_rabbit(1), "Ignored", REASON, static: true)
 
       assert_equal([[], [ignored]], [plan.runs, plan.unrun])
     end
