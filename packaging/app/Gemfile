@@ -29,3 +29,8 @@ gem "ferro-usage_lib", "0.10.4", force_ruby_platform: true
 # Builds the ferro gems' extensions. Bundler finds no version of it for a
 # gem in vendor/cache that depends on it, unless the Gemfile names it too.
 gem "rb_sys", "~> 0.9.129"
+# Finds the tags of ERB templates. Herb has no gem for Windows, and its
+# source gem doesn't install there (setdef/PokaYokeMutation#165), so the
+# `ruby` platform, which Fledge reads as every platform but Windows, keeps it
+# out of the Windows apps, where pym can't load it and refuses templates.
+gem "herb", "0.11.3", platforms: :ruby

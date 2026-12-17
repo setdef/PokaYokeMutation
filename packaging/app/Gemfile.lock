@@ -6,6 +6,7 @@ GEM
     ferro-usage_lib (0.10.4)
       rb_sys (~> 0.9.129)
     fiddle (1.1.8)
+    herb (0.11.3)
     prism (2.1.0)
     rake-compiler-dock (1.12.0)
     rb_sys (0.9.130)
@@ -28,6 +29,7 @@ DEPENDENCIES
   ferro-kdl (= 0.4.0)
   ferro-usage_lib (= 0.10.4)
   fiddle (= 1.1.8)
+  herb (= 0.11.3)
   prism (= 2.1.0)
   rb_sys (~> 0.9.129)
   refract (= 2.0.0)
@@ -38,6 +40,7 @@ CHECKSUMS
   ferro-kdl (0.4.0) sha256=212a70bcfa249dcc2aa93c4dec5536b1c7c14944c7ee539b9b9d2f97871671b8
   ferro-usage_lib (0.10.4) sha256=6a4d4b7348483f80c13e7c91b0458e9423ff8bfb7810ef02f591db99e58d17f9
   fiddle (1.1.8) sha256=7fa8ee3627271497f3add5503acdbc3f40b32f610fc1cf49634f083ef3f32eee
+  herb (0.11.3) sha256=9a7e18732354a44fb40e009522243fb24b882346f184c9df411a56cc44e91cd1
   prism (2.1.0) sha256=1c0a7c6dea0e93183390fb123f007564dbe663198e2f86ad87204151147601f3
   rake-compiler-dock (1.12.0) sha256=f13205c2738f3d2053afcd03491a9e4541b22a59a0bfc53fc8bc883bd8188023
   rb_sys (0.9.130) sha256=7d486d99c1da02635515deaf9860fc5aea90bb4ab2589b2deec7fdc7d3548615

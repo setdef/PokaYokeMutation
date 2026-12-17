@@ -1,0 +1,51 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # What one parse by Herb gave, read as a template's tags.
+      class HerbParse
+        # What Herb's parse gives that the adapter reads.
+        interface _Result
+          def value: () -> _Document
+
+          def errors: () -> Array[_Error]
+        end
+
+        interface _Document
+          def children: () -> Array[HerbTag::_Node]
+        end
+
+        interface _Error
+          def message: () -> String
+
+          def location: () -> _Location
+        end
+
+        interface _Location
+          def start: () -> _Position
+        end
+
+        interface _Position
+          def line: () -> Integer
+        end
+
+        REASONS: Hash[Symbol, String]
+
+        Tags: singleton(LanguageConstructs::Instrumenter::Template::Tags)
+
+        @result: _Result
+
+        # A fault at the line of the first NUL byte in `text`, or nil when
+        # it holds none.
+        def self.nul: (String text) -> LanguageConstructs::Instrumenter::Template::Tags?
+
+        # A fault for `error`, at its line, in Herb's words.
+        def self.unread: (_Error error) -> LanguageConstructs::Instrumenter::Template::Tags
+
+        def initialize: (_Result result) -> void
+
+        # The tags of the parse, or a fault for its first error.
+        def tags: () -> LanguageConstructs::Instrumenter::Template::Tags
+      end
+    end
+  end
+end
