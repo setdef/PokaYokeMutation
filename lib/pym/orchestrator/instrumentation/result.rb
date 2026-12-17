@@ -2,14 +2,15 @@
 
 require_relative "../events/plan_ready"
 require_relative "../events/sources_read"
+require_relative "cached_files"
 
 module PokaYokeMutation
   module Orchestrator
     class Instrumentation
-      class Result < Data.define(:sources, :texts, :paths, :red_rabbits, :unrun)
+      class Result < Data.define(:cached, :texts, :paths, :red_rabbits, :unrun)
         def self.of(files)
           new(
-            sources: files.to_h(&:source_entry),
+            cached: CachedFiles.of(files),
             texts: files.to_h(&:text_entry),
             paths: files.to_h { |file| [file.name, file.path] },
             red_rabbits: files.flat_map(&:red_rabbits),
@@ -34,7 +35,7 @@ module PokaYokeMutation
           Events::PlanReady.new(runs: ready.runs, unrun: unrun + ready.unrun)
         end
 
-        # @dynamic sources, texts, paths, red_rabbits, unrun
+        # @dynamic cached, texts, paths, red_rabbits, unrun
       end
     end
   end

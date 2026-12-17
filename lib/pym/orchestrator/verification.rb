@@ -32,7 +32,7 @@ module PokaYokeMutation
         @preparing.notify_older_ruby
         showing do
           instrumented = instrumenting.call
-          @isolations.open(instrumented.sources, @broadcast.pulse) do |runtime, static|
+          @isolations.open(instrumented.cached, @broadcast.pulse) do |runtime, static|
             trying(config, Isolations.new(runtime:, static:), instrumented)
           end
         end

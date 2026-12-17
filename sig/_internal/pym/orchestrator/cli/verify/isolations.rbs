@@ -36,10 +36,10 @@ module PokaYokeMutation
           #   log of a folder that can't be deleted.
           def initialize: (SharedKernel::Verification::Project project, forks: bool, advice: _TestRunnerAdvice, ?folders: Isolation::RunFolders) -> void
 
-          # Writes `sources` to a cache in a new temporary folder, yields the adapters
+          # Writes `contents` to a cache in a new temporary folder, yields the adapters
           # that read it, each waiting on `pulse`, and gives the block's value. Deletes the folder however the
           # block ends, within the cleanup's time after a signal.
-          def open: [T] (Hash[String, String] sources, SharedKernel::Generic::Processes::Pulse pulse) { (_GreenRabbitTestIsolation runtime, _Isolation static) -> T } -> T
+          def open: [T] (SharedKernel::Protocol::Cache::Contents contents, SharedKernel::Generic::Processes::Pulse pulse) { (_GreenRabbitTestIsolation runtime, _Isolation static) -> T } -> T
 
           # The two adapters for the cache at `cache`, new and not started.
           def for: (String cache, SharedKernel::Generic::Processes::Pulse pulse) -> [Isolation::ForkPerRun | Isolation::FreshProcesses, Isolation::FreshProcesses]

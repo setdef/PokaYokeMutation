@@ -161,8 +161,8 @@ module PokaYokeMutation
         @open = false
       end
 
-      def open(sources, pulse)
-        @sources = sources
+      def open(contents, pulse)
+        @sources = contents.sources
         @open = true
         pulse.beat_if_due if @behavior[:beats]
         failure = @behavior[:open_raises]

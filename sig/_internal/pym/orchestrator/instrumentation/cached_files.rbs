@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # What the cache takes of the instrumented files.
+      module CachedFiles
+        # Each Ruby file's instrumented source, and each ERB template's text
+        # and instrumented template, each by its absolute path, from `files`.
+        def self.of: (Array[InstrumentedFile] files) -> SharedKernel::Protocol::Cache::Contents
+
+        private def self.entry: (InstrumentedFile file) -> [String, SharedKernel::Protocol::Cache::TemplateText]
+      end
+    end
+  end
+end

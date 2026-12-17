@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module Cache
+        # What a verification writes to its cache: each instrumented Ruby
+        # file's instrumented source, and each ERB template's text with its
+        # instrumented template, each by the file's absolute path.
+        class Contents < Data
+          attr_reader sources: Hash[String, String]
+
+          attr_reader templates: Hash[String, TemplateText]
+
+          def self.new: (sources: Hash[String, String], templates: Hash[String, TemplateText]) -> instance
+                      | (Hash[String, String] sources, Hash[String, TemplateText] templates) -> instance
+
+          # Writes the contents to a cache in `directory`, as `Cache.write`
+          # does.
+          def write: (String directory) -> void
+        end
+      end
+    end
+  end
+end

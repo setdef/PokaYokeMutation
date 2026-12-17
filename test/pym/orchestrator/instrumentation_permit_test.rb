@@ -63,7 +63,7 @@ module PokaYokeMutation
     def test_a_permitted_language_constructs_file_keeps_its_original_source
       found = instrumented(permit: ["BooleanLiteral"])
 
-      assert_equal("def on = true\n", found.sources[File.join(@root, "lib/flag.rb")])
+      assert_equal("def on = true\n", found.cached.sources[File.join(@root, "lib/flag.rb")])
     end
 
     def test_the_ignored_red_rabbits_of_a_file_use_ids_of_the_run_too

@@ -5,6 +5,7 @@ require "fileutils"
 require "pym/orchestrator/instrumentation/result"
 require "pym/orchestrator/red_rabbit_result"
 require "pym/orchestrator/scope"
+require "pym/shared_kernel/protocol/cache/contents"
 require "pym/shared_kernel/verification/location"
 require "pym/shared_kernel/verification/red_rabbit"
 require "tmpdir"
@@ -52,7 +53,7 @@ module PokaYokeMutation
     def result
       names = %w[lib/cart.rb app/shop.rb]
       Instrumentation::Result.new(
-        sources: {},
+        cached: SharedKernel::Protocol::Cache::Contents.new(sources: {}, templates: {}),
         texts: names.to_h { |name| [name, TEXT] },
         paths: {},
         red_rabbits: names.each_with_index.map { |name, index| red_rabbit(index + 1, name, 18, 23) },

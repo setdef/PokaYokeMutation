@@ -16,10 +16,10 @@ module PokaYokeMutation
             @folders = folders
           end
 
-          def open(sources, pulse)
+          def open(contents, pulse)
             cache = temporary.make(CACHE)
             begin
-              SharedKernel::Protocol::Cache.write(cache, sources)
+              contents.write(cache)
               runtime, static = self.for(cache, pulse)
               yield(runtime, static)
             ensure

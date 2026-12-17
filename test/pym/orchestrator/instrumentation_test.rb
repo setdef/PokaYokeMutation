@@ -56,7 +56,7 @@ module PokaYokeMutation
     end
 
     def test_each_file_has_its_instrumented_source_under_its_absolute_path
-      sources = instrumented.sources
+      sources = instrumented.cached.sources
 
       assert_equal([File.join(@root, "lib/cart.rb"), File.join(@root, "lib/flag.rb")], sources.keys)
       assert_includes(sources[File.join(@root, "lib/flag.rb")], "::PokaYokeMutation::Active.id == 2 ? (false)")
@@ -83,7 +83,7 @@ module PokaYokeMutation
         [[1, "CompileError", nil]],
         found.unrun.map { |result| [result.red_rabbit.id, result.status, result.poka_yokes_completed] }
       )
-      assert_equal("def total(a, b) = a + b\n", found.sources.values.first)
+      assert_equal("def total(a, b) = a + b\n", found.cached.sources.values.first)
     end
 
     def test_a_red_rabbit_with_no_place_for_a_switch_gets_no_switch_and_the_status_ignored_with_its_reason
@@ -104,7 +104,7 @@ module PokaYokeMutation
     def test_no_file_gives_no_red_rabbit_and_no_source
       found = instrumented([])
 
-      assert_equal([[], {}, []], [found.red_rabbits, found.sources, found.unrun])
+      assert_equal([[], {}, []], [found.red_rabbits, found.cached.sources, found.unrun])
     end
   end
 end

@@ -2,6 +2,7 @@
 
 require_relative("../../../support/sample_values")
 require_relative("../../../test_helper")
+require "pym/orchestrator/instrumentation/cached_files"
 require "pym/orchestrator/instrumentation/instrumented_file"
 require "pym/orchestrator/instrumentation/read_file"
 require "pym/orchestrator/language_constructs/error_simulator/ignored"
@@ -39,9 +40,9 @@ module PokaYokeMutation
       Instrumenter::Skip.new(red_rabbit: numbered(id), reason:)
     end
 
-    def file(skipped: [], ignored: [], switched: [])
+    def file(skipped: [], ignored: [], switched: [], read: READ)
       made = ErrorSimulator::Made.new(red_rabbits: switched + skipped.map(&:red_rabbit), ignored:)
-      Instrumentation::InstrumentedFile.of(READ, made, Instrumenter::Result.new(source: "switched\n", skipped:))
+      Instrumentation::InstrumentedFile.of(read, made, Instrumenter::Result.new(source: "switched\n", skipped:))
     end
 
     def unrun_of(file)
@@ -88,6 +89,19 @@ module PokaYokeMutation
       found = file(skipped: [skip(2, :no_switch_site)], ignored: [ignored], switched: [numbered(1)])
 
       assert_equal(3, found.red_rabbit_count)
+    end
+
+    # A project process serves an instrumented template only for the text it
+    # was made from, so a template goes to the cache with its text, and a Ruby
+    # file with its instrumented source alone.
+    def test_the_cache_gets_a_templates_text_with_its_instrumented_template_and_a_ruby_files_instrumented_source
+      template = Instrumentation::ReadFile.new(path: "/app/a.html.ERB", name: "app/a.html.ERB", text: "<%= a %>\n")
+      contents = Instrumentation::CachedFiles.of([file, file(read: template)])
+
+      assert_equal(
+        [[["/app/lib/a.rb", "switched\n"]], [["/app/a.html.ERB", "<%= a %>\n", "switched\n"]]],
+        [contents.sources.to_a, contents.templates.map { |path, entry| [path, entry.text, entry.instrumented] }]
+      )
     end
   end
 end

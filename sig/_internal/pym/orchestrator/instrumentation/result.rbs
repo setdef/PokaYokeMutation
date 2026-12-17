@@ -2,16 +2,18 @@ module PokaYokeMutation
   module Orchestrator
     class Instrumentation
       # What the instrumentation of a verification's files gave: each file's
-      # instrumented source for the cache, each file's text for the logs, the
+      # instrumented source, or each template's instrumented template, for the
+      # cache, each file's text for the logs, the
       # red rabbits with a switch for the plan, and a result for each red rabbit
       # without one.
       #
       # ```text
-      # PokaYokeMutation::SharedKernel::Protocol::Cache.write(directory, result.sources)
+      # result.cached.write(directory)
       # ```
       class Result < Data
-        # Each file's instrumented source, by its absolute path.
-        attr_reader sources: Hash[String, String]
+        # Each Ruby file's instrumented source, and each ERB template's text
+        # and instrumented template, as the cache takes them.
+        attr_reader cached: SharedKernel::Protocol::Cache::Contents
 
         # Each file's text as read, by its path from the project's root.
         attr_reader texts: Hash[String, String]
@@ -33,7 +35,7 @@ module PokaYokeMutation
         def every_red_rabbit: () -> Array[SharedKernel::Verification::RedRabbit]
 
         # The result with only the red rabbits for which the block is true, with
-        # a switch or without. The sources and the texts stay whole.
+        # a switch or without. The cached contents and the texts stay whole.
         def keeping: () { (SharedKernel::Verification::RedRabbit red_rabbit) -> boolish } -> Result
 
         def self.of: (Array[InstrumentedFile] files) -> Result
@@ -45,8 +47,8 @@ module PokaYokeMutation
         # out.
         def planned: (Plan plan) -> Events::PlanReady
 
-        def self.new: (sources: Hash[String, String], texts: Hash[String, String], paths: Hash[String, String], red_rabbits: Array[SharedKernel::Verification::RedRabbit], unrun: Array[RedRabbitResult]) -> instance
-                    | (Hash[String, String] sources, Hash[String, String] texts, Hash[String, String] paths, Array[SharedKernel::Verification::RedRabbit] red_rabbits, Array[RedRabbitResult] unrun) -> instance
+        def self.new: (cached: SharedKernel::Protocol::Cache::Contents, texts: Hash[String, String], paths: Hash[String, String], red_rabbits: Array[SharedKernel::Verification::RedRabbit], unrun: Array[RedRabbitResult]) -> instance
+                    | (SharedKernel::Protocol::Cache::Contents cached, Hash[String, String] texts, Hash[String, String] paths, Array[SharedKernel::Verification::RedRabbit] red_rabbits, Array[RedRabbitResult] unrun) -> instance
       end
     end
   end

@@ -6,6 +6,7 @@ require "pym/orchestrator/instrumentation/result"
 require "pym/orchestrator/mutation_server/discover"
 require "pym/orchestrator/red_rabbit_result"
 require "pym/shared_kernel/generic/unsupported_error"
+require "pym/shared_kernel/protocol/cache/contents"
 require "pym/shared_kernel/verification/red_rabbit"
 require "tmpdir"
 
@@ -51,7 +52,7 @@ module PokaYokeMutation
 
     def found(name = "lib/cart.rb")
       Orchestrator::Instrumentation::Result.new(
-        sources: {},
+        cached: SharedKernel::Protocol::Cache::Contents.new(sources: {}, templates: {}),
         texts: { name => TEXT },
         paths: {},
         red_rabbits: [red_rabbit(2, name, "a - b")],
