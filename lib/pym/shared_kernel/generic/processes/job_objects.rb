@@ -104,10 +104,10 @@ module PokaYokeMutation
             call(:GetProcessId, [handle])
           end
 
-          def ended(handle)
+          def ended?(handle)
             # WAIT_OBJECT_0, 0, once the process has ended; a wait of 0 ms asks
             # without waiting.
-            call(:WaitForSingleObject, [handle, 0])
+            call(:WaitForSingleObject, [handle, 0]).zero?
           end
 
           def assign_process(job, handle)

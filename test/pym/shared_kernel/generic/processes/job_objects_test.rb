@@ -51,7 +51,7 @@ module PokaYokeMutation
     end
 
     def test_each_call_on_a_handle_passes_the_handle_and_answers_as_windows_does
-      answers = [@windows.process_id(9), @windows.ended(9), @windows.assign_process(7, 9), @windows.close(9)]
+      answers = [@windows.process_id(9), @windows.ended?(9), @windows.assign_process(7, 9), @windows.close(9)]
       expected = [
         [:GetProcessId, 9],
         [:WaitForSingleObject, 9, 0],
@@ -59,7 +59,7 @@ module PokaYokeMutation
         [:CloseHandle, 9],
 ]
 
-      assert_equal([[1, 1, 1, 1], expected], [answers, @calls])
+      assert_equal([[1, false, 1, 1], expected], [answers, @calls])
     end
 
     # Exit code 0, as Ruby's KILL gives on Windows.

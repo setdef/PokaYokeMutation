@@ -7,7 +7,6 @@ module PokaYokeMutation
   module ProjectProcess
     class NewGroups
       SPAWNERS = [::Process.singleton_class, ::Kernel.singleton_class].freeze
-      # Where spawn is private, so the project's objects don't gain a public one.
       PRIVATE_SPAWNERS = [::Kernel].freeze
       OPENERS = [::IO.singleton_class].freeze
       private_constant(:SPAWNERS, :PRIVATE_SPAWNERS, :OPENERS)

@@ -41,9 +41,9 @@ module PokaYokeMutation
         answer(:process_id, @opened, handle)
       end
 
-      # WAIT_TIMEOUT, 258: the process still runs.
-      def ended(handle)
-        answer(:ended, 258, handle)
+      # The process still runs.
+      def ended?(handle)
+        answer(:ended, false, handle)
       end
 
       def assign_process(job, handle)

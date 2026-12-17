@@ -83,7 +83,7 @@ module PokaYokeMutation
     def test_a_process_that_ended_before_its_job_could_take_it_is_no_refusal
       process = FakeProcess.new
 
-      assert_nil(FakeJobs.new(process, assign_process: 0, ended: 0).adopt(FakeWindows::JOB, FakeProcess::PID))
+      assert_nil(FakeJobs.new(process, assign_process: 0, ended: true).adopt(FakeWindows::JOB, FakeProcess::PID))
     end
 
     def test_a_recorded_group_is_left_to_the_job

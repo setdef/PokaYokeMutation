@@ -38,7 +38,7 @@ module PokaYokeMutation
               error = @windows.last_error
               # Windows refuses a process that has ended, which holds nothing
               # more for the job to end.
-              refused("put a project process in its job", error) if @windows.ended(handle).nonzero?
+              refused("put a project process in its job", error) unless @windows.ended?(handle)
             end
 
             private def refused(what, error = @windows.last_error)
