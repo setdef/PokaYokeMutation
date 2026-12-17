@@ -7,9 +7,10 @@ require "tmpdir"
 module PokaYokeMutation
   # What a process started ahead of its red rabbit test does, with stand-ins for
   # what would end the process, load the project, or make a red rabbit active,
-  # so it runs in this process on every system: it loads the poka-yokes, waits
-  # on its standard input until its red rabbit test is released, and only then
-  # makes the red rabbit active and runs its controls.
+  # so it runs in this process on every system: it waits on its standard input
+  # until it may start, loads the poka-yokes, waits there until its red rabbit
+  # test is released, and only then makes the red rabbit active and runs its
+  # controls.
   class ProjectProcessAheadTest < Minitest::Test
     parallelize_me!
 
@@ -56,18 +57,24 @@ module PokaYokeMutation
     end
 
     def test_a_released_process_makes_its_runs_red_rabbit_active_after_the_poka_yokes_loaded_and_runs_its_poka_yokes
-      outcome = ahead(Runner.new("failed"), "\n")
+      outcome = ahead(Runner.new("failed"), "\n\n")
 
       assert_equal([[:load_poka_yokes], [:run, ["SampleTest#test_value"], true]], outcome.calls)
       assert_equal([9, 0, %w[started finished ended]], [outcome.active, outcome.code, outcome.lines])
     end
 
     def test_the_poka_yokes_find_nothing_on_standard_input_while_they_load
-      assert_equal(["", ""], ahead(Runner.new, "\n").then { |outcome| [outcome.seen_while_loading, outcome.unread] })
+      assert_equal(["", ""], ahead(Runner.new, "\n\n").then { |outcome| [outcome.seen_while_loading, outcome.unread] })
+    end
+
+    def test_a_process_whose_input_ends_before_it_may_start_loads_nothing
+      outcome = ahead(Runner.new, "")
+
+      assert_equal([[], nil, 1, ["error"]], [outcome.calls, outcome.active, outcome.code, outcome.lines])
     end
 
     def test_a_process_whose_input_ends_before_its_run_is_released_runs_no_poka_yoke
-      outcome = ahead(Runner.new, "")
+      outcome = ahead(Runner.new, "\n")
 
       expected = [[[:load_poka_yokes]], nil, 1, ["error"]]
 
@@ -75,9 +82,11 @@ module PokaYokeMutation
     end
 
     def test_a_process_whose_poka_yokes_fail_to_load_never_waits_for_its_run
+      # Only the start: a process that waited for its run would find the pipe
+      # ended, and say so in place of its poka-yokes' error.
       outcome = ahead(Runner.new("passed", NameError.new("uninitialized constant Shop")), "\n")
 
-      assert_equal([nil, 1, %w[load_error error], "\n"], [outcome.active, outcome.code, outcome.lines, outcome.unread])
+      assert_equal([nil, 1, %w[load_error error]], [outcome.active, outcome.code, outcome.lines])
     end
   end
 end

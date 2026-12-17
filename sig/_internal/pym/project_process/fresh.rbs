@@ -15,14 +15,22 @@ module PokaYokeMutation
 
       @results_path: String
 
+      @input: IO
+
       # - `details`: the path of the file that holds the red rabbit test or the
       #   green rabbit test, as the fork parent gets it on a line, and the path of
       #   the file for the results.
       def self.build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details) -> Fresh
 
-      def initialize: (SharedKernel::Protocol::_TestRunner runner, String run_path, String results_path) -> void
+      # - `input`: where the line that lets the process start comes. By
+      #   default, standard input.
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, String run_path, String results_path, ?input: IO) -> void
 
-      # Runs the red rabbit test or the green rabbit test, and ends the process.
+      # Takes the pipe off the input, which reads the null device from then
+      # on, waits for the line that lets the process start, runs the red
+      # rabbit test or the green rabbit test, and ends the process. When the
+      # input ends before the line, its results hold the error, and no
+      # poka-yoke runs.
       #
       # - `holder`, `green_rabbit_test`: for tests.
       def call: (?Finisher finisher, ?::PokaYokeMutation::_Active holder, ?singleton(Runtime::GreenRabbitTestPokaYokes) green_rabbit_test) -> void

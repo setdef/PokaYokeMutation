@@ -95,9 +95,7 @@ module PokaYokeMutation
     def test_a_fresh_process_runs_in_the_project_with_its_output_nowhere_and_its_errors_on_a_pipe
       _, _, options, fresh = fresh_spawned
 
-      streams = [options[:in], options[:chdir], options[:out], options[:err].closed?]
-
-      assert_equal([File::NULL, "/project", File::NULL, true], streams)
+      assert_equal(["/project", File::NULL, true], [options[:chdir], options[:out], options[:err].closed?])
     ensure
       fresh&.stop
     end

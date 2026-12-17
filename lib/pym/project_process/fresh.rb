@@ -8,6 +8,7 @@ require_relative "../shared_kernel/verification/red_rabbit_test"
 require_relative "finisher"
 require_relative "fresh_green_rabbit_test"
 require_relative "fresh_red_rabbit_test"
+require_relative "release_wait"
 require_relative "run_report"
 require_relative "runtime/green_rabbit_test_poka_yokes"
 
@@ -22,10 +23,11 @@ module PokaYokeMutation
         new(runner, details.first.to_s, details[1].to_s)
       end
 
-      def initialize(runner, run_path, results_path)
+      def initialize(runner, run_path, results_path, input: $stdin)
         @runner = runner
         @run_path = run_path
         @results_path = results_path
+        @input = input
       end
 
       def call(finisher = Finisher.new, holder = ::PokaYokeMutation::Active, green_rabbit_test = Runtime::GreenRabbitTestPokaYokes)
@@ -35,7 +37,10 @@ module PokaYokeMutation
         # that a handle still holds open.
         File.open(@results_path, "wb") do |file|
           report = RunReport.new(file)
-          finisher.call(report) { checked(work(green_rabbit_test), holder.id).call(report) }
+          finisher.call(report) do
+            ReleaseWait.started(@input)
+            checked(work(green_rabbit_test), holder.id).call(report)
+          end
         end
       end
 

@@ -7,7 +7,6 @@ require_relative "fresh_launch"
 require_relative "fresh_run/ahead"
 require_relative "fresh_spawn"
 require_relative "program"
-require_relative "release_pipe"
 
 module PokaYokeMutation
   module Orchestrator
@@ -60,13 +59,11 @@ module PokaYokeMutation
           # start.
           # @type var command: [Hash[String, String?], Array[String]]
           command = [slotted.environment(nil), words]
-          (child, output), release = ReleasePipe.opened { |input| started(folder, command, input) }
+          (child, output), release = @spawn.gated(folder, command)
+          # The process waits for this line before it loads the project's code,
+          # and the spawn has put it in its group by now.
+          release.start
           FreshRun::Ahead.new(folder, child, output, release)
-        end
-
-        private def started(folder, command, input)
-          environment, words = command
-          folder.started(input) { |streams| @spawn.call(environment, words, streams) }
         end
       end
     end

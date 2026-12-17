@@ -38,8 +38,6 @@ module PokaYokeMutation
         private
 
         def launched: (FreshFolder folder, SlottedRun slotted, Array[String] words) -> FreshRun::Ahead
-
-        def started: (FreshFolder folder, [Hash[String, String?], Array[String]] command, IO input) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
       end
     end
   end

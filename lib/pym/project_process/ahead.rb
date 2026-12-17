@@ -32,6 +32,7 @@ module PokaYokeMutation
       end
 
       private def serve(release, report, runtime)
+        release.start
         LoadedPokaYokes.of(@runner, report)
         release.await
         run = SharedKernel::Verification::RedRabbitTest.from_json(File.read(@run_path, encoding: Encoding::UTF_8))

@@ -27,19 +27,27 @@ module PokaYokeMutation
           @io = io
         end
 
+        def start
+          write
+        end
+
         def release
-          @io.write(LINE)
-          nil
-        rescue SystemCallError
-          # A process that ended before its red rabbit test was released, as one whose poka-yokes
-          # failed to load does, reads nothing, and the result comes from how the process ended.
-          nil
+          write
         ensure
           close
         end
 
         def close
           @io.close
+        end
+
+        private def write
+          @io.write(LINE)
+          nil
+        rescue SystemCallError
+          # A process that has ended, as one whose poka-yokes failed to load has, reads
+          # nothing, and the result comes from how the process ended.
+          nil
         end
       end
     end

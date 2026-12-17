@@ -1,8 +1,9 @@
 module PokaYokeMutation
   module Orchestrator
     module Isolation
-      # The pipe on which the orchestrator releases the red rabbit test of a process
-      # that started ahead. The release never waits.
+      # The pipe on which the orchestrator lets a fresh process start, once the
+      # process is in its group, and releases the red rabbit test of a process
+      # that started ahead. No line waits.
       class ReleasePipe
         LINE: String
 
@@ -15,12 +16,21 @@ module PokaYokeMutation
 
         def initialize: (IO io) -> void
 
-        # Releases the red rabbit test and closes the pipe. A process that ended
-        # raises nothing.
+        # Lets the process start, and leaves the pipe open for the release. A
+        # process that ended raises nothing.
+        def start: () -> nil
+
+        # Writes the line that releases the red rabbit test, or that lets a
+        # process that waits for no release start, and closes the pipe. A
+        # process that ended raises nothing.
         def release: () -> nil
 
         # Closes the pipe. A second call does nothing.
         def close: () -> void
+
+        private
+
+        def write: () -> nil
       end
     end
   end

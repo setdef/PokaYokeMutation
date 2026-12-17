@@ -31,8 +31,11 @@ module PokaYokeMutation
         private def started(folder, slotted, words)
           # The red rabbit is active before the process starts, so its switch
           # takes the red rabbit's branch while its file loads.
-          environment = slotted.environment
-          folder.started { |streams| @spawn.call(environment, words, streams) }
+          started, gate = @spawn.gated(folder, [slotted.environment, words])
+          # The process waits for the line before it loads the project's code,
+          # and the spawn has put it in its group by now.
+          gate.release
+          started
         end
       end
     end

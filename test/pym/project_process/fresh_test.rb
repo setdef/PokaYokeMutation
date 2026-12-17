@@ -23,14 +23,28 @@ module PokaYokeMutation
     Outcome = Data.define(:calls, :code, :lines, :open_handles)
     private_constant(:Outcome)
 
-    def fresh(run, holder, runner)
+    def fresh(run, holder, runner, sent = "\n")
       Dir.mktmpdir do |folder|
         paths = %w[run results].map { |name| File.join(folder, name) }
         File.binwrite(paths.first, run.to_json)
         finisher = Finisher.new
-        ProjectProcess::Fresh.build(runner, paths).call(finisher, holder, GreenRabbitTestPokaYokes)
+        called(runner, paths, sent, [finisher, holder])
         Outcome.new(runner.calls, finisher.code, *written(paths.last))
       end
+    end
+
+    def called(runner, paths, sent, ending)
+      input = sending(sent)
+      ProjectProcess::Fresh.new(runner, *paths, input:).call(*ending, GreenRabbitTestPokaYokes)
+    ensure
+      input&.close
+    end
+
+    def sending(sent)
+      reader, writer = IO.pipe
+      writer.write(sent)
+      writer.close
+      reader
     end
 
     def written(path)
@@ -59,6 +73,12 @@ module PokaYokeMutation
 
       assert_equal([[:load_poka_yokes], [:run, ["SampleTest#test_value"], true]], outcome.calls)
       assert_equal([0, %w[started finished ended]], [outcome.code, kinds(outcome)])
+    end
+
+    def test_a_process_whose_input_ends_before_it_may_start_runs_no_poka_yoke
+      outcome = fresh(sample_run(5, static: true), active(5), Runner.new("failed"), "")
+
+      assert_equal([[], 1, ["error"]], [outcome.calls, outcome.code, kinds(outcome)])
     end
 
     def test_a_static_run_of_another_red_rabbit_than_the_active_one_runs_no_poka_yoke

@@ -38,6 +38,18 @@ module PokaYokeMutation
       reader&.close
     end
 
+    def test_a_start_writes_one_line_and_leaves_the_pipe_open_for_the_release
+      reader, writer = IO.pipe
+      pipe = Orchestrator::Isolation::ReleasePipe.new(writer)
+      pipe.start
+      open = !writer.closed?
+      pipe.release
+
+      assert_equal(["\n\n", true], [reader.read, open])
+    ensure
+      reader&.close
+    end
+
     def test_a_release_to_a_process_that_ended_raises_nothing_and_still_closes_the_pipe
       reader, writer = IO.pipe
       reader.close

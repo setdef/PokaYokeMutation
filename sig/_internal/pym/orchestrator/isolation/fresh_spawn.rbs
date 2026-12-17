@@ -29,7 +29,16 @@ module PokaYokeMutation
         #   needs.
         def call: (Hash[String, String?] environment, Array[String] words, Hash[Symbol | IO, String | IO] streams) -> SharedKernel::Generic::Processes::ChildProcess
 
+        # Starts the process as `call` does, in `folder`, with the read end of
+        # a new `ReleasePipe` as its standard input, and gives the process, its
+        # pipe of standard error, and the pipe.
+        #
+        # - `command`: the environment and the words, as `call` takes them.
+        def gated: (FreshFolder folder, [Hash[String, String?], Array[String]] command) -> [[SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe], ReleasePipe]
+
         private
+
+        def started_in: (FreshFolder folder, [Hash[String, String?], Array[String]] command, IO input) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
 
         def started: (singleton(::Process) process) { (SharedKernel::Generic::Processes::KeptGroup group) -> Integer } -> SharedKernel::Generic::Processes::ChildProcess
       end

@@ -5,6 +5,7 @@ require_relative "../../shared_kernel/generic/processes/host"
 require_relative "../../shared_kernel/protocol/child_environment"
 require_relative "command"
 require_relative "program"
+require_relative "release_pipe"
 
 module PokaYokeMutation
   module Orchestrator
@@ -24,6 +25,15 @@ module PokaYokeMutation
             options = { chdir: @root, **streams, **group.spawn_options }
             process.spawn(@path_environment.merge(environment), *argv, options)
           end
+        end
+
+        def gated(folder, command)
+          ReleasePipe.opened { |input| started_in(folder, command, input) }
+        end
+
+        private def started_in(folder, command, input)
+          environment, words = command
+          folder.started(input) { |streams| call(environment, words, streams) }
         end
 
         private def started(process, &)
