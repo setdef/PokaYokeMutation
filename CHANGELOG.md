@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-17
+
 ### Fixed
 
 - A poka-yoke that starts `ruby` or `bundle` by name runs the Ruby that your project's own test command runs, where it ran the Ruby that ships inside `pym`. Each process that runs your poka-yokes starts with the `PATH` that you started `pym` with.
@@ -94,7 +96,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.0
 [0.1.6]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.6
 [0.1.5]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.1.5
