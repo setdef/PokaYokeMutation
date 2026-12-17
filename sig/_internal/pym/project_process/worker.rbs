@@ -1,0 +1,72 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The fork parent's side of a forked worker, which runs one runtime red
+    # rabbit test after another in one process, and the watch of the red
+    # rabbit test that it runs, for `SharedKernel::Generic::Processes::Watches`.
+    #
+    # A red rabbit test ends when the worker writes `{"ended":true}`, when the
+    # worker ends, or when its time limit passes. Only the first leaves the
+    # worker running, and only while its room has room; otherwise the worker
+    # ends, as `WorkerProcess#retire` ends it.
+    class Worker
+      UNGIVEN: String
+
+      # The worker's slot, which it holds in `PYM_WORKER` from its fork to its
+      # end.
+      attr_reader slot: Integer
+
+      @process: WorkerProcess
+
+      @room: Room
+
+      # The red rabbit test that the worker runs or ran last.
+      @given: GivenRun?
+
+      # - `started`: the worker's process, the read end of the pipe that it
+      #   writes its lines to, and the pipe of its standard error, as
+      #   `Forking#start` gives them.
+      # - `commands`: the write end of the worker's pipe of commands.
+      # - `room`: how many more red rabbit tests the worker runs, and what takes
+      #   it once a red rabbit test ends and it waits for another.
+      def initialize: ([SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe] started, IO commands, Integer slot, Room room) -> void
+
+      # Whether the worker's process still runs.
+      def running?: () -> bool
+
+      # Gives the worker `run`, as a line that
+      # `SharedKernel::Verification::RedRabbitTest#to_json` writes, and hands
+      # each whole line that the worker writes for it to the block.
+      def give: (SharedKernel::Verification::RedRabbitTest run) { (String line) -> void } -> nil
+
+      # The read ends of the worker's pipes, while they are open.
+      def outputs: () -> Array[IO]
+
+      # As `SharedKernel::Generic::Processes::Watch#wake_in` says.
+      def wake_in: () -> Float
+
+      # Reads what the worker wrote, without waiting, and reaps it if it has
+      # ended.
+      def take: (Array[IO] ready) -> nil
+
+      # Whether the red rabbit test has ended.
+      def done?: () -> bool
+
+      # Returns the red rabbit test and how it ended, with the end of what the
+      # worker wrote to standard error during it, as `GivenRun` says. Raises
+      # ArgumentError for a worker that was given no red rabbit test.
+      def finish: () -> [SharedKernel::Verification::RedRabbitTest, SharedKernel::Generic::Processes::Ending]
+
+      # Ends the worker, with what it holds, and closes its pipes.
+      def stop: () -> nil
+
+      private
+
+      # The red rabbit test given last. Raises ArgumentError before the first.
+      def given: () -> GivenRun
+
+      def ended_test: (GivenRun run) -> SharedKernel::Generic::Processes::Ending
+
+      def ended_process: (GivenRun run) -> SharedKernel::Generic::Processes::Ending
+    end
+  end
+end

@@ -7,7 +7,7 @@ Instrumented code reaches a project process through a hook on Ruby's loader, and
 - **Red rabbit test:** one run of a chosen set of poka-yokes with one red rabbit active.
 - **Runtime red rabbit:** a red rabbit whose switch runs while a poka-yoke runs, so making it active at any moment before the poka-yoke starts is enough. A [static red rabbit](../../reference/glossary.md#static-red-rabbit) takes effect only when it is active before its file loads.
 - **Orchestrator:** the program that each `pym` command runs, in the Fledge app.
-- **Project process:** a process that loads the project's code. It runs one of three modes: `fork-parent`, which loads the poka-yokes once and forks a child for each red rabbit test; `fresh`, a process for one red rabbit test or for the green rabbit test; and `ahead`, a fresh process started before its red rabbit test may start.
+- **Project process:** a process that loads the project's code. It runs one of three modes: `fork-parent`, which loads the poka-yokes once and forks a child for the green rabbit test and workers for the red rabbit tests; `fresh`, a process for one red rabbit test or for the green rabbit test; and `ahead`, a fresh process started before its red rabbit test may start.
 - **Parse worker:** a fresh process that the orchestrator starts to parse plain red rabbits. It loads Prism and not the project's code.
 - **Slot:** the place that a red rabbit test takes among the tests that run at the same moment, which the project's poka-yokes read from `PYM_WORKER` ([The slot of each red rabbit test](#the-slot-of-each-red-rabbit-test)).
 
@@ -117,6 +117,12 @@ The isolation adapter that runs a red rabbit test depends on the system and the 
 ### What a fork costs
 
 The cost of a fork grows with the parent's heap: on Linux, the parent's `fork` call took about 0.2 ms at 14 MB and 16 ms at 1 GB, and a fork, `exit!`, and wait about twice that. That is still far less than a fresh start, which loads the project again.
+
+### Workers of the fork parent
+
+On Linux and macOS the fork parent runs each runtime red rabbit test in a worker (`ProjectProcess::Workers`): a forked child that reads red rabbit tests from a pipe of its own (`WorkerLoop`) and makes each one's red rabbit active before its poka-yokes run. A worker runs at most as many red rabbit tests as the limit on the fork parent's command line, StrykerJS's `maxTestRunnerReuse`, where 0 means no limit. `ParentLaunch#call` passes 1, so each worker runs one red rabbit test and the parent then ends it, which gives every red rabbit test a clean process, as [ADR 0012](../decisions/0012-every-red-rabbit-test-runs-in-a-clean-process.md) records.
+
+A worker writes `{"ended":true}` after each red rabbit test, and the parent relays that test's end as it relays the end of a process that exits with 0 (`GivenRun`), so the orchestrator handles a worker's red rabbit test as it handles a child that runs one. A red rabbit test that raises, or runs past its time limit, ends its worker, and the next red rabbit test goes to a waiting worker or to a new fork. A worker holds its slot from its fork to its end, as a StrykerJS worker holds its number, and what its poka-yokes start dies with its process group when the worker ends. Once every red rabbit test of a batch has landed, the orchestrator writes `{"retire":true}`, and the parent ends its waiting workers, so that nothing a worker started holds a slot's database or port while the static red rabbits' fresh processes take the same slots. The green rabbit test still runs in a child of its own.
 
 ### Processes started ahead
 

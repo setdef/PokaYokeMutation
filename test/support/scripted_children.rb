@@ -2,6 +2,7 @@
 
 require_relative("../test_helper")
 require "pym/project_process/children"
+require "pym/project_process/workers"
 require "pym/shared_kernel/generic/processes/output_pipe"
 require "pym/shared_kernel/protocol/run_messages/green_rabbit_test"
 
@@ -18,14 +19,23 @@ module PokaYokeMutation
       def initialize(poka_yoke)
         @poka_yoke = poka_yoke
         @script = nil
+        @commands = nil
       end
 
       def for_run(run)
         @script = run.is_a?(SharedKernel::Protocol::RunMessages::GreenRabbitTest) ? "exit!(0)" : script_of(run)
       end
 
+      # What a worker does: the script, which reads +commands+ as its standard
+      # input.
+      def worker(commands)
+        @commands = commands
+        :worker
+      end
+
       def start(_work)
-        child, reader = @poka_yoke.scripted_child(@script)
+        child, reader = @poka_yoke.scripted_child(@script, input: @commands)
+        @commands = nil
         [child, reader, errors]
       end
 
@@ -43,13 +53,18 @@ module PokaYokeMutation
     private_constant(:Scripts)
 
     # +test+ is the test that has +scripted_child+ (see IsolationStandIns).
-    def initialize(poka_yoke, relay)
+    def initialize(poka_yoke, relay, limit: 1)
       scripts = Scripts.new(poka_yoke)
-      super(scripts, relay)
+      super(ProjectProcess::Workers.new(scripts, limit) { |commands| scripts.worker(commands) }, relay)
       @scripts = scripts
     end
 
     def start(run, work)
+      @scripts.for_run(run)
+      super
+    end
+
+    def give(run)
       @scripts.for_run(run)
       super
     end

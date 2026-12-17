@@ -1,10 +1,10 @@
 module PokaYokeMutation
   module ProjectProcess
     # The mode `"fork-parent"`: it loads the project's poka-yokes once, says it
-    # is ready, and then forks a child for each red rabbit test and green rabbit
-    # test that comes on its standard input, until the orchestrator closes it.
-    # It never runs a poka-yoke itself, so every child starts from the same
-    # state.
+    # is ready, and then forks a child for the green rabbit test, and workers
+    # that run the red rabbit tests that come on its standard input, until the
+    # orchestrator closes it. It never runs a poka-yoke itself, so every child
+    # and worker starts from the same state.
     class ForkParent
       @runner: SharedKernel::Protocol::_TestRunner
 
@@ -23,9 +23,15 @@ module PokaYokeMutation
       # the folder `groups` of the parent's folder, and the parent kills them
       # when it ends the child.
       #
-      # - `details`: the descriptor's number, and the parent's folder.
+      # - `details`: how many red rabbit tests a worker runs at most, or 0 for
+      #   no limit, the descriptor's number, and the parent's folder.
       # - `process`: for tests.
       def self.build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details, ?singleton(::Process) process) -> ForkParent
+
+      # The workers, forked with what `Forking` gives each, which record the
+      # process groups that their poka-yokes start in the folder `groups` of
+      # `folder`.
+      def self.workers: (SharedKernel::Protocol::_TestRunner runner, String folder, Integer limit) -> Workers
 
       # The pipe for results whose file descriptor has the number `descriptor`,
       # kept to the parent.

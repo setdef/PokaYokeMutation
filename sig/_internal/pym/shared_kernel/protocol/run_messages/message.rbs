@@ -28,6 +28,12 @@ module PokaYokeMutation
           # JSON object with the key `"started"`.
           def self.started?: (String line) -> bool
 
+          # Whether `line` is a whole line, with its line break, that holds a
+          # JSON object with the key `"ended"`.
+          def self.ended?: (String line) -> bool
+
+          def self.of_kind?: (String line, String kind) -> bool
+
           # The value of the message `object`, or nil when it isn't one, such
           # as an object with another key or more than one, or a value that
           # doesn't read.

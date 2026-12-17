@@ -1,0 +1,46 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The fork parent's workers that wait for a red rabbit test, and what forks
+    # a new one when none waits.
+    class Workers
+      @forking: Forking
+
+      @limit: Integer
+
+      @loop: ^(IO commands) -> _ForkedWork
+
+      @idle: Array[Worker]
+
+      # - `limit`: how many red rabbit tests a worker runs at most, or 0 for no
+      #   limit, as `Worker` takes it.
+      # - the block: takes the read end of a new worker's pipe of commands, and
+      #   gives what the worker does, a `WorkerLoop` that reads it.
+      def initialize: (Forking forking, Integer limit) { (IO commands) -> _ForkedWork } -> void
+
+      # A worker that waits for a red rabbit test: the one that has waited
+      # longest and still runs, or a new one, forked in the lowest slot that
+      # neither `taken` nor a waiting worker holds. Ends each worker that
+      # ended while it waited.
+      def take: (Array[Integer] taken) -> Worker
+
+      # Forks a child that does `work` once, in the lowest slot that neither
+      # `taken` nor a waiting worker holds, as `SlottedWork` puts it, and gives
+      # what `Forking#start` gives and the slot.
+      def start: (_ForkedWork work, Array[Integer] taken) -> [[SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe], Integer]
+
+      # The slots of the waiting workers.
+      def slots: () -> Array[Integer]
+
+      # Ends every waiting worker.
+      def stop: () -> nil
+
+      private
+
+      def free: (Array[Integer] taken) -> Integer
+
+      def forked_child: (_ForkedWork work, Integer slot) -> [SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe]
+
+      def forked: (Integer slot) -> Worker
+    end
+  end
+end

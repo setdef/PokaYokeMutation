@@ -24,6 +24,10 @@ module PokaYokeMutation
           # the pipe aren't in it.
           def tail: () -> String
 
+          # Forgets what arrived so far, so that `tail` holds only what arrives
+          # after the call.
+          def clear: () -> nil
+
           # The read end in an Array while the pipe is open, or an empty Array.
           def outputs: () -> Array[IO]
 

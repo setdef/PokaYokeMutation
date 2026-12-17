@@ -1,0 +1,12 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The pipe on which the fork parent gives a worker its red rabbit tests.
+    module CommandPipe
+      # Makes a pipe and yields its read end to the block, which starts the
+      # worker that reads it. Closes the read end, and returns what the block
+      # returned and the write end. When the block raises, closes both ends
+      # and raises the error again.
+      def self.opened: [T] () { (IO reader) -> T } -> [T, IO]
+    end
+  end
+end

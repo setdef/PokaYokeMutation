@@ -5,6 +5,7 @@ require "json"
 require_relative "../../shared_kernel/generic/processes/pulse"
 require_relative "../../shared_kernel/generic/processes/timer"
 require_relative "../../shared_kernel/protocol/run_messages/error"
+require_relative "../../shared_kernel/protocol/run_messages/retire"
 require_relative "../cleanup/temporary_folders"
 require_relative "not_ready"
 require_relative "parent_end"
@@ -35,9 +36,11 @@ module PokaYokeMutation
         end
 
         def give(run)
-          @link.give("#{run.to_json}\n")
-        rescue Errno::EPIPE
-          raise(@folder.gone)
+          hand("#{run.to_json}\n")
+        end
+
+        def retire
+          hand(SharedKernel::Protocol::RunMessages::Retire::LINE)
         end
 
         def receive(pulse = SharedKernel::Generic::Processes::Pulse.silent)
@@ -51,6 +54,13 @@ module PokaYokeMutation
           ParentEnd.new(@child, @link.pipes, @grace).bring_about
         ensure
           @folder.remove
+        end
+
+        private def hand(line)
+          @link.give(line)
+          nil
+        rescue Errno::EPIPE
+          raise(@folder.gone)
         end
 
         private def load_error(seconds, advice)

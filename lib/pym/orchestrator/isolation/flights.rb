@@ -28,6 +28,9 @@ module PokaYokeMutation
             dispatch(waiting.shift) while @flights.size < @window && waiting.any?
             receive
           end
+          # The workers that wait for another red rabbit test end before anything else takes their
+          # slots, such as the fresh processes of the static red rabbits.
+          @parent.retire
         end
 
         def stop

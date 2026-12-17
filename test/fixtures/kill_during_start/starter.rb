@@ -9,6 +9,7 @@ require "pym/orchestrator/isolation"
 require "pym/orchestrator/isolation/fresh_folder"
 require "pym/project_process/children"
 require "pym/project_process/forking"
+require "pym/project_process/workers"
 require "pym/shared_kernel/generic/processes/job/system"
 require "pym/shared_kernel/protocol/test_runner_recipe"
 require "pym/shared_kernel/verification/red_rabbit_test"
@@ -76,7 +77,7 @@ module PokaYokeMutation
   run = RedRabbitTest.new(red_rabbit:, static: true, poka_yoke_ids: [], controls: [], timeout_ms: 60_000)
   if MODE == "forked"
     forking = ProjectProcess::Forking.new(Streams, SharedKernel::Generic::Processes::Host.with(KilledOnStart))
-    ProjectProcess::Children.new(forking, nil).start(run, Work)
+    ProjectProcess::Children.new(ProjectProcess::Workers.new(forking, 1) { Work }, nil).start(run, Work)
   else
     folder = Orchestrator::Isolation::FreshFolder.new(Dir.mktmpdir("run-", Dir.pwd))
     launch = Orchestrator::Isolation::FreshLaunch.new(Dir.pwd, Dir.pwd, SharedKernel::Generic::Processes::Host.with(KilledOnStart))

@@ -22,13 +22,13 @@ module PokaYokeMutation
           @folders = folders
         end
 
-        def call(recipe)
-          LaunchSite.new(@folders).launch { |site| spawn(recipe, site) }
+        def call(recipe, max_test_runner_reuse = 1)
+          LaunchSite.new(@folders).launch { |site| spawn(recipe, site, max_test_runner_reuse) }
         end
 
-        private def spawn(recipe, site)
+        private def spawn(recipe, site, reuse)
           # The results go on a pipe of their own, never on standard output.
-          site.started_by(@spawn, Command.environment, recipe.words)
+          site.started_by(@spawn, Command.environment, [*recipe.words, reuse.to_s])
         end
       end
     end

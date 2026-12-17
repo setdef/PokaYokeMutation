@@ -16,6 +16,7 @@ class ChildrenTest < Minitest::Test
   START = <<~RUBY.freeze
     require "pym/shared_kernel/generic/processes/child_process"
     require "pym/project_process/children"
+    require "pym/project_process/workers"
     require "pym/shared_kernel/generic/processes/output_pipe"
     module PokaYokeMutation
       forking = Object.new
@@ -25,7 +26,7 @@ class ChildrenTest < Minitest::Test
       end
       relay = Object.new
       Ractor.new { PokaYokeMutation::Active.hit(1) }.value
-      children = ProjectProcess::Children.new(forking, relay)
+      children = ProjectProcess::Children.new(ProjectProcess::Workers.new(forking, 1) { nil }, relay)
       children.start(Struct.new(:timeout_ms).new(30_000), nil)
       children.stop
       p ProjectProcess::Runtime::RECORDER.static.to_a
@@ -41,6 +42,7 @@ class ChildrenTest < Minitest::Test
   SLOTS = <<~RUBY.freeze
     require "pym/shared_kernel/generic/processes/child_process"
     require "pym/project_process/children"
+    require "pym/project_process/workers"
     require "pym/shared_kernel/generic/processes/output_pipe"
     module PokaYokeMutation
       Run = Struct.new(:script, :timeout_ms)
@@ -58,7 +60,7 @@ class ChildrenTest < Minitest::Test
       end
       relay = Object.new
       relay.define_singleton_method(:exited) { |run, _ending| ended << run.script }
-      children = ProjectProcess::Children.new(forking, relay)
+      children = ProjectProcess::Children.new(ProjectProcess::Workers.new(forking, 1) { nil }, relay)
       work = -> (script) { Object.new.tap { |it| it.define_singleton_method(:call) { |_| seen << ENV.fetch("PYM_WORKER"); script } } }
       children.start(Run.new("nil", 30_000), work.call("nil"))
       children.start(Run.new("sleep", 30_000), work.call("sleep"))

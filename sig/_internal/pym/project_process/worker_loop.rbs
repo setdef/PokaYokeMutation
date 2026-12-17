@@ -1,0 +1,36 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The work of a forked worker: it runs one runtime red rabbit test after
+    # another, each as it comes on its pipe of commands, with that red rabbit
+    # made active before its poka-yokes run, until the pipe ends. It writes
+    # each red rabbit test's lines to the report, closed by `{"ended":true}`,
+    # or by `{"error":...}` when the test raised.
+    class WorkerLoop
+      @runner: SharedKernel::Protocol::_TestRunner
+
+      @commands: IO
+
+      @process: singleton(::Process)
+
+      @runtime: singleton(Runtime)
+
+      # - `runner`: the test runner adapter, with the poka-yokes that the fork
+      #   parent loaded.
+      # - `commands`: the read end of the pipe on which the fork parent gives
+      #   the worker each red rabbit test, as a line that
+      #   `SharedKernel::Verification::RedRabbitTest#to_json` writes.
+      # - `process` and `runtime`: for tests.
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, IO commands, ?singleton(::Process) process, ?singleton(Runtime) runtime) -> void
+
+      # Runs each red rabbit test that comes, as `RuntimeRedRabbitTest` does,
+      # and ends the process with `exit!`: with the status that
+      # `LineWriter#conclude` gives as soon as a red rabbit test raised, and
+      # with 0 once the pipe ends. Never returns.
+      def call: (RunReport report) -> bot
+
+      private
+
+      def test: (String line) -> RuntimeRedRabbitTest
+    end
+  end
+end

@@ -32,6 +32,16 @@ module PokaYokeMutation
       assert_equal(["one\ntwo", true, @reader], [copied, @pipe.open?, @pipe.io])
     end
 
+    def test_a_clear_keeps_only_what_arrives_after_it
+      @writer.write("before\n")
+      @pipe.copy
+      @pipe.clear
+      @writer.write("after\n")
+      @pipe.copy
+
+      assert_equal("after\n", copied)
+    end
+
     def test_an_empty_pipe_copies_nothing_and_waits_for_nothing
       @pipe.copy
 

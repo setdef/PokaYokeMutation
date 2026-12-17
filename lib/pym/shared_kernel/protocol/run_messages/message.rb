@@ -33,13 +33,22 @@ module PokaYokeMutation
           end
 
           def self.started?(line)
+            of_kind?(line, "started")
+          end
+
+          def self.ended?(line)
+            of_kind?(line, "ended")
+          end
+
+          def self.of_kind?(line, kind)
             # A whole line only, because the rest of one the process is still
             # writing can't be read yet.
             return false unless line.end_with?("\n")
 
             object = object(line)
-            object.is_a?(Hash) && object.key?("started")
+            object.is_a?(Hash) && object.key?(kind)
           end
+          private_class_method(:of_kind?)
 
           def self.read(object)
             return unless object.is_a?(Hash) && object.size == 1

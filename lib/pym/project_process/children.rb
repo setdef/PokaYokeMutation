@@ -2,16 +2,15 @@
 
 require_relative "../shared_kernel/generic/processes/timer"
 require_relative "../shared_kernel/generic/processes/watches"
-require_relative "../shared_kernel/protocol/run_messages/slot"
 require_relative "child_watch"
 require_relative "runtime"
-require_relative "slotted_work"
+require_relative "workers"
 
 module PokaYokeMutation
   module ProjectProcess
     class Children
-      def initialize(forking, relay)
-        @forking = forking
+      def initialize(workers, relay)
+        @workers = workers
         @relay = relay
         @watches = SharedKernel::Generic::Processes::Watches.new
         @slots = {}
@@ -21,10 +20,20 @@ module PokaYokeMutation
         # The hits that the project's Ractors made while it loaded go into
         # the static bucket that the child inherits.
         Runtime::RECORDER.drain
-        slot = SharedKernel::Protocol::RunMessages::Slot.lowest_free(@slots.values)
-        @watches.add(watch(run, @forking.start(SlottedWork.new(work, slot))))
-        @slots[run] = slot
-        nil
+        started, slot = @workers.start(work, @slots.values)
+        held(run, watch(run, started), slot)
+      end
+
+      def give(run)
+        # As for a child that starts, though only a worker's first red rabbit test needs it.
+        Runtime::RECORDER.drain
+        worker = @workers.take(@slots.values)
+        worker.give(run, &relayed(run))
+        held(run, worker, worker.slot)
+      end
+
+      def retire
+        @workers.stop
       end
 
       def wait(commands)
@@ -40,12 +49,23 @@ module PokaYokeMutation
         @watches.stop
       ensure
         @slots.clear
+        @workers.stop
+      end
+
+      private def held(run, watch, slot)
+        @watches.add(watch)
+        @slots[run] = slot
+        nil
+      end
+
+      private def relayed(run)
+        -> (line) { @relay.message(run, line) }
       end
 
       private def watch(run, started)
         child, reader, errors = started
         timer = SharedKernel::Generic::Processes::Timer.new(run.timeout_ms)
-        ChildWatch.new(run, child, reader, timer, errors) { |line| @relay.message(run, line) }
+        ChildWatch.new(run, child, reader, timer, errors, &relayed(run))
       end
     end
   end

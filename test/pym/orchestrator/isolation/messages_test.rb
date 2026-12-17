@@ -89,6 +89,16 @@ module PokaYokeMutation
       assert_equal([false] * 5, lines.map { |each_line| Message.started?(each_line) })
     end
 
+    def test_a_whole_line_that_says_a_red_rabbit_test_ended_is_an_end
+      assert(Message.ended?(line(:ended, true)))
+    end
+
+    def test_no_other_line_is_an_end
+      lines = [started, line(:ended, true).chomp, "ended\n", "[]\n", line(:error, "RuntimeError: broken")]
+
+      assert_equal([false] * 5, lines.map { |each_line| Message.ended?(each_line) })
+    end
+
     def test_the_messages_say_whether_a_poka_yoke_started
       assert_equal([true, false], [parsed(started), parsed(line(:ended, true))].map(&:poka_yokes_started?))
     end

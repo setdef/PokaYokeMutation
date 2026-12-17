@@ -9,8 +9,10 @@ module PokaYokeMutation
     # The lines on the fork parent's standard input, each a red rabbit test as
     # `SharedKernel::Verification::RedRabbitTest#to_json` writes it, or the
     # green rabbit test as
-    # `SharedKernel::Protocol::RunMessages::GreenRabbitTest#to_json` writes it.
-    # The parent starts a child for each line.
+    # `SharedKernel::Protocol::RunMessages::GreenRabbitTest#to_json` writes it,
+    # or `SharedKernel::Protocol::RunMessages::Retire::LINE`. The parent starts a
+    # child for the green rabbit test, gives each red rabbit test to a worker,
+    # and ends the waiting workers on the last.
     class Orders
       @commands: SharedKernel::Generic::Processes::LineReader
 

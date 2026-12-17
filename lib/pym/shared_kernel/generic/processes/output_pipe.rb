@@ -34,6 +34,11 @@ module PokaYokeMutation
             @tail.to_s
           end
 
+          def clear
+            @tail = Tail.new
+            nil
+          end
+
           def outputs
             [io].compact
           end

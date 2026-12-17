@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # The line on which the orchestrator tells the fork parent that it has
+        # given out every red rabbit test of a batch, so that the parent ends
+        # the workers that wait for another, and what their red rabbit tests
+        # started.
+        module Retire
+          KEY: String
+
+          # The line, with its line break.
+          LINE: String
+
+          # Whether `line` holds a JSON object with the key `"retire"`. Raises
+          # `JSON::ParserError` for a line that isn't JSON.
+          def self.line?: (String line) -> bool
+        end
+      end
+    end
+  end
+end

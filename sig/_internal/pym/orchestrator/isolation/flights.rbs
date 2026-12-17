@@ -24,7 +24,8 @@ module PokaYokeMutation
         # each as the parent says how its child ended. Raises
         # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error when the parent ends
         # or writes about a flight it doesn't hold. A flight leaves the set before it
-        # lands.
+        # lands. Once every flight has landed, tells the parent to end its
+        # waiting workers, as `ParentProcess#retire` does.
         def run: (Array[Flight] flights) -> void
 
         # Stops the parent; each child's keeper then kills the child's group.

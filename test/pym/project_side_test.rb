@@ -115,7 +115,7 @@ module PokaYokeMutation
 
     def test_the_modes_build_from_their_arguments
       reader, writer = IO.pipe
-      words = [writer.fileno.to_s, Dir.tmpdir]
+      words = ["1", writer.fileno.to_s, Dir.tmpdir]
       parent = ProjectProcess::ForkParent.build(Runner.new, words, FakeProcess.new)
       fresh = ProjectProcess::Fresh.build(Runner.new, %w[0.run 0.results])
 
@@ -130,7 +130,7 @@ module PokaYokeMutation
       reader, writer = IO.pipe
       writer.close_on_exec = false
       process = FakeProcess.new
-      ProjectProcess::ForkParent.build(Runner.new, [writer.fileno.to_s, Dir.tmpdir], process)
+      ProjectProcess::ForkParent.build(Runner.new, ["1", writer.fileno.to_s, Dir.tmpdir], process)
 
       assert_predicate(writer, :close_on_exec?)
       assert_kind_of(SharedKernel::Generic::Processes::ParentOnly, process.singleton_class.ancestors.first)

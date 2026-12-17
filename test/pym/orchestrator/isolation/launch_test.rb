@@ -34,7 +34,7 @@ module PokaYokeMutation
       environment, argv, = spawned
 
       assert_equal(SharedKernel::Protocol::ChildEnvironment.with(ACTIVE => nil, WORKER => nil), environment)
-      assert_equal(%w[fork-parent /cache minitest {}], argv.last(6).first(4))
+      assert_equal(%w[fork-parent /cache minitest {} 1], argv.last(7).first(5))
       assert_match(/\A\d+\z/, argv[-2])
     ensure
       parent&.stop

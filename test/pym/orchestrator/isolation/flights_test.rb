@@ -18,13 +18,19 @@ module PokaYokeMutation
     # Answers the oldest run it was given with how its child ended, and counts
     # the runs that were in it at once.
     class Parent
-      attr_reader :most, :stopped, :pulses
+      attr_reader :most, :stopped, :pulses, :retired
 
       def initialize
         @given = []
         @pulses = []
         @most = 0
         @stopped = false
+        @retired = 0
+      end
+
+      def retire
+        @retired += 1
+        nil
       end
 
       def give(run)
@@ -52,6 +58,14 @@ module PokaYokeMutation
       Orchestrator::Isolation::Flights.new(parent, 2).run(flights)
 
       assert_equal([2, 5], [parent.most, results.size])
+    end
+
+    def test_the_parent_retires_its_waiting_workers_once_every_flight_has_landed
+      parent = Parent.new
+      flights = (1..3).map { |id| Orchestrator::Isolation::Flight.judged(sample_run(id)) { nil } }
+      Orchestrator::Isolation::Flights.new(parent, 2).run(flights)
+
+      assert_equal(1, parent.retired)
     end
 
     def test_every_wait_for_the_parent_has_the_pulse

@@ -1,0 +1,60 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # A forked worker's process and its three pipes, as the fork parent holds
+    # them: the pipe of commands that the parent writes to, the pipe of lines
+    # that the worker writes, and the pipe of its standard error.
+    class WorkerProcess
+      @child: SharedKernel::Generic::Processes::ChildProcess
+
+      @pipe: LinePipe
+
+      @errors: SharedKernel::Generic::Processes::OutputPipe
+
+      @commands: IO
+
+      # - `started`: as `Worker.new` takes it.
+      # - `commands`: the write end of the worker's pipe of commands.
+      # - the block: takes each whole line that the worker writes.
+      def initialize: ([SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe] started, IO commands) { (String line) -> void } -> void
+
+      def running?: () -> bool
+
+      def reaped?: () -> bool
+
+      # Whether the pipe of lines is still open.
+      def open?: () -> bool
+
+      # Writes `line` to the worker, and keeps only what the worker writes to
+      # standard error from here on. Does nothing more for a worker that has
+      # ended.
+      def give: (String line) -> nil
+
+      # The read ends of the pipe of lines and of standard error, while they
+      # are open.
+      def outputs: () -> Array[IO]
+
+      # Reads both pipes, without waiting, and reaps the worker if it has
+      # ended.
+      def take: (Array[IO] ready) -> nil
+
+      # The end of what the worker wrote to standard error since the last
+      # `give`.
+      def tail: () -> String
+
+      # Ends the worker and what it holds if it still runs, reads what is left
+      # in the pipe of lines, and returns how the worker ended.
+      def end_now: () -> SharedKernel::Generic::Processes::Ending::_Status
+
+      # Ends the worker and what it holds, reads what is left of its standard
+      # error, and closes its pipes.
+      def retire: () -> nil
+
+      # Ends the worker and what it holds, and closes its pipes.
+      def stop: () -> nil
+
+      private
+
+      def close: () -> nil
+    end
+  end
+end

@@ -1,9 +1,6 @@
 # frozen_string_literal: true
 
-require_relative("../../support/isolation_stand_ins")
-require_relative("../../support/project_side_stand_ins")
-require_relative("../../support/scripted_children")
-require "pym/project_process/fork_parent"
+require_relative("../../support/fork_parent_serving")
 require "tmpdir"
 
 module PokaYokeMutation
@@ -12,52 +9,9 @@ module PokaYokeMutation
   # every system.
   class ForkParentTest < Minitest::Test
     include IsolationStandIns
+    include ForkParentServing
 
     parallelize_me!
-
-    # A test runner that loads no test, or raises when it loads.
-    class Runner
-      def initialize(error = nil, poka_yokes: [])
-        @error = error
-        @poka_yokes = poka_yokes
-      end
-
-      def load_poka_yokes
-        raise(@error) if @error
-
-        @poka_yokes
-      end
-    end
-    private_constant(:Runner)
-
-    def served(runs, lines: 0, runner: Runner.new)
-      Dir.mktmpdir do |folder|
-        path = File.join(folder, "results")
-        File.write(path, "")
-        input = feeder(runs, path, lines)
-        finisher = ProjectSideStandIns::Finisher.new
-        File.open(path, "w") { |results| parent(runner, results, folder).call(input, finisher) }
-        input.close
-        [File.foreach(path).map { |line| JSON.parse(line, symbolize_names: true) }, finisher.code]
-      end
-    end
-
-    def feeder(runs, path, lines)
-      commands = runs.sum("") { |run| "#{run.to_json}\n" }
-      # Once the test has ended, the file is gone, and the feeder ends too.
-      wait = "sleep(0.01) until !File.exist?(#{path.inspect}) || File.readlines(#{path.inspect}).size >= #{lines}"
-      pid, input = scripted("$stdout.sync = true; print(#{commands.inspect}); #{wait}")
-      Process.detach(pid)
-      input
-    end
-
-    def parent(runner, results, folder)
-      relay = ProjectProcess::Relay.new(results)
-      children = ScriptedChildren.new(self, relay)
-      ProjectProcess::ForkParent.new(runner, children, relay, folder)
-    end
-
-    def script_run(script, timeout_ms: 30_000) = sample_run(7, poka_yoke_ids: [script], timeout_ms:)
 
     def green_rabbit_test = SharedKernel::Protocol::RunMessages::GreenRabbitTest.within(5)
 
@@ -84,10 +38,10 @@ module PokaYokeMutation
       assert_equal([[:green_rabbit_test, 0], [:red_rabbit, 3]], exits.sort_by(&:first))
     end
 
-    def test_the_parent_relays_each_line_a_child_writes_and_how_it_ended
-      lines, code = served([script_run("$stdout.sync = true; puts('{\"ended\":true}'); exit!(3)")], lines: 3)
+    def test_the_parent_relays_each_line_a_worker_writes_and_how_it_ended
+      lines, code = served([script_run("$stdout.sync = true; puts('{\"started\":{}}'); exit!(3)")], lines: 3)
 
-      assert_equal({ red_rabbit: 7, message: { ended: true } }, lines[1])
+      assert_equal({ red_rabbit: 7, message: { started: {} } }, lines[1])
       assert_equal(
         [3, false, "the child's standard error\n"],
         lines.dig(2, :exited).values_at(:exit_status, :timed_out, :errors)
@@ -110,7 +64,7 @@ module PokaYokeMutation
 
     def test_a_parent_whose_poka_yokes_raise_while_they_load_says_so_before_it_ends
       raised = NameError.new("uninitialized constant Minitest")
-      lines, code = served([], runner: Runner.new(raised))
+      lines, code = served([], runner: ForkParentServing::Runner.new(raised))
 
       said = "NameError: uninitialized constant Minitest"
 
@@ -119,7 +73,7 @@ module PokaYokeMutation
 
     def test_a_parent_whose_poka_yokes_cant_run_here_says_why_and_not_that_they_failed_to_load
       raised = SharedKernel::Generic::UnsupportedError.new("The test class ShopTest can't run here.")
-      lines, code = served([], runner: Runner.new(raised))
+      lines, code = served([], runner: ForkParentServing::Runner.new(raised))
 
       error = { error: "#{raised.class}: #{raised.message}", backtrace: raised.backtrace }
 
@@ -128,7 +82,7 @@ module PokaYokeMutation
 
     def test_a_parent_that_raises_says_where_in_the_backtrace_of_what_it_raised
       raised = RuntimeError.new("broken")
-      lines, = served([], runner: Runner.new(raised))
+      lines, = served([], runner: ForkParentServing::Runner.new(raised))
 
       assert_equal(raised.backtrace, lines.last[:backtrace])
       assert_operator(raised.backtrace.size, :>, 0)
@@ -136,7 +90,7 @@ module PokaYokeMutation
 
     def test_a_parent_whose_poka_yokes_exit_while_they_load_says_so_before_it_ends
       raised = SystemExit.new(1, "abort")
-      lines, code = served([], runner: Runner.new(raised))
+      lines, code = served([], runner: ForkParentServing::Runner.new(raised))
 
       assert_equal(
         [[{ load_error: "SystemExit: abort" }, { error: "SystemExit: abort", backtrace: raised.backtrace }], 1],
@@ -145,7 +99,7 @@ module PokaYokeMutation
     end
 
     def test_a_parent_that_fails_after_the_poka_yokes_loaded_says_error_and_not_that_they_failed_to_load
-      lines, code = served([], runner: Runner.new(poka_yokes: [Object.new]))
+      lines, code = served([], runner: ForkParentServing::Runner.new(poka_yokes: [Object.new]))
 
       assert_equal([%i[ready error], 1], [lines.map { |line| line.keys.first }, code])
     end
@@ -154,7 +108,7 @@ module PokaYokeMutation
       input, commands = IO.pipe
       commands.close
       finisher = ProjectSideStandIns::Finisher.new
-      File.open(File::NULL, "w") { |null| parent(Runner.new, null, Dir.tmpdir).call(input, finisher) }
+      File.open(File::NULL, "w") { |null| parent(ForkParentServing::Runner.new, null, Dir.tmpdir).call(input, finisher) }
 
       refute_predicate(input.stat, :pipe?)
     ensure

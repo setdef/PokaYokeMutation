@@ -11,19 +11,17 @@ require_relative "forking"
 require_relative "loaded_poka_yokes"
 require_relative "orders"
 require_relative "relay"
+require_relative "worker_loop"
+require_relative "workers"
 
 module PokaYokeMutation
   module ProjectProcess
     class ForkParent
       def self.build(runner, details, process = Process)
-        descriptor, folder = details
+        limit, descriptor, folder = details
         path = folder.to_s
         relay = Relay.new(taken(descriptor.to_s, process))
-        forking = Forking.new(
-          ForkedStreams,
-          recorded: SharedKernel::Generic::Processes::RecordedGroups.new(File.join(path, "groups"))
-        )
-        new(runner, Children.new(forking, relay), relay, path)
+        new(runner, Children.new(workers(runner, path, Integer(limit.to_s, 10)), relay), relay, path)
       end
 
       def initialize(runner, children, relay, folder)
@@ -36,6 +34,15 @@ module PokaYokeMutation
       def call(input = $stdin, finisher = Finisher.new)
         finisher.call(@relay) { serve(input) }
       end
+
+      def self.workers(runner, folder, limit)
+        forking = Forking.new(
+          ForkedStreams,
+          recorded: SharedKernel::Generic::Processes::RecordedGroups.new(File.join(folder, "groups"))
+        )
+        Workers.new(forking, limit) { |commands| WorkerLoop.new(runner, commands) }
+      end
+      private_class_method(:workers)
 
       def self.taken(descriptor, process)
         io = IO.for_fd(Integer(descriptor, 10), "w", autoclose: false)

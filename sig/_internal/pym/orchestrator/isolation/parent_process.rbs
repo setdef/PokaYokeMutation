@@ -34,6 +34,11 @@ module PokaYokeMutation
         # standard error, when it has ended.
         def give: (SharedKernel::Protocol::RunMessages::forked run) -> nil
 
+        # Tells the parent, without waiting, that every red rabbit test of the
+        # batch has been given, so that it ends its waiting workers. Raises as
+        # `give` does.
+        def retire: () -> nil
+
         # The parent's next line, parsed, or nil once its pipe has ended. Goes on
         # giving the parent lines while it waits. Raises
         # PokaYokeMutation::SharedKernel::Protocol::RunMessages::Error when the parent has
@@ -47,6 +52,8 @@ module PokaYokeMutation
         def stop: () -> void
 
         private
+
+        def hand: (String line) -> nil
 
         def load_error: (Integer | Float seconds, String advice) -> (SharedKernel::Protocol::RunMessages::Error | SharedKernel::Protocol::RunMessages::PokaYokesLoadError | SharedKernel::Generic::UnsupportedError)?
       end

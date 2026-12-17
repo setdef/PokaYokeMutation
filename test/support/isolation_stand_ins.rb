@@ -286,11 +286,13 @@ module PokaYokeMutation
     end
 
     # A process that writes what +script+ writes to the pipe it returns, held
-    # as the code under test holds one, in a group of this system's.
-    def scripted_child(script)
+    # as the code under test holds one, in a group of this system's, with
+    # +input+ as its standard input when given.
+    def scripted_child(script, input: nil)
       reader, writer = IO.pipe
+      streams = { out: writer, **(input ? { in: input } : {}) }
       child = SharedKernel::Generic::Processes::ChildProcess.started({}) do |group|
-        start_process(*LeanRuby::COMMAND, "-e", "$stdout.binmode; #{script}", out: writer, **group.spawn_options)
+        start_process(*LeanRuby::COMMAND, "-e", "$stdout.binmode; #{script}", **streams, **group.spawn_options)
       end
       writer.close
       [child, reader]

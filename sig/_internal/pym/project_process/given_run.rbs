@@ -1,0 +1,43 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # A red rabbit test that the fork parent gave a worker, and what the parent
+    # has heard of it: its time limit, which starts once the worker writes that
+    # its first poka-yoke started, and whether the worker wrote that it ended.
+    class GivenRun
+      attr_reader run: SharedKernel::Verification::RedRabbitTest
+
+      @lines: ^(String line) -> void
+
+      @timer: SharedKernel::Generic::Processes::Timer
+
+      @ended: bool
+
+      # - the block: takes each whole line that the worker writes for `run`.
+      def initialize: (SharedKernel::Verification::RedRabbitTest run) { (String line) -> void } -> void
+
+      # Notes whether `line`, a whole line that the worker wrote, starts the
+      # first poka-yoke or ends the red rabbit test, and hands it to the block.
+      def hear: (String line) -> void
+
+      # Whether the worker wrote that the red rabbit test ended.
+      def ended?: () -> bool
+
+      # Whether the red rabbit test has ended: the worker wrote that it ended,
+      # the worker's `process` has been reaped, or the time limit has passed.
+      def done?: (WorkerProcess process) -> bool
+
+      # The seconds until the parent next has to look, as
+      # `SharedKernel::Generic::Processes::Watch#wake_in` gives them, sooner
+      # once the pipe of lines of the worker's `process` has ended.
+      def wake_in: (WorkerProcess process) -> Float
+
+      # How the red rabbit test ended once the worker wrote that it ended: as
+      # a process of its own that exits with 0.
+      def ended_cleanly: () -> SharedKernel::Generic::Processes::Ending
+
+      # How the red rabbit test ended with its worker, which ended with
+      # `status`.
+      def ended_with: (SharedKernel::Generic::Processes::Ending::_Status status, timed_out: bool) -> SharedKernel::Generic::Processes::Ending
+    end
+  end
+end

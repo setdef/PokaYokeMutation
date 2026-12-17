@@ -19,11 +19,14 @@ module PokaYokeMutation
 
         # Starts the parent and gives it. When the start raises, its folder and pipes
         # are gone and the error reaches the caller.
-        def call: (SharedKernel::Protocol::TestRunnerRecipe recipe) -> ParentProcess
+        #
+        # - `max_test_runner_reuse`: how many red rabbit tests each of the parent's
+        #   workers runs at most, or 0 for no limit.
+        def call: (SharedKernel::Protocol::TestRunnerRecipe recipe, ?Integer max_test_runner_reuse) -> ParentProcess
 
         private
 
-        def spawn: (SharedKernel::Protocol::TestRunnerRecipe recipe, LaunchSite site) -> SharedKernel::Generic::Processes::ChildProcess
+        def spawn: (SharedKernel::Protocol::TestRunnerRecipe recipe, LaunchSite site, Integer reuse) -> SharedKernel::Generic::Processes::ChildProcess
       end
     end
   end
