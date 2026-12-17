@@ -3,9 +3,11 @@
 require_relative("../fixtures/lean_ruby")
 require_relative("../test_helper")
 require_relative("locked_gems")
+require_relative("system_stand_ins")
 require "minitest/mock"
 require "pym/orchestrator/isolation/fresh_run"
 require "pym/orchestrator/isolation/fresh_run/running"
+require "pym/shared_kernel/generic/processes/host"
 require "pym/shared_kernel/generic/processes/kept_group"
 require "pym/shared_kernel/generic/processes/output_pipe"
 require "pym/shared_kernel/generic/processes/process_group"
@@ -19,6 +21,8 @@ module PokaYokeMutation
   # system: a record of the calls it makes to Process, and real processes that
   # write scripted lines, in place of forked children.
   module ::IsolationStandIns
+    include SystemStandIns
+
     def self.keeper?(arguments)
       arguments[1] == "/bin/sh"
     end
@@ -29,7 +33,8 @@ module PokaYokeMutation
     # it counts as no pipe of the block's, whichever test of the process runs
     # first.
     def pipes_made(&)
-      SharedKernel::Generic::Processes::ProcessGroup::SYSTEM.keep({}, FakeProcess.new)
+      process = FakeProcess.new
+      stand_in_system(process).keep({}, process)
       made = []
       real = IO.method(:pipe)
       IO.stub(:pipe, -> { real.call.tap { |ends| made.concat(ends) } }, &)
@@ -198,8 +203,11 @@ module PokaYokeMutation
       # the test's leads.
       def spawn(*arguments, **options)
         group = SharedKernel::Generic::Processes::KeptGroup.new({}) unless options.key?(:pgroup)
-        Process.spawn(*LockedGems.unbundled(arguments), **group&.spawn_options, **options)
-          .tap { |pid| @children << [pid, group] }
+        pid = Process.spawn(*LockedGems.unbundled(arguments), **group&.spawn_options, **options)
+        @children << [pid, group]
+        # On Windows the group is a job, which the process joins only now.
+        group&.adopt(pid)
+        pid
       rescue
         group&.kill_rest
         raise
@@ -212,7 +220,9 @@ module PokaYokeMutation
       private def end_one(pid, group)
         return group&.kill_rest if Process.wait(pid, Process::WNOHANG)
 
-        group ? group.kill(pid) : Process.kill(:KILL, pid)
+        group&.kill
+        # The process itself as well, in case its job refused to take it.
+        kill(pid)
         Process.wait(pid)
         group&.release
       rescue Errno::ECHILD
@@ -220,22 +230,23 @@ module PokaYokeMutation
         # group's, because the group keeps it.
         group&.kill_rest
       end
-    end
 
-    def keeping
-      return [] if SharedKernel::Generic::Processes::ProcessGroup.then { |groups| groups::SYSTEM == groups::Single }
-
-      [%i[spawn keeper]]
+      private def kill(pid)
+        Process.kill(:KILL, pid)
+      rescue SystemCallError
+        # The group's kill has ended it.
+        nil
+      end
     end
 
     # The call of a FakeProcess that spawned the process itself, after its
     # group's keeper's.
     def own_spawn(process)
-      process.calls.find { |call| call[1] != :keeper }
+      process.calls.find { |call| call.first == :spawn && call[1] != :keeper }
     end
 
     # The options that put a process in the group that FakeProcess::KEEPER
-    # leads, or, where the system has no groups, in a group of its own.
+    # leads, or, on Windows, in a group of its own.
     def in_kept_group
       SharedKernel::Generic::Processes::ProcessGroup::SYSTEM.spawn_options(FakeProcess::KEEPER)
     end
@@ -243,27 +254,7 @@ module PokaYokeMutation
     # FakeProcess::PID, as started in a group of this system's, whose keeper
     # starts first where the system has groups.
     def fake_child(process = FakeProcess.new)
-      SharedKernel::Generic::Processes::ChildProcess.started({}, process) { FakeProcess::PID }
-    end
-
-    # The kills with which this system ends FakeProcess::PID and its group,
-    # which FakeProcess::KEEPER leads where the system has groups: one, or,
-    # where the system kills a group until nothing in it runs, a second that
-    # finds nothing left.
-    def killing
-      system = SharedKernel::Generic::Processes::ProcessGroup::SYSTEM
-      kills = (system == SharedKernel::Generic::Processes::ProcessGroup::Swept) ? 2 : 1
-      [[:kill, :KILL, system.target(keeping.empty? ? FakeProcess::PID : FakeProcess::KEEPER)]] * kills
-    end
-
-    def keeper_reaped
-      keeping.empty? ? [] : [[:wait2, FakeProcess::KEEPER]]
-    end
-
-    def rest_killed
-      return [] if keeping.empty?
-
-      [*killing, *keeper_reaped]
+      SharedKernel::Generic::Processes::ChildProcess.started({}, process, stand_in_system(process)) { FakeProcess::PID }
     end
 
     def before_setup

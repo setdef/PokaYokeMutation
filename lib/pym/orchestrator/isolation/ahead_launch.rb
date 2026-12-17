@@ -17,9 +17,15 @@ module PokaYokeMutation
           "with the red rabbit active. A process that starts ahead loads your code with no red rabbit active."
         private_constant(:STATIC)
 
-        def initialize(directory, root, process = Process, processors = Etc.nprocessors, program: Program.running)
-          @spawn = FreshSpawn.new("ahead", directory, root, process, program:)
-          @green_rabbit_test = FreshLaunch.new(directory, root, process, program:)
+        def initialize(
+          directory,
+          root,
+          host = SharedKernel::Generic::Processes::Host.running,
+          processors = Etc.nprocessors,
+          program: Program.running
+        )
+          @spawn = FreshSpawn.new("ahead", directory, root, host, program:)
+          @green_rabbit_test = FreshLaunch.new(directory, root, host, program:)
           @processors = processors
         end
 

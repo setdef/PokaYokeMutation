@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "adoption"
 require_relative "kept_group"
 require_relative "timer"
 
@@ -30,13 +31,8 @@ module PokaYokeMutation
             # process at any moment of the start leaves no process in the group
             # with nothing to end it.
             group = KeptGroup.new(keeper_environment, process, system)
-            begin
-              new(yield(group), group, process)
-            rescue
-              # A start that failed leaves the keeper alone in its group.
-              group.kill_rest
-              raise
-            end
+            child = new(group.starting { yield(group) }, group, process)
+            Adoption.new(child, group, process).call
           end
 
           def initialize(pid, group, process = Process)
@@ -67,7 +63,7 @@ module PokaYokeMutation
           def end_now
             return unless running?
 
-            @group.kill(@pid)
+            @group.kill
             status
             @group.release
           end

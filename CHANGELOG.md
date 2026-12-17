@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, a process that your poka-yokes start, such as a browser for a Rails system test, ends with the process that runs its red rabbit's poka-yokes. Before, it ran until `pym` ended.
+
 ## [0.2.1] - 2026-12-17
 
 ### Fixed

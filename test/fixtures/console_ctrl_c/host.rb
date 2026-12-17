@@ -77,7 +77,7 @@ module PokaYokeMutation
   )
   run = RedRabbitTest.new(red_rabbit:, static: true, poka_yoke_ids: [], controls: [], timeout_ms: 60_000)
   launcher = ChildLauncher.new
-  launch = Orchestrator::Isolation::FreshLaunch.new("/cache", Dir.pwd, launcher)
+  launch = Orchestrator::Isolation::FreshLaunch.new("/cache", Dir.pwd, SharedKernel::Generic::Processes::Host.with(launcher))
   slotted = Orchestrator::Isolation::SlottedRun.new(run:, slot: 0)
   running = launch.call(Orchestrator::Isolation::FreshFolder.made, slotted, SharedKernel::Protocol::TestRunnerRecipe.new("minitest"))
   children = { run: launcher.run, bystander: Process.spawn(*LeanRuby::COMMAND, "-e", CHILD, DIRECTORY, "bystander") }

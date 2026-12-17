@@ -44,7 +44,7 @@ module PokaYokeMutation
       ProjectProcess::ChildWatch.new(:one, child, reader, SharedKernel::Generic::Processes::Timer.new(30_000), ended_errors) { nil }
         .finish
 
-      assert_equal([*keeping, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
+      assert_equal([*holding, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
     end
 
     def test_a_watch_takes_the_lines_still_in_the_pipe_when_its_process_has_ended
@@ -64,7 +64,7 @@ module PokaYokeMutation
       child = fake_child(process)
       running_fresh(Folder.new, child, SharedKernel::Generic::Processes::Timer.new(30_000)).stop
 
-      assert_equal([*keeping, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
+      assert_equal([*holding, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
     end
 
     def test_a_fresh_run_ends_what_its_ended_process_left_in_its_group
@@ -76,7 +76,7 @@ module PokaYokeMutation
 
       reaping = [:wait2, FakeProcess::PID, Process::WNOHANG]
 
-      assert_equal([[0], [*keeping, reaping, *rest_killed]], [endings.map(&:exit_status), process.calls])
+      assert_equal([[0], [*holding, reaping, *rest_killed]], [endings.map(&:exit_status), process.calls])
     end
   end
 end

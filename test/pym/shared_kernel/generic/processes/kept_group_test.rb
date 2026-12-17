@@ -3,19 +3,18 @@
 require_relative("../../../../support/isolation_stand_ins")
 
 module PokaYokeMutation
-  # How a process's group keeps its ID, on a system with groups and on one
-  # without. Each system is passed in with a stand-in for Process, so that both
-  # run on every system.
+  # How a process's group keeps its ID, on a system with groups. The system is
+  # passed in with a stand-in for Process, so that the tests run on every
+  # system. JobHeldTest has the system without groups.
   class KeptGroupTest < Minitest::Test
     parallelize_me!
 
     include IsolationStandIns
 
     GROUPED = SharedKernel::Generic::Processes::ProcessGroup::Grouped
-    SINGLE = SharedKernel::Generic::Processes::ProcessGroup::Single
     # The environment that the tests give each keeper.
     ENVIRONMENT = { PYM_KEPT_GROUP_TEST: nil }.transform_keys(&:to_s).freeze
-    private_constant(:GROUPED, :SINGLE, :ENVIRONMENT)
+    private_constant(:GROUPED, :ENVIRONMENT)
 
     def kept(process, system)
       SharedKernel::Generic::Processes::KeptGroup.new(ENVIRONMENT, process, system)
@@ -42,7 +41,7 @@ module PokaYokeMutation
 
     def test_a_keeper_starts_with_the_environment_that_the_group_is_given
       process = FakeProcess.new
-      kept(process, GROUPED).kill(FakeProcess::PID)
+      kept(process, GROUPED).kill
 
       assert_equal(ENVIRONMENT, process.keeper_spawns.first.first)
     end
@@ -50,7 +49,7 @@ module PokaYokeMutation
     def test_a_kill_of_the_group_reaches_it_by_its_keeper_and_leaves_the_keeper_until_the_group_is_released
       process = FakeProcess.new
       group = kept(process, GROUPED)
-      group.kill(FakeProcess::PID)
+      group.kill
       before = process.calls.dup
       2.times { group.release }
 
@@ -58,16 +57,20 @@ module PokaYokeMutation
       assert_equal([*before, [:wait2, FakeProcess::KEEPER]], process.calls)
     end
 
-    def test_a_group_on_a_system_without_groups_has_no_keeper_and_kills_the_process_alone
+    def test_a_group_on_a_system_with_groups_takes_its_process_as_it_starts
       process = FakeProcess.new
-      group = kept(process, SINGLE)
-      group.kill_rest
-      group.release
-      left_alone = process.calls.dup
-      group.kill(FakeProcess::PID)
+      kept(process, GROUPED).adopt(FakeProcess::PID)
 
-      assert_equal([nil, { new_pgroup: true }], [group.id, group.spawn_options])
-      assert_equal([[], [[:kill, :KILL, FakeProcess::PID]]], [left_alone, process.calls])
+      assert_equal([%i[spawn keeper]], process.calls)
+    end
+
+    def test_a_kill_after_the_release_reaches_nothing
+      process = FakeProcess.new
+      group = kept(process, GROUPED)
+      group.release
+      group.kill
+
+      assert_equal([nil, [%i[spawn keeper], [:wait2, FakeProcess::KEEPER]]], [group.id, process.calls])
     end
   end
 end

@@ -60,7 +60,13 @@ module PokaYokeMutation
     # +behavior+ where it has none. +forks+ says which, as the system does by
     # default.
     def self.for_system(cache, root, process = Process, forks: Process.respond_to?(:fork), **behavior)
-      return Orchestrator::Isolation::ParentLaunch.new(cache, root, process) if forks
+      if forks
+        return Orchestrator::Isolation::ParentLaunch.new(
+          cache,
+          root,
+          SharedKernel::Generic::Processes::Host.with(process)
+        )
+      end
 
       new(**behavior)
     end

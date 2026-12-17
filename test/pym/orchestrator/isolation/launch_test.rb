@@ -30,7 +30,7 @@ module PokaYokeMutation
     # The parent runs no test, so it has no slot: each child that it forks
     # takes one.
     def test_the_parent_starts_with_no_red_rabbit_active_no_slot_and_its_results_on_a_descriptor_of_their_own
-      parent = Orchestrator::Isolation::ParentLaunch.new("/cache", "/project", @process).call(RECIPE)
+      parent = Orchestrator::Isolation::ParentLaunch.new("/cache", "/project", stand_in_host(@process)).call(RECIPE)
       environment, argv, = spawned
 
       assert_equal(SharedKernel::Protocol::ChildEnvironment.with(ACTIVE => nil, WORKER => nil), environment)
@@ -41,7 +41,7 @@ module PokaYokeMutation
     end
 
     def parent_spawned
-      parent = Orchestrator::Isolation::ParentLaunch.new("/cache", "/project", @process).call(RECIPE)
+      parent = Orchestrator::Isolation::ParentLaunch.new("/cache", "/project", stand_in_host(@process)).call(RECIPE)
       [*spawned, parent]
     end
 
@@ -69,7 +69,7 @@ module PokaYokeMutation
 
     def fresh_spawned
       fresh = Orchestrator::Isolation::FreshRun.judged(sample_run(7, static: true), Orchestrator::Isolation::FreshFolder.made, 2) { nil }
-      fresh.launch(Orchestrator::Isolation::FreshLaunch.new("/cache", "/project", @process), RECIPE)
+      fresh.launch(Orchestrator::Isolation::FreshLaunch.new("/cache", "/project", stand_in_host(@process)), RECIPE)
       environment, argv, options = spawned
       [environment, argv[-2], options, fresh]
     end

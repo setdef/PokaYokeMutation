@@ -9,8 +9,8 @@ module PokaYokeMutation
   module Orchestrator
     module Isolation
       class FreshLaunch
-        def initialize(directory, root, process = Process, program: Program.running)
-          @spawn = FreshSpawn.new("fresh", directory, root, process, program:)
+        def initialize(directory, root, host = SharedKernel::Generic::Processes::Host.running, program: Program.running)
+          @spawn = FreshSpawn.new("fresh", directory, root, host, program:)
         end
 
         def ahead(_window)

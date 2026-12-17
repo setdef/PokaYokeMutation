@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../../../support/isolation_stand_ins")
+require "delegate"
 require "minitest/mock"
 require "pym/orchestrator/isolation"
 require "pym/shared_kernel/protocol/test_runner_recipe"
@@ -32,12 +33,20 @@ module PokaYokeMutation
         super
       end
 
-      def kill(*)
+      def note_kill
         @folder_stood_at_kill = Dir.exist?(@folder.call)
-        super
       end
     end
-    private_constant(:Noting)
+
+    # This system's way of ending a process, which has the process note the
+    # folder as the kill comes, whatever the kill reaches: a group, or a job.
+    class NotingSystem < SimpleDelegator
+      def kill(id, process)
+        process.note_kill
+        __getobj__.kill(id, process)
+      end
+    end
+    private_constant(:Noting, :NotingSystem)
 
     def setup
       super
@@ -48,13 +57,13 @@ module PokaYokeMutation
       FileUtils.remove_entry(@temporary)
     end
 
-    def launched_with(process, expected, kind = Isolation::FreshLaunch, static: true)
+    def launched_with(process, expected, kind = Isolation::FreshLaunch, static: true, host: SharedKernel::Generic::Processes::Host.with(process))
       folder = Dir.method(:mktmpdir)
       in_temporary = -> (prefix) { folder.call(prefix, @temporary) }
       fresh = Dir.stub(:mktmpdir, in_temporary) do
         Isolation::FreshRun.judged(sample_run(7, static:), Isolation::FreshFolder.made, 0) { nil }
       end
-      launch = kind.new("/cache", @temporary, process)
+      launch = kind.new("/cache", @temporary, host)
 
       assert_raises(expected) { fresh.launch(launch, SharedKernel::Protocol::TestRunnerRecipe.new("minitest")) }
       fresh.stop
@@ -70,7 +79,9 @@ module PokaYokeMutation
     def test_no_thread_waits_on_a_launched_process
       process = Waiting.new(self)
       fresh = Isolation::FreshRun.judged(sample_run(7, static: true), Isolation::FreshFolder.made, 0) { nil }
-      fresh.launch(Isolation::FreshLaunch.new("/cache", @temporary, process), SharedKernel::Protocol::TestRunnerRecipe.new("minitest"))
+      fresh.launch(
+        Isolation::FreshLaunch.new("/cache", @temporary, SharedKernel::Generic::Processes::Host.with(process)), SharedKernel::Protocol::TestRunnerRecipe.new("minitest")
+      )
 
       assert_empty(Thread.list.grep(Process::Waiter).select { |waiter| waiter.pid == process.pid })
     ensure
@@ -106,7 +117,7 @@ module PokaYokeMutation
     # Processes that load beside the runs slow them down once the runs keep
     # every processor busy.
     def test_a_launch_ahead_starts_ahead_on_the_processors_the_runs_leave_free_and_never_more_than_the_runs
-      launch = Isolation::AheadLaunch.new("/cache", @temporary, Process, 8)
+      launch = Isolation::AheadLaunch.new("/cache", @temporary, SharedKernel::Generic::Processes::Host.with(Process), 8)
 
       assert_equal([1, 4, 2, 0, 0], [1, 4, 6, 8, 9].map { |window| launch.ahead(window) })
     end
@@ -117,7 +128,8 @@ module PokaYokeMutation
 
     def test_an_interrupt_as_the_process_starts_waits_for_the_run_to_hold_it_and_stop_ends_it_before_deleting_the_folder
       process = Noting.new(self, -> { run_folder })
-      launched_with(process, Interrupt)
+      system = NotingSystem.new(SharedKernel::Generic::Processes::ProcessGroup::SYSTEM)
+      launched_with(process, Interrupt, host: SharedKernel::Generic::Processes::Host.new(process:, system:))
 
       assert_equal([true, true, []], [process.folder_stood_at_kill, process.out.closed?, Dir.children(@temporary)])
       assert_raises(Errno::ECHILD) { Process.wait(process.pid) }

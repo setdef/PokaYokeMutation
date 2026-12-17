@@ -1,0 +1,92 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        module ProcessGroup
+          # A system with no groups to kill, as Windows: each process is held
+          # by a job object of its own, which the process that starts it makes
+          # inside its own job, and every process that a process in the job
+          # starts is in the job too, whatever group it asks for. A process
+          # starts in a group that a Ctrl-C at the console doesn't reach.
+          # Each call raises `Job::Refused` when Windows refuses a step.
+          class JobHeld
+            # The calls into Windows that a job makes, which `JobObjects`
+            # answers.
+            interface _Windows
+              # A new job's handle, or 0.
+              def create_job: () -> Integer
+
+              # Nonzero once `job` ends every process in it when it closes.
+              def kill_on_close: (Integer job) -> Integer
+
+              # A handle of the process `pid` that can put it in a job, or 0.
+              def open_process: (Integer pid) -> Integer
+
+              # The ID of the process that `handle` holds.
+              def process_id: (Integer handle) -> Integer
+
+              # Nonzero once the process that `handle` holds is in `job`.
+              def assign_process: (Integer job, Integer handle) -> Integer
+
+              # 0 once the process that `handle` holds has ended.
+              def ended: (Integer handle) -> Integer
+
+              # Ends every process in `job`.
+              def terminate: (Integer job) -> Integer
+
+              # Closes `handle`.
+              def close: (Integer handle) -> Integer
+
+              # The error of the last call that failed.
+              def last_error: () -> Integer
+            end
+
+            WINDOWS: ^() -> _Windows
+
+            OUTLIVE: String
+
+            REFUSED: String
+
+            @windows: ^() -> _Windows
+
+            # Raises `Job::Refused` for the step `what`, which Windows refused
+            # with `error`.
+            def self.refuse: (String what, Integer error) -> bot
+
+            # - `windows`: what gives the calls into Windows, for tests. By
+            #   default, `JobObjects`, which loads Fiddle only once a call is
+            #   made.
+            def initialize: (?^() -> _Windows windows) -> void
+
+            # `{new_pgroup: true}`, whatever `_job` is.
+            def spawn_options: (Integer | true _job) -> Hash[Symbol, bool]
+
+            # Makes a job that ends every process in it when its last handle
+            # closes, and returns its handle.
+            def keep: (Hash[String, String?] _environment, singleton(::Process) _process) -> Integer
+
+            # Puts the process `pid`, which has just started, in `job`, and
+            # with it every process that it starts from then on. A process that
+            # has ended already stays out of it.
+            def adopt: (Integer job, Integer pid) -> nil
+
+            # Ends every process in `job`, and returns nil, also when nothing
+            # is left to end.
+            def kill: (Integer job, singleton(::Process) _process) -> nil
+
+            # Closes the handle of `job`, which ends whatever is still in it.
+            def release: (Integer job, singleton(::Process) _process) -> nil
+
+            private
+
+            def windows: () -> _Windows
+
+            def limited: (Integer job) -> Integer
+
+            def refused: (String what, ?Integer error) -> bot
+          end
+        end
+      end
+    end
+  end
+end

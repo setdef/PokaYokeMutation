@@ -29,6 +29,10 @@ module PokaYokeMutation
             #   none.
             def self.keep: (Hash[String, String?] environment, singleton(::Process) process, ?Array[String] sweep) -> Integer
 
+            # Nil: the process joined the group as it started, by
+            # `spawn_options`.
+            def self.adopt: (Integer _group, Integer _pid) -> nil
+
             # Sends KILL to the group once. Raises as `Process.kill` does.
             def self.kill: (Integer group, singleton(::Process) process) -> Integer
 
@@ -50,44 +54,26 @@ module PokaYokeMutation
             # As `Grouped.keep`, with a keeper that sweeps its group.
             def self.keep: (Hash[String, String?] environment, singleton(::Process) process) -> Integer
 
+            # As `Grouped.adopt`.
+            def self.adopt: (Integer group, Integer pid) -> nil
+
             def self.kill: (Integer group, singleton(::Process) process) -> nil
 
             # As `Grouped.release`.
             def self.release: (Integer keeper, singleton(::Process) process) -> nil
           end
 
-          # A system with no groups to kill, as Windows: a kill reaches the
-          # process alone, and a new process starts a group that a Ctrl-C at
-          # the console doesn't reach.
-          module Single
-            # `{new_pgroup: true}`, whatever `_group` is.
-            def self.spawn_options: (Integer | true _group) -> Hash[Symbol, bool]
-
-            # `pid` itself.
-            def self.target: (Integer pid) -> Integer
-
-            # Nil: there is no keeper.
-            def self.keep: (Hash[String, String?] environment, singleton(::Process) process) -> nil
-
-            # Sends KILL to `pid` alone. Raises as `Process.kill` does.
-            def self.kill: (Integer pid, singleton(::Process) process) -> Integer
-
-            # Nil: there is no keeper to reap.
-            def self.release: (Integer? _keeper, singleton(::Process) _process) -> nil
-          end
-
-          type system = singleton(Grouped) | singleton(Swept) | singleton(Single)
+          type system = singleton(Grouped) | singleton(Swept) | JobHeld
 
           # `Swept` on macOS, `Grouped` elsewhere where `Process.setpgid`
-          # exists, and `Single` where it doesn't.
+          # exists, and a `JobHeld` where it doesn't.
           SYSTEM: system
 
-          # Kills the group `id` as `system` does, or the process `id` where it
-          # has no groups, and returns nil, also when nothing is left to kill.
-          # Sends KILL and nothing gentler.
+          # Kills the group `id` as `system` does, and returns nil, also when
+          # nothing is left to kill. Sends KILL and nothing gentler.
           #
-          # - `id`: the group's ID where the system has groups, and the process
-          #   ID elsewhere.
+          # - `id`: the group's ID where the system has groups, and the job's
+          #   handle elsewhere.
           # - `process`, `system`: for tests.
           def self.kill: (Integer id, ?singleton(::Process) process, ?system system) -> nil
         end

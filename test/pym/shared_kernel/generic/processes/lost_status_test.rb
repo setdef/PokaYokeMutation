@@ -49,7 +49,7 @@ module PokaYokeMutation
       process = Answering.new(Errno::ECHILD)
       fake_child(process).stop
 
-      assert_equal([*keeping, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
+      assert_equal([*holding, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
     end
 
     def test_ending_a_process_whose_status_ruby_loses_after_the_kill_goes_on_to_reap_the_groups_keeper
@@ -58,7 +58,7 @@ module PokaYokeMutation
       child.end_now
       looked = [:wait2, FakeProcess::PID, Process::WNOHANG]
 
-      assert_equal([*keeping, looked, *killing, [:wait2, FakeProcess::PID], *keeper_reaped], process.calls)
+      assert_equal([*holding, looked, *killing, [:wait2, FakeProcess::PID], *keeper_reaped], process.calls)
       assert_nil(child.status.exitstatus)
     end
 

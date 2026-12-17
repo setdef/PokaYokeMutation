@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        module ProcessGroup
+          # What puts one process in a job: a handle of the process, opened by
+          # its ID, which is closed again whatever happens.
+          class JobTake
+            OTHER: String
+
+            @windows: JobHeld::_Windows
+
+            @job: Integer
+
+            # - `windows`: the calls into Windows.
+            # - `job`: the job's handle.
+            def initialize: (JobHeld::_Windows windows, Integer job) -> void
+
+            # Puts the process `pid` in the job. A process that has ended
+            # already stays out of it. Raises `Job::Refused` when Windows
+            # refuses a step, or opens another process than `pid`.
+            def call: (Integer pid) -> nil
+
+            private
+
+            def assign: (Integer handle, Integer pid) -> nil
+
+            def refused: (String what, ?Integer error) -> bot
+          end
+        end
+      end
+    end
+  end
+end

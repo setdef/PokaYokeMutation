@@ -107,10 +107,10 @@ module PokaYokeMutation
       def end_now
         Thread.handle_interrupt(Object => :never) do
           next if !@pid || status
-          next if @groups != GROUPS::Single && interrupted
+          next if !@groups.is_a?(GROUPS::JobHeld) && interrupted
 
           end_tree if TREE_END
-          GROUPS.kill(@pid, Process, @groups)
+          kill
           @status = Process.wait2(@pid).last
         end
         nil
@@ -121,6 +121,17 @@ module PokaYokeMutation
       # gives no other process an ID that an open handle names.
       private def end_tree
         system(*TREE_END, @pid.to_s, out: File::NULL, err: File::NULL)
+      end
+
+      # The child's group where the system has groups. On Windows a job holds
+      # only the processes that pym starts, and the child leads none, so the
+      # child alone.
+      private def kill
+        return GROUPS.kill(@pid, Process, @groups) unless @groups.is_a?(GROUPS::JobHeld)
+
+        Process.kill(:KILL, @pid)
+      rescue Errno::ESRCH
+        nil
       end
 
       private def interrupted

@@ -47,7 +47,7 @@ module PokaYokeMutation
 
       assert_raises(Interrupt) { parent(process, results, folder).stop }
       assert_equal(
-        [true, false, [*keeping, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed]],
+        [true, false, [*holding, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed]],
         [results.folder_stood, Dir.exist?(folder), process.calls]
       )
     ensure

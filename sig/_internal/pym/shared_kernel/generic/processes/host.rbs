@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # How a program starts, holds, and ends the processes it starts: the
+        # calls of `Process`, and the way this system holds each process with
+        # what it starts, which travel together so that a stand-in for one
+        # never meets the real other.
+        class Host < Data
+          # The calls that start, wait for, and signal a process.
+          %a{pure} attr_reader process: singleton(::Process)
+
+          # How each process is held with what it starts.
+          %a{pure} attr_reader system: ProcessGroup::system
+
+          def self.new: (process: singleton(::Process), system: ProcessGroup::system) -> instance
+                      | (singleton(::Process) process, ProcessGroup::system system) -> instance
+
+          # `process`, with this system's way of holding processes,
+          # `ProcessGroup::SYSTEM`.
+          def self.with: (singleton(::Process) process) -> Host
+
+          # `Process` itself, with this system's way of holding processes.
+          def self.running: () -> Host
+        end
+      end
+    end
+  end
+end

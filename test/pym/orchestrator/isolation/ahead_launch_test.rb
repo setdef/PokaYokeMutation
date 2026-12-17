@@ -18,7 +18,7 @@ module PokaYokeMutation
     def test_a_process_ahead_of_its_run_starts_with_its_slot_and_no_red_rabbit_active
       process = FakeProcess.new
       fresh = Orchestrator::Isolation::FreshRun.judged(sample_run(7), Orchestrator::Isolation::FreshFolder.made, 1) { nil }
-      fresh.launch(Orchestrator::Isolation::AheadLaunch.new("/cache", "/project", process), SharedKernel::Protocol::TestRunnerRecipe.new("minitest"))
+      fresh.launch(Orchestrator::Isolation::AheadLaunch.new("/cache", "/project", stand_in_host(process)), SharedKernel::Protocol::TestRunnerRecipe.new("minitest"))
       variables = { SharedKernel::Protocol::ActiveRedRabbitVariable::NAME => nil, SharedKernel::Protocol::WorkerVariable::NAME => "1" }
       expected = SharedKernel::Protocol::ChildEnvironment.with(variables)
 
@@ -29,7 +29,7 @@ module PokaYokeMutation
 
     def test_a_static_red_rabbit_is_refused_with_the_reason_it_needs_a_process_of_its_own
       fresh = Orchestrator::Isolation::FreshRun.judged(sample_run(3, static: true), Orchestrator::Isolation::FreshFolder.made, 1) { nil }
-      launch = Orchestrator::Isolation::AheadLaunch.new("/cache", "/project", FakeProcess.new)
+      launch = Orchestrator::Isolation::AheadLaunch.new("/cache", "/project", stand_in_host(FakeProcess.new))
       error = assert_raises(ArgumentError) { fresh.launch(launch, SharedKernel::Protocol::TestRunnerRecipe.new("minitest")) }
 
       assert_equal(

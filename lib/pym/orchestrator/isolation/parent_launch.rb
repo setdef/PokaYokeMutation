@@ -14,11 +14,11 @@ module PokaYokeMutation
         def initialize(
           directory,
           root,
-          process = Process,
+          host = SharedKernel::Generic::Processes::Host.running,
           folders: Cleanup::TemporaryFolders.new,
           program: Program.running
         )
-          @spawn = FreshSpawn.new("fork-parent", directory, root, process, program:)
+          @spawn = FreshSpawn.new("fork-parent", directory, root, host, program:)
           @folders = folders
         end
 

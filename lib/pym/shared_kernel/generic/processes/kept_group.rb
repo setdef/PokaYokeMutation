@@ -18,23 +18,31 @@ module PokaYokeMutation
           end
 
           def spawn_options
-            # Without a keeper, the system has no groups to join, and the
-            # process starts in a group of its own.
-            @system.spawn_options(@keeper || true)
+            @system.spawn_options(Integer(@keeper))
           end
 
-          def kill(pid)
-            # The keeper leads the group, so its ID reaches the whole group.
-            # Without a keeper the system has no groups, and the kill reaches the
-            # process alone.
-            ProcessGroup.kill(@keeper || pid, @process, @system)
+          def starting
+            yield
+          rescue
+            # A start that failed leaves the keeper alone in its group.
+            kill_rest
+            raise
+          end
+
+          def adopt(pid)
+            @system.adopt(Integer(@keeper), pid)
+          end
+
+          def kill
+            # The keeper holds the group, so its ID reaches all of it. Once the
+            # group is released, the ID may be another's.
+            keeper = @keeper or return
+
+            ProcessGroup.kill(keeper, @process, @system)
           end
 
           def kill_rest
-            # Only while the keeper keeps another group from taking the ID.
-            keeper = @keeper or return
-
-            kill(keeper)
+            kill
             release
           end
 

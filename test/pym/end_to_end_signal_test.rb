@@ -56,7 +56,7 @@ module PokaYokeMutation
     STOPS = {
       SharedKernel::Generic::Processes::ProcessGroup::Grouped => :stopped_by_two_signals.to_proc,
       SharedKernel::Generic::Processes::ProcessGroup::Swept => :stopped_by_two_signals.to_proc,
-      SharedKernel::Generic::Processes::ProcessGroup::Single => :stopped_by_a_console_ctrl_c.to_proc,
+      SharedKernel::Generic::Processes::ProcessGroup::JobHeld => :stopped_by_a_console_ctrl_c.to_proc,
     }.freeze
     private_constant(:COMMAND, :HELPER, :HOST, :STOPS)
 
@@ -69,7 +69,10 @@ module PokaYokeMutation
       in_copy("sample_project") do |root|
         File.write(File.join(root, "test", "test_helper.rb"), HELPER)
 
-        assert_equal(*STOPS[SharedKernel::Generic::Processes::ProcessGroup::SYSTEM].call(self, root))
+        groups = SharedKernel::Generic::Processes::ProcessGroup
+        system = groups::SYSTEM.is_a?(groups::JobHeld) ? groups::JobHeld : groups::SYSTEM
+
+        assert_equal(*STOPS[system].call(self, root))
       end
     end
 

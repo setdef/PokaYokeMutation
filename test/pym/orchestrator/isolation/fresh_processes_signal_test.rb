@@ -60,7 +60,7 @@ module PokaYokeMutation
     end
 
     def fresh_launch
-      Orchestrator::Isolation::FreshLaunch.new("/cache", Dir.pwd, @process)
+      Orchestrator::Isolation::FreshLaunch.new("/cache", Dir.pwd, SharedKernel::Generic::Processes::Host.with(@process))
     end
 
     def signalled_isolation

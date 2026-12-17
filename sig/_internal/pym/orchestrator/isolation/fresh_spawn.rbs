@@ -2,29 +2,36 @@ module PokaYokeMutation
   module Orchestrator
     module Isolation
       # Starts fresh project processes of one mode in the project's root, each in a
-      # process group that its keeper leads, where the system has groups.
+      # process group that its keeper leads, where the system has groups, and in a
+      # job of its own on Windows.
       class FreshSpawn
         @start: Array[String]
 
         @root: String
 
-        @process: singleton(::Process)
+        @host: SharedKernel::Generic::Processes::Host
 
         @path_environment: Hash[String, String]
 
         # - `mode`: the mode of each process.
         # - `program`: what starts each project process: the project's Ruby, and the
         #   `PATH` that the process starts with.
-        def initialize: (String mode, String directory, String root, singleton(::Process) process, program: Program) -> void
+        # - `host`: what starts each process and holds it with what it starts.
+        def initialize: (String mode, String directory, String root, SharedKernel::Generic::Processes::Host host, program: Program) -> void
 
         # Starts the process with `environment` over its `PATH`, unsetting each
         # variable that is nil,
         # the words of its command line, and `streams`, and gives it. When the system
-        # refuses to start it, the keeper is ended and the error reaches the caller.
+        # refuses to start it, the keeper is ended, or the job closed, and the error
+        # reaches the caller.
         #
         # - `words`: the two words of the test runner's recipe, and what the mode
         #   needs.
         def call: (Hash[String, String?] environment, Array[String] words, Hash[Symbol | IO, String | IO] streams) -> SharedKernel::Generic::Processes::ChildProcess
+
+        private
+
+        def started: (singleton(::Process) process) { (SharedKernel::Generic::Processes::KeptGroup group) -> Integer } -> SharedKernel::Generic::Processes::ChildProcess
       end
     end
   end

@@ -131,7 +131,7 @@ module PokaYokeMutation
       process = FakeProcess.new
       stopped(process)
 
-      assert_equal([*keeping, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
+      assert_equal([*holding, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
     end
 
     def test_stopping_the_parent_deletes_its_folder

@@ -43,12 +43,36 @@ module PokaYokeMutation
       )
     end
 
+    # PROCESS_SET_QUOTA and PROCESS_TERMINATE, which AssignProcessToJobObject
+    # needs, PROCESS_QUERY_LIMITED_INFORMATION, which GetProcessId needs, and
+    # SYNCHRONIZE, which a wait needs, in a handle that no child inherits.
+    def test_a_process_opens_with_the_rights_that_a_job_needs_and_no_inheritance
+      assert_equal([7, [[:OpenProcess, 0x0010_1101, 0, 4242]]], [@windows.open_process(4242), @calls])
+    end
+
+    def test_each_call_on_a_handle_passes_the_handle_and_answers_as_windows_does
+      answers = [@windows.process_id(9), @windows.ended(9), @windows.assign_process(7, 9), @windows.close(9)]
+      expected = [
+        [:GetProcessId, 9],
+        [:WaitForSingleObject, 9, 0],
+        [:AssignProcessToJobObject, 7, 9],
+        [:CloseHandle, 9],
+]
+
+      assert_equal([[1, 1, 1, 1], expected], [answers, @calls])
+    end
+
+    # Exit code 0, as Ruby's KILL gives on Windows.
+    def test_ending_a_job_ends_each_process_with_exit_code_zero
+      assert_equal([1, [[:TerminateJobObject, 7, 0]]], [@windows.terminate(7), @calls])
+    end
+
     def test_the_last_error_is_the_one_that_fiddle_kept_from_the_last_call
       assert_equal(87, @windows.last_error)
     end
 
     private def function(name)
-      answers = { CreateJobObjectW: 7, GetCurrentProcess: CURRENT }
+      answers = { CreateJobObjectW: 7, GetCurrentProcess: CURRENT, OpenProcess: 7 }
       lambda do |*arguments|
         @calls << [name, *arguments]
         answers.fetch(name, 1)

@@ -79,7 +79,7 @@ module PokaYokeMutation
     ProjectProcess::Children.new(forking, nil).start(run, Work)
   else
     folder = Orchestrator::Isolation::FreshFolder.new(Dir.mktmpdir("run-", Dir.pwd))
-    launch = Orchestrator::Isolation::FreshLaunch.new(Dir.pwd, Dir.pwd, KilledOnStart)
+    launch = Orchestrator::Isolation::FreshLaunch.new(Dir.pwd, Dir.pwd, SharedKernel::Generic::Processes::Host.with(KilledOnStart))
     launch.call(folder, Orchestrator::Isolation::SlottedRun.new(run:, slot: 0), SharedKernel::Protocol::TestRunnerRecipe.new("minitest"))
   end
   sleep(60)

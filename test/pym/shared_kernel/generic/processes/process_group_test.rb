@@ -4,8 +4,8 @@ require_relative("../../../../support/isolation_stand_ins")
 require "pym/shared_kernel/generic/processes/timer"
 
 module PokaYokeMutation
-  # How a process and what it started are ended, with process groups and
-  # without them. Each way is checked on every system with a stand-in for
+  # How a process and what it started are ended with process groups, and on
+  # the system without them. Each way is checked on every system with a stand-in for
   # Process, and the system's own way with a real process.
   class ProcessGroupTest < Minitest::Test
     parallelize_me!
@@ -23,14 +23,6 @@ module PokaYokeMutation
       assert_equal([[:kill, :KILL, -42]], process.calls)
     end
 
-    def test_a_system_without_groups_to_kill_starts_each_process_in_a_group_a_ctrl_c_misses_and_kills_it_alone
-      process = FakeProcess.new
-      ProcessGroup.kill(42, process, ProcessGroup::Single)
-
-      assert_equal([{ new_pgroup: true }] * 2, [ProcessGroup::Single.spawn_options(true), ProcessGroup::Single.spawn_options(7)])
-      assert_equal([[:kill, :KILL, 42]], process.calls)
-    end
-
     def test_a_system_where_a_fork_can_escape_a_kill_of_its_group_kills_the_group_until_nothing_in_it_runs
       process = Reaching.new(2, Errno::EPERM)
       ProcessGroup.kill(42, process, ProcessGroup::Swept)
@@ -43,9 +35,11 @@ module PokaYokeMutation
     # group escape the kill, and Linux doesn't.
     def test_the_system_has_groups_where_process_groups_exist_and_kills_them_until_nothing_runs_on_macos
       groups = RUBY_PLATFORM.include?("darwin") ? ProcessGroup::Swept : ProcessGroup::Grouped
-      expected = Process.respond_to?(:setpgid) ? groups : ProcessGroup::Single
+      expected = Process.respond_to?(:setpgid) ? groups : ProcessGroup::JobHeld
 
-      assert_equal(expected, ProcessGroup::SYSTEM)
+      system = ProcessGroup::SYSTEM.is_a?(ProcessGroup::JobHeld) ? ProcessGroup::JobHeld : ProcessGroup::SYSTEM
+
+      assert_equal(expected, system)
     end
 
     def test_a_system_with_groups_keeps_a_group_with_a_keeper_that_watches_this_process
@@ -55,12 +49,11 @@ module PokaYokeMutation
       assert_equal([%i[spawn keeper]], process.calls)
     end
 
-    def test_a_system_without_groups_keeps_nothing
+    def test_a_process_on_a_system_with_groups_joined_its_group_as_it_started
       process = FakeProcess.new
+      adopted = [ProcessGroup::Grouped, ProcessGroup::Swept].map { |system| system.adopt(FakeProcess::KEEPER, FakeProcess::PID) }
 
-      kept = [ProcessGroup::Single.keep({}, process), ProcessGroup::Single.release(nil, process)]
-
-      assert_equal([[nil, nil], []], [kept, process.calls])
+      assert_equal([[nil, nil], []], [adopted, process.calls])
     end
 
     def test_a_system_with_groups_releases_a_group_by_reaping_its_keeper
@@ -83,7 +76,8 @@ module PokaYokeMutation
     def test_a_kill_ends_a_real_process
       group = SharedKernel::Generic::Processes::KeptGroup.new({})
       pid = start_process(*LeanRuby::COMMAND, "-e", "sleep", **group.spawn_options)
-      ProcessGroup.kill(group.id || pid)
+      group.adopt(pid)
+      ProcessGroup.kill(Integer(group.id))
 
       # On Windows, the process that KILL ends exits with status 0.
       assert(Process.detach(pid).join(20), "The process outlived its KILL.")

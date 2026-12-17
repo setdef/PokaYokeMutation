@@ -15,7 +15,7 @@ module PokaYokeMutation
 
     include IsolationStandIns
 
-    GROUPED = SharedKernel::Generic::Processes::ProcessGroup::SYSTEM != SharedKernel::Generic::Processes::ProcessGroup::Single
+    GROUPED = !SharedKernel::Generic::Processes::ProcessGroup::SYSTEM.is_a?(SharedKernel::Generic::Processes::ProcessGroup::JobHeld)
     private_constant(:GROUPED)
 
     # macOS refuses to signal a group whose only members wait to be reaped, with
@@ -51,14 +51,14 @@ module PokaYokeMutation
       child.status
       2.times { child.kill_rest }
 
-      assert_equal([*keeping, [:wait2, FakeProcess::PID], *rest_killed], process.calls)
+      assert_equal([*holding, [:wait2, FakeProcess::PID], *rest_killed], process.calls)
     end
 
     def test_ending_a_process_that_runs_kills_its_group_and_reaps_the_groups_keeper
       process = Ending.new(2)
       fake_child(process).end_now
 
-      assert_equal([*keeping, *killing, [:wait2, FakeProcess::PID], *keeper_reaped], process.calls)
+      assert_equal([*holding, *killing, [:wait2, FakeProcess::PID], *keeper_reaped], process.calls)
     end
 
     def test_a_process_that_runs_is_running_until_it_is_ended_and_then_reaped
@@ -78,14 +78,14 @@ module PokaYokeMutation
       child.end_now
       reaping = [:wait2, FakeProcess::PID, Process::WNOHANG]
 
-      assert_equal([[*keeping, reaping], 0], [process.calls, child.status.exitstatus])
+      assert_equal([[*holding, reaping], 0], [process.calls, child.status.exitstatus])
     end
 
     def test_stopping_a_process_that_ended_kills_only_what_it_left_in_its_group
       process = FakeProcess.new
       fake_child(process).stop
 
-      assert_equal([*keeping, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
+      assert_equal([*holding, [:wait2, FakeProcess::PID, Process::WNOHANG], *rest_killed], process.calls)
     end
 
     def test_stopping_a_process_that_runs_kills_it_and_reaps_it
@@ -142,7 +142,7 @@ module PokaYokeMutation
       child = fake_child(process)
       child.reap
 
-      assert_equal([false, keeping], [child.reaped?, process.calls])
+      assert_equal([false, holding], [child.reaped?, process.calls])
     end
   end
 end

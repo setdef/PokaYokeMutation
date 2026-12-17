@@ -36,7 +36,12 @@ module PokaYokeMutation
     end
 
     def test_the_parent_starts_with_the_path_that_the_launcher_handed_over
-      parent = Isolation::ParentLaunch.new("/cache", "/project", @process, program: HANDED).call(RECIPE)
+      parent = Isolation::ParentLaunch.new(
+        "/cache",
+        "/project",
+        stand_in_host(@process),
+        program: HANDED
+      ).call(RECIPE)
 
       assert_equal(SEARCH_PATH, own_spawn(@process)[1]["PATH"])
     ensure
@@ -44,7 +49,7 @@ module PokaYokeMutation
     end
 
     def test_the_parent_starts_with_the_path_that_it_inherits_when_none_was_handed_over
-      parent = Isolation::ParentLaunch.new("/cache", "/project", @process).call(RECIPE)
+      parent = Isolation::ParentLaunch.new("/cache", "/project", stand_in_host(@process)).call(RECIPE)
 
       refute_includes(own_spawn(@process)[1], "PATH")
     ensure
@@ -52,25 +57,37 @@ module PokaYokeMutation
     end
 
     def test_a_fresh_process_starts_with_the_path_that_the_launcher_handed_over
-      environment = started_with(Isolation::FreshLaunch.new("/cache", "/project", @process, program: HANDED))
+      environment = started_with(
+        Isolation::FreshLaunch.new(
+          "/cache",
+          "/project",
+          stand_in_host(@process),
+          program: HANDED
+        )
+      )
 
       assert_equal(SEARCH_PATH, environment["PATH"])
     end
 
     def test_a_fresh_process_starts_with_the_path_that_it_inherits_when_none_was_handed_over
-      environment = started_with(Isolation::FreshLaunch.new("/cache", "/project", @process))
+      environment = started_with(Isolation::FreshLaunch.new("/cache", "/project", stand_in_host(@process)))
 
       refute_includes(environment, "PATH")
     end
 
     def test_a_process_ahead_of_its_run_starts_with_the_path_that_the_launcher_handed_over
-      launch = Isolation::AheadLaunch.new("/cache", "/project", @process, program: HANDED)
+      launch = Isolation::AheadLaunch.new("/cache", "/project", stand_in_host(@process), program: HANDED)
 
       assert_equal(SEARCH_PATH, started_with(launch, sample_run(7), 1)["PATH"])
     end
 
     def test_the_green_rabbit_tests_process_starts_with_the_path_that_the_launcher_handed_over
-      launch = Isolation::AheadLaunch.new("/cache", "/project", @process, program: HANDED).for_green_rabbit_test
+      launch = Isolation::AheadLaunch.new(
+        "/cache",
+        "/project",
+        stand_in_host(@process),
+        program: HANDED
+      ).for_green_rabbit_test
 
       assert_equal(SEARCH_PATH, started_with(launch, sample_run(7), 1)["PATH"])
     end

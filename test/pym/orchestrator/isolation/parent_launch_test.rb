@@ -29,9 +29,8 @@ module PokaYokeMutation
     end
 
     def launch
-      refusing = Orchestrator::Isolation::ParentLaunch.new(
-        "/cache", "/nonexistent-root", RefusingProcess.new, folders: @folders
-      )
+      host = SharedKernel::Generic::Processes::Host.with(RefusingProcess.new)
+      refusing = Orchestrator::Isolation::ParentLaunch.new("/cache", "/nonexistent-root", host, folders: @folders)
 
       assert_raises(Errno::ENOENT) { refusing.call(SharedKernel::Protocol::TestRunnerRecipe.new("minitest")) }
     end
@@ -51,7 +50,12 @@ module PokaYokeMutation
     end
 
     def launched_with(process, expected, deferred: false)
-      launch = Orchestrator::Isolation::ParentLaunch.new("/cache", Dir.pwd, process, folders: @folders)
+      launch = Orchestrator::Isolation::ParentLaunch.new(
+        "/cache",
+        Dir.pwd,
+        SharedKernel::Generic::Processes::Host.with(process),
+        folders: @folders
+      )
       parent = nil
       launching = -> { parent = launch.call(SharedKernel::Protocol::TestRunnerRecipe.new("minitest")) }
       assert_raises(expected) { deferred ? Orchestrator::ProcessControl::Deferred.signals { launching.call } : launching.call }

@@ -7,6 +7,7 @@ require "pym/orchestrator/isolation/ahead_launch"
 require "pym/orchestrator/isolation/fork_per_run"
 require "pym/orchestrator/isolation/fresh_processes"
 require "pym/orchestrator/test_runner_advice"
+require "pym/shared_kernel/generic/processes/host"
 require "pym/shared_kernel/generic/processes/pulse"
 
 module PokaYokeMutation
@@ -28,18 +29,21 @@ module PokaYokeMutation
       end
     end
 
+    HOST = SharedKernel::Generic::Processes::Host.with(UnbundledProcess.new)
+    private_constant(:HOST)
+
     def self.fresh(cache, root, pulse = SILENT)
-      launch = Orchestrator::Isolation::FreshLaunch.new(cache, root, UnbundledProcess.new)
+      launch = Orchestrator::Isolation::FreshLaunch.new(cache, root, HOST)
       Orchestrator::Isolation::FreshProcesses.new(cache, root, launch, pulse:)
     end
 
     def self.ahead(cache, root, pulse = SILENT)
-      launch = Orchestrator::Isolation::AheadLaunch.new(cache, root, UnbundledProcess.new)
+      launch = Orchestrator::Isolation::AheadLaunch.new(cache, root, HOST)
       Orchestrator::Isolation::FreshProcesses.new(cache, root, launch, pulse:)
     end
 
     def self.forking(cache, root, pulse = SILENT)
-      launch = Orchestrator::Isolation::ParentLaunch.new(cache, root, UnbundledProcess.new)
+      launch = Orchestrator::Isolation::ParentLaunch.new(cache, root, HOST)
       Orchestrator::Isolation::ForkPerRun.new(cache, root, launch, advice: Orchestrator::TestRunnerAdvice, pulse:)
     end
 

@@ -14,9 +14,11 @@ module PokaYokeMutation
         @processors: Integer
 
         # - `processors`: how many logical processors the computer has.
+        # - `host`: what starts each project process and holds it with what it
+        #   starts. By default, `Process` and this system's way.
         # - `program`: what starts each project process: the project's Ruby, and the
         #   `PATH` that the process starts with. By default, the running Ruby and `PATH`.
-        def initialize: (String directory, String root, ?singleton(::Process) process, ?Integer processors, ?program: Program) -> void
+        def initialize: (String directory, String root, ?SharedKernel::Generic::Processes::Host host, ?Integer processors, ?program: Program) -> void
 
         # How many processes start ahead while `window` red rabbit tests run: one for
         # each processor that they leave free, at most `window`.

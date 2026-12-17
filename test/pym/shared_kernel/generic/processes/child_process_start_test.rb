@@ -10,8 +10,7 @@ module PokaYokeMutation
   # on every system.
   class ChildProcessStartTest < Minitest::Test
     ChildProcess = SharedKernel::Generic::Processes::ChildProcess
-    Single = SharedKernel::Generic::Processes::ProcessGroup::Single
-    private_constant(:ChildProcess, :Single)
+    private_constant(:ChildProcess)
 
     parallelize_me!
 
@@ -45,14 +44,53 @@ module PokaYokeMutation
     end
 
     # Where the system has no groups, the process starts in a group of its own
-    # that a Ctrl-C at the console doesn't reach, and nothing else starts.
-    def test_a_process_on_a_system_without_groups_starts_alone_in_a_group_of_its_own
+    # that a Ctrl-C at the console doesn't reach, and a job of its own takes
+    # it as soon as it has started.
+    def test_a_process_on_a_system_without_groups_starts_in_a_group_of_its_own_and_a_job_takes_it
       process = FakeProcess.new
-      ChildProcess.started({}, process, Single) do |group|
+      ChildProcess.started({}, process, FakeJobs.new(process)) do |group|
         process.spawn("ruby", group.spawn_options)
       end
 
-      assert_equal([[:spawn, "ruby", { new_pgroup: true }]], process.calls)
+      assert_equal([*keeping_a_job, [:spawn, "ruby", { new_pgroup: true }], *taking(FakeProcess::PID)], process.calls)
+    end
+
+    # A process that its job can't take ends by its own ID, and is reaped,
+    # before the job closes.
+    def test_a_process_that_its_job_refuses_is_killed_and_reaped_and_the_job_ended
+      process = FakeProcess.new
+
+      assert_raises(SharedKernel::Generic::Processes::Job::Refused) do
+        ChildProcess.started({}, process, FakeJobs.new(process, assign_process: 0)) { FakeProcess::PID }
+      end
+      assert_equal([*keeping_a_job, *refusing, *ending], process.calls)
+    end
+
+    def test_a_refused_process_that_has_ended_already_is_no_further_error
+      process = FakeProcess.new(kill_error: Errno::ESRCH)
+
+      assert_raises(SharedKernel::Generic::Processes::Job::Refused) do
+        ChildProcess.started({}, process, FakeJobs.new(process, assign_process: 0)) { FakeProcess::PID }
+      end
+      assert_equal([[:terminate, FakeWindows::JOB], [:close, FakeWindows::JOB]], process.calls.last(2))
+    end
+
+    private def refusing
+      handle = FakeWindows::HANDLE
+      [*taking(FakeProcess::PID).first(3), [:ended, handle], [:close, handle]]
+    end
+
+    private def ending
+      [[:kill, :KILL, FakeProcess::PID], [:wait2, FakeProcess::PID], [:terminate, FakeWindows::JOB], [:close, FakeWindows::JOB]]
+    end
+
+    private def keeping_a_job
+      [[:create_job], [:kill_on_close, FakeWindows::JOB]]
+    end
+
+    private def taking(pid)
+      handle = FakeWindows::HANDLE
+      [[:open_process, pid], [:process_id, handle], [:assign_process, FakeWindows::JOB, handle], [:close, handle]]
     end
   end
 end

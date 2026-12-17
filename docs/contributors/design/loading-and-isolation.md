@@ -153,7 +153,7 @@ A red rabbit that loops while it writes can write hundreds of megabytes before i
 | A forked child | The child, to a pipe | The fork parent, which relays them | The fork parent |
 | A fresh process | The process, to a file | The orchestrator | The orchestrator |
 
-A test's time limit counts from its first poka-yoke's start, because the plan computes it from the poka-yokes' times in the green rabbit test, and a process's start isn't a poka-yoke's. A process has a fixed limit for starting and loading its poka-yokes, and one that passes it hasn't run a poka-yoke, so its status is `RuntimeError`, never `Timeout`, which counts as detected. A process that `KILL` ends on Windows exits with status 0, so a test's `Timeout` comes from the record of its limit alone.
+A test's time limit counts from its first poka-yoke's start, because the plan computes it from the poka-yokes' times in the green rabbit test, and a process's start isn't a poka-yoke's. A process has a fixed limit for starting and loading its poka-yokes, and one that passes it hasn't run a poka-yoke, so its status is `RuntimeError`, never `Timeout`, which counts as detected. A process that `pym` ends on Windows exits with status 0, as one that Ruby's `KILL` ends does there, so a test's `Timeout` comes from the record of its limit alone.
 
 A Ctrl-C at the terminal reaches every process on it in the terminal's process group, and a test process that got it would raise `Interrupt` in the project's code and run its `ensure` clauses with the red rabbit active. So each test's process starts in a separate group, and only the orchestrator ends it, with `KILL`: on Windows, a new process group is how Windows keeps a console's Ctrl-C out.
 
@@ -197,8 +197,16 @@ Windows has no process groups to kill. There the orchestrator joins a job object
 The calls go through Fiddle, which loads only on Windows and never in a project process. These lost:
 
 - **Assigning each process to the job after its start.** `Process.spawn` can't start a process suspended, so it could start others before it joined.
-- **A job for each project process.** Its calls would load Fiddle in a project process.
+- **A job that each project process makes for itself.** Its calls would load Fiddle in a project process.
 - **`taskkill /T` once the orchestrator ends.** It finds a tree by parent process IDs, which miss a process whose parent has ended and can reach one whose recorded parent's ID Windows gave out again.
+
+#### What a test left on Windows
+
+Each project process has a job of its own as well, inside the orchestrator's, so that what its poka-yokes start ends with its test, as a kill of its process group ends it on Linux and macOS. `ProcessGroup::JobHeld` makes the job, with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, before the process starts, puts the process in it once `Process.spawn` returns, ends every process in it when the test ends, and closes it once nothing more of the test can be killed, the moments at which a process group is killed and its keeper reaped elsewhere. Windows puts each process that a process in a job starts in that job, whatever group it asks for, and lets a process be in a job inside another. In a probe on Windows x64 with Ruby 4.1.0, a test's process started a headless Chrome and a Ruby in a group of its own: without the job, both outlived the test; in the job, Chrome ran with its 14 to 17 processes in it, and `TerminateJobObject` left none of them running, in 4 of 4 runs. Making, filling, and ending a job cost 1 to 3 ms for each test, almost all of it the end.
+
+The orchestrator takes each process into its job by a handle that `OpenProcess` gives for the process's ID. Windows ignores the two lowest bits of a process ID (checked on Windows x64 with Ruby 4.1.0: IDs 25292 to 25295 opened process 25292), so a made-up ID, such as one that a test's stand-in gives, can open another process, which the job's end would then kill. So `JobHeld` checks the handle's ID with `GetProcessId`, and refuses another process. When Windows refuses a step, the start stops with `Job::Refused`, because `pym` couldn't end what the test starts; a process that its job refused is killed and reaped by its own ID first. Windows refuses a process that has ended as well, and a process can end before its job takes it, as one that fails at once does, so `JobHeld` asks whether the process has ended before it calls the refusal one. The orchestrator's job holds a process from its first instruction, so whatever the process starts before its own job takes it, a moment after `Process.spawn` returns, ends when `pym` ends.
+
+Ending the process alone, and the rest when `pym` ends, lost: what one test leaves running, such as a server on a port or a browser, can change the result of the tests after it.
 
 The launcher runs inside the project's bundle, where Bundler refuses a plain `require` of a Fiddle that the bundle doesn't lock, so `Launcher::KillsWithIt` loads the Fiddle that Ruby installed before it makes the launcher's job, and no other file that the launcher loads requires Fiddle. `Job::SYSTEM`, the orchestrator's job, is made as its file loads, so it is in `job/system.rb`, which the launcher doesn't load, and not in `job.rb`, which it does. Loading Ruby's Fiddle at the top of `launcher.rb`, ahead of `job.rb`, lost: the launcher would start only for as long as nothing it requires before that line reaches `job.rb`.
 
@@ -238,5 +246,5 @@ When a signal ended the verification, `Cleanup::LeftFolders`, a reporter that th
 - It doesn't notice an evaluation of part of a file's text, or one in another Ractor or in a forked child.
 - It doesn't keep the fork parent's pipe from a process that a C extension forks with `fork(2)`. While such a process lives, the orchestrator can't see the parent end, so a stop waits out the parent's grace.
 - It doesn't stop killing a group on macOS while anything in it still runs.
-- It doesn't end a process that a poka-yoke started and that left the test's group. On Windows, such a process outlives the test until `pym` ends.
+- On Linux and macOS, it doesn't end a process that a poka-yoke started and that left the test's group.
 - It doesn't learn how a process ended once Ruby has lost it.

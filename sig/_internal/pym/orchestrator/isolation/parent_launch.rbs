@@ -11,9 +11,11 @@ module PokaYokeMutation
 
         # - `directory`: the cache's folder.
         # - `folders`: the set the parent's folder is made in.
+        # - `host`: what starts each project process and holds it with what it
+        #   starts. By default, `Process` and this system's way.
         # - `program`: what starts each project process: the project's Ruby, and the
         #   `PATH` that the process starts with. By default, the running Ruby and `PATH`.
-        def initialize: (String directory, String root, ?singleton(::Process) process, ?folders: Cleanup::TemporaryFolders, ?program: Program) -> void
+        def initialize: (String directory, String root, ?SharedKernel::Generic::Processes::Host host, ?folders: Cleanup::TemporaryFolders, ?program: Program) -> void
 
         # Starts the parent and gives it. When the start raises, its folder and pipes
         # are gone and the error reaches the caller.

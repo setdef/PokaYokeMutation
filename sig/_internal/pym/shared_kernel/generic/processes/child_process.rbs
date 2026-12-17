@@ -32,9 +32,10 @@ module PokaYokeMutation
           @status: Ending::_Status?
 
           # Keeps a group, yields it to the block, which starts the child with
-          # the group's `spawn_options` and returns its ID, and holds the child.
-          # When the block raises, kills the group, releases it, and raises the
-          # error again.
+          # the group's `spawn_options` and returns its ID, puts the child in
+          # the group as `KeptGroup#adopt` does, and holds the child. When the
+          # block raises, kills the group, releases it, and raises the error
+          # again. When the adoption raises, kills and reaps the child as well.
           #
           # - `keeper_environment`: as `KeptGroup.new` takes it.
           # - `process`, `system`: for tests.

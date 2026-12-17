@@ -26,18 +26,18 @@ module PokaYokeMutation
     end
 
     def test_the_keeper_of_the_parents_group_starts_in_the_environment_of_every_process_that_pym_starts
-      parent = Orchestrator::Isolation::ParentLaunch.new("/cache", "/project", @process).call(RECIPE)
+      parent = Orchestrator::Isolation::ParentLaunch.new("/cache", "/project", stand_in_host(@process)).call(RECIPE)
 
-      assert_equal([SharedKernel::Protocol::ChildEnvironment.with] * keeping.size, keeper_environments)
+      assert_equal([SharedKernel::Protocol::ChildEnvironment.with] * (jobs? ? 0 : 1), keeper_environments)
     ensure
       parent&.stop
     end
 
     def test_the_keeper_of_a_fresh_processs_group_starts_in_the_environment_of_every_process_that_pym_starts
       fresh = Orchestrator::Isolation::FreshRun.judged(sample_run(7, static: true), Orchestrator::Isolation::FreshFolder.made, 2) { nil }
-      fresh.launch(Orchestrator::Isolation::FreshLaunch.new("/cache", "/project", @process), RECIPE)
+      fresh.launch(Orchestrator::Isolation::FreshLaunch.new("/cache", "/project", stand_in_host(@process)), RECIPE)
 
-      assert_equal([SharedKernel::Protocol::ChildEnvironment.with] * keeping.size, keeper_environments)
+      assert_equal([SharedKernel::Protocol::ChildEnvironment.with] * (jobs? ? 0 : 1), keeper_environments)
     ensure
       fresh&.stop
     end

@@ -68,7 +68,10 @@ module PokaYokeMutation
       private def spawn(input, output, group)
         parent = Process.spawn(*SLEEP, in: input, out: output, **group.spawn_options)
         @pids << parent
-        @pids << Process.spawn(*SLEEP, in: File::NULL, out: output, pgroup: group.id) if group.id
+        # A second member of the group, where the system has groups.
+        if group.spawn_options.key?(:pgroup)
+          @pids << Process.spawn(*SLEEP, in: File::NULL, out: output, pgroup: group.id)
+        end
         parent
       end
     end

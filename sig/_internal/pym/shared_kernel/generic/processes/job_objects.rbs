@@ -2,8 +2,8 @@ module PokaYokeMutation
   module SharedKernel
     module Generic
       module Processes
-        # The calls into Windows' job objects that `Job::KillOnClose` makes,
-        # through Fiddle. Each returns what the Windows function returns: a
+        # The calls into Windows' job objects that `Job::KillOnClose` and
+        # `ProcessGroup::JobHeld` make, through Fiddle. Each returns what the Windows function returns: a
         # handle, or 0 when Windows refused, with the reason in `last_error`.
         # Loading it loads Fiddle.
         class JobObjects
@@ -51,6 +51,11 @@ module PokaYokeMutation
             def self.kill_on_close: () -> _Limits
           end
 
+          # PROCESS_SET_QUOTA and PROCESS_TERMINATE, the rights that
+          # AssignProcessToJobObject needs, PROCESS_QUERY_LIMITED_INFORMATION,
+          # which GetProcessId needs, and SYNCHRONIZE, which a wait needs.
+          ASSIGN_RIGHTS: Integer
+
           LAST_ERROR: ^() -> Integer
 
           @function: ^(Symbol name) -> _Function
@@ -73,6 +78,29 @@ module PokaYokeMutation
           # Puts this process in `job`, and with it every process that it
           # starts from then on. Returns 0 when Windows refused.
           def assign_this_process: (Integer job) -> Integer
+
+          # A handle of the process `pid` with the rights that putting it in a
+          # job, asking its ID, and waiting for it need, which no child process
+          # inherits, or 0.
+          def open_process: (Integer pid) -> Integer
+
+          # The ID of the process that `handle` holds, or 0.
+          def process_id: (Integer handle) -> Integer
+
+          # 0 once the process that `handle` holds has ended. Never waits.
+          def ended: (Integer handle) -> Integer
+
+          # Puts the process that `handle` holds in `job`, and with it every
+          # process that it starts from then on. Returns 0 when Windows
+          # refused.
+          def assign_process: (Integer job, Integer handle) -> Integer
+
+          # Ends every process in `job`, each with exit code 0. Returns 0 when
+          # Windows refused.
+          def terminate: (Integer job) -> Integer
+
+          # Closes `handle`. Returns 0 when Windows refused.
+          def close: (Integer handle) -> Integer
 
           # The error code that Windows gave for the last call on this thread
           # that failed.

@@ -56,8 +56,9 @@ module PokaYokeMutation
     end
 
     # Where the system has groups, a keeper keeps the group until the process
-    # that kept it ends, and then kills it. Where it has none, nothing is kept,
-    # so nothing is killed once that process ends.
+    # that kept it ends, and then kills it. Where it has none, there is no
+    # keeper, so nothing is killed once that process ends: a job holds each
+    # process there instead (ChildProcessTest).
     def test_a_keeper_keeps_its_group_until_the_process_that_kept_it_ends_and_then_kills_it
       assert_group_kept_until_its_holder_ends(*keeper_watched)
     end
@@ -72,10 +73,10 @@ module PokaYokeMutation
     # group's, and runs on. Where the system has no groups, the group's ID is
     # the process's.
     HOLDER = <<~RUBY.freeze
-      require "pym/shared_kernel/generic/processes/kept_group"
-      group = module PokaYokeMutation; SharedKernel::Generic::Processes::KeptGroup.new({}); end
-      keeper = group.id
-      process = Process.spawn(*#{LeanRuby::COMMAND.inspect}, "-e", "sleep(60)", **group.spawn_options)
+      require "pym/shared_kernel/generic/processes/process_group"
+      groups = module PokaYokeMutation; SharedKernel::Generic::Processes::ProcessGroup; end
+      keeper = groups::SYSTEM.keep({}, Process) unless groups::SYSTEM.is_a?(groups::JobHeld)
+      process = Process.spawn(*#{LeanRuby::COMMAND.inspect}, "-e", "sleep(60)", **groups::SYSTEM.spawn_options(keeper || true))
       $stdout.puts("\#{process} \#{keeper || process}")
       $stdout.flush
       sleep
@@ -83,14 +84,10 @@ module PokaYokeMutation
     # The same, with a keeper given a sweep that doesn't exist, where the
     # system has groups.
     MISSING_SWEEP = HOLDER.sub(<<~KEPT, <<~RUBY)
-      group = module PokaYokeMutation; SharedKernel::Generic::Processes::KeptGroup.new({}); end
-      keeper = group.id
-      process = Process.spawn(*#{LeanRuby::COMMAND.inspect}, "-e", "sleep(60)", **group.spawn_options)
+      keeper = groups::SYSTEM.keep({}, Process) unless groups::SYSTEM.is_a?(groups::JobHeld)
     KEPT
-      groups = module PokaYokeMutation; SharedKernel::Generic::Processes::ProcessGroup; end
       missing = File.join(Dir.pwd, "no-such-sweep")
-      keeper = groups::Grouped.keep({}, Process, [missing]) unless groups::SYSTEM == groups::Single
-      process = Process.spawn(*#{LeanRuby::COMMAND.inspect}, "-e", "sleep(60)", **groups::SYSTEM.spawn_options(keeper || true))
+      keeper = groups::Grouped.keep({}, Process, [missing]) unless groups::SYSTEM.is_a?(groups::JobHeld)
     RUBY
     private_constant(:HOLDER, :MISSING_SWEEP)
 
@@ -98,7 +95,7 @@ module PokaYokeMutation
     # that ends on the event. Where the system has no groups, no keeper exists
     # to end anything, so the check is of the group's ID: it is the process's.
     private def assert_group_kept_until_its_holder_ends(kept, held, ended)
-      grouped = ProcessGroup::SYSTEM != ProcessGroup::Single
+      grouped = !ProcessGroup::SYSTEM.is_a?(ProcessGroup::JobHeld)
 
       assert(kept, "The keeper killed its group while the process that kept it ran.")
       assert_equal(grouped, held, "The system's groups and its keepers disagree.")
@@ -138,7 +135,7 @@ module PokaYokeMutation
     private def group_ended?(group, seconds)
       deadline = SharedKernel::Generic::Processes::Timer.now + seconds
       loop do
-        Process.kill(0, ProcessGroup::SYSTEM.target(group))
+        Process.kill(0, jobs? ? group : ProcessGroup::SYSTEM.target(group))
         return false if SharedKernel::Generic::Processes::Timer.now > deadline
 
         sleep(0.01)

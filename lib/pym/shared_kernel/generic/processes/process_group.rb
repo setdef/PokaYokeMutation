@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "rbconfig"
+require_relative "job_held"
 require_relative "lifeline"
 require_relative "sweep"
 
@@ -34,6 +35,11 @@ module PokaYokeMutation
               # The script is a file, and each word goes to the system as its own
               # argument, so no text is ever parsed by a shell.
               process.spawn(environment, "/bin/sh", KEEPER, *sweep, pgroup: true, in: watched, **KEEPER_CLOSES)
+            end
+
+            def self.adopt(_group, _pid)
+              # The process joined the group as it started.
+              nil
             end
 
             def self.kill(group, process)
@@ -74,38 +80,16 @@ module PokaYokeMutation
               Grouped.keep(environment, process, SWEEP)
             end
 
+            def self.adopt(group, pid)
+              Grouped.adopt(group, pid)
+            end
+
             def self.kill(group, process)
               Sweep.kill(target(group), process)
             end
 
             def self.release(keeper, process)
               Grouped.release(keeper, process)
-            end
-          end
-
-          module Single
-            def self.spawn_options(_group)
-              # A group of its own is how Windows keeps a console's Ctrl-C from
-              # reaching the process, so it never raises Interrupt in the
-              # project's code with a red rabbit active. The orchestrator ends the
-              # process itself. The group is no scope for a kill here.
-              { new_pgroup: true }
-            end
-
-            def self.target(pid)
-              pid
-            end
-
-            def self.keep(_environment, _process)
-              nil
-            end
-
-            def self.kill(pid, process)
-              process.kill(:KILL, target(pid))
-            end
-
-            def self.release(_keeper, _process)
-              nil
             end
           end
 
@@ -116,9 +100,9 @@ module PokaYokeMutation
             # the group goes through escape the kill. Linux doesn't.
             [true, true] => Swept,
             [true, false] => Grouped,
-            [false, false] => Single,
+            [false, false] => JobHeld.new,
           }[[Process.respond_to?(:setpgid), RUBY_PLATFORM.include?("darwin")]]
-          public_constant(:Grouped, :Swept, :Single, :SYSTEM)
+          public_constant(:Grouped, :Swept, :JobHeld, :SYSTEM)
 
           def self.kill(id, process = Process, system = SYSTEM)
             # KILL and no gentler signal first: Ruby turns TERM into an exception

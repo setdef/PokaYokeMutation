@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # A child that has just started, put in its group as `KeptGroup#adopt`
+        # puts it there.
+        class Adoption
+          @child: ChildProcess
+
+          @group: KeptGroup
+
+          @process: singleton(::Process)
+
+          # - `process`: for tests.
+          def initialize: (ChildProcess child, KeptGroup group, ?singleton(::Process) process) -> void
+
+          # Puts the child in its group, and gives the child. When the group
+          # refuses it, kills the child by its ID, reaps it, kills what is left
+          # in the group, releases it, and raises the error again.
+          def call: () -> ChildProcess
+
+          private
+
+          def ending: () -> nil
+        end
+      end
+    end
+  end
+end
