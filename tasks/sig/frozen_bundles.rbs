@@ -1,0 +1,9 @@
+module FrozenBundles
+  GEMFILES: Array[String]
+
+  SCRIPT: String
+
+  def self.fault: (String root, String gemfile) -> String
+
+  def self.faults: (String root) -> Hash[String, String]
+end

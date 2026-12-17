@@ -1,0 +1,6 @@
+# The part of Bundler that the tasks call.
+module Bundler
+  # Runs the block with the environment that the process had before Bundler
+  # changed it, and returns the block's result.
+  def self.with_original_env: [T] () { () -> T } -> T
+end
