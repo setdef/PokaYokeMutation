@@ -38,7 +38,7 @@ module PokaYokeMutation
       "- 141: Standard output or standard error closed before the verification finished.",
       "- 143: A TERM signal stopped the verification.",
     ].freeze
-    SWITCHES = %w[green-rabbit-test-only allow-empty incremental force open-report].freeze
+    SWITCHES = %w[green-rabbit-test-only ignore-static allow-empty incremental force open-report].freeze
     private_constant(:EXIT_STATUSES, :SWITCHES)
 
     def test_every_option_has_a_flag_in_the_help

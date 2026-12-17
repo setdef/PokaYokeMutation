@@ -22,6 +22,7 @@ The [`pym` command's page](pym-command.md#pym-verify) has the flags, and the [KD
 | [`timeout-factor`](#timeout-factor) | The factor on the [controls](glossary.md#controls)' time in a red rabbit's time limit |
 | [`green-rabbit-test-timeout-minutes`](#green-rabbit-test-timeout-minutes) | The minutes that the [green rabbit test](glossary.md#green-rabbit-test) may take |
 | [`green-rabbit-test-only`](#green-rabbit-test-only) | End the [verification](glossary.md#verification) after the green rabbit test, with a minimum miss rate |
+| [`ignore-static`](#ignore-static) | Ignore the red rabbits in code that runs only when its file loads |
 | [`permit`](#permit) | [Language construct](glossary.md#language-construct) names whose red rabbits `pym` makes and ignores |
 | [`allow-empty`](#allow-empty) | End with status 0 when the green rabbit test has no poka-yokes |
 | [`incremental`](#incremental) | Reuse the stored results that still hold, and store the new ones |
@@ -227,10 +228,27 @@ log, or read or store the results of incremental, so the logs and results of a f
 green-rabbit-test-only #true
 ```
 
+## `ignore-static`
+
+With `#true`, `pym` gives each [static red rabbit](glossary.md#static-red-rabbit), a red rabbit in code that runs once, when its file loads, the status
+[`Ignored`](glossary.md#ignored), and doesn't run it through your poka-yokes. Without the option, `pym` runs each static red rabbit through every
+poka-yoke that accepted your unchanged code, each in a fresh process that loads the project again. A red rabbit whose
+code also runs while a poka-yoke runs isn't `Ignored`: `pym` runs it through the poka-yokes that run its code, as it runs
+any red rabbit that isn't static, so the loading of its file doesn't take part. An `Ignored` red rabbit counts toward
+no miss rate.
+
+- Type: `#true` or `#false`
+- Default: `#false`
+- Flag: [`--ignore-static`](pym-command.md#pym-verify)
+
+```kdl
+ignore-static #true
+```
+
 ## `permit`
 
 The names of language constructs, such as `"EqualityOperator"`, in the case of letters in which `pym` writes them. `pym`
-makes each red rabbit whose language construct the option lists, gives it the status [`Ignored`](glossary.md#ignored), and doesn't run it
+makes each red rabbit whose language construct the option lists, gives it the status `Ignored`, and doesn't run it
 through your poka-yokes: a [deviation permit](glossary.md#deviation-permit) for every line of the scope. `pym` refuses a name that isn't a language
 construct's, and lists the names it takes.
 

@@ -187,6 +187,7 @@ flagset "options" {
   flag "--timeout-factor <FACTOR>" default="1.5" help="The factor on the controls' time in a red rabbit's time limit"
   flag "--green-rabbit-test-timeout-minutes <MINUTES>" default="5" help="The minutes that the green rabbit test may take"
   flag "--green-rabbit-test-only" negate="--no-green-rabbit-test-only" help="End the verification after the green rabbit test, with a minimum miss rate"
+  flag "--ignore-static" negate="--no-ignore-static" help="Ignore the red rabbits in code that runs only when its file loads"
   flag "--permit <NAMES>" var=#true help="Language construct names whose red rabbits pym makes and ignores"
   flag "--allow-empty" negate="--no-allow-empty" help="End with status 0 when the green rabbit test has no poka-yokes"
   flag "--incremental" negate="--no-incremental" help="Reuse the stored results that still hold, and store the new ones"
@@ -353,6 +354,19 @@ log, or read or store the results of incremental, so the logs and results of a f
 pym serve ignores the option.
 """#
     example "green-rabbit-test-only #true"
+  }
+  prop "ignore-static" type="bool" default=#false help="Ignore the red rabbits in code that runs only when its file loads" {
+    cli "--ignore-static"
+    source "kdl" "ignore-static"
+    long_help #"""
+With #true, pym gives each static red rabbit, a red rabbit in code that runs once, when its file loads, the status
+Ignored, and doesn't run it through your poka-yokes. Without the option, pym runs each static red rabbit through every
+poka-yoke that accepted your unchanged code, each in a fresh process that loads the project again. A red rabbit whose
+code also runs while a poka-yoke runs isn't Ignored: pym runs it through the poka-yokes that run its code, as it runs
+any red rabbit that isn't static, so the loading of its file doesn't take part. An Ignored red rabbit counts toward
+no miss rate.
+"""#
+    example "ignore-static #true"
   }
   prop "permit" type="list<string>" help="Language construct names whose red rabbits pym makes and ignores" {
     cli "--permit"

@@ -28,6 +28,7 @@ module PokaYokeMutation
       --green-rabbit-test-timeout-minutes
       0.5
       --green-rabbit-test-only
+      --ignore-static
       --allow-empty
       --incremental
       --force
@@ -46,6 +47,7 @@ module PokaYokeMutation
       timeout_factor: 2.0,
       green_rabbit_test_timeout_minutes: 0.5,
       green_rabbit_test_only: true,
+      ignore_static: true,
       allow_empty: true,
       incremental: true,
       force: true,
@@ -101,7 +103,11 @@ module PokaYokeMutation
       assert_empty(pym("verify", "--reporters", "").pipeline.config.reporters)
     end
 
-    { "allow-empty": :allow_empty, "green-rabbit-test-only": :green_rabbit_test_only }.each do |option, field|
+    {
+      "allow-empty": :allow_empty,
+      "green-rabbit-test-only": :green_rabbit_test_only,
+      "ignore-static": :ignore_static,
+    }.each do |option, field|
       define_method(:"test_no_#{field}_turns_the_option_off_over_the_file") do
         files = { ".config/pym/config.kdl": "#{option} #true\n" }
 

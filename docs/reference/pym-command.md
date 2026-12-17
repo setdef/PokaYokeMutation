@@ -75,6 +75,7 @@ For a flag that gives an option of the configuration file, the Option column has
 | `--timeout-factor <FACTOR>` |  | [`timeout-factor`](pym-config-kdl.md#timeout-factor) | The factor on the [controls](glossary.md#controls)' time in a red rabbit's time limit |
 | `--green-rabbit-test-timeout-minutes <MINUTES>` |  | [`green-rabbit-test-timeout-minutes`](pym-config-kdl.md#green-rabbit-test-timeout-minutes) | The minutes that the [green rabbit test](glossary.md#green-rabbit-test) may take |
 | `--green-rabbit-test-only`, `--no-green-rabbit-test-only` |  | [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only) | End the [verification](glossary.md#verification) after the green rabbit test, with a minimum miss rate |
+| `--ignore-static`, `--no-ignore-static` |  | [`ignore-static`](pym-config-kdl.md#ignore-static) | Ignore the red rabbits in code that runs only when its file loads |
 | `--permit <NAMES>` |  | [`permit`](pym-config-kdl.md#permit) | [Language construct](glossary.md#language-construct) names whose red rabbits `pym` makes and ignores |
 | `--allow-empty`, `--no-allow-empty` |  | [`allow-empty`](pym-config-kdl.md#allow-empty) | End with status 0 when the green rabbit test has no poka-yokes |
 | `--incremental`, `--no-incremental` |  | [`incremental`](pym-config-kdl.md#incremental) | Reuse the stored results that still hold, and store the new ones |

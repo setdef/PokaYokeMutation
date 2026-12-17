@@ -105,6 +105,9 @@ The minutes that the green rabbit test may take
 \fB\-\-green\-rabbit\-test\-only\fR
 End the verification after the green rabbit test, with a minimum miss rate
 .TP
+\fB\-\-ignore\-static\fR
+Ignore the red rabbits in code that runs only when its file loads
+.TP
 \fB\-\-permit\fR \fI<NAMES>\fR
 Language construct names whose red rabbits pym makes and ignores
 .TP
@@ -492,6 +495,13 @@ type: bool; default: false; set with: \-\-green\-rabbit\-test\-only, .config/pym
 The minutes that the green rabbit test may take
 .PP
 type: float; default: 5; set with: \-\-green\-rabbit\-test\-timeout\-minutes, .config/pym/config.kdl green\-rabbit\-test\-timeout\-minutes
+.RE
+.PP
+\fBignore\-static\fR
+.RS 4
+Ignore the red rabbits in code that runs only when its file loads
+.PP
+type: bool; default: false; set with: \-\-ignore\-static, .config/pym/config.kdl ignore\-static
 .RE
 .PP
 \fBincremental\fR

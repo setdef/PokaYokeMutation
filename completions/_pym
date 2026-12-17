@@ -91,6 +91,7 @@ Each option of the configuration file has a flag of the same name, and a flag's 
         arg <MINUTES>
     }
     flag --green-rabbit-test-only help="End the verification after the green rabbit test, with a minimum miss rate" negate=--no-green-rabbit-test-only
+    flag --ignore-static help="Ignore the red rabbits in code that runs only when its file loads" negate=--no-ignore-static
     flag --permit help="Language construct names whose red rabbits pym makes and ignores" var=#true {
         arg <NAMES>
     }
@@ -334,6 +335,18 @@ status 2.
         cli "--green-rabbit-test-timeout-minutes"
         source kdl green-rabbit-test-timeout-minutes
         example "green-rabbit-test-timeout-minutes 15"
+    }
+    prop ignore-static default=#false type=bool help="Ignore the red rabbits in code that runs only when its file loads" long_help=#"""
+With #true, pym gives each static red rabbit, a red rabbit in code that runs once, when its file loads, the status
+Ignored, and doesn't run it through your poka-yokes. Without the option, pym runs each static red rabbit through every
+poka-yoke that accepted your unchanged code, each in a fresh process that loads the project again. A red rabbit whose
+code also runs while a poka-yoke runs isn't Ignored: pym runs it through the poka-yokes that run its code, as it runs
+any red rabbit that isn't static, so the loading of its file doesn't take part. An Ignored red rabbit counts toward
+no miss rate.
+"""# {
+        cli "--ignore-static"
+        source kdl ignore-static
+        example "ignore-static #true"
     }
     prop incremental default=#false type=bool help="Reuse the stored results that still hold, and store the new ones" long_help=#"""
 With #true, pym reuses each stored result whose files, options, and Ruby haven't changed since pym stored it, and

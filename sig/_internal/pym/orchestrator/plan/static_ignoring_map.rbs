@@ -1,0 +1,14 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Plan
+      # The map for `ignore_static`: a static red rabbit that no poka-yoke that
+      # passed reached is `ignored?`, and every other red rabbit, one that a poka-yoke
+      # also reached among them, is planned as one that isn't static.
+      class StaticIgnoringMap < Map
+        def static?: (Integer id) -> false
+
+        def ignored?: (Integer id) -> bool
+      end
+    end
+  end
+end

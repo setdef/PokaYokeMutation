@@ -12,7 +12,11 @@ module PokaYokeMutation
         end
 
         def static?(id)
-          @static.include?(id)
+          hit_while_loading?(id)
+        end
+
+        def ignored?(_id)
+          false
         end
 
         def covering(id)
@@ -23,6 +27,10 @@ module PokaYokeMutation
           # A value set while a file loads, or between poka-yokes, can reach any
           # poka-yoke, whichever poka-yokes recorded the hit.
           static?(id) ? @covering.passed : covering(id)
+        end
+
+        protected def hit_while_loading?(id)
+          @static.include?(id)
         end
       end
     end

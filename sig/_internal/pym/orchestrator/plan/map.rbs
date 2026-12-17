@@ -15,6 +15,10 @@ module PokaYokeMutation
 
         def static?: (Integer id) -> bool
 
+        # Whether the red rabbit `id` gets `Ignored` and no red rabbit test, because
+        # it is static. Never, unless the map ignores static red rabbits.
+        def ignored?: (Integer id) -> bool
+
         # The controls of the red rabbit `id`, in the order they ran.
         def covering: (Integer id) -> Array[SharedKernel::Verification::PokaYokeResult]
 
@@ -22,6 +26,10 @@ module PokaYokeMutation
         # every one that passed for a static red rabbit, and its controls for any
         # other. Empty when it has no controls.
         def poka_yokes: (Integer id) -> Array[SharedKernel::Verification::PokaYokeResult]
+
+        # Whether the red rabbit `id` is in the static bucket, whether or not a poka-yoke
+        # reached it as well.
+        def hit_while_loading?: (Integer id) -> bool
       end
     end
   end

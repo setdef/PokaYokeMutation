@@ -22,7 +22,10 @@ module PokaYokeMutation
           # says more than NoControls would.
           return :before_hook if @before_hook.include?(red_rabbit, paths)
 
-          @map.poka_yokes(red_rabbit.id).any? ? :run : :no_controls
+          id = red_rabbit.id
+          return :static if @map.ignored?(id)
+
+          @map.poka_yokes(id).any? ? :run : :no_controls
         end
       end
     end

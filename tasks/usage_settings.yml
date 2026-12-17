@@ -135,6 +135,17 @@ green-rabbit-test-only:
     pym serve ignores the option.
   examples:
   - 'green-rabbit-test-only #true'
+ignore-static:
+  help: Ignore the red rabbits in code that runs only when its file loads
+  long_help: |-
+    With #true, pym gives each static red rabbit, a red rabbit in code that runs once, when its file loads, the status
+    Ignored, and doesn't run it through your poka-yokes. Without the option, pym runs each static red rabbit through every
+    poka-yoke that accepted your unchanged code, each in a fresh process that loads the project again. A red rabbit whose
+    code also runs while a poka-yoke runs isn't Ignored: pym runs it through the poka-yokes that run its code, as it runs
+    any red rabbit that isn't static, so the loading of its file doesn't take part. An Ignored red rabbit counts toward
+    no miss rate.
+  examples:
+  - 'ignore-static #true'
 permit:
   help: Language construct names whose red rabbits pym makes and ignores
   long_help: |-

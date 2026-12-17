@@ -23,6 +23,7 @@ module PokaYokeMutation
       timeout_ms: 1000,
       timeout_factor: 2.0,
       green_rabbit_test_timeout_minutes: 9,
+      ignore_static: true,
       permit: ["Arithmetic"],
       allow_empty: true,
       minitest_test_files: ["spec/a_test.rb"],

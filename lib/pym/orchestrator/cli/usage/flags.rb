@@ -21,6 +21,7 @@ module PokaYokeMutation
             Flag.new("timeoutFactor", "FACTOR", :number),
             Flag.new("greenRabbitTestTimeoutMinutes", "MINUTES", :number),
             Flag.new("greenRabbitTestOnly", nil, :switch),
+            Flag.new("ignoreStatic", nil, :switch),
             Flag.new("permit", "NAMES", :list),
             Flag.new("allowEmpty", nil, :switch),
             Flag.new("incremental", nil, :switch),

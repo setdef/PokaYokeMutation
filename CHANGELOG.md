@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Added
+
+- `ignore-static`, with the flags `--ignore-static` and `--no-ignore-static`, gives the status [`Ignored`](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#ignored) to each [static red rabbit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#static-red-rabbit), a red rabbit in code that runs once, when its file loads, and doesn't run it through your poka-yokes. Without it, `pym` runs each one through every poka-yoke that accepted your unchanged code, each in a fresh process that loads the project again. A red rabbit whose code also runs while a poka-yoke runs still runs through its [controls](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#controls). An `Ignored` red rabbit counts toward no miss rate. The option is `false` by default.
+
 ### Fixed
 
 - On Linux and macOS, a process that your poka-yokes start in a process group of its own with `pgroup: true` to `Process.spawn`, `Kernel#spawn`, or `IO.popen`, as selenium-webdriver starts chromedriver and Chrome for a Rails system test, ends with the process that runs its red rabbit's poka-yokes. Before, it ran until you ended it.

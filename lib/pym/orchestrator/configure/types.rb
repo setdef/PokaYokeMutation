@@ -103,6 +103,7 @@ module PokaYokeMutation
           timeoutFactor: factor,
           greenRabbitTestTimeoutMinutes: number("a number of minutes, 0 or more", 0..),
           greenRabbitTestOnly: boolean,
+          ignoreStatic: boolean,
           permit: list_of("language construct names"),
           allowEmpty: boolean,
           incremental: boolean,

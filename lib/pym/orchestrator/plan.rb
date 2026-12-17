@@ -6,6 +6,7 @@ require_relative "plan/before_hook"
 require_relative "plan/error"
 require_relative "plan/fates"
 require_relative "plan/map"
+require_relative "plan/static_ignoring_map"
 require_relative "plan/time_limit"
 require_relative "red_rabbit_result"
 
@@ -14,30 +15,26 @@ module PokaYokeMutation
     class Plan
       LOADED_BEFORE_HOOK = "Ruby loaded this file before pym could build its red rabbits into it, as when Bundler " \
         "loads it while it sets up the project's bundle, so pym can't run this red rabbit through your poka-yokes."
-      private_constant(:LOADED_BEFORE_HOOK)
+      STATIC = "This red rabbit is in code that runs once, when Ruby loads its file, and ignore-static is on, so pym " \
+        "doesn't run it through your poka-yokes."
+      UNRUN_STATUSES = { before_hook: "Ignored", static: "Ignored", no_controls: "NoControls" }.freeze
+      UNRUN_REASONS = { before_hook: LOADED_BEFORE_HOOK, static: STATIC }.freeze
+      private_constant(:LOADED_BEFORE_HOOK, :STATIC, :UNRUN_STATUSES, :UNRUN_REASONS)
 
       def self.ids(results)
         results.map { |result| result.poka_yoke.id }
       end
 
       def self.unrun(fates)
-        loaded_before_hook(fates[:before_hook]) + no_controls(fates[:no_controls])
+        UNRUN_STATUSES.flat_map { |fate, status| results(fates[fate], status, UNRUN_REASONS[fate]) }
       end
 
-      def self.no_controls(red_rabbits)
-        red_rabbits.map { |red_rabbit| no_controls_of(red_rabbit) }
-      end
-
-      def self.no_controls_of(red_rabbit)
-        RedRabbitResult.unrun(red_rabbit, "NoControls")
-      end
-
-      def self.loaded_before_hook(red_rabbits)
-        red_rabbits.map { |red_rabbit| RedRabbitResult.unrun(red_rabbit, "Ignored", LOADED_BEFORE_HOOK) }
+      def self.results(red_rabbits, status, reason)
+        red_rabbits.map { |red_rabbit| RedRabbitResult.unrun(red_rabbit, status, reason) }
       end
 
       def initialize(green_rabbit_test, config)
-        @map = Map.new(green_rabbit_test)
+        @map = (config.ignore_static ? StaticIgnoringMap : Map).new(green_rabbit_test)
         @time_limit = TimeLimit.new(green_rabbit_test, config)
         @fates = Fates.new(@map, BeforeHook.new(green_rabbit_test.files_loaded_before_hook))
       end

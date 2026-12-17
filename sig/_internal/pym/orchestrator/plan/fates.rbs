@@ -2,8 +2,8 @@ module PokaYokeMutation
   module Orchestrator
     class Plan
       # What becomes of each red rabbit: `:before_hook` when its file loaded before
-      # the loader's hook, `:no_controls` when no poka-yoke that passed reached it,
-      # and `:run` otherwise.
+      # the loader's hook, `:static` when the map ignores it for being static,
+      # `:no_controls` when no poka-yoke that passed reached it, and `:run` otherwise.
       class Fates
         NONE: Array[SharedKernel::Verification::RedRabbit]
 
