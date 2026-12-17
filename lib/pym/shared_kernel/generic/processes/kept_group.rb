@@ -41,13 +41,7 @@ module PokaYokeMutation
           def release
             keeper = @keeper or return
             @keeper = nil
-            # The keeper has ended, or the kill of its group has just ended it.
-            @process.wait2(keeper)
-            nil
-          rescue Errno::ECHILD
-            # Something else reaped it, such as the project's code in the parent
-            # that forks.
-            nil
+            @system.release(keeper, @process)
           end
         end
       end

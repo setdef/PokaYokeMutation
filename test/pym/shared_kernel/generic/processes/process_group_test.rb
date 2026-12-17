@@ -58,7 +58,20 @@ module PokaYokeMutation
     def test_a_system_without_groups_keeps_nothing
       process = FakeProcess.new
 
-      assert_equal([nil, []], [ProcessGroup::Single.keep({}, process), process.calls])
+      kept = [ProcessGroup::Single.keep({}, process), ProcessGroup::Single.release(nil, process)]
+
+      assert_equal([[nil, nil], []], [kept, process.calls])
+    end
+
+    def test_a_system_with_groups_releases_a_group_by_reaping_its_keeper
+      process = FakeProcess.new
+      released = [ProcessGroup::Grouped, ProcessGroup::Swept].map { |system| system.release(FakeProcess::KEEPER, process) }
+
+      assert_equal([[nil, nil], [[:wait2, FakeProcess::KEEPER]] * 2], [released, process.calls])
+    end
+
+    def test_a_keeper_that_something_else_reaped_is_released_all_the_same
+      assert_nil(ProcessGroup::Grouped.release(FakeProcess::PID, Answering.new(Errno::ECHILD)))
     end
 
     def test_nothing_left_to_end_is_no_error

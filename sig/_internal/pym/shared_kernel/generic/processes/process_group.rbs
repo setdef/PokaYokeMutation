@@ -31,6 +31,10 @@ module PokaYokeMutation
 
             # Sends KILL to the group once. Raises as `Process.kill` does.
             def self.kill: (Integer group, singleton(::Process) process) -> Integer
+
+            # Reaps the keeper `keeper`, which has ended or is ending, and
+            # returns nil, also when something else has reaped it.
+            def self.release: (Integer keeper, singleton(::Process) process) -> nil
           end
 
           # A system where a child that a member forks during a kill of its
@@ -47,6 +51,9 @@ module PokaYokeMutation
             def self.keep: (Hash[String, String?] environment, singleton(::Process) process) -> Integer
 
             def self.kill: (Integer group, singleton(::Process) process) -> nil
+
+            # As `Grouped.release`.
+            def self.release: (Integer keeper, singleton(::Process) process) -> nil
           end
 
           # A system with no groups to kill, as Windows: a kill reaches the
@@ -64,6 +71,9 @@ module PokaYokeMutation
 
             # Sends KILL to `pid` alone. Raises as `Process.kill` does.
             def self.kill: (Integer pid, singleton(::Process) process) -> Integer
+
+            # Nil: there is no keeper to reap.
+            def self.release: (Integer? _keeper, singleton(::Process) _process) -> nil
           end
 
           type system = singleton(Grouped) | singleton(Swept) | singleton(Single)

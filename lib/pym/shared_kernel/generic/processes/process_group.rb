@@ -39,6 +39,16 @@ module PokaYokeMutation
             def self.kill(group, process)
               process.kill(:KILL, target(group))
             end
+
+            def self.release(keeper, process)
+              # The keeper has ended, or the kill of its group has just ended it.
+              process.wait2(keeper)
+              nil
+            rescue Errno::ECHILD
+              # Something else reaped it, such as the project's code in the parent
+              # that forks.
+              nil
+            end
           end
 
           module Swept
@@ -67,6 +77,10 @@ module PokaYokeMutation
             def self.kill(group, process)
               Sweep.kill(target(group), process)
             end
+
+            def self.release(keeper, process)
+              Grouped.release(keeper, process)
+            end
           end
 
           module Single
@@ -88,6 +102,10 @@ module PokaYokeMutation
 
             def self.kill(pid, process)
               process.kill(:KILL, target(pid))
+            end
+
+            def self.release(_keeper, _process)
+              nil
             end
           end
 
