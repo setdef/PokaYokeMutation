@@ -1,0 +1,11 @@
+module PokaYokeMutation
+  module ProjectProcess
+    class NewGroups
+      # A `spawn`, public or private as `visibility` says, that tells its groups
+      # each process it started.
+      class Spawning < Module
+        def initialize: (NewGroups groups, ?(:public | :private) visibility) -> void
+      end
+    end
+  end
+end

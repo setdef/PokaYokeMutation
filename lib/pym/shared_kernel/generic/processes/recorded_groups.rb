@@ -10,6 +10,7 @@ module PokaYokeMutation
           def initialize(folder, pid = nil)
             @folder = folder
             @pid = pid
+            @owner = nil
           end
 
           def of(pid)

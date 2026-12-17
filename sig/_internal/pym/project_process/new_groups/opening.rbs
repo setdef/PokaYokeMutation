@@ -1,0 +1,10 @@
+module PokaYokeMutation
+  module ProjectProcess
+    class NewGroups
+      # A `popen` that tells its groups each process it started.
+      class Opening < Module
+        def initialize: (NewGroups groups) -> void
+      end
+    end
+  end
+end

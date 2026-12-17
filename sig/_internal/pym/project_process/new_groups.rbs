@@ -18,17 +18,6 @@ module PokaYokeMutation
       # What `install` prepends `Opening` to: `IO`'s singleton class.
       OPENERS: Array[Module]
 
-      # A `spawn`, public or private as `visibility` says, that tells its groups
-      # each process it started.
-      class Spawning < Module
-        def initialize: (NewGroups groups, ?(:public | :private) visibility) -> void
-      end
-
-      # A `popen` that tells its groups each process it started.
-      class Opening < Module
-        def initialize: (NewGroups groups) -> void
-      end
-
       @recorded: SharedKernel::Generic::Processes::RecordedGroups
 
       # Prepends `hooking` to each of `targets`.
@@ -52,6 +41,11 @@ module PokaYokeMutation
       # As `started`, for the process that `io` reads or writes, and returns
       # `io`.
       def opened: (SpawnCall call, IO? io) -> IO?
+
+      private
+
+      # Prepends each hook to its targets.
+      def hooked: (Array[Module] spawners, Array[Module] openers, Array[Module] private_spawners) -> nil
     end
   end
 end

@@ -43,6 +43,12 @@ module PokaYokeMutation
       assert_equal(["Ignored", "No test can run it."], [result.status, result.status_reason])
     end
 
+    def test_the_result_of_a_static_red_rabbit_that_did_not_run_is_static
+      result = Orchestrator::RedRabbitResult.unrun_static(red_rabbit, "Ignored", "It runs once.")
+
+      assert_equal([true, "Ignored", "It runs once."], [result.static, result.status, result.status_reason])
+    end
+
     def test_results_with_equal_members_are_equal
       assert_equal(red_rabbit_result, Orchestrator::RedRabbitResult.new(*red_rabbit_result.to_h.values))
     end

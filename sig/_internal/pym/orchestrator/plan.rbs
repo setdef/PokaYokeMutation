@@ -17,15 +17,10 @@ module PokaYokeMutation
 
       STATIC: String
 
-      UNRUN_STATUSES: Hash[Symbol, String]
-
-      UNRUN_REASONS: Hash[Symbol, String]
+      # The result of a red rabbit for each of the fates `unrun` takes.
+      UNRUN: Hash[Symbol, ^(SharedKernel::Verification::RedRabbit) -> RedRabbitResult]
 
       def self.ids: (Array[SharedKernel::Verification::PokaYokeResult] results) -> Array[String]
-
-      # The `status`, with `reason`, of each of `red_rabbits`, in order, and
-      # whether each is static.
-      def self.results: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, String status, String? reason, ?static: bool) -> Array[RedRabbitResult]
 
       # The results of the red rabbits that don't run: `Ignored` for a file that
       # loaded before the hook, then `Ignored` for being static, which marks each

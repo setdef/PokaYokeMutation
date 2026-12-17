@@ -43,10 +43,13 @@ module PokaYokeMutation
                   | (SharedKernel::Verification::RedRabbit red_rabbit, String status, String? status_reason, Array[String] rejected_by, Array[String] controls, Integer? poka_yokes_completed, Float? duration_ms, bool static) -> instance
 
       # The result of `red_rabbit` that ran through no poka-yoke: `status` and
-      # `reason`, with no controls and no time, and `static` for whether its code
-      # runs once, when its file loads. Raises ArgumentError when `status` isn't in
-      # `STATUSES`.
-      def self.unrun: (SharedKernel::Verification::RedRabbit red_rabbit, String status, ?String? reason, ?static: bool) -> RedRabbitResult
+      # `reason`, with no controls and no time. Raises ArgumentError when `status`
+      # isn't in `STATUSES`.
+      def self.unrun: (SharedKernel::Verification::RedRabbit red_rabbit, String status, ?String? reason) -> RedRabbitResult
+
+      # As `unrun`, for a red rabbit whose code runs once, when its file loads, so
+      # the result is static.
+      def self.unrun_static: (SharedKernel::Verification::RedRabbit red_rabbit, String status, String reason) -> RedRabbitResult
 
       def self.readers: () -> Hash[Symbol, Proc]
 

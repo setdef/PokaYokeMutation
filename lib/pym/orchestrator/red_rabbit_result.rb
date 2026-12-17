@@ -21,7 +21,7 @@ module PokaYokeMutation
       STATUSES = %w[Rejected FalselyAccepted NoControls CompileError RuntimeError Timeout Ignored].freeze
       public_constant(:STATUSES)
 
-      def self.unrun(red_rabbit, status, reason = nil, static: false)
+      def self.unrun(red_rabbit, status, reason = nil)
         new(
           red_rabbit:,
           status:,
@@ -30,8 +30,12 @@ module PokaYokeMutation
           controls: [],
           poka_yokes_completed: nil,
           duration_ms: nil,
-          static:
+          static: false
         )
+      end
+
+      def self.unrun_static(red_rabbit, status, reason)
+        unrun(red_rabbit, status, reason).with(static: true)
       end
 
       def self.readers

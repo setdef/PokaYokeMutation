@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require_relative "../shared_kernel/generic/processes/recorded_groups"
+require_relative "new_groups/opening"
+require_relative "new_groups/spawning"
 require_relative "spawn_call"
 
 module PokaYokeMutation
@@ -10,36 +12,6 @@ module PokaYokeMutation
       PRIVATE_SPAWNERS = [::Kernel].freeze
       OPENERS = [::IO.singleton_class].freeze
       private_constant(:SPAWNERS, :PRIVATE_SPAWNERS, :OPENERS)
-
-      class Spawning < Module
-        def initialize(groups, visibility = :public)
-          super()
-          # Steep can't type a block's super with arguments.
-          # steep:ignore:start
-          define_method(:spawn) do |*arguments, **options|
-            pid = super(*arguments, **options)
-            groups.started(SpawnCall.new(arguments, options), pid)
-            pid
-          end
-          # steep:ignore:end
-          __send__(visibility, :spawn)
-        end
-      end
-
-      class Opening < Module
-        def initialize(groups)
-          super()
-          # As in Spawning.
-          # steep:ignore:start
-          define_method(:popen) do |*arguments, **options, &block|
-            call = SpawnCall.new(arguments, options)
-            next groups.opened(call, super(*arguments, **options)) unless block
-
-            super(*arguments, **options, &groups.opening(call, block))
-          end
-          # steep:ignore:end
-        end
-      end
 
       def self.hook(targets, hooking)
         targets.each { |target| target.prepend(hooking) }
@@ -55,10 +27,7 @@ module PokaYokeMutation
         return unless @recorded.recording?
 
         @recorded.open
-        NewGroups.hook(spawners, Spawning.new(self))
-        NewGroups.hook(private_spawners, Spawning.new(self, :private))
-        NewGroups.hook(openers, Opening.new(self))
-        nil
+        hooked(spawners, openers, private_spawners)
       end
 
       def started(call, pid)
@@ -74,6 +43,13 @@ module PokaYokeMutation
 
       def opening(call, block)
         -> (io) { block.call(opened(call, io)) }
+      end
+
+      private def hooked(spawners, openers, private_spawners)
+        NewGroups.hook(spawners, Spawning.new(self))
+        NewGroups.hook(private_spawners, Spawning.new(self, :private))
+        NewGroups.hook(openers, Opening.new(self))
+        nil
       end
     end
   end

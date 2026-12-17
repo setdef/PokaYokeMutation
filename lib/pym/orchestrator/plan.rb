@@ -17,22 +17,19 @@ module PokaYokeMutation
         "loads it while it sets up the project's bundle, so pym can't run this red rabbit through your poka-yokes."
       STATIC = "This red rabbit is in code that runs once, when Ruby loads its file, and ignore-static is on, so pym " \
         "doesn't run it through your poka-yokes."
-      UNRUN_STATUSES = { before_hook: "Ignored", static: "Ignored", no_controls: "NoControls" }.freeze
-      UNRUN_REASONS = { before_hook: LOADED_BEFORE_HOOK, static: STATIC }.freeze
-      private_constant(:LOADED_BEFORE_HOOK, :STATIC, :UNRUN_STATUSES, :UNRUN_REASONS)
+      UNRUN = {
+        before_hook: -> (red_rabbit) { RedRabbitResult.unrun(red_rabbit, "Ignored", LOADED_BEFORE_HOOK) },
+        static: -> (red_rabbit) { RedRabbitResult.unrun_static(red_rabbit, "Ignored", STATIC) },
+        no_controls: -> (red_rabbit) { RedRabbitResult.unrun(red_rabbit, "NoControls") },
+      }.freeze
+      private_constant(:LOADED_BEFORE_HOOK, :STATIC, :UNRUN)
 
       def self.ids(results)
         results.map { |result| result.poka_yoke.id }
       end
 
       def self.unrun(fates)
-        UNRUN_STATUSES.flat_map do |fate, status|
-          results(fates[fate], status, UNRUN_REASONS[fate], static: fate == :static)
-        end
-      end
-
-      def self.results(red_rabbits, status, reason, static: false)
-        red_rabbits.map { |red_rabbit| RedRabbitResult.unrun(red_rabbit, status, reason, static:) }
+        UNRUN.flat_map { |fate, result| fates[fate].map(&result) }
       end
 
       def initialize(green_rabbit_test, config)
