@@ -4,8 +4,22 @@ module PokaYokeMutation
       class Instrumenter
         module Template
           # The tags that a parser of tags finds in an ERB template, as byte
-          # ranges of its text, in the order of the text.
+          # ranges of its text, in the order of the text, or why it can't
+          # read them.
           class Tags < Data
+            # Why a parser of tags can't read a template's tags, and the
+            # template's line where it stopped, from 1.
+            class Fault < Data
+              # Why, as the end of a sentence that starts "pym doesn't make
+              # red rabbits from the template, because".
+              attr_reader reason: String
+
+              attr_reader line: Integer
+
+              def self.new: (reason: String, line: Integer) -> instance
+                          | (String reason, Integer line) -> instance
+            end
+
             # The byte range of the Ruby in each code tag, as `Source` takes
             # them.
             attr_reader code: Array[Range[Integer]]
@@ -15,8 +29,17 @@ module PokaYokeMutation
             # the range of `# pym permit all `.
             attr_reader comments: Array[Range[Integer]]
 
-            def self.new: (code: Array[Range[Integer]], comments: Array[Range[Integer]]) -> instance
-                        | (Array[Range[Integer]] code, Array[Range[Integer]] comments) -> instance
+            # Why the parser can't read the template's tags, or nil when it
+            # can.
+            attr_reader fault: Fault?
+
+            # No tags, and a fault for `reason` on `line`.
+            def self.unread: (String reason, Integer line) -> Tags
+
+            def self.new: (code: Array[Range[Integer]], comments: Array[Range[Integer]], ?fault: Fault?) -> instance
+                        | (Array[Range[Integer]] code, Array[Range[Integer]] comments, ?Fault? fault) -> instance
+
+            def initialize: (code: Array[Range[Integer]], comments: Array[Range[Integer]], ?fault: Fault?) -> void
           end
         end
       end

@@ -21,13 +21,18 @@ module PokaYokeMutation
         # The template as `read` read it, with the red rabbits that `making`
         # makes of its Ruby, numbered from `first_id`, with the permit
         # comments of its code tags and its comment tags, and its
-        # instrumented template. When Prism can't parse the template's Ruby,
-        # what `UnparsableTemplate#file` gives, with the log of `making`.
+        # instrumented template. When the parser of tags couldn't read its
+        # tags, or Prism can't parse its Ruby, what `UnparsableTemplate#file`
+        # gives, with the log of `making`.
         def instrumented: (ReadFile read, Making making, Integer first_id) -> InstrumentedFile
 
         private
 
-        def parsed: (Prism::ParseResult result) -> LanguageConstructs::ErrorSimulator::ParsedFile
+        # The parser of tags' fault, or why Prism can't parse the
+        # template's Ruby, or nil.
+        def failure: () -> LanguageConstructs::Instrumenter::Template::Tags::Fault?
+
+        def parsed: () -> LanguageConstructs::ErrorSimulator::ParsedFile
       end
     end
   end

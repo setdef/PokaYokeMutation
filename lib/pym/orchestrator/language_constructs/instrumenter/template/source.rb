@@ -13,14 +13,15 @@ module PokaYokeMutation
             NOT_A_LINE_BREAK = /[^\r\n]/n
             private_constant(:NOT_A_LINE_BREAK)
 
-            attr_reader :text
+            attr_reader :text, :fault
 
             def self.of(text, tags)
-              new(text:, tags: tags.code, comments: tags.comments)
+              new(text:, tags: tags.code, comments: tags.comments, fault: tags.fault)
             end
 
-            def initialize(text:, tags:, comments: [])
+            def initialize(text:, tags:, comments: [], fault: nil)
               @text = text
+              @fault = fault
               @tags = tags.map { |range| Tag.of(range) }
               @comments = comments
               bytes = text.b
@@ -47,7 +48,7 @@ module PokaYokeMutation
               Instrumenter.new(ruby, pool, method(:in_one_tag?))
             end
 
-            # @dynamic text
+            # @dynamic text, fault
           end
         end
       end

@@ -1,37 +1,33 @@
 # frozen_string_literal: true
 
 require_relative "../../shared_kernel/generic/project_paths/file_name"
+require_relative "../language_constructs/instrumenter/template/tags"
 require_relative "instrumented_file"
 
 module PokaYokeMutation
   module Orchestrator
     class Instrumentation
       class UnparsableTemplate
-        WARNING = "Warning: pym doesn't make red rabbits from %<path>s, because it can't parse the Ruby in the " \
-          "template's tags as Ruby %<ruby_version>s: %<error>s, on line %<line>s."
-        private_constant(:WARNING)
+        WARNING = "Warning: pym doesn't make red rabbits from %<path>s, because %<reason>s, on line %<line>s."
+        RUBY = "it can't parse the Ruby in the template's tags as Ruby %<ruby_version>s: %<error>s"
+        private_constant(:RUBY, :WARNING)
 
-        def initialize(name, result, syntax)
+        def self.fault(result, syntax)
+          error = result.errors.first
+          reason = format(RUBY, ruby_version: syntax.ruby_version, error: error.message)
+          LanguageConstructs::Instrumenter::Template::Tags::Fault.new(reason:, line: error.location.start_line)
+        end
+
+        def initialize(name, fault)
           @name = name
-          @error = result.errors.first
-          @syntax = syntax
+          @fault = fault
         end
 
         def file(read, log)
-          log.warn(warning)
-          InstrumentedFile.unchanged(read)
-        end
-
-        private def warning
+          fault = @fault
           path = SharedKernel::Generic::ProjectPaths::FileName.shown(@name)
-          error = @error
-          format(
-            WARNING,
-            path:,
-            ruby_version: @syntax.ruby_version,
-            error: error.message,
-            line: error.location.start_line
-          )
+          log.warn(format(WARNING, path:, reason: fault.reason, line: fault.line))
+          InstrumentedFile.unchanged(read)
         end
       end
     end
