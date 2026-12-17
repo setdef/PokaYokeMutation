@@ -11,7 +11,7 @@ module PokaYokeMutation
       class FreshSpawn
         def initialize(mode, directory, root, process, program:)
           @start = Command.for(program.ruby, mode, directory)
-          @search_path = program.environment
+          @path_environment = program.environment
           @root = root
           @process = process
         end
@@ -20,7 +20,8 @@ module PokaYokeMutation
           argv = [*@start, *words]
           keeper_environment = SharedKernel::Protocol::ChildEnvironment.with
           SharedKernel::Generic::Processes::ChildProcess.started(keeper_environment, @process) do |group|
-            @process.spawn(@search_path.merge(environment), *argv, { chdir: @root, **streams, **group.spawn_options })
+            options = { chdir: @root, **streams, **group.spawn_options }
+            @process.spawn(@path_environment.merge(environment), *argv, options)
           end
         end
       end

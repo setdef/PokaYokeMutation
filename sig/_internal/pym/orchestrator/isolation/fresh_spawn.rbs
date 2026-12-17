@@ -10,7 +10,7 @@ module PokaYokeMutation
 
         @process: singleton(::Process)
 
-        @search_path: Hash[String, String]
+        @path_environment: Hash[String, String]
 
         # - `mode`: the mode of each process.
         # - `program`: what starts each project process: the project's Ruby, and the
