@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # One ERB template in scope, on its way to the cache. Its red rabbits
+      # come from the Ruby of its code tags, and their offsets, lines, and
+      # columns are the template's. See [ERB
+      # templates](../../../../../docs/contributors/design/erb-templates.md).
+      class TemplateFile
+        @file: ProjectFile
+
+        @parser: _TagParser
+
+        # - `path`: the template's path from `root`, which each of its red
+        #   rabbits holds as its `file`.
+        # - `parser`: what finds the template's tags.
+        def initialize: (String root, String path, _TagParser parser) -> void
+
+        # Reads the template's bytes, tagged UTF-8, finds its tags, and gives
+        # what `ParsedTemplate#instrumented` gives for it, with the template
+        # pool of `pools`.
+        def instrumented: (Pools pools, Making making, Integer first_id) -> InstrumentedFile
+      end
+    end
+  end
+end

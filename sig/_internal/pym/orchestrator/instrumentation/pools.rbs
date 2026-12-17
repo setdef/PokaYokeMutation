@@ -8,6 +8,10 @@ module PokaYokeMutation
         # project's Ruby.
         attr_reader ruby: LanguageConstructs::Instrumenter::Parsing::Pool
 
+        # The pool for ERB templates, which parses the Ruby of a template as a
+        # partial script, with the syntax of the project's Ruby.
+        attr_reader template: LanguageConstructs::Instrumenter::Parsing::Pool
+
         # - `concurrency`: the most parse workers that each pool runs at once.
         # - `syntax`: the syntax of the project's Ruby.
         def initialize: (Integer concurrency, SharedKernel::LanguageConstructs::Syntax syntax) -> void

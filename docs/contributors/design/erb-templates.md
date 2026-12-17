@@ -1,25 +1,36 @@
 # ERB templates
 
-Two parts put red rabbits into an ERB template: the template instrumenter in the orchestrator, `lib/pym/orchestrator/language_constructs/instrumenter/template/`, and the template hooks in the project process, `lib/pym/project_process/runtime/templates/`, which give an engine the instrumented template. Their doc comments say what each class does, and [ADR 0013](../decisions/0013-red-rabbits-are-compiled-into-the-code-once-and-switched-on-at-run-time.md) records why a template's switches go into its text and are switched on at run time.
+Three parts put red rabbits into an ERB template: the instrumentation's template file, `Orchestrator::Instrumentation::TemplateFile`, which reads a template, makes its red rabbits, and gives it to the cache; the template instrumenter in the orchestrator, `lib/pym/orchestrator/language_constructs/instrumenter/template/`; and the template hooks in the project process, `lib/pym/project_process/runtime/templates/`, which give an engine the instrumented template. Their doc comments say what each class does, and [ADR 0013](../decisions/0013-red-rabbits-are-compiled-into-the-code-once-and-switched-on-at-run-time.md) records why a template's switches go into its text and are switched on at run time.
 
-No verification reaches these parts. `pym` leaves templates out of the default scope with a warning, and the instrumentation refuses a template that a `scope` pattern matches, so the orchestrator never writes a template to the cache, and a project process never installs a hook. The parts and their tests are whole all the same, and this page describes them.
+No verification reaches these parts. `pym` leaves templates out of the default scope with a warning, and the instrumentation refuses a template that a `scope` pattern matches, through `Instrumentation::TemplateRefusal`, so the orchestrator never writes a template to the cache, and a project process never installs a hook. `Instrumentation` takes what a template gets as an argument, and only the tests give it `Instrumentation::Templates`, with tags that they write by hand, because the repository has no parser of tags. The parts and their tests are whole all the same, and this page describes them.
 
 ## Terms
 
 - **Code tag:** a tag whose Ruby runs when the template renders, such as `<% if paid %>` or `<%= total %>`. A comment tag, `<%#`, and a literal `<%%` hold no code.
+- **Parser of tags:** what finds a template's code tags and comment tags, and gives each as a byte range of the template's text (`Instrumentation::_TagParser`).
 - **The template's Ruby:** a text of the template's size in which each code tag's Ruby sits at its offset, a `;` sits in the first byte of each tag's closing, and a space stands for every other byte but CR and LF.
 - **Engine:** what compiles a template into Ruby, such as Erubi, ActionView's subclass of Erubi, Herb's engine, and stdlib `ERB`.
 - **Instrumented template:** the template's text with a switch for each red rabbit inside the Ruby of a tag.
 
 ## The input
 
-The template instrumenter takes the template's text and the byte range of each code tag's Ruby, in order. That is all the rest of the work needs of the template's syntax, so the parser that finds the tags sits in front of this input, and nothing after it depends on which parser that is. The tests write the ranges by hand.
+The template instrumenter takes the template's text, the byte range of each code tag's Ruby, and the byte range of each comment tag's comment, from its `#`, each in order (`Template::Tags`). That is all the rest of the work needs of the template's syntax, so the parser of tags sits in front of this input, and nothing after it depends on which parser that is. The tests write the ranges by hand.
 
 ## The template's Ruby
 
 The template's Ruby keeps each tag's Ruby at its offset and every line break in place, so a Prism node of it has the template's offsets and lines, the error simulator runs on it as on a Ruby file, and each red rabbit's offsets are offsets in the template. Prism parses it as a partial script, because a layout's `yield` is a syntax error in a whole one, and an engine's code runs inside a method. The `;` ends each tag's Ruby, as an engine ends it; without it, `<% a %><% b %>` would read as `a b`. A tag's Ruby can be any part of a construct whose other parts lie in other tags, so only the whole template's Ruby parses.
 
 A red rabbit's location is counted in the template's text, not its Ruby: a character of several bytes outside the tags becomes as many spaces in the template's Ruby, so a column counted there could differ.
+
+## Permit comments
+
+A permit comment in a template is a Ruby comment in a code tag or a comment tag's comment, and `pym` reads both as it reads a Ruby file's comments, from the list that `Template::Source#comments` gives `ErrorSimulator::ParsedFile`. A comment tag's bytes are spaces in the template's Ruby, so Prism never sees its comment, and its text comes from the parser of tags' range instead. A comment in a code tag runs, in the template's Ruby, to the end of its line, past the `;` that ends the tag's Ruby and the spaces of its closing, so its text stops at the end of its tag's Ruby; without that, a permit's reason would end with ` ;`.
+
+The next line of a `next-line` permit comes from the template's Ruby, as a Ruby file's does: the next line that holds code. A line of text, and a line whose tags are comment tags or literals, holds only spaces there, so the next line that holds code is the next line of the template that holds a code tag's Ruby. A line whose one code tag holds only a comment doesn't count, as a line with only a comment doesn't in a Ruby file.
+
+## A template whose Ruby Prism can't parse
+
+`pym` doesn't make red rabbits from such a template, names it and Prism's first error in a warning (`Instrumentation::UnparsableTemplate`), and goes on with the other files, where a Ruby file that Prism can't parse stops the verification. The template still goes to the cache, with its text as its instrumented template, so `Instrumentation::Result` gives every template to the cache alike, and an engine renders the same text either way.
 
 ## Where a switch goes
 
@@ -76,6 +87,7 @@ These chose among ways inside the design that [ADR 0013](../decisions/0013-red-r
 - **Writing `%>` in a red rabbit's text another way,** such as `%\>` in a regexp. It changes the source of the literal, which a poka-yoke can read, and needs a rule for each kind of literal.
 - **Locations counted in the template's Ruby.** Its columns differ from the template's after a character of several bytes outside the tags.
 - **The parser of tags inside the template instrumenter.** A change of parser would change every class that reads its output, and byte ranges are what every parser gives.
+- **An option or an environment variable that turns templates on** while the instrumentation can't find their tags. A user could turn on a path that doesn't work end to end, where only code that passes `Instrumentation` the argument can reach it.
 - **Instrumenting the template's Ruby and giving the engine that.** An engine takes the template's text, with the text between its tags, so the switches go into that text, at the offsets where they go into the template's Ruby.
 - **A prepend on `File.read`.** It reached `ERB.new(File.read(path))` and `Pathname#read`, missed `File.open(path, &:read)` and `IO.read`, and gave every other reader of the file, a poka-yoke that reads it included, the instrumented template.
 - **A subclass of ActionView's `FileSystemResolver`, or a prepend on `Template::Sources::File#to_s` or on `Template#source`.** Each served ActionView the instrumented template, but each depends on a private method, an internal class, or an undocumented method, where the handler for `.erb` is ActionView's public API.
@@ -86,7 +98,7 @@ These chose among ways inside the design that [ADR 0013](../decisions/0013-red-r
 ## Traps
 
 - **A template's text isn't Ruby.** Count lines and columns in the text. Ruby's lexer stops at a NUL, a Ctrl-D, or a Ctrl-Z byte, so the orchestrator counts lines without lexing.
-- **The template's Ruby needs the syntax of a partial script,** in the orchestrator and in the parse workers alike.
+- **The template's Ruby needs the syntax of a partial script,** in the orchestrator and in the parse workers alike, so `Instrumentation::Pools` keeps a pool of parse workers for templates beside the one for Ruby files.
 - **A heredoc whose body lies outside its tag doesn't parse,** and neither does Erubi's code for such a template.
 - **A library changes the text before its engine sees it.** ActionView takes out an `<%# encoding: %>` tag and transcodes the text, so only its handler sees the file's bytes.
 - **A hook's files load in every project process,** so none of them may require a library that defines a constant a project could define too. The handler for ActionView requires `delegate`, so it loads only when ActionView, which requires `delegate` itself, registers a handler.
@@ -98,5 +110,5 @@ These chose among ways inside the design that [ADR 0013](../decisions/0013-red-r
 - It doesn't serve a template that a Ractor other than the main one renders, or notice one.
 - It doesn't notice a template that an engine without a hook compiles and evaluates under another file name, as `ERB::Compiler` with no file name does.
 - It doesn't tell a copy of a template that no pattern selects from the template it copies, when a library gives an engine the text alone, as `ERB.new(File.read(path))` does.
-- It doesn't simulate errors in a template's text outside its tags, or read a deviation permit in a comment tag.
+- It doesn't simulate errors in a template's text outside its tags.
 - Its tests don't render through Herb, which has no gem for Windows.

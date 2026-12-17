@@ -22,6 +22,10 @@ module PokaYokeMutation
 
             # The text of the Ruby comment at `location`.
             def self.of: (Prism::Location location) -> CommentText
+
+            # The text of `comment`, the text of a comment from its `#`, which
+            # starts on `line`.
+            def self.read: (String comment, Integer line) -> CommentText
           end
         end
       end

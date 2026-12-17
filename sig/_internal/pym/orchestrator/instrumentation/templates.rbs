@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # What instruments each ERB template in scope, with the tags that a
+      # parser of tags finds in it.
+      class Templates
+        @parser: _TagParser
+
+        def initialize: (_TagParser parser) -> void
+
+        # The template at `path`, a path from `root`, on its way to the cache.
+        def file: (String root, String path) -> TemplateFile
+      end
+    end
+  end
+end

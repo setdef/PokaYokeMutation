@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative "../language_constructs/error_simulator/made"
+require_relative "../language_constructs/instrumenter/result"
 require_relative "../red_rabbit_result"
 
 module PokaYokeMutation
@@ -27,6 +29,11 @@ module PokaYokeMutation
             unrun: skipped.map { |skip| skipped_result(skip) } + made.ignored.map { |ignored| ignored_result(ignored) },
             red_rabbit_count: made.size
           )
+        end
+
+        def self.unchanged(read)
+          nothing = LanguageConstructs::ErrorSimulator::Made.new(red_rabbits: [], ignored: [])
+          of(read, nothing, LanguageConstructs::Instrumenter::Result.new(source: read.text, skipped: []))
         end
 
         def self.next_id(files)

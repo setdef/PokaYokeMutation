@@ -114,5 +114,21 @@ module PokaYokeMutation
         [refusal([2...4], "<% a\n%>"), refusal([2...4], "<% a\r\n%>")]
       )
     end
+
+    # The ; that ends a tag's Ruby, and the spaces of its closing, lie on the
+    # line of a comment in the tag, so the comment's text stops at the tag's
+    # end. A comment tag's comment comes at its line, among the others.
+    def test_the_comments_are_each_code_tags_comment_to_its_end_and_each_comment_tags_in_the_order_of_lines
+      text = "<% a # one %>\n<%# two %>\n<%= b # three %>\n"
+      source = Source.new(text:, tags: [2...11, 28...39], comments: [16...22])
+      comments = source.comments(Prism.parse(source.ruby, partial_script: true))
+
+      assert_equal(
+        [[" one ", 1], [" two ", 2], [" three ", 3]],
+        comments.map do |comment|
+          [comment.text, comment.line]
+        end
+      )
+    end
   end
 end

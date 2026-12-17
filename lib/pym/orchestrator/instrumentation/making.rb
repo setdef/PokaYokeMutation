@@ -10,6 +10,10 @@ module PokaYokeMutation
           LanguageConstructs::ErrorSimulator::Walk.new(parsed, simulated_errors:, first_id:, policy:).made
         end
 
+        def log
+          policy.log
+        end
+
         # @dynamic simulated_errors, policy
       end
     end

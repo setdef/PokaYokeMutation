@@ -34,6 +34,11 @@ module PokaYokeMutation
             # a `;` after it.
             def copy: (String bytes, String ruby) -> void
 
+            # The range of each comment that starts at one of `starts`, byte
+            # offsets in the template's Ruby, inside this tag's Ruby, from its
+            # start to the end of the tag's Ruby, in the order of `starts`.
+            def comments: (Array[Integer] starts) -> Array[Range[Integer]]
+
             # Whether `stretch` lies inside the tag's Ruby.
             def holds?: (_Stretch stretch) -> bool
 

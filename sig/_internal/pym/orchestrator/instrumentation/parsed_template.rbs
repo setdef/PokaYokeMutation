@@ -1,0 +1,34 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # An ERB template whose Ruby has been parsed, as a partial script.
+      class ParsedTemplate
+        @name: String
+
+        @source: LanguageConstructs::Instrumenter::Template::Source
+
+        @pool: LanguageConstructs::Instrumenter::Parsing::Pool
+
+        @result: Prism::ParseResult
+
+        # - `name`: the template's path from the project's root, which each
+        #   of its red rabbits holds as its `file`.
+        # - `source`: the template's text and tags.
+        # - `pool`: whose syntax parses the template's Ruby, and which parses
+        #   each plain red rabbit.
+        def initialize: (String name, LanguageConstructs::Instrumenter::Template::Source source, LanguageConstructs::Instrumenter::Parsing::Pool pool) -> void
+
+        # The template as `read` read it, with the red rabbits that `making`
+        # makes of its Ruby, numbered from `first_id`, with the permit
+        # comments of its code tags and its comment tags, and its
+        # instrumented template. When Prism can't parse the template's Ruby,
+        # what `UnparsableTemplate#file` gives, with the log of `making`.
+        def instrumented: (ReadFile read, Making making, Integer first_id) -> InstrumentedFile
+
+        private
+
+        def parsed: (Prism::ParseResult result) -> LanguageConstructs::ErrorSimulator::ParsedFile
+      end
+    end
+  end
+end

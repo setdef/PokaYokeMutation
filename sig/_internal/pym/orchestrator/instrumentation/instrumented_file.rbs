@@ -18,6 +18,10 @@ module PokaYokeMutation
 
         private def self.ignored_result: (LanguageConstructs::ErrorSimulator::Ignored ignored) -> RedRabbitResult
 
+        # The file as `read` read it, without red rabbits, with its text as
+        # its instrumented source.
+        def self.unchanged: (ReadFile read) -> InstrumentedFile
+
         # The ID of the first red rabbit of the file after `files`, which used
         # the IDs from 1 in turn.
         def self.next_id: (Array[InstrumentedFile] files) -> Integer

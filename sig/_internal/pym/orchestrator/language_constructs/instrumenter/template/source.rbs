@@ -20,6 +20,9 @@ module PokaYokeMutation
           class Source
             NOT_A_LINE_BREAK: Regexp
 
+            # The template whose text is `text`, with the tags of `tags`.
+            def self.of: (String text, Tags tags) -> Source
+
             # The template's text, as its file holds it.
             attr_reader text: String
 
@@ -29,7 +32,9 @@ module PokaYokeMutation
             #
             # - `tags`: the byte range of the Ruby in each code tag, in order;
             #   `3...9` and `3..8` give the same bytes.
-            def initialize: (text: String, tags: Array[Range[Integer]]) -> void
+            # - `comments`: the byte range of each comment tag's comment, from
+            #   its `#`, as `Tags#comments` gives them.
+            def initialize: (text: String, tags: Array[Range[Integer]], ?comments: Array[Range[Integer]]) -> void
 
             # The Ruby of the template, which Prism parses as a partial script:
             # as many bytes as the template, with each tag's Ruby at its offset,
@@ -39,6 +44,13 @@ module PokaYokeMutation
             # bytes outside the tags becomes as many spaces, so count columns in
             # the template.
             def ruby: () -> String
+
+            # The comments that the permit comments are read from, in the
+            # order of their lines: each Ruby comment that Prism found in
+            # `result`, the parse of the template's Ruby, up to the end of its
+            # tag's Ruby, and each comment tag's comment, at the template's
+            # line where it starts.
+            def comments: (Prism::ParseResult result) -> Array[ErrorSimulator::Permits::CommentText]
 
             # Whether `stretch`, a stretch of the template's Ruby, lies inside
             # one code tag's Ruby, the only place where a switch can go.
@@ -54,6 +66,7 @@ module PokaYokeMutation
 
             @text: String
             @tags: Array[Tag]
+            @comments: Array[Range[Integer]]
           end
         end
       end

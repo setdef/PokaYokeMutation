@@ -20,6 +20,12 @@ module PokaYokeMutation
         def instrumented: (Pools pools, Making making, Integer first_id) -> InstrumentedFile
       end
 
+      # What finds the tags of an ERB template.
+      interface _TagParser
+        # The tags of the template whose text is `text`.
+        def call: (String text) -> LanguageConstructs::Instrumenter::Template::Tags
+      end
+
       # What the instrumentation does with an ERB template in scope.
       interface _Templates
         # What instruments the template at `path`, a path from `root`, or a
@@ -43,8 +49,8 @@ module PokaYokeMutation
       # - `simulated_errors`: the errors to simulate,
       #   `LanguageConstructs::ErrorSimulator::ALL` by default.
       # - `log`: where a warning about a file goes.
-      # - `templates`: what an ERB template in scope gets; by default,
-      #   `TemplateRefusal`.
+      # - `templates`: what an ERB template in scope gets: by default,
+      #   `TemplateRefusal`, and `Templates` to instrument it.
       def initialize: (SharedKernel::Verification::Project project, Configure::Config config, ?Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, log: Log, ?templates: _Templates) -> void
 
       # The red rabbits of the files at `paths`, paths from the root, and each

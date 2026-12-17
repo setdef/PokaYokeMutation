@@ -14,7 +14,11 @@ module PokaYokeMutation
             end
 
             def self.of(location)
-              new(text: location.slice.scrub.delete_prefix(HASH), line: location.start_line)
+              read(location.slice, location.start_line)
+            end
+
+            def self.read(comment, line)
+              new(text: comment.scrub.delete_prefix(HASH), line:)
             end
 
             # @dynamic text, line

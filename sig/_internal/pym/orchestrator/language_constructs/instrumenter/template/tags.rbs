@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Template
+          # The tags that a parser of tags finds in an ERB template, as byte
+          # ranges of its text, in the order of the text.
+          class Tags < Data
+            # The byte range of the Ruby in each code tag, as `Source` takes
+            # them.
+            attr_reader code: Array[Range[Integer]]
+
+            # The byte range of each comment tag's comment, from its `#` to
+            # the byte before the tag's closing: in `<%# pym permit all %>`,
+            # the range of `# pym permit all `.
+            attr_reader comments: Array[Range[Integer]]
+
+            def self.new: (code: Array[Range[Integer]], comments: Array[Range[Integer]]) -> instance
+                        | (Array[Range[Integer]] code, Array[Range[Integer]] comments) -> instance
+          end
+        end
+      end
+    end
+  end
+end

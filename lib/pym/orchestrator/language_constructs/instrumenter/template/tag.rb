@@ -27,6 +27,15 @@ module PokaYokeMutation
               ruby[end_offset] = END_OF_TAG
             end
 
+            def comments(starts)
+              # A comment in a code tag runs to the end of its line in the
+              # template's Ruby, past the ; that ends the tag's Ruby, so each
+              # ends with the tag's Ruby. Comment::PATTERN reads one line, so
+              # a comment cut there over several lines reads as one cut at its
+              # line's end.
+              starts.filter_map { |start| (start...end_offset) if (start_offset...end_offset).cover?(start) }
+            end
+
             def holds?(stretch)
               start_offset <= stretch.start_offset && stretch.end_offset <= end_offset
             end

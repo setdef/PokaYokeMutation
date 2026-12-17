@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../../instrumenter"
+require_relative "comment_texts"
 require_relative "tag"
 
 module PokaYokeMutation
@@ -14,9 +15,14 @@ module PokaYokeMutation
 
             attr_reader :text
 
-            def initialize(text:, tags:)
+            def self.of(text, tags)
+              new(text:, tags: tags.code, comments: tags.comments)
+            end
+
+            def initialize(text:, tags:, comments: [])
               @text = text
               @tags = tags.map { |range| Tag.of(range) }
+              @comments = comments
               bytes = text.b
               @tags.reduce(0) { |acc, elem| elem.checked(bytes, acc) }
             end
@@ -26,6 +32,11 @@ module PokaYokeMutation
               ruby = bytes.gsub(NOT_A_LINE_BREAK, " ")
               @tags.each { |tag| tag.copy(bytes, ruby) }
               ruby.force_encoding(@text.encoding)
+            end
+
+            def comments(result)
+              starts = result.comments.map { |comment| comment.location.start_offset }
+              CommentTexts.new(@text).at(@tags.flat_map { |tag| tag.comments(starts) } + @comments)
             end
 
             def in_one_tag?(stretch)

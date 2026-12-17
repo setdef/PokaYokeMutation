@@ -1,0 +1,32 @@
+module PokaYokeMutation
+  module Orchestrator
+    module LanguageConstructs
+      class Instrumenter
+        module Template
+          # The comments of a template that the permit comments are read
+          # from, by their byte ranges in the template's text.
+          class CommentTexts
+            LINE_FEED: String
+
+            @text: String
+
+            @bytes: String
+
+            # - `text`: the template's text.
+            def initialize: (String text) -> void
+
+            # The comment at each of `ranges`, each from its `#`, at the
+            # template's line where it starts, in the order of the text.
+            def at: (Array[Range[Integer]] ranges) -> Array[ErrorSimulator::Permits::CommentText]
+
+            private
+
+            def slice: (Range[Integer] range) -> String
+
+            def line_of: (Integer offset) -> Integer
+          end
+        end
+      end
+    end
+  end
+end

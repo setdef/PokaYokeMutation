@@ -16,6 +16,9 @@ module PokaYokeMutation
 
         # The red rabbits of `parsed`, numbered from `first_id`.
         def made: (LanguageConstructs::ErrorSimulator::ParsedFile parsed, Integer first_id) -> LanguageConstructs::ErrorSimulator::Made
+
+        # The log of the policy.
+        def log: () -> Log
       end
     end
   end
