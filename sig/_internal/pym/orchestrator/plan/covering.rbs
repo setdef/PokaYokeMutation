@@ -1,0 +1,29 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Plan
+      # The poka-yokes that passed in the green rabbit test, and each red rabbit's
+      # controls among them. A skipped poka-yoke is never a control.
+      class Covering
+        NO_RESULT: String
+
+        # Raises PokaYokeMutation::Orchestrator::Plan::Error when `green_rabbit_test` holds
+        # a bucket for a poka-yoke it has no result for.
+        def self.check: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test) -> nil
+
+        # The controls of each red rabbit by its ID, each in the order of `passed`.
+        def self.by_red_rabbit: (Array[SharedKernel::Verification::PokaYokeResult] passed, Hash[String, Array[Integer]] buckets) -> Hash[Integer, Array[SharedKernel::Verification::PokaYokeResult]]
+
+        @by_red_rabbit: Hash[Integer, Array[SharedKernel::Verification::PokaYokeResult]]
+
+        # The poka-yokes that passed, in the order they ran.
+        attr_reader passed: Array[SharedKernel::Verification::PokaYokeResult]
+
+        # Raises as `check` does.
+        def initialize: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test) -> void
+
+        # The controls of the red rabbit `id`, in the order they ran.
+        def of: (Integer id) -> Array[SharedKernel::Verification::PokaYokeResult]
+      end
+    end
+  end
+end
