@@ -12,8 +12,8 @@ module PokaYokeMutation
           @files = files.to_set { |path| SharedKernel::Generic::ProjectPaths::FileName.of(path) }
         end
 
-        def split(red_rabbits, paths)
-          red_rabbits.partition { |red_rabbit| @files.include?(paths[red_rabbit.file]) }
+        def include?(red_rabbit, paths)
+          @files.include?(paths[red_rabbit.file])
         end
       end
     end

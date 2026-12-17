@@ -15,6 +15,13 @@ module PokaYokeMutation
 
       def self.ids: (Array[SharedKernel::Verification::PokaYokeResult] results) -> Array[String]
 
+      # The results of the red rabbits that don't run, `Ignored` for a file that
+      # loaded before the hook before `NoControls`, each in order.
+      #
+      # - `fates`: the red rabbits by what becomes of them, `:before_hook` and
+      #   `:no_controls`.
+      def self.unrun: (Hash[Symbol, Array[SharedKernel::Verification::RedRabbit]] fates) -> Array[RedRabbitResult]
+
       def self.no_controls: (Array[SharedKernel::Verification::RedRabbit] red_rabbits) -> Array[RedRabbitResult]
 
       # The result `NoControls` of `red_rabbit`.
@@ -27,7 +34,7 @@ module PokaYokeMutation
 
       @time_limit: TimeLimit
 
-      @before_hook: BeforeHook
+      @fates: Fates
 
       # Raises PokaYokeMutation::Orchestrator::Plan::Error when `green_rabbit_test` holds
       # a bucket for a poka-yoke it has no result for.

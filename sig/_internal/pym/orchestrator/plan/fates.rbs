@@ -1,0 +1,27 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Plan
+      # What becomes of each red rabbit: `:before_hook` when its file loaded before
+      # the loader's hook, `:no_controls` when no poka-yoke that passed reached it,
+      # and `:run` otherwise.
+      class Fates
+        NONE: Array[SharedKernel::Verification::RedRabbit]
+
+        @map: Map
+
+        @before_hook: BeforeHook
+
+        def initialize: (Map map, BeforeHook before_hook) -> void
+
+        # `red_rabbits` by their fates, each in order. A fate that no red rabbit has
+        # holds an empty array.
+        #
+        # - `paths`: as `BeforeHook#include?` takes it.
+        def sort: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, Hash[String, String] paths) -> Hash[Symbol, Array[SharedKernel::Verification::RedRabbit]]
+
+        # What becomes of `red_rabbit`.
+        def of: (SharedKernel::Verification::RedRabbit red_rabbit, Hash[String, String] paths) -> Symbol
+      end
+    end
+  end
+end

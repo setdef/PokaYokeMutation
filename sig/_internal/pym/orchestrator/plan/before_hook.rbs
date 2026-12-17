@@ -10,12 +10,11 @@ module PokaYokeMutation
         #   encoding.
         def initialize: (Array[String] files) -> void
 
-        # The red rabbits of those files, and the others, each in the order of
-        # `red_rabbits`.
+        # Whether `red_rabbit` is of one of those files.
         #
         # - `paths`: each instrumented file's absolute path, by the name that its red
-        #   rabbits give it. A red rabbit whose file isn't a key goes with the others.
-        def split: (Array[SharedKernel::Verification::RedRabbit] red_rabbits, Hash[String, String] paths) -> [Array[SharedKernel::Verification::RedRabbit], Array[SharedKernel::Verification::RedRabbit]]
+        #   rabbits give it. A red rabbit whose file isn't a key isn't of one.
+        def include?: (SharedKernel::Verification::RedRabbit red_rabbit, Hash[String, String] paths) -> bool
       end
     end
   end

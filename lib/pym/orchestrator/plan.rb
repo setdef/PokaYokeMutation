@@ -4,6 +4,7 @@ require_relative "../shared_kernel/verification/red_rabbit_test"
 require_relative "events/plan_ready"
 require_relative "plan/before_hook"
 require_relative "plan/error"
+require_relative "plan/fates"
 require_relative "plan/map"
 require_relative "plan/time_limit"
 require_relative "red_rabbit_result"
@@ -17,6 +18,10 @@ module PokaYokeMutation
 
       def self.ids(results)
         results.map { |result| result.poka_yoke.id }
+      end
+
+      def self.unrun(fates)
+        loaded_before_hook(fates[:before_hook]) + no_controls(fates[:no_controls])
       end
 
       def self.no_controls(red_rabbits)
@@ -34,16 +39,12 @@ module PokaYokeMutation
       def initialize(green_rabbit_test, config)
         @map = Map.new(green_rabbit_test)
         @time_limit = TimeLimit.new(green_rabbit_test, config)
-        @before_hook = BeforeHook.new(green_rabbit_test.files_loaded_before_hook)
+        @fates = Fates.new(@map, BeforeHook.new(green_rabbit_test.files_loaded_before_hook))
       end
 
       def call(red_rabbits, paths)
-        # A file that loaded before the hook has no switch in it, so a
-        # poka-yoke can't run its red rabbits, and Ignored with that reason
-        # says more than NoControls would.
-        early, rest = @before_hook.split(red_rabbits, paths)
-        covered, uncovered = rest.partition { |red_rabbit| @map.poka_yokes(red_rabbit.id).any? }
-        Events::PlanReady.new(runs: runs(covered), unrun: Plan.loaded_before_hook(early) + Plan.no_controls(uncovered))
+        fates = @fates.sort(red_rabbits, paths)
+        Events::PlanReady.new(runs: runs(fates[:run]), unrun: Plan.unrun(fates))
       end
 
       private def runs(red_rabbits)
