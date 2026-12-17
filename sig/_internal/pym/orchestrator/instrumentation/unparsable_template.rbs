@@ -1,30 +1,32 @@
 module PokaYokeMutation
   module Orchestrator
     class Instrumentation
-      # An ERB template whose tags its parser of tags can't read, or whose
-      # Ruby Prism can't parse. `pym` doesn't make red rabbits from it, names
-      # it in a warning, and goes on with the verification.
+      # An ERB template whose Ruby Prism can't parse. `pym` doesn't make red
+      # rabbits from it, names it in a warning, and goes on with the
+      # verification.
       class UnparsableTemplate
         WARNING: String
 
-        RUBY: String
-
         @name: String
 
-        @fault: LanguageConstructs::Instrumenter::Template::Tags::Fault
+        @error: Prism::ParseError
 
-        # Why Prism can't parse the template's Ruby, from `result`, the
-        # failed parse, whose first error it gives, with `syntax`.
-        def self.fault: (Prism::ParseResult result, SharedKernel::LanguageConstructs::Syntax syntax) -> LanguageConstructs::Instrumenter::Template::Tags::Fault
+        @syntax: SharedKernel::LanguageConstructs::Syntax
 
         # - `name`: the template's path from the project's root.
-        # - `fault`: why `pym` doesn't make red rabbits from it.
-        def initialize: (String name, LanguageConstructs::Instrumenter::Template::Tags::Fault fault) -> void
+        # - `result`: the failed parse of the template's Ruby, whose first
+        #   error the warning gives.
+        # - `syntax`: the syntax it was parsed with.
+        def initialize: (String name, Prism::ParseResult result, SharedKernel::LanguageConstructs::Syntax syntax) -> void
 
-        # Writes a warning that names the template, the fault's reason, and
+        # Writes a warning that names the template, Prism's first error, and
         # its line to `log`, and gives the template as `read` read it,
         # unchanged and without red rabbits.
         def file: (ReadFile read, Log log) -> InstrumentedFile
+
+        private
+
+        def warning: () -> String
       end
     end
   end

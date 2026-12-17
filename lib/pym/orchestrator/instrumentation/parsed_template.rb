@@ -17,21 +17,15 @@ module PokaYokeMutation
         end
 
         def instrumented(read, making, first_id)
-          fault = failure
-          return UnparsableTemplate.new(@name, fault).file(read, making.log) if fault
+          result = @result
+          return UnparsableTemplate.new(@name, result, @pool.syntax).file(read, making.log) if result.failure?
 
-          made = making.made(parsed, first_id)
+          made = making.made(parsed(result), first_id)
           splicing = LanguageConstructs::Instrumenter::Template::Splicing.new(@source, @pool)
           InstrumentedFile.of(read, made, splicing.instrument(made.red_rabbits))
         end
 
-        private def failure
-          result = @result
-          @source.fault || (UnparsableTemplate.fault(result, @pool.syntax) if result.failure?)
-        end
-
-        private def parsed
-          result = @result
+        private def parsed(result)
           LanguageConstructs::ErrorSimulator::ParsedFile.new(path: @name, result:, comments: @source.comments(result))
         end
       end

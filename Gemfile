@@ -94,12 +94,6 @@ gem "ferro-usage_lib", "0.10.3", platforms: tests_ruby, require: false, force_ru
 # vendor/cache holds, so without this line `bundle lock --update` can't find
 # rb_sys.
 gem "rb_sys", "~> 0.9.129", platforms: tests_ruby, require: false
-# Finds the tags of ERB templates, in the orchestrator, which loads it from
-# pym's Fledge app at the version that the app locks, as refract above.
-# Herb has no gem for Windows, and its source gem doesn't install there
-# (setdef/PokaYokeMutation#165), so only the tests' Ruby on Linux and macOS
-# installs it, and the tests that need it run where it loads.
-gem "herb", "0.11.3", platforms: "mri_41", require: false
 
 # Lints the code and the Ruby in Markdown, with the plugins below.
 gem "rubocop", "~> 1.21"

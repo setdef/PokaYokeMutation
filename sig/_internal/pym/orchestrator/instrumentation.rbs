@@ -50,8 +50,7 @@ module PokaYokeMutation
       #   `LanguageConstructs::ErrorSimulator::ALL` by default.
       # - `log`: where a warning about a file goes.
       # - `templates`: what an ERB template in scope gets: by default,
-      #   `TemplateRefusal`, and `Templates`, with a parser of tags such as
-      #   `HerbTags`, to instrument it.
+      #   `TemplateRefusal`, and `Templates` to instrument it.
       def initialize: (SharedKernel::Verification::Project project, Configure::Config config, ?Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, log: Log, ?templates: _Templates) -> void
 
       # The red rabbits of the files at `paths`, paths from the root, and each

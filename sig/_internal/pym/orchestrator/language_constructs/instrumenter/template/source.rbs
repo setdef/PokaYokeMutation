@@ -26,10 +26,6 @@ module PokaYokeMutation
             # The template's text, as its file holds it.
             attr_reader text: String
 
-            # Why the parser of tags couldn't read the template's tags, or
-            # nil.
-            attr_reader fault: Tags::Fault?
-
             # Raises ArgumentError, naming the range at fault, when a range
             # starts before the byte after the one before it, ends at or past
             # the end of the text, or is followed by a line break.
@@ -38,9 +34,7 @@ module PokaYokeMutation
             #   `3...9` and `3..8` give the same bytes.
             # - `comments`: the byte range of each comment tag's comment, from
             #   its `#`, as `Tags#comments` gives them.
-            # - `fault`: why the parser couldn't read the tags, as
-            #   `Tags#fault` gives it.
-            def initialize: (text: String, tags: Array[Range[Integer]], ?comments: Array[Range[Integer]], ?fault: Tags::Fault?) -> void
+            def initialize: (text: String, tags: Array[Range[Integer]], ?comments: Array[Range[Integer]]) -> void
 
             # The Ruby of the template, which Prism parses as a partial script:
             # as many bytes as the template, with each tag's Ruby at its offset,
@@ -73,7 +67,6 @@ module PokaYokeMutation
             @text: String
             @tags: Array[Tag]
             @comments: Array[Range[Integer]]
-            @fault: Tags::Fault?
           end
         end
       end

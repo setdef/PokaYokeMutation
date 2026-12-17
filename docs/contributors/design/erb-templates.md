@@ -2,7 +2,7 @@
 
 Three parts put red rabbits into an ERB template: the instrumentation's template file, `Orchestrator::Instrumentation::TemplateFile`, which reads a template, makes its red rabbits, and gives it to the cache; the template instrumenter in the orchestrator, `lib/pym/orchestrator/language_constructs/instrumenter/template/`; and the template hooks in the project process, `lib/pym/project_process/runtime/templates/`, which give an engine the instrumented template. Their doc comments say what each class does, and [ADR 0013](../decisions/0013-red-rabbits-are-compiled-into-the-code-once-and-switched-on-at-run-time.md) records why a template's switches go into its text and are switched on at run time.
 
-No verification reaches these parts. `pym` leaves templates out of the default scope with a warning, and the instrumentation refuses a template that a `scope` pattern matches, through `Instrumentation::TemplateRefusal`, so the orchestrator never writes a template to the cache, and a project process never installs a hook. `Instrumentation` takes what a template gets as an argument, and only the tests give it `Instrumentation::Templates`, with the Herb adapter of the parser of tags, `Instrumentation::HerbTags`, or with tags that they write by hand. The parts and their tests are whole all the same, and this page describes them.
+No verification reaches these parts. `pym` leaves templates out of the default scope with a warning, and the instrumentation refuses a template that a `scope` pattern matches, through `Instrumentation::TemplateRefusal`, so the orchestrator never writes a template to the cache, and a project process never installs a hook. `Instrumentation` takes what a template gets as an argument, and only the tests give it `Instrumentation::Templates`, with tags that they write by hand, because the repository has no parser of tags. The parts and their tests are whole all the same, and this page describes them.
 
 ## Terms
 
@@ -14,26 +14,7 @@ No verification reaches these parts. `pym` leaves templates out of the default s
 
 ## The input
 
-The template instrumenter takes the template's text, the byte range of each code tag's Ruby, and the byte range of each comment tag's comment, from its `#`, each in order (`Template::Tags`). That is all the rest of the work needs of the template's syntax, so the parser of tags sits in front of this input, and nothing after it depends on which parser that is. The tests of the template instrumenter write the ranges by hand.
-
-## The parser of tags
-
-Herb finds a template's tags, as [#165](https://github.com/setdef/PokaYokeMutation/issues/165) decided. `HerbTags` calls `Herb.parse` once and reads each ERB node's opening and content tokens: a code tag's content is its Ruby, a comment tag's content starts after the `#` that Herb's opening holds, and a tag whose opening starts with `<%%` is a literal. Its options are:
-
-- **`html: false, analyze: false`.** Herb reads the ERB tags alone, as Erubi and stdlib `ERB` do, and every ERB node is then a child of the document.
-- **`timeout: 0`,** which turns Herb's time limit off. With a limit, which tags Herb finds, and so which red rabbits a verification makes, would depend on the computer's speed.
-- **`max_errors: nil`,** which takes away Herb's cap of 25 errors, past which Herb records none.
-
-For each template where Herb reports an error, `pym` names the template in a warning and doesn't make red rabbits from it, as for a template whose Ruby Prism can't parse. With `analyze: false`, Herb doesn't report `RubyParseError` or the errors of a control-flow construct split across tags, which Prism judges through the template's Ruby instead. A NUL byte gets the same warning before Herb runs, because Herb reads its input as a C string and stops at the NUL without an error.
-
-These lost:
-
-- **Herb's defaults, with every error but `RubyParseError` and the control-flow errors making the template unreadable.** Herb then reports an element that opens in a partial and closes in its layout, which is ordinary, and `pym` wouldn't make red rabbits from those templates.
-- **Herb's defaults, with its HTML errors ignored too.** It keeps a list of Herb's HTML error classes that drifts with each Herb release.
-- **`Herb.lex` for the ranges, beside `Herb.parse` for the errors.** It reads the same tags twice; #165 records that the ERB tags of `Herb.parse`'s tree matched `Herb.lex`'s tokens in 53 templates.
-- **`Herb.lex` alone.** It doesn't report errors, so an unclosed tag passes without a word.
-
-`HerbTags` takes the `Herb` module as an argument. `Testing::TagParserContract` holds it to the same tags with a stand-in that gives Herb's answers, which runs on every system, and with the real Herb wherever Herb loads, so every system reaches every line of the adapter without an exclusion from coverage. Tests of the real Herb alone lost, because the adapter's lines would go uncovered on Windows, where Herb doesn't install.
+The template instrumenter takes the template's text, the byte range of each code tag's Ruby, and the byte range of each comment tag's comment, from its `#`, each in order (`Template::Tags`). That is all the rest of the work needs of the template's syntax, so the parser of tags sits in front of this input, and nothing after it depends on which parser that is. The tests write the ranges by hand.
 
 ## The template's Ruby
 
@@ -122,12 +103,10 @@ These chose among ways inside the design that [ADR 0013](../decisions/0013-red-r
 - **A library changes the text before its engine sees it.** ActionView takes out an `<%# encoding: %>` tag and transcodes the text, so only its handler sees the file's bytes.
 - **A hook's files load in every project process,** so none of them may require a library that defines a constant a project could define too. The handler for ActionView requires `delegate`, so it loads only when ActionView, which requires `delegate` itself, registers a handler.
 - **A hook's parameters are part of what a library sees,** as Tilt's reading of `ERB#initialize` shows.
-- **With `html: false`, Herb closes a tag at `%%>` without an error,** where Erubi and stdlib `ERB` read `%%>` as text inside the tag and the template doesn't compile at all. `pym` makes red rabbits from the Ruby before the `%%>`, and the template's text after it, Ruby included, counts as text.
-- **`HerbStandIn` gives the answers of the Herb that the app locks.** When the app takes a new Herb, record the stand-in's answers again from it, or the contract holds the adapter to an older Herb on Windows alone.
 
 ## What it doesn't do
 
-- The template instrumenter doesn't find a template's tags or read its file, and no part learns which engine renders a template.
+- It doesn't find a template's tags, read its file, or know which engine renders it.
 - It doesn't serve a template that a Ractor other than the main one renders, or notice one.
 - It doesn't notice a template that an engine without a hook compiles and evaluates under another file name, as `ERB::Compiler` with no file name does.
 - It doesn't tell a copy of a template that no pattern selects from the template it copies, when a library gives an engine the text alone, as `ERB.new(File.read(path))` does.

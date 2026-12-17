@@ -30,13 +30,6 @@ module PokaYokeMutation
       text
     end
 
-    # The template whose text is +text+, after recording that the parser
-    # can't read its tags, for +reason+, on +line+.
-    def unread(text, reason, line)
-      @tags[text] = Tags.unread(reason, line)
-      text
-    end
-
     # The tags recorded for +text+.
     def call(text)
       @tags[text]
