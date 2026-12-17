@@ -26,8 +26,7 @@ module PokaYokeMutation
     end
 
     def test_each_red_rabbit_of_a_template_takes_effect_in_a_process_that_renders_it_through_erubi
-      # TemplateProject's template, which comes later, hides TemplateInstrumentation's.
-      write("app/total.html.erb", @tags.template("<p><%=", [:code, " a + b "], "%></p>\n"))
+      written_template("app/total.html.erb", "<p><%=", [:code, " a + b "], "%></p>\n")
       cache = folder
       instrumented_templates(%w[app/total.html.erb]).cached.write(cache)
       path = File.join(@root, "app/total.html.erb")

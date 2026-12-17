@@ -5,7 +5,7 @@ require_relative("instrumentation_project")
 require "pym/orchestrator/instrumentation/templates"
 
 module PokaYokeMutation
-  # A project of its own for the tests of what the instrumentation does with
+  # A project for the tests of what the instrumentation does with
   # an ERB template, with each template's tags written by hand, as HandTags
   # says.
   module ::TemplateInstrumentation
@@ -17,7 +17,7 @@ module PokaYokeMutation
     end
 
     # Writes the template whose parts are +parts+ to +name+.
-    def template(name, *parts)
+    def written_template(name, *parts)
       write(name, @tags.template(*parts))
     end
 

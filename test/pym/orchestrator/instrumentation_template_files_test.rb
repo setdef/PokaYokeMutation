@@ -14,7 +14,7 @@ module PokaYokeMutation
     parallelize_me!
 
     def test_a_templates_red_rabbits_are_at_the_templates_offsets
-      template("app/cart.html.erb", "<p><%=", [:code, " a + b "], "%></p>\n")
+      written_template("app/cart.html.erb", "<p><%=", [:code, " a + b "], "%></p>\n")
       red_rabbit = instrumented_templates(%w[app/cart.html.erb]).red_rabbits.first
 
       assert_equal(
@@ -24,7 +24,7 @@ module PokaYokeMutation
     end
 
     def test_a_template_goes_to_the_cache_with_its_text_and_its_switches_in_its_text
-      template("app/cart.html.erb", "<p><%=", [:code, " a + b "], "%></p>\n")
+      written_template("app/cart.html.erb", "<p><%=", [:code, " a + b "], "%></p>\n")
       found = instrumented_templates(%w[app/cart.html.erb])
       cached = found.cached.templates[File.join(@root, "app/cart.html.erb")]
 
@@ -35,7 +35,7 @@ module PokaYokeMutation
     end
 
     def test_a_templates_red_rabbits_take_the_ids_after_the_files_before_it
-      template("app/flag.html.erb", "<%=", [:code, " true "], "%>\n")
+      written_template("app/flag.html.erb", "<%=", [:code, " true "], "%>\n")
       found = instrumented_templates(%w[lib/cart.rb app/flag.html.erb lib/flag.rb])
 
       assert_equal(
@@ -47,13 +47,13 @@ module PokaYokeMutation
     # A layout's yield is a syntax error in a whole script, and an engine
     # compiles a template's code into a method.
     def test_the_ruby_of_a_template_parses_as_a_partial_script
-      template("app/layout.html.erb", "<body><%=", [:code, " yield + 1 "], "%></body>\n")
+      written_template("app/layout.html.erb", "<body><%=", [:code, " yield + 1 "], "%></body>\n")
 
       assert_equal(["yield - 1"], instrumented_templates(%w[app/layout.html.erb]).red_rabbits.map(&:replacement))
     end
 
     def test_a_template_whose_ruby_does_not_parse_is_named_in_a_warning_and_the_others_go_on
-      template("app/broken.html.erb", "<%", [:code, " if a + b "], "%>\n<p>\n")
+      written_template("app/broken.html.erb", "<%", [:code, " if a + b "], "%>\n<p>\n")
       warnings = StringIO.new
       found = instrumented_templates(%w[app/broken.html.erb lib/cart.rb], warnings:)
 
@@ -67,7 +67,7 @@ module PokaYokeMutation
     end
 
     def test_a_template_whose_ruby_does_not_parse_goes_to_the_cache_unchanged
-      template("app/broken.html.erb", "<%", [:code, " if a + b "], "%>\n<p>\n")
+      written_template("app/broken.html.erb", "<%", [:code, " if a + b "], "%>\n<p>\n")
       found = instrumented_templates(%w[app/broken.html.erb])
       cached = found.cached.templates[File.join(@root, "app/broken.html.erb")]
 

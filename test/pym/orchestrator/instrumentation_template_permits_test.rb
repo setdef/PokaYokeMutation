@@ -16,7 +16,7 @@ module PokaYokeMutation
     # a line of text, and a red rabbit of each language construct on lines 3
     # and 4: a + b (red rabbit 1) and true (red rabbit 2).
     def permitted(*permit)
-      template(
+      written_template(
         "app/total.html.erb",
         *permit,
         "%>\n<p>Total</p>\n<%=",
@@ -47,7 +47,7 @@ module PokaYokeMutation
     end
 
     def test_an_unknown_name_in_a_comment_tag_is_named_at_the_templates_line
-      template("app/a.html.erb", "<p>\n</p>\n<%", [:comment, "# pym permit Nonsense "], "%>\n")
+      written_template("app/a.html.erb", "<p>\n</p>\n<%", [:comment, "# pym permit Nonsense "], "%>\n")
       warnings = StringIO.new
       instrumented_templates(%w[app/a.html.erb], warnings:)
 
