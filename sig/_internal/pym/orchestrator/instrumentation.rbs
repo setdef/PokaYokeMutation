@@ -13,15 +13,27 @@ module PokaYokeMutation
     #
     # It loads Prism and refract, so only the orchestrator loads it.
     class Instrumentation
-      TEMPLATES: String
+      # What instruments one file in scope, a Ruby file or an ERB template.
+      interface _FileInScope
+        # Reads the file, has `making` make its red rabbits, numbered from
+        # `first_id`, and instruments it with a pool of `pools`.
+        def instrumented: (Pools pools, Making making, Integer first_id) -> InstrumentedFile
+      end
+
+      # What the instrumentation does with an ERB template in scope.
+      interface _Templates
+        # What instruments the template at `path`, a path from `root`, or a
+        # raise when templates can't be instrumented.
+        def file: (String root, String path) -> _FileInScope
+      end
 
       @root: String
 
-      @policy: LanguageConstructs::ErrorSimulator::Policy
+      @making: Making
 
-      @simulated_errors: Array[LanguageConstructs::_LanguageConstructErrors]
+      @templates: _Templates
 
-      @pool: LanguageConstructs::Instrumenter::Parsing::Pool
+      @pools: Pools
 
       # - `project`: whose root the paths start from, and whose Ruby's version
       #   gives the syntax that each file is parsed with.
@@ -31,17 +43,19 @@ module PokaYokeMutation
       # - `simulated_errors`: the errors to simulate,
       #   `LanguageConstructs::ErrorSimulator::ALL` by default.
       # - `log`: where a warning about a file goes.
-      def initialize: (SharedKernel::Verification::Project project, Configure::Config config, ?Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, log: Log) -> void
+      # - `templates`: what an ERB template in scope gets; by default,
+      #   `TemplateRefusal`.
+      def initialize: (SharedKernel::Verification::Project project, Configure::Config config, ?Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, log: Log, ?templates: _Templates) -> void
 
       # The red rabbits of the files at `paths`, paths from the root, and each
       # file's instrumented source. Every parse worker it starts has ended when
       # it returns or raises.
       #
-      # Raises `SharedKernel::Generic::UnsupportedError`, before it reads any
-      # file, when a path is an ERB template. Raises
-      # `LanguageConstructs::SourceCode::Unparsable` for a file that doesn't
-      # parse, `LanguageConstructs::Instrumenter::Error` when the instrumenter
-      # or a parse worker fails, and
+      # Raises what `templates` raises for an ERB template, before it reads
+      # any file: `SharedKernel::Generic::UnsupportedError`, by default.
+      # Raises `LanguageConstructs::SourceCode::Unparsable` for a Ruby file
+      # that doesn't parse, `LanguageConstructs::Instrumenter::Error` when the
+      # instrumenter or a parse worker fails, and
       # `SharedKernel::LanguageConstructs::UnknownSyntaxError` when the
       # installed Prism doesn't know the syntax of the project's Ruby.
       #
@@ -56,9 +70,9 @@ module PokaYokeMutation
 
       private
 
-      def message: (String template) -> String
+      def file: (String path) -> _FileInScope
 
-      def instrument: (Array[String] paths, LanguageConstructs::Instrumenter::Parsing::Pool pool) -> Result
+      def instrument: (Array[_FileInScope] files, Pools pools) -> Result
     end
   end
 end

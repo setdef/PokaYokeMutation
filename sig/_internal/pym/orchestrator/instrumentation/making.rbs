@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # How the error simulator makes each file's red rabbits in one
+      # instrumentation: with which errors, and under which policy.
+      class Making < Data
+        # The errors to simulate.
+        attr_reader simulated_errors: Array[LanguageConstructs::_LanguageConstructErrors]
+
+        # Which red rabbits are `Ignored`, and the log where a warning about
+        # a file goes.
+        attr_reader policy: LanguageConstructs::ErrorSimulator::Policy
+
+        def self.new: (simulated_errors: Array[LanguageConstructs::_LanguageConstructErrors], policy: LanguageConstructs::ErrorSimulator::Policy) -> instance
+                    | (Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, LanguageConstructs::ErrorSimulator::Policy policy) -> instance
+
+        # The red rabbits of `parsed`, numbered from `first_id`.
+        def made: (LanguageConstructs::ErrorSimulator::ParsedFile parsed, Integer first_id) -> LanguageConstructs::ErrorSimulator::Made
+      end
+    end
+  end
+end

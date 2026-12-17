@@ -2,9 +2,10 @@
 
 require_relative("../support/silent_policy")
 require_relative("../test_helper")
+require "pym/orchestrator/instrumentation/making"
+require "pym/orchestrator/instrumentation/pools"
 require "pym/orchestrator/instrumentation/source_file"
 require "pym/orchestrator/language_constructs/error_simulator"
-require "pym/orchestrator/language_constructs/instrumenter/parsing/pool"
 require "pym/orchestrator/language_constructs/source_code/unparsable"
 require "tmpdir"
 
@@ -12,18 +13,19 @@ module PokaYokeMutation
   # Checks what a run does with a project file that doesn't parse.
   class SourceFileSyntaxTest < Minitest::Test
     ErrorSimulator = Orchestrator::LanguageConstructs::ErrorSimulator
-    Instrumenter = Orchestrator::LanguageConstructs::Instrumenter
     SourceCode = Orchestrator::LanguageConstructs::SourceCode
-    private_constant(:ErrorSimulator, :Instrumenter, :SourceCode)
+    private_constant(:ErrorSimulator, :SourceCode)
 
     parallelize_me!
 
     def instrumented(source, ruby_version = RUBY_VERSION)
       Dir.mktmpdir("pym-source-file-") do |root|
         File.binwrite(File.join(root, "broken.rb"), source)
-        file = Orchestrator::Instrumentation::SourceFile.new(root, "broken.rb", 1)
-        pool = Instrumenter::Parsing::Pool.new(1, SharedKernel::LanguageConstructs::Syntax.new(ruby_version:))
-        pool.open { file.instrumented(pool, ErrorSimulator::ALL, SilentPolicy.of) }
+        file = Orchestrator::Instrumentation::SourceFile.new(root, "broken.rb")
+        pools = Orchestrator::Instrumentation::Pools.new(1, SharedKernel::LanguageConstructs::Syntax.new(ruby_version:))
+        policy = SilentPolicy.of
+        making = Orchestrator::Instrumentation::Making.new(simulated_errors: ErrorSimulator::ALL, policy:)
+        pools.open { file.instrumented(pools, making, 1) }
       end
     end
 

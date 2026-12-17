@@ -1,0 +1,21 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # The pools of parse workers that one instrumentation shares among its
+      # files.
+      class Pools
+        # The pool for Ruby files, which parses with the syntax of the
+        # project's Ruby.
+        attr_reader ruby: LanguageConstructs::Instrumenter::Parsing::Pool
+
+        # - `concurrency`: the most parse workers that each pool runs at once.
+        # - `syntax`: the syntax of the project's Ruby.
+        def initialize: (Integer concurrency, SharedKernel::LanguageConstructs::Syntax syntax) -> void
+
+        # Yields the pools and gives the block's value, and stops every
+        # worker of each pool however the block ends.
+        def open: [T] () { (Pools pools) -> T } -> T
+      end
+    end
+  end
+end

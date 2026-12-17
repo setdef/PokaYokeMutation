@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # A file in scope, by its path from the project's root and its absolute
+      # path.
+      class ProjectFile < Data
+        # The file's path from the project's root, which each of its red
+        # rabbits holds as its `file`.
+        attr_reader name: String
+
+        attr_reader absolute: String
+
+        def self.new: (name: String, absolute: String) -> instance
+                    | (String name, String absolute) -> instance
+
+        # The file at `name`, a path from `root`.
+        def self.at: (String root, String name) -> ProjectFile
+
+        # The file's bytes, tagged UTF-8.
+        def read: () -> ReadFile
+      end
+    end
+  end
+end

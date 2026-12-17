@@ -41,10 +41,17 @@ module PokaYokeMutation
       File.binwrite(path, source)
     end
 
-    def instrumented(paths = %w[lib/cart.rb lib/flag.rb], simulated_errors: OPERATORS, warnings: StringIO.new, **)
+    def instrumented(
+      paths = %w[lib/cart.rb lib/flag.rb],
+      simulated_errors: OPERATORS,
+      warnings: StringIO.new,
+      templates: Orchestrator::Instrumentation::TemplateRefusal,
+      **
+    )
       config = Orchestrator::Configure::Config.new(scope: ["lib/**/*.rb"], test_runner: "minitest", concurrency: 1, **)
       project = SharedKernel::Verification::Project.new(root: @root, ruby: RUBY)
-      Orchestrator::Instrumentation.new(project, config, simulated_errors, log: Orchestrator::Log.new(warnings)).call(paths)
+      log = Orchestrator::Log.new(warnings)
+      Orchestrator::Instrumentation.new(project, config, simulated_errors, log:, templates:).call(paths)
     end
   end
 end

@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # What an ERB template in scope gets while `pym` doesn't make red
+      # rabbits from templates: an error that stops the verification.
+      module TemplateRefusal
+        MESSAGE: String
+
+        # Raises `SharedKernel::Generic::UnsupportedError`, whose message
+        # names the template at `path` and gives a pattern that leaves every
+        # template out.
+        def self.file: (String root, String path) -> bot
+      end
+    end
+  end
+end
