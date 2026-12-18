@@ -72,7 +72,8 @@ module PokaYokeMutation
     def test_the_folders_of_the_adapters_report_a_folder_they_leave_to_the_log_of_the_run
       stderr = StringIO.new
       logs = []
-      place = -> (log:, **) { logs << log }
+      made = Orchestrator::Isolation::RunFolders.method(:new)
+      place = -> (log:, **rest) { (logs << log) && made.call(log:, **rest) }
       Orchestrator::Isolation::RunFolders.stub(:new, place) { run_with(forks: false, reporters: [], stderr:, log_level: "warn") }
       logs.each { |log| log.warn("Left the folder ...") }
 

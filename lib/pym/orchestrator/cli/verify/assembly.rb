@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require("etc")
 require_relative("../../reporters/json_scope")
 require_relative("../../test_runner_advice")
 require_relative("../choices")
@@ -26,7 +27,7 @@ module PokaYokeMutation
               *reporting(config, log, folders).reporters(streams, color),
               Reporters::UnwrittenLogs.new(config.reporters, log),
             ]
-            verify(config, pipeline(reporters, log, folders))
+            verify(config, pipeline(config, reporters, Isolation::RunFolders.new(log:, set: folders)))
           end
 
           def prepare(config)
@@ -44,12 +45,12 @@ module PokaYokeMutation
             Reporting.new(config, root, env: @env, log:, session:)
           end
 
-          def pipeline(reporters, log, set)
-            folders = Isolation::RunFolders.new(log:, set:)
-            isolations = Isolations.new(@project, forks: @forks, folders:)
-            preparing = Preparing.new(@project, log, advice: TestRunnerAdvice, parser: SharedKernel::LanguageConstructs::Syntax::PARSER)
-            reporters = [*reporters, Cleanup::LeftFolders.new(set, log)]
-            (@pipeline || Verification).new(isolations, reporters, preparing:, log:)
+          def pipeline(config, reporters, folders)
+            log = folders.log
+            limits = Isolation::WorkerLimits.new(Etc.nprocessors, config.max_test_runner_reuse)
+            isolations = Isolations.new(@project, forks: @forks, folders:, limits:)
+            reporters = [*reporters, Cleanup::LeftFolders.new(folders.set, log)]
+            (@pipeline || Verification).new(isolations, reporters, preparing: preparing(log), log:)
           end
 
           def root
@@ -59,6 +60,10 @@ module PokaYokeMutation
           private def verify(config, verification)
             Reporters::JsonScope.new(config, root).refuse
             verification.call(config)
+          end
+
+          private def preparing(log)
+            Preparing.new(@project, log, advice: TestRunnerAdvice, parser: SharedKernel::LanguageConstructs::Syntax::PARSER)
           end
         end
       end

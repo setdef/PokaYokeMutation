@@ -66,6 +66,12 @@ The reporters that write the error\-proofing verification log
 \fB\-c, \-\-concurrency\fR \fI<N>\fR
 How many processes run red rabbits through your poka\-yokes at once
 .TP
+\fB\-\-max\-test\-runner\-reuse\fR \fI<N>\fR
+How many red rabbits each process runs through your poka\-yokes, or 0 for no limit
+.RS
+\fIDefault: \fR1
+.RE
+.TP
 \fB\-\-zone.yellow\fR \fI<RATE>\fR
 The miss rate over which pym shows a miss rate in the yellow zone
 .RS
@@ -516,6 +522,13 @@ type: bool; default: false; set with: \-\-incremental, .config/pym/config.kdl in
 The lowest level of message that pym logs
 .PP
 type: string; default: info; set with: \-\-log\-level, .config/pym/config.kdl log\-level; one of: trace, debug, info, warn, error, fatal, off
+.RE
+.PP
+\fBmax\-test\-runner\-reuse\fR
+.RS 4
+How many red rabbits each process runs through your poka\-yokes, or 0 for no limit
+.PP
+type: uint; default: 1; set with: \-\-max\-test\-runner\-reuse, .config/pym/config.kdl max\-test\-runner\-reuse
 .RE
 .PP
 \fBminitest.test\-files\fR

@@ -22,7 +22,7 @@ module PokaYokeMutation
         @host = host
       end
 
-      def call(_runner)
+      def call(_runner, _reuse)
         _, commands = IO.pipe.tap { |input, _| input.close }
         results, output = IO.pipe
         output.puts(JSON.generate({ ready: true }))

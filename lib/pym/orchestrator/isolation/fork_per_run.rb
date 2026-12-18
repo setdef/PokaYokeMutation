@@ -41,7 +41,7 @@ module PokaYokeMutation
           StopOnRaise.around(self) do
             # Signals wait until the adapter holds the parent it launched, so that stop reaches the
             # parent however the start ends.
-            parent = ProcessControl::Deferred.signals { hold(@launch.call(config.test_runner_recipe), config) }
+            parent = ProcessControl::Deferred.signals { held(config) }
             parent.await_ready(advice: @advice.slow_load_advice(config.test_runner))
           end
         end
@@ -68,7 +68,8 @@ module PokaYokeMutation
           end
         end
 
-        private def hold(parent, config)
+        private def held(config)
+          parent = @launch.call(config.test_runner_recipe, config.max_test_runner_reuse)
           @flights = Flights.new(parent, config.concurrency, @pulse)
           parent
         end

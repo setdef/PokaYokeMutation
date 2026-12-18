@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Added
+
+- `pym` has the option [`max-test-runner-reuse`](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/pym-config-kdl.md#max-test-runner-reuse), with the flag `--max-test-runner-reuse`, as StrykerJS has `maxTestRunnerReuse`: how many [red rabbits](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) one process runs through your [poka-yokes](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#poka-yoke), one after another, or 0 for no limit. It is 1 by default, so that each red rabbit runs in a process of its own. Above 1, a red rabbit's poka-yokes start from what the red rabbits before it in the same process left behind, which can change its status, and a red rabbit whose code runs more than 100 times as often as in the [green rabbit test](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#green-rabbit-test) gets [`Timeout`](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#timeout), as with StrykerJS's hit limit. On Windows, a limit above 1 spares a load of your project for each red rabbit that a process runs after its first.
+
 ## [0.2.4] - 2026-12-18
 
 ### Added

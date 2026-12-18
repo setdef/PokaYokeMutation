@@ -15,6 +15,7 @@ The [`pym` command's page](pym-command.md#pym-verify) has the flags, and the [KD
 | [`test-runner`](#test-runner) | The test runner that runs your [poka-yokes](glossary.md#poka-yoke) |
 | [`reporters`](#reporters) | The reporters that write the [error-proofing verification log](glossary.md#error-proofing-verification-log) |
 | [`concurrency`](#concurrency) | How many processes run red rabbits through your poka-yokes at once |
+| [`max-test-runner-reuse`](#max-test-runner-reuse) | How many red rabbits each process runs through your poka-yokes, or 0 for no limit |
 | [`zone.yellow`](#zoneyellow) | The [miss rate](glossary.md#miss-rate) over which `pym` shows a miss rate in the yellow [zone](glossary.md#zone) |
 | [`zone.red`](#zonered) | The miss rate over which `pym` shows a miss rate in the red zone |
 | [`andon`](#andon) | The miss rate over which `pym` pulls the [andon](glossary.md#andon) cord |
@@ -118,6 +119,33 @@ concurrency 4
 concurrency "50%"
 ```
 
+## `max-test-runner-reuse`
+
+How many red rabbits one process runs through your poka-yokes, one after another, before `pym` ends it and starts
+another: a whole number of 1 or more, or 0 for no limit. It is StrykerJS's maxTestRunnerReuse, with 1 as its
+default, so that each red rabbit runs in a process that no other red rabbit ran in. Above 1, a red rabbit's
+poka-yokes start from what the red rabbits before it in the same process left behind, such as a value that your code
+or a poka-yoke keeps in a class or in the environment, or a process that a poka-yoke started. A red rabbit can then
+get another status than it gets in a process of its own, most often [`Rejected`](glossary.md#rejected) where it would be [`FalselyAccepted`](glossary.md#falselyaccepted), and
+the miss rate comes out lower than your poka-yokes earn.
+
+Above 1, a red rabbit whose code runs more than 100 times as often as it did in the green rabbit test has the status
+[`Timeout`](glossary.md#timeout), as with StrykerJS's hit limit, so that a red rabbit that loops ends without ending its process. A red rabbit
+that runs past its time limit, or that gets the status [`RuntimeError`](glossary.md#runtimeerror), ends its process, and the next red rabbit runs in
+a new one. A [static red rabbit](glossary.md#static-red-rabbit) always runs in a process of its own.
+
+On Linux and macOS, `pym` forks each process from one that has loaded your project, which takes milliseconds. On
+Windows, where Ruby has no fork, each process loads your project, so a limit above 1 saves a load for each red rabbit
+that a process runs after its first.
+
+- Type: a whole number
+- Default: `1`
+- Flag: [`--max-test-runner-reuse`](pym-command.md#pym-verify)
+
+```kdl
+max-test-runner-reuse 10
+```
+
 ## `zone.yellow`
 
 The miss rate, a whole number from 0 to 100, over which `pym` shows a miss rate in the yellow zone. A miss rate of
@@ -169,7 +197,7 @@ andon 25
 
 The milliseconds, 0 or more, that `pym` adds to each red rabbit's time limit. A red rabbit's time limit is the time that
 its controls took in the green rabbit test, times `timeout-factor`, plus this, plus the time that the green rabbit test
-took outside its poka-yokes. A red rabbit whose poka-yokes run past its time limit has the status [`Timeout`](glossary.md#timeout), which
+took outside its poka-yokes. A red rabbit whose poka-yokes run past its time limit has the status `Timeout`, which
 counts as [detected](glossary.md#detected).
 
 - Type: a number
@@ -231,7 +259,7 @@ green-rabbit-test-only #true
 
 ## `ignore-static`
 
-With `#true`, `pym` gives each [static red rabbit](glossary.md#static-red-rabbit), a red rabbit in code that runs once, when its file loads, the status
+With `#true`, `pym` gives each static red rabbit, a red rabbit in code that runs once, when its file loads, the status
 [`Ignored`](glossary.md#ignored), and doesn't run it through your poka-yokes. Without the option, `pym` runs each static red rabbit through every
 poka-yoke that accepted your unchanged code, each in a fresh process that loads the project again. A red rabbit whose
 code also runs while a poka-yoke runs isn't `Ignored`: `pym` runs it through the poka-yokes that run its code, as it runs

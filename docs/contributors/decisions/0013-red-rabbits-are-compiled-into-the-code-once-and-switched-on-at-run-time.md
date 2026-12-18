@@ -48,7 +48,7 @@ Confidence: probes and tests show that option 1 works, for Ruby files and for te
 
 ### Consequences
 
-* Good, because every red rabbit test, forked or not, runs the same instrumented code, so a test only sets which red rabbit is active ([ADR 0012](0012-every-red-rabbit-test-runs-in-a-clean-process.md) rests on this).
+* Good, because every red rabbit test, forked or not, runs the same instrumented code, so a test only sets which red rabbit is active ([ADR 0015](0015-each-red-rabbit-test-runs-in-a-clean-process-unless-the-user-asks-for-reuse.md) rests on this).
 * Good, because every line stays where it was, so backtraces and `Method#source_location` show the project's lines.
 * Good, because files that aren't instrumented still load through Bootsnap's cache.
 * Bad, because instrumented code differs from the project's in a few ways that a poka-yoke can see, and a switch doesn't run exactly as its red rabbit's plain code would at a few kinds of site.

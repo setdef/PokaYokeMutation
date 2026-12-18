@@ -12,6 +12,7 @@ module PokaYokeMutation
         :test_runner,
         :reporters,
         :concurrency,
+        :max_test_runner_reuse,
         :zone_yellow,
         :zone_red,
         :andon,
@@ -40,6 +41,7 @@ module PokaYokeMutation
           testRunner: :test_runner,
           reporters: :reporters,
           concurrency: :concurrency,
+          maxTestRunnerReuse: :max_test_runner_reuse,
           "zone.yellow": :zone_yellow,
           "zone.red": :zone_red,
           andon: :andon,
@@ -66,6 +68,7 @@ module PokaYokeMutation
         NONE_GIVEN = Array(nil).freeze
         DEFAULTS = {
           reporters: %w[clear-text progress html].freeze,
+          max_test_runner_reuse: 1,
           zone_yellow: 20,
           zone_red: 40,
           andon: nil,
@@ -115,7 +118,7 @@ module PokaYokeMutation
           SharedKernel::Protocol::TestRunnerRecipe.new(test_runner, values.compact)
         end
 
-        # @dynamic scope, test_runner, reporters, concurrency, zone_yellow, zone_red, andon
+        # @dynamic scope, test_runner, reporters, concurrency, max_test_runner_reuse, zone_yellow, zone_red, andon
         # @dynamic timeout_ms, timeout_factor, green_rabbit_test_timeout_minutes, green_rabbit_test_only, ignore_static
         # @dynamic permit
         # @dynamic allow_empty, incremental, force, open_report, minitest_test_files, rspec_test_files, log_level

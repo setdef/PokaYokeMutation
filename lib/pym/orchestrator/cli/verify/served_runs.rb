@@ -17,20 +17,19 @@ module PokaYokeMutation
           end
 
           def discover(config, target)
-            log = started(config)
-            @assembly.pipeline([], log, Cleanup::TemporaryFolders.new).discover(config, target)
+            @assembly.pipeline(config, [], started(config)).discover(config, target)
           end
 
           def verify(config, target, reporters)
-            log = started(config)
-            @assembly.pipeline(reporters, log, Cleanup::TemporaryFolders.new).call(config, target)
+            @assembly.pipeline(config, reporters, started(config)).call(config, target)
           end
 
           private def started(config)
             @assembly.prepare(config)
             # Every line goes to standard error, so that standard output holds
             # the protocol's messages and nothing else.
-            Terminal::Console.new(@stderr).log(config.log_level, QUIET)
+            log = Terminal::Console.new(@stderr).log(config.log_level, QUIET)
+            Isolation::RunFolders.new(log:, set: Cleanup::TemporaryFolders.new)
           end
         end
       end

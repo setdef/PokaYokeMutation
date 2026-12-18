@@ -68,6 +68,7 @@ For a flag that gives an option of the configuration file, the Option column has
 | `--test-runner <NAME>` |  | [`test-runner`](pym-config-kdl.md#test-runner) | The test runner that runs your poka-yokes |
 | `--reporters <NAMES>` |  | [`reporters`](pym-config-kdl.md#reporters) | The reporters that write the [error-proofing verification log](glossary.md#error-proofing-verification-log) |
 | `--concurrency <N>` | `-c` | [`concurrency`](pym-config-kdl.md#concurrency) | How many processes run red rabbits through your poka-yokes at once |
+| `--max-test-runner-reuse <N>` |  | [`max-test-runner-reuse`](pym-config-kdl.md#max-test-runner-reuse) | How many red rabbits each process runs through your poka-yokes, or 0 for no limit |
 | `--zone.yellow <RATE>` |  | [`zone.yellow`](pym-config-kdl.md#zoneyellow) | The [miss rate](glossary.md#miss-rate) over which `pym` shows a miss rate in the yellow [zone](glossary.md#zone) |
 | `--zone.red <RATE>` |  | [`zone.red`](pym-config-kdl.md#zonered) | The miss rate over which `pym` shows a miss rate in the red zone |
 | `--andon <RATE>` |  | [`andon`](pym-config-kdl.md#andon) | The miss rate over which `pym` pulls the [andon](glossary.md#andon) cord |

@@ -154,7 +154,8 @@ module PokaYokeMutation
       end
       assembly = Orchestrator::CLI::Verify::Assembly.new(project, env: {}, forks: false, pipeline: nil)
       log = Orchestrator::Log.new(stderr, "warn")
-      Orchestrator::Isolation::FreshProcesses.stub(:new, fresh) { assembly.pipeline(@reporters, log, @folders).call(config) }
+      folders = Orchestrator::Isolation::RunFolders.new(log:, set: @folders)
+      Orchestrator::Isolation::FreshProcesses.stub(:new, fresh) { assembly.pipeline(config, @reporters, folders).call(config) }
     end
   end
 end

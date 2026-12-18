@@ -39,15 +39,18 @@ module PokaYokeMutation
           def reporting: (Configure::Config config, Log log, Cleanup::TemporaryFolders folders) -> Reporting
 
           # The pipeline, which hands every event to `reporters`, then to a
-          # PokaYokeMutation::Orchestrator::Cleanup::LeftFolders of `set`, writes to `log`, and
-          # makes its folders in `set`.
-          def pipeline: (Array[_Reporter] reporters, Log log, Cleanup::TemporaryFolders set) -> Verification
+          # PokaYokeMutation::Orchestrator::Cleanup::LeftFolders of the set of `folders`,
+          # writes to their log, makes its folders in their set, and keeps the workers
+          # that start ahead to the `max_test_runner_reuse` of `config`.
+          def pipeline: (Configure::Config config, Array[_Reporter] reporters, Isolation::RunFolders folders) -> Verification
 
           def root: () -> String
 
           private
 
           def verify: (Configure::Config config, Verification verification) -> _MissRate?
+
+          def preparing: (Log log) -> Preparing
         end
       end
     end

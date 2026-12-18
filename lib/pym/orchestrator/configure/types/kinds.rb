@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "did_you_mean"
+require_relative "../value_types"
 
 module PokaYokeMutation
   module Orchestrator
@@ -81,8 +82,26 @@ module PokaYokeMutation
           end
         end
 
+        def self.list_of(what, conversion = AS_GIVEN)
+          List.new(
+            "#{what}, each a string",
+            -> (value) { value.is_a?(Array) && value.all?(String) },
+            conversion,
+            [ValueTypes::STRING].freeze
+          )
+        end
+
+        def self.number(description, range, conversion = AS_GIVEN)
+          Kind.new(
+            description,
+            -> (value) { value.is_a?(Numeric) && value.finite? && range.cover?(value) && Float(value.to_s).finite? },
+            conversion,
+            [ValueTypes::NUMBER].freeze
+          ).with(limits: Limits.within(range))
+        end
+
         # configure/types.rb defines these.
-        # @dynamic self.list_of, self.strings, self.utf8?, self.number
+        # @dynamic self.strings, self.utf8?
       end
     end
   end

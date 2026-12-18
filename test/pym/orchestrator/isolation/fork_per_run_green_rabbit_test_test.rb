@@ -47,7 +47,7 @@ module PokaYokeMutation
         @poka_yoke = poka_yoke
       end
 
-      def call(_runner)
+      def call(_runner, _reuse)
         input, commands = IO.pipe
         results, output = IO.pipe
         child = SharedKernel::Generic::Processes::ChildProcess.started({}) do |group|

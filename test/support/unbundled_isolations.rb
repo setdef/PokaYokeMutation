@@ -33,15 +33,16 @@ module PokaYokeMutation
     HOST = SharedKernel::Generic::Processes::Host.with(UnbundledProcess.new)
     private_constant(:HOST)
 
-    # A launch of the fork parent that passes its workers' limit, which a verification leaves at
-    # 1.
+    # A launch of the fork parent that gives its workers the limit that it was made with, in
+    # place of the configuration's, so that a test makes the adapter of either system with its
+    # limit, as a launch ahead takes its limit where it is made.
     class ReusingLaunch < SimpleDelegator
       def initialize(launch, reuse)
         super(launch)
         @reuse = reuse
       end
 
-      def call(recipe)
+      def call(recipe, _configured)
         __getobj__.call(recipe, @reuse)
       end
     end

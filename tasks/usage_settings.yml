@@ -27,8 +27,9 @@ scope:
     lib, a comment, and the text *.rb, so pym refuses a pattern outside quotes.
 
     Without the option, the scope is the Ruby and ERB files in lib/ and app/, except those in test/ and spec/ folders and
-    those whose names end in _test.rb or _spec.rb. pym doesn't make red rabbits from ERB templates: it leaves out, with a
-    warning, the ones that the default patterns select, and stops with status 2 when a pattern that you give selects one.
+    those whose names end in _test.rb or _spec.rb. A file whose name ends in .erb, in any letter case, is an ERB template,
+    and pym makes red rabbits from the Ruby in its tags. On Windows pym can't make red rabbits from ERB templates, and stops
+    with status 2 when the scope selects one, the default scope included.
 
     Each file in scope adds its red rabbits to the verification, and pym runs each of them through your poka-yokes.
   examples:
@@ -66,6 +67,27 @@ concurrency:
   examples:
   - concurrency 4
   - concurrency "50%"
+max-test-runner-reuse:
+  help: How many red rabbits each process runs through your poka-yokes, or 0 for no limit
+  long_help: |-
+    How many red rabbits one process runs through your poka-yokes, one after another, before pym ends it and starts
+    another: a whole number of 1 or more, or 0 for no limit. It is StrykerJS's maxTestRunnerReuse, with 1 as its
+    default, so that each red rabbit runs in a process that no other red rabbit ran in. Above 1, a red rabbit's
+    poka-yokes start from what the red rabbits before it in the same process left behind, such as a value that your code
+    or a poka-yoke keeps in a class or in the environment, or a process that a poka-yoke started. A red rabbit can then
+    get another status than it gets in a process of its own, most often Rejected where it would be FalselyAccepted, and
+    the miss rate comes out lower than your poka-yokes earn.
+
+    Above 1, a red rabbit whose code runs more than 100 times as often as it did in the green rabbit test has the status
+    Timeout, as with StrykerJS's hit limit, so that a red rabbit that loops ends without ending its process. A red rabbit
+    that runs past its time limit, or that gets the status RuntimeError, ends its process, and the next red rabbit runs in
+    a new one. A static red rabbit always runs in a process of its own.
+
+    On Linux and macOS, pym forks each process from one that has loaded your project, which takes milliseconds. On
+    Windows, where Ruby has no fork, each process loads your project, so a limit above 1 saves a load for each red rabbit
+    that a process runs after its first.
+  examples:
+  - max-test-runner-reuse 10
 zone.yellow:
   help: The miss rate over which pym shows a miss rate in the yellow zone
   long_help: |-

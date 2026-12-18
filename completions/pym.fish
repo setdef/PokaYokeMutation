@@ -62,6 +62,9 @@ Each option of the configuration file has a flag of the same name, and a flag\'s
     flag "-c --concurrency" help="How many processes run red rabbits through your poka-yokes at once" {
         arg <N>
     }
+    flag --max-test-runner-reuse help="How many red rabbits each process runs through your poka-yokes, or 0 for no limit" default="1" {
+        arg <N>
+    }
     flag --zone.yellow help="The miss rate over which pym shows a miss rate in the yellow zone" default="20" {
         arg <RATE>
     }
@@ -359,6 +362,28 @@ stores the results of this verification in reports/pym-incremental.json for the 
             choice off
         }
         example "log-level debug"
+    }
+    prop max-test-runner-reuse default=1 type=uint help="How many red rabbits each process runs through your poka-yokes, or 0 for no limit" long_help=#"""
+How many red rabbits one process runs through your poka-yokes, one after another, before pym ends it and starts
+another: a whole number of 1 or more, or 0 for no limit. It is StrykerJS\'s maxTestRunnerReuse, with 1 as its
+default, so that each red rabbit runs in a process that no other red rabbit ran in. Above 1, a red rabbit\'s
+poka-yokes start from what the red rabbits before it in the same process left behind, such as a value that your code
+or a poka-yoke keeps in a class or in the environment, or a process that a poka-yoke started. A red rabbit can then
+get another status than it gets in a process of its own, most often Rejected where it would be FalselyAccepted, and
+the miss rate comes out lower than your poka-yokes earn.
+
+Above 1, a red rabbit whose code runs more than 100 times as often as it did in the green rabbit test has the status
+Timeout, as with StrykerJS\'s hit limit, so that a red rabbit that loops ends without ending its process. A red rabbit
+that runs past its time limit, or that gets the status RuntimeError, ends its process, and the next red rabbit runs in
+a new one. A static red rabbit always runs in a process of its own.
+
+On Linux and macOS, pym forks each process from one that has loaded your project, which takes milliseconds. On
+Windows, where Ruby has no fork, each process loads your project, so a limit above 1 saves a load for each red rabbit
+that a process runs after its first.
+"""# {
+        cli "--max-test-runner-reuse"
+        source kdl max-test-runner-reuse
+        example "max-test-runner-reuse 10"
     }
     prop minitest.test-files type=list<string> help="The files of poka-yokes that minitest loads, as file patterns" long_help=#"""
 File patterns, relative to the project\'s root, that select the files of poka-yokes that the minitest test runner

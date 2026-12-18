@@ -27,6 +27,9 @@ module PokaYokeMutation
       ["concurrency", "50%abc", NUMBER_OR_PERCENT],
       ["concurrency", "abc50%", NUMBER_OR_PERCENT],
       ["concurrency", "50%\n", NUMBER_OR_PERCENT],
+      ["maxTestRunnerReuse", -1, "a whole number of 0 or more"],
+      ["maxTestRunnerReuse", 2.5, "a whole number of 0 or more"],
+      ["maxTestRunnerReuse", "3", "a whole number of 0 or more"],
       ["zone.red", 101, "a whole number from 0 to 100"],
       ["zone.red", 100.5, "a whole number from 0 to 100"],
       ["zone.yellow", -1, "a whole number from 0 to 100"],
@@ -60,6 +63,7 @@ module PokaYokeMutation
     ].freeze
     RIGHT_VALUES = {
       :concurrency => [1, 16, "0%", "1%", "50%", "100%"],
+      :maxTestRunnerReuse => [0, 1, 25],
       :"zone.yellow" => [0, 40, 20.0],
       :"zone.red" => [20, 100, 41.0],
       :andon => [nil, 0, 100, 80.5],
@@ -104,16 +108,6 @@ module PokaYokeMutation
       define_method(:"test_the_edge_values_of_#{name.to_s.tr('.', '_')}_are_accepted") do
         values.each { |value| assert_instance_of(Orchestrator::Configure::Config, configure({}, options: { name => value })) }
       end
-    end
-
-    def test_a_value_of_the_wrong_type_on_the_command_line_names_the_flag
-      message = refusal({}, options: { :timeoutMS => "fast" })
-
-      assert_equal(
-        '"--timeout-ms" on the command line takes a number of milliseconds, 0 or more, ' \
-          'but its value is "fast".',
-        message
-      )
     end
 
     def test_the_flag_of_a_nested_option_keeps_its_dot_and_dashes_its_words

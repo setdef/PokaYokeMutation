@@ -8,7 +8,6 @@ The project's architect alone plans, writes, numbers, and keeps every record in 
 
 | Number | Decision | Status |
 | - | - | - |
-| [0012](0012-every-red-rabbit-test-runs-in-a-clean-process.md) | Every red rabbit test runs in a clean process. | accepted |
 | [0013](0013-red-rabbits-are-compiled-into-the-code-once-and-switched-on-at-run-time.md) | Red rabbits are compiled into the code once and switched on at run time. | accepted |
 | [0014](0014-the-orchestrator-ships-as-a-fledge-app-inside-platform-gems.md) | The orchestrator ships as a Fledge app inside platform gems. | accepted |
-| [0015](0015-each-red-rabbit-test-runs-in-a-clean-process-unless-the-user-asks-for-reuse.md) | Each red rabbit test runs in a clean process unless the user asks for reuse. | proposed |
+| [0015](0015-each-red-rabbit-test-runs-in-a-clean-process-unless-the-user-asks-for-reuse.md) | Each red rabbit test runs in a clean process unless the user asks for reuse. | accepted |

@@ -89,7 +89,7 @@ What differs between them:
 | An ERB template in [scope](glossary.md#scope) | Red rabbits from the Ruby in its tags | Red rabbits from the Ruby in its tags | Refused: `pym` stops with exit status 2, because Herb, which finds a template's tags, doesn't install on Windows |
 | The program that [`open-report`](pym-config-kdl.md) opens the live log with | `xdg-open` | `open` | Explorer |
 
-On Windows, each red rabbit takes longer by the time your project takes to load, because its process loads your code again. [The processes that run your poka-yokes](processes.md) describes each kind of process.
+On Windows, each process that runs red rabbits takes longer by the time your project takes to load, because it loads your code again. [The processes that run your poka-yokes](processes.md) describes each kind of process.
 
 ## Known problems on Ruby 3.3 and 3.4
 

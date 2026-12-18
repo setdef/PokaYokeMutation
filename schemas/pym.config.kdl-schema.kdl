@@ -36,6 +36,15 @@ document {
             ">=" 1
         }
     }
+    node max-test-runner-reuse {
+        max 1
+        value {
+            min 1
+            max 1
+            type "number"
+            ">=" 0
+        }
+    }
     node zone {
         value {
             max 0

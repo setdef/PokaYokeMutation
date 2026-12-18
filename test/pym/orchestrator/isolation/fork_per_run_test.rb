@@ -68,7 +68,7 @@ module PokaYokeMutation
         @signaled = signaled
       end
 
-      def call(_runner)
+      def call(_runner, _reuse)
         input, commands = IO.pipe
         results, output = IO.pipe
         @child = SharedKernel::Generic::Processes::ChildProcess.started({}) { |group| started(input, output, group) }
@@ -161,7 +161,7 @@ module PokaYokeMutation
     end
 
     def test_a_parent_that_loads_no_poka_yokes_in_time_raises_an_error_that_names_the_limit
-      parent = Launch.new(self, "silent", grace: SILENT_GRACE).call("minitest")
+      parent = Launch.new(self, "silent", grace: SILENT_GRACE).call("minitest", 1)
       error = assert_raises(SharedKernel::Protocol::RunMessages::Error) { parent.await_ready(0.5, advice: "Look at the helper.") }
 
       assert_includes(error.message, "0.5 seconds")

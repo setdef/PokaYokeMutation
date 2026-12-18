@@ -51,7 +51,7 @@ module PokaYokeMutation
 
         private
 
-        def hold: (ParentProcess parent, Configure::Config config) -> ParentProcess
+        def held: (Configure::Config config) -> ParentProcess
 
         def fly: (Array[Flight] list) -> void
       end

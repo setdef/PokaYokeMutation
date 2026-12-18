@@ -34,7 +34,7 @@ module PokaYokeMutation
 
     def advice_for(test_runner)
       parent = Parent.new
-      launch = -> (_recipe) { parent }
+      launch = -> (_recipe, _reuse) { parent }
       config = Orchestrator::Configure::Config.new(scope: ["lib/**/*.rb"], test_runner:)
       Orchestrator::Isolation::ForkPerRun.new("/cache", "/project", launch, advice: Advice.new).start(config)
       parent.given

@@ -20,6 +20,7 @@ module PokaYokeMutation
       scope: ["app/**/*.rb"],
       test_runner: "rspec",
       concurrency: 3,
+      max_test_runner_reuse: 0,
       timeout_ms: 1000,
       timeout_factor: 2.0,
       green_rabbit_test_timeout_minutes: 9,

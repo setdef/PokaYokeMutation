@@ -1,10 +1,10 @@
 module PokaYokeMutation
   module Orchestrator
     module Isolation
-      # Where the isolation adapters make their folders, and the log that warns of a
-      # folder that can't be deleted.
+      # Where the isolation adapters make their folders, and the verification's log,
+      # which warns of a folder that can't be deleted.
       class RunFolders
-        @log: Log
+        attr_reader log: Log
 
         attr_reader set: Cleanup::TemporaryFolders
 

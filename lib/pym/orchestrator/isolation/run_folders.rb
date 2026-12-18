@@ -8,7 +8,7 @@ module PokaYokeMutation
   module Orchestrator
     module Isolation
       class RunFolders
-        attr_reader :set
+        attr_reader :log, :set
 
         def initialize(log: Log.new($stderr), set: Cleanup::TemporaryFolders.new)
           @log = log
@@ -19,7 +19,7 @@ module PokaYokeMutation
           FreshFolder.made(log: @log, folders: @set)
         end
 
-        # @dynamic set
+        # @dynamic log, set
       end
     end
   end

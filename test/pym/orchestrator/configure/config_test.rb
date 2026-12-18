@@ -107,7 +107,7 @@ module PokaYokeMutation
     end
 
     def test_the_option_names_are_strykerjss_but_open_report_which_is_stryker4ss_and_the_lean_names
-      names = %w[scope testRunner reporters concurrency zone.yellow zone.red andon]
+      names = %w[scope testRunner reporters concurrency maxTestRunnerReuse zone.yellow zone.red andon]
       names.push("timeoutMS", "timeoutFactor", "greenRabbitTestTimeoutMinutes", "greenRabbitTestOnly", "ignoreStatic")
       names.push("permit", "allowEmpty", "incremental", "force", "openReport")
       names.push("minitest.testFiles", "rspec.testFiles", "logLevel")

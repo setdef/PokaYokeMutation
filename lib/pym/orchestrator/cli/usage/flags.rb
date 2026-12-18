@@ -14,6 +14,7 @@ module PokaYokeMutation
             Flag.new("testRunner", "NAME", :text),
             Flag.new("reporters", "NAMES", :list_or_none),
             Flag.new("concurrency", "N", :number),
+            Flag.new("maxTestRunnerReuse", "N", :number),
             Flag.new("zone.yellow", "RATE", :number),
             Flag.new("zone.red", "RATE", :number),
             Flag.new("andon", "RATE", :number_or_none),

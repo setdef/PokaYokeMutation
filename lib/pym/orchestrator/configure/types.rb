@@ -15,24 +15,6 @@ module PokaYokeMutation
         PERCENT = /\A(?:100|[1-9]?[0-9])%\z/
         REPORT_TYPES = %w[full mutationScore].freeze
 
-        def self.list_of(what, conversion = AS_GIVEN)
-          List.new(
-            "#{what}, each a string",
-            -> (value) { value.is_a?(Array) && value.all?(String) },
-            conversion,
-            [ValueTypes::STRING].freeze
-          )
-        end
-
-        def self.number(description, range, conversion = AS_GIVEN)
-          Kind.new(
-            description,
-            -> (value) { value.is_a?(Numeric) && value.finite? && range.cover?(value) && Float(value.to_s).finite? },
-            conversion,
-            [ValueTypes::NUMBER].freeze
-          ).with(limits: Limits.within(range))
-        end
-
         def self.strings(value)
           Array(value).map { |item| String(item) }
         end
@@ -62,6 +44,12 @@ module PokaYokeMutation
           [ValueTypes::WHOLE_NUMBER, ValueTypes::STRING].freeze
         ).with(limits: Limits.within(1..))
         factor = number("a number of 0 or more", 0.., -> (value) { Float(value.to_s) })
+        whole_or_none = Kind.new(
+          "a whole number of 0 or more",
+          -> (value) { value.is_a?(Integer) && value >= 0 },
+          AS_GIVEN,
+          [ValueTypes::WHOLE_NUMBER].freeze
+        ).with(limits: Limits.within(0..))
 
         # Under the C locale, a command line's words are binary, and JSON writes a binary string
         # only when it is ASCII. The check of these options has already refused bytes that aren't
@@ -96,6 +84,7 @@ module PokaYokeMutation
           testRunner: text,
           reporters: list_of("reporter names", -> (value) { ReporterNames.of(value) }),
           concurrency:,
+          maxTestRunnerReuse: whole_or_none,
           "zone.yellow": whole_percentage,
           "zone.red": whole_percentage,
           andon: percentage_or_null,
@@ -120,6 +109,9 @@ module PokaYokeMutation
         }
         KINDS = Hash.new(anything).merge!(options.transform_keys(&:to_s)).freeze
         public_constant(:PATTERN_LISTS, :PERCENT, :REPORT_TYPES, :KINDS)
+
+        # configure/types/kinds.rb defines these.
+        # @dynamic self.list_of, self.number
       end
     end
   end

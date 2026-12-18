@@ -97,6 +97,7 @@ In `.config/pym/config.kdl` and on the command line, the options of `pym` have n
 | `testFiles` | [`minitest.test-files`](pym-config-kdl.md#minitesttest-files) or [`rspec.test-files`](pym-config-kdl.md#rspectest-files) |
 | `reporters` | [`reporters`](pym-config-kdl.md#reporters) |
 | `concurrency` | [`concurrency`](pym-config-kdl.md#concurrency), with the same default and the same percentages |
+| `maxTestRunnerReuse` | [`max-test-runner-reuse`](pym-config-kdl.md#max-test-runner-reuse), with 1 as its default where StrykerJS's is 0 |
 | `thresholds.high` | [`zone.yellow`](pym-config-kdl.md#zoneyellow): 100 minus `high` |
 | `thresholds.low` | [`zone.red`](pym-config-kdl.md#zonered): 100 minus `low` |
 | `thresholds.break` | [`andon`](pym-config-kdl.md#andon): 100 minus `break` |
@@ -164,7 +165,6 @@ StrykerJS's `dashboard.baseUrl` ends with `/api/reports`, as in its default, `ht
 | `buildCommand` | No counterpart |
 | `dryRunOnly` | No counterpart |
 | `disableBail` | No counterpart |
-| `maxTestRunnerReuse` | No counterpart: `pym` starts one process for each red rabbit |
 | `testRunnerNodeArgs` | No counterpart |
 | `inPlace`, `tempDirName`, `cleanTempDir` | No counterpart |
 | `ignorePatterns`, `symlinkNodeModules` | No counterpart |

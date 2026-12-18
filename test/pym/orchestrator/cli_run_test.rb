@@ -11,50 +11,7 @@ module PokaYokeMutation
     include CLIProject
 
     FILE = %(test-runner rspec\nandon 50\nscope "lib/a.rb"\n)
-    EVERY_FLAG = %w[
-      --test-runner
-      rspec
-      -c
-      3
-      --zone.yellow=10
-      --zone.red
-      30
-      --andon
-      25
-      --timeout-ms
-      2500
-      --timeout-factor
-      2
-      --green-rabbit-test-timeout-minutes
-      0.5
-      --green-rabbit-test-only
-      --ignore-static
-      --allow-empty
-      --incremental
-      --force
-      --permit
-      BooleanLiteral
-      --log-level
-      error
-    ].freeze
-    EVERY_FLAG_VALUES = {
-      test_runner: "rspec",
-      concurrency: 3,
-      zone_yellow: 10,
-      zone_red: 30,
-      andon: 25,
-      timeout_ms: 2500,
-      timeout_factor: 2.0,
-      green_rabbit_test_timeout_minutes: 0.5,
-      green_rabbit_test_only: true,
-      ignore_static: true,
-      allow_empty: true,
-      incremental: true,
-      force: true,
-      permit: ["BooleanLiteral"],
-      log_level: "error",
-    }.freeze
-    private_constant(:FILE, :EVERY_FLAG, :EVERY_FLAG_VALUES)
+    private_constant(:FILE)
 
     def test_a_run_with_no_flags_hands_the_pipeline_the_defaults_and_exits_with_status_zero
       outcome = pym("verify")
@@ -73,12 +30,6 @@ module PokaYokeMutation
       end
 
       assert_equal([2, true], [status, err.string.include?('has no reporter named "dots"')])
-    end
-
-    def test_each_flag_replaces_its_option
-      config = pym("verify", *EVERY_FLAG).pipeline.config
-
-      assert_equal(EVERY_FLAG_VALUES, config.to_h.slice(*EVERY_FLAG_VALUES.keys))
     end
 
     def test_a_percentage_is_turned_into_a_count_by_the_config_stage

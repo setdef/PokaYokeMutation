@@ -1,5 +1,5 @@
 ---
-status: proposed
+status: accepted
 date: 2026-12-17
 deciders: The maintainer decided that `pym` offers reused project processes as StrykerJS offers `maxTestRunnerReuse`, with a clean process by default, and that the release candidate waits for it ([#169](https://github.com/setdef/PokaYokeMutation/issues/169)). The architect chose the options below within that decision.
 ---
@@ -8,7 +8,7 @@ deciders: The maintainer decided that `pym` offers reused project processes as S
 
 ## Context and Problem Statement
 
-[ADR 0012](0012-every-red-rabbit-test-runs-in-a-clean-process.md) gives each red rabbit test a clean process: on Linux and macOS a child forked from a parent that has loaded the project, and on Windows, which has no `fork`, a fresh process. StrykerJS reuses each test runner worker for every mutant by default, and StrykerJS and Stryker4s let the user restart a worker after a number of runs with `maxTestRunnerReuse`. A switch in `pym` reads which red rabbit is active at run time ([ADR 0013](0013-red-rabbits-are-compiled-into-the-code-once-and-switched-on-at-run-time.md)), so a process that has loaded the instrumented code can run another red rabbit's test.
+[ADR 0012](https://github.com/setdef/PokaYokeMutation/blob/6b854a1dab427cfeaf557776a4522aa8032049ec/docs/contributors/decisions/0012-every-red-rabbit-test-runs-in-a-clean-process.md) gives each red rabbit test a clean process: on Linux and macOS a child forked from a parent that has loaded the project, and on Windows, which has no `fork`, a fresh process. StrykerJS reuses each test runner worker for every mutant by default, and StrykerJS and Stryker4s let the user restart a worker after a number of runs with `maxTestRunnerReuse`. A switch in `pym` reads which red rabbit is active at run time ([ADR 0013](0013-red-rabbits-are-compiled-into-the-code-once-and-switched-on-at-run-time.md)), so a process that has loaded the instrumented code can run another red rabbit's test.
 
 StrykerJS's Jest and Vitest runners give each test file of a run a fresh module registry, while Minitest and RSpec load a project's code once in a process and keep it, so a reused Ruby process carries what one red rabbit test leaves into the next.
 
@@ -35,9 +35,9 @@ Inside option 1, fresh workers on every system, as StrykerJS starts them, lost b
 
 Chosen: option 1. Option 2 lost because a reused Ruby process carries one red rabbit test's state into the next, which StrykerJS's Jest and Vitest runners clear for every run, so its results change with the order of the red rabbit tests and don't repeat; that is where Ruby can't do what StrykerJS does, so the default differs. Option 3 lost because a user on Windows, where each red rabbit test starts a fresh process, could then never buy the speed that a worker gives, though StrykerJS and Stryker4s offer the option. The hit limit comes with workers for the reason StrykerJS gave in [stryker-mutator/stryker-js#3031](https://github.com/stryker-mutator/stryker-js/pull/3031): a red rabbit that loops would otherwise end a process that runs many red rabbit tests, and its replacement loads the project again.
 
-How it works will be in [docs/contributors/design/loading-and-isolation.md](../design/loading-and-isolation.md) once the code does what this record says.
+How it works is in [docs/contributors/design/loading-and-isolation.md](../design/loading-and-isolation.md#workers-of-the-fork-parent).
 
-Confidence: checked against the logs of a throwaway prototype that started each worker fresh, on publicsuffix-ruby, dotenv, i18n, and setdef/RDoculous: two verifications with a clean process for each red rabbit test differed by 0 statuses on dotenv and publicsuffix and by 1, a static red rabbit, on i18n; two with reused processes differed by 10 to 13 on dotenv and by 140 to 222 on i18n. Reused processes cut i18n's verification on Windows from 1,663 to 1,755 s to about 394 s, and publicsuffix's from 75 to 78 s to 24 s; on Linux they cut i18n's from 112 to 141 s to 76 to 88 s, and made RDoculous's slower, 1,933 s against 1,480 s. Unmeasured: workers forked from the fork parent, the hit limit in `pym`'s switches, and memory growth.
+Confidence: checked against the logs of a throwaway prototype that started each worker fresh, on publicsuffix-ruby, dotenv, i18n, and setdef/RDoculous: two verifications with a clean process for each red rabbit test differed by 0 statuses on dotenv and publicsuffix and by 1, a static red rabbit, on i18n; two with reused processes differed by 10 to 13 on dotenv and by 140 to 222 on i18n. Reused processes cut i18n's verification on Windows from 1,663 to 1,755 s to about 394 s, and publicsuffix's from 75 to 78 s to 24 s; on Linux they cut i18n's from 112 to 141 s to 76 to 88 s, and made RDoculous's slower, 1,933 s against 1,480 s. Measured since in `pym`: counting each hit in the green rabbit test raised a hit's recording from 132 to 221 ns on Linux x86_64 with Ruby 4.0.10 (72 to 141 ns with YJIT), paid only when the limit isn't 1, and compiling a switch's call for the hit limit costs about 0.8 µs for each switch in each process that loads its file. Unmeasured: how much faster workers forked from the fork parent make a verification, and memory growth.
 
 ### Consequences
 
@@ -50,8 +50,8 @@ Confidence: checked against the logs of a throwaway prototype that started each 
 
 ### Confirmation
 
-Nothing checks this yet. The isolation adapters' contract tests will, once the code does what this record says.
+The isolation adapters' contract tests: `ForkPerRunContractTest`, `AheadProcessesContractTest`, and `FreshProcessesContractTest` with one red rabbit test for each process, and `WorkersContractTest` and `AheadWorkersContractTest` with workers that have no limit. The workers' tests on each system: `ForkParentWorkersTest` and `WorkerLoopTest` for the workers of the fork parent, and `AheadWorkersTest` and `FreshWatchesWorkersTest` for the workers started ahead. The hit-limit tests: `PlanHitLimitTest`, `HitCountTest`, `HitLimitTest`, `RuntimeRedRabbitTestTest`, `VerdictHitLimitTest`, and `ForkGreenRabbitTestTest`'s `test_the_green_rabbit_test_counts_the_hits_in_its_poka_yokes_when_a_worker_may_run_more_than_one_red_rabbit_test`. The tests that each system's workers get the configuration's limit, and 1 without it: `ForkPerRunReuseTest` and `VerifyAssemblerReuseTest`. And `EndToEndMaxTestRunnerReuseTest`, which runs real Minitest and RSpec suites with a limit of 2 and of 1 on every system.
 
 ## More Information
 
-This record replaces [ADR 0012](0012-every-red-rabbit-test-runs-in-a-clean-process.md) once the code does what it says, and ADR 0012 stands until then. Revisit the default if a comparison on real suites finds workers' results that repeat and match a clean process's.
+This record replaces [ADR 0012](https://github.com/setdef/PokaYokeMutation/blob/6b854a1dab427cfeaf557776a4522aa8032049ec/docs/contributors/decisions/0012-every-red-rabbit-test-runs-in-a-clean-process.md) once the code does what it says, and ADR 0012 stands until then. Revisit the default if a comparison on real suites finds workers' results that repeat and match a clean process's.

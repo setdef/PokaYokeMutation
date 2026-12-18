@@ -55,7 +55,7 @@ module PokaYokeMutation
         @pids = []
       end
 
-      def call(_recipe)
+      def call(_recipe, _reuse)
         input, commands = IO.pipe
         results, output = IO.pipe
         output.puts(JSON.generate({ ready: true }))
