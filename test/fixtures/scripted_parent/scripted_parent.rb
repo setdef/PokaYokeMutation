@@ -39,6 +39,8 @@ module PokaYokeMutation
           next unless serves == "true"
 
           run = JSON.parse(line)
+          next if run.key?("retire")
+
           key = { "red_rabbit" => run.fetch("red_rabbit").fetch("id") }
           run.fetch("poka_yoke_ids").each do |id|
             poka_yoke = SharedKernel::Verification::PokaYoke.new(id:, name: id.split("#").last, file: "test/sample_test.rb", location: nil)
@@ -78,8 +80,9 @@ module PokaYokeMutation
       @ends = ends.to_s
     end
 
-    # The parent process that this launch started for +_recipe+.
-    def call(_recipe)
+    # The parent process that this launch started for +_recipe+. The script
+    # ignores +_max_test_runner_reuse+, which the real launch gives its parent.
+    def call(_recipe, _max_test_runner_reuse)
       reader, writer = IO.pipe
       results, output = IO.pipe
       child = SharedKernel::Generic::Processes::ChildProcess.started({}) { |group| spawn(reader, output, group) }
