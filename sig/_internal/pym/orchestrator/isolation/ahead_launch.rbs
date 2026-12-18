@@ -20,7 +20,7 @@ module PokaYokeMutation
         #   tests each runs. By default, one red rabbit test each.
         # - `program`: what starts each project process: the project's Ruby, and the
         #   `PATH` that the process starts with. By default, the running Ruby and `PATH`.
-        def initialize: (String directory, String root, ?SharedKernel::Generic::Processes::Host host, ?WorkerLimits limits, ?program: Program) -> void
+        def initialize: (String directory, String root, ?SharedKernel::Generic::Processes::Host host, ?limits: WorkerLimits, ?program: Program) -> void
 
         # How many workers start ahead while `window` red rabbit tests run, as
         # `WorkerLimits#ahead` says.

@@ -19,7 +19,7 @@ module PokaYokeMutation
           directory,
           root,
           host = SharedKernel::Generic::Processes::Host.running,
-          limits = WorkerLimits.new,
+          limits: WorkerLimits.new,
           program: Program.running
         )
           @spawn = FreshSpawn.new("ahead", directory, root, host, program:)

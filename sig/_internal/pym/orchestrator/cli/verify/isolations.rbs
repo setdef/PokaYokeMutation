@@ -28,13 +28,16 @@ module PokaYokeMutation
 
           @folders: Isolation::RunFolders
 
-          @advice: _TestRunnerAdvice
+          @limits: Isolation::WorkerLimits
 
           # - `forks`: whether the runtime adapter forks.
-          # - `advice`: for a fork parent that doesn't load the poka-yokes in time.
           # - `folders`: where the adapters and the cache make their folders, with the
           #   log of a folder that can't be deleted.
-          def initialize: (SharedKernel::Verification::Project project, forks: bool, advice: _TestRunnerAdvice, ?folders: Isolation::RunFolders) -> void
+          # - `limits`: how many workers start ahead where the system has no `fork`,
+          #   and how many red rabbit tests each runs. By default, one each. Where
+          #   the system has `fork`, the fork parent takes its workers' limit from
+          #   the configuration at `start`.
+          def initialize: (SharedKernel::Verification::Project project, forks: bool, ?folders: Isolation::RunFolders, ?limits: Isolation::WorkerLimits) -> void
 
           # Writes `contents` to a cache in a new temporary folder, yields the adapters
           # that read it, each waiting on `pulse`, and gives the block's value. Deletes the folder however the

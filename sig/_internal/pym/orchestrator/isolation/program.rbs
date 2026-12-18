@@ -18,6 +18,9 @@ module PokaYokeMutation
         # inherits.
         def self.running: () -> Program
 
+        # The project's Ruby, with the `PATH` that `pym` was started with.
+        def self.of: (SharedKernel::Verification::Project project) -> Program
+
         # What to add to the environment of a project process for its `PATH`.
         def environment: () -> Hash[String, String]
       end

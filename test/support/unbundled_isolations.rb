@@ -52,7 +52,7 @@ module PokaYokeMutation
     end
 
     def self.ahead(cache, root, pulse = SILENT, limits: Orchestrator::Isolation::WorkerLimits.new)
-      launch = Orchestrator::Isolation::AheadLaunch.new(cache, root, HOST, limits)
+      launch = Orchestrator::Isolation::AheadLaunch.new(cache, root, HOST, limits:)
       Orchestrator::Isolation::FreshProcesses.new(cache, root, launch, pulse:)
     end
 

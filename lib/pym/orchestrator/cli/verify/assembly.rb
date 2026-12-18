@@ -46,7 +46,7 @@ module PokaYokeMutation
 
           def pipeline(reporters, log, set)
             folders = Isolation::RunFolders.new(log:, set:)
-            isolations = Isolations.new(@project, forks: @forks, advice: TestRunnerAdvice, folders:)
+            isolations = Isolations.new(@project, forks: @forks, folders:)
             preparing = Preparing.new(@project, log, advice: TestRunnerAdvice, parser: SharedKernel::LanguageConstructs::Syntax::PARSER)
             reporters = [*reporters, Cleanup::LeftFolders.new(set, log)]
             (@pipeline || Verification).new(isolations, reporters, preparing:, log:)

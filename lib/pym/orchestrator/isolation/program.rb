@@ -11,6 +11,10 @@ module PokaYokeMutation
           new(ruby: RbConfig.ruby, search_path: nil)
         end
 
+        def self.of(project)
+          new(ruby: project.ruby.path, search_path: project.search_path)
+        end
+
         def environment
           SharedKernel::Verification::Project::SearchPath.environment(search_path)
         end

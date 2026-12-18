@@ -4,7 +4,6 @@ require_relative("../../../../test_helper")
 require "minitest/mock"
 require "pym/orchestrator/cli/verify/isolations"
 require "pym/orchestrator/cli/verify/stages"
-require "pym/orchestrator/test_runner_advice"
 require "pym/shared_kernel/generic/processes/pulse"
 require "pym/shared_kernel/verification/project"
 require "pym/shared_kernel/verification/project/ruby"
@@ -29,9 +28,9 @@ module PokaYokeMutation
     PATH = "/opt/project-ruby/bin:/usr/bin"
     private_constant(:PATH)
 
-    def isolations(forks:)
+    def isolations(forks:, **limits)
       project = SharedKernel::Verification::Project.new(root: Dir.pwd, ruby: RUBY, search_path: PATH)
-      adapters = Orchestrator::CLI::Verify::Isolations.new(project, forks:, advice: Orchestrator::TestRunnerAdvice)
+      adapters = Orchestrator::CLI::Verify::Isolations.new(project, forks:, **limits)
       adapters.for("/cache", PULSE)
     end
 
@@ -41,10 +40,22 @@ module PokaYokeMutation
       -> (*arguments, **options) { (given[name] = [arguments, options]) && name }
     end
 
-    def launched(given, outer, inner, forks:)
+    def launched(given, outer, inner, forks:, **limits)
       Orchestrator::Isolation.const_get(outer).stub(:new, recorder(given, outer)) do
-        Orchestrator::Isolation.const_get(inner).stub(:new, recorder(given, inner)) { isolations(forks:) }
+        Orchestrator::Isolation.const_get(inner).stub(:new, recorder(given, inner)) { isolations(forks:, **limits) }
       end
+    end
+
+    # Where the system has no fork, the orchestrator keeps each worker started
+    # ahead to the limit that it is given, and to one red rabbit test without one.
+    def test_where_the_system_has_no_fork_the_launch_ahead_gets_the_workers_limits
+      limits = Orchestrator::Isolation::WorkerLimits.new(8, 3)
+      given = {}
+      launched(given, :AheadLaunch, :FreshLaunch, forks: false, limits:)
+      unlimited = {}
+      launched(unlimited, :AheadLaunch, :FreshLaunch, forks: false)
+
+      assert_equal([limits, 1], [given[:AheadLaunch].last[:limits], unlimited[:AheadLaunch].last[:limits].reuse])
     end
 
     def test_where_the_system_has_no_fork_only_a_runtime_red_rabbits_process_starts_ahead_of_its_run

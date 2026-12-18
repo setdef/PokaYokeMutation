@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require_relative("../../test_runner_advice")
+
 module PokaYokeMutation
   module Orchestrator
     class CLI
@@ -9,11 +11,11 @@ module PokaYokeMutation
           Opening = Data.define(:cache, :pulse)
           private_constant(:CACHE, :Opening)
 
-          def initialize(project, forks:, advice:, folders: Isolation::RunFolders.new)
-            @advice = advice
+          def initialize(project, forks:, folders: Isolation::RunFolders.new, limits: Isolation::WorkerLimits.new)
             @project = project
             @forks = forks
             @folders = folders
+            @limits = limits
           end
 
           def open(contents, pulse)
@@ -37,13 +39,13 @@ module PokaYokeMutation
 
             # Without fork, each red rabbit test still gets a process of its own, which loads the
             # project while the red rabbit tests before it run.
-            fresh(opening, Isolation::AheadLaunch.new(opening.cache, root, program:))
+            fresh(opening, Isolation::AheadLaunch.new(opening.cache, root, limits: @limits, program:))
           end
 
           private def forking(opening)
             cache = opening.cache
             launch = Isolation::ParentLaunch.new(cache, root, folders: temporary, program:)
-            Isolation::ForkPerRun.new(cache, root, launch, advice: @advice, pulse: opening.pulse)
+            Isolation::ForkPerRun.new(cache, root, launch, advice: TestRunnerAdvice, pulse: opening.pulse)
           end
 
           private def fresh(opening, launch = nil)
@@ -61,7 +63,7 @@ module PokaYokeMutation
           end
 
           private def program
-            Isolation::Program.new(ruby: @project.ruby.path, search_path: @project.search_path)
+            Isolation::Program.of(@project)
           end
         end
       end

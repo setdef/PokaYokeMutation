@@ -117,7 +117,8 @@ module PokaYokeMutation
     # Processes that load beside the runs slow them down once the runs keep
     # every processor busy.
     def test_a_launch_ahead_starts_ahead_on_the_processors_the_runs_leave_free_and_never_more_than_the_runs
-      launch = Isolation::AheadLaunch.new("/cache", @temporary, SharedKernel::Generic::Processes::Host.with(Process), Isolation::WorkerLimits.new(8))
+      host = SharedKernel::Generic::Processes::Host.with(Process)
+      launch = Isolation::AheadLaunch.new("/cache", @temporary, host, limits: Isolation::WorkerLimits.new(8))
 
       assert_equal([1, 4, 2, 0, 0], [1, 4, 6, 8, 9].map { |window| launch.ahead(window) })
     end
