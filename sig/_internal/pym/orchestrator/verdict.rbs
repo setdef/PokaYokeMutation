@@ -12,15 +12,11 @@ module PokaYokeMutation
     #
     # A poka-yoke that skipped finished without failing.
     class Verdict
-      TIMED_OUT: String
-
       @run: SharedKernel::Verification::RedRabbitTest
 
       @messages: Isolation::Messages
 
       @ending: SharedKernel::Generic::Processes::Ending
-
-      @failure: SharedKernel::Verification::PokaYokeResult?
 
       def initialize: (SharedKernel::Verification::RedRabbitTest run, Isolation::Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void
 
@@ -31,17 +27,17 @@ module PokaYokeMutation
 
       private
 
-      def judged: () -> [String, String?]
+      def rejected: () -> Outcome?
 
-      def details: () -> { rejected_by: Array[String], controls: Array[String], poka_yokes_completed: Integer, duration_ms: Float, static: bool }
+      def timed_out: () -> Outcome?
+
+      def falsely_accepted: () -> Outcome?
+
+      def process_ending: () -> Isolation::ProcessEnding
+
+      def details: () -> { controls: Array[String], poka_yokes_completed: Integer, duration_ms: Float, static: bool }
 
       def poka_yokes_completed: () -> Integer
-
-      def rejected_by: () -> Array[String]
-
-      def timed_out?: () -> bool
-
-      def falsely_accepted?: () -> bool
     end
   end
 end

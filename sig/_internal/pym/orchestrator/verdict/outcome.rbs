@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Verdict
+      # The status that one red rabbit test gives its red rabbit, the reason for
+      # it, and the poka-yoke that rejected the red rabbit, which only a
+      # `Rejected` status has.
+      class Outcome < Data
+        TIMED_OUT: String
+
+        # `Rejected`, by the poka-yoke of `failure`, with its failure's message as
+        # the reason.
+        def self.rejected: (SharedKernel::Verification::PokaYokeResult failure) -> Outcome
+
+        # `Timeout`, with the red rabbit test's time limit of `limit_ms` in the reason.
+        def self.timed_out: (Integer limit_ms) -> Outcome
+
+        # `FalselyAccepted`, without a reason.
+        def self.falsely_accepted: () -> Outcome
+
+        # `RuntimeError`, with how the process of the red rabbit test ended as the
+        # reason.
+        def self.runtime_error: (Isolation::ProcessEnding ending) -> Outcome
+
+        # - `status`: one of PokaYokeMutation::Orchestrator::RedRabbitResult::STATUSES.
+        # - `status_reason`: why the red rabbit has the status, or nil.
+        # - `rejected_by`: the ID of the poka-yoke that rejected the red rabbit, or
+        #   none.
+        def self.new: (status: String, ?status_reason: String?, ?rejected_by: Array[String]) -> instance
+
+        def initialize: (status: String, ?status_reason: String?, ?rejected_by: Array[String]) -> void
+
+        # The result of `red_rabbit` with this status, its reason, and the poka-yoke
+        # that rejected it, and with `details` for the rest of its members.
+        def result: (SharedKernel::Verification::RedRabbit red_rabbit, { controls: Array[String], poka_yokes_completed: Integer, duration_ms: Float, static: bool } details) -> RedRabbitResult
+
+        attr_reader status: String
+
+        attr_reader status_reason: String?
+
+        attr_reader rejected_by: Array[String]
+      end
+    end
+  end
+end
