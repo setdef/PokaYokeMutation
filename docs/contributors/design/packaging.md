@@ -35,4 +35,6 @@ Whoever changes these files works with three Rubies at once, and a mistake about
 - **A verification whose project processes start on the app's Ruby passes** for a project that has no Gemfile, with the app's gems in place of the project's. So the copy gets a poka-yoke that passes only on the Ruby that runs the check.
 - **A project with few red rabbits never starts a parse worker,** which runs on the app's Ruby too. So the copy gets a file large enough that the instrumenter parses its plain red rabbits in a pool of workers.
 
+The copy's scope includes an ERB template, so the run loads Herb, which the app has on every platform but Windows. On Windows the check runs `pym` on the copy twice: once to check that `pym` refuses the template with status 2, and once with the template out of scope.
+
 A change that adds a gem to the app, or a process that runs on the app's Ruby, needs a step in the check that would fail without it.
