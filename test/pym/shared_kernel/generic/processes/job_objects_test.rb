@@ -62,6 +62,10 @@ module PokaYokeMutation
       assert_equal([[1, false, 1, 1], expected], [answers, @calls])
     end
 
+    def test_a_wait_for_a_process_to_end_gives_windows_the_milliseconds_it_may_take
+      assert_equal([false, [[:WaitForSingleObject, 9, 250]]], [@windows.ended?(9, 250), @calls])
+    end
+
     # Exit code 0, as Ruby's KILL gives on Windows.
     def test_ending_a_job_ends_each_process_with_exit_code_zero
       assert_equal([1, [[:TerminateJobObject, 7, 0]]], [@windows.terminate(7), @calls])

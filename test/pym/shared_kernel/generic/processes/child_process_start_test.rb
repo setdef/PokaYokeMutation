@@ -90,7 +90,7 @@ module PokaYokeMutation
 
     private def refusing
       handle = FakeWindows::HANDLE
-      [*taking(FakeProcess::PID).first(3), [:ended, handle], [:close, handle]]
+      [*taking(FakeProcess::PID).first(3), [:ended, handle, 1000], [:close, handle]]
     end
 
     private def ending

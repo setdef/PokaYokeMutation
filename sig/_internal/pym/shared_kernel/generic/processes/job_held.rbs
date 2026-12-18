@@ -28,8 +28,9 @@ module PokaYokeMutation
               # Nonzero once the process that `handle` holds is in `job`.
               def assign_process: (Integer job, Integer handle) -> Integer
 
-              # Whether the process that `handle` holds has ended.
-              def ended?: (Integer handle) -> bool
+              # Whether the process that `handle` holds has ended, waiting up to
+              # `milliseconds` for it to.
+              def ended?: (Integer handle, ?Integer milliseconds) -> bool
 
               # Ends every process in `job`.
               def terminate: (Integer job) -> Integer

@@ -42,8 +42,8 @@ module PokaYokeMutation
       end
 
       # The process still runs.
-      def ended?(handle)
-        answer(:ended, false, handle)
+      def ended?(handle, milliseconds = 0)
+        answer(:ended, false, handle, milliseconds)
       end
 
       def assign_process(job, handle)

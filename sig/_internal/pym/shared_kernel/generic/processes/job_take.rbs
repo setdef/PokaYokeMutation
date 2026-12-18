@@ -8,6 +8,8 @@ module PokaYokeMutation
           class JobTake
             OTHER: String
 
+            ENDING_MILLISECONDS: Integer
+
             @windows: JobHeld::_Windows
 
             @job: Integer

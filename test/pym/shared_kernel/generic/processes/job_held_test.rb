@@ -86,6 +86,15 @@ module PokaYokeMutation
       assert_nil(FakeJobs.new(process, assign_process: 0, ended: true).adopt(FakeWindows::JOB, FakeProcess::PID))
     end
 
+    # Windows refuses a process that has just exited until it lets the process
+    # go, a moment after the exit and before the process's handle is signaled.
+    def test_a_process_that_is_still_ending_when_refused_gets_a_second_to_end
+      process = FakeProcess.new
+      FakeJobs.new(process, assign_process: 0, ended: true).adopt(FakeWindows::JOB, FakeProcess::PID)
+
+      assert_includes(process.calls, [:ended, FakeWindows::HANDLE, 1000])
+    end
+
     def test_a_recorded_group_is_left_to_the_job
       process = FakeProcess.new
 

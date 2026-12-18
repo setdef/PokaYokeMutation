@@ -87,8 +87,9 @@ module PokaYokeMutation
           # The ID of the process that `handle` holds, or 0.
           def process_id: (Integer handle) -> Integer
 
-          # Whether the process that `handle` holds has ended. Never waits.
-          def ended?: (Integer handle) -> bool
+          # Whether the process that `handle` holds has ended, waiting up to
+          # `milliseconds` for it to.
+          def ended?: (Integer handle, ?Integer milliseconds) -> bool
 
           # Puts the process that `handle` holds in `job`, and with it every
           # process that it starts from then on. Returns 0 when Windows

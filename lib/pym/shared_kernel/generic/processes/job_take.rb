@@ -12,7 +12,8 @@ module PokaYokeMutation
           class JobTake
             OTHER = "Windows opened another process for project process %<pid>d, so the processes that its " \
               "poka-yokes start could outlive its red rabbit test."
-            private_constant(:OTHER)
+            ENDING_MILLISECONDS = 1000
+            private_constant(:OTHER, :ENDING_MILLISECONDS)
 
             def initialize(windows, job)
               @windows = windows
@@ -37,8 +38,10 @@ module PokaYokeMutation
 
               error = @windows.last_error
               # Windows refuses a process that has ended, which holds nothing
-              # more for the job to end.
-              refused("put a project process in its job", error) unless @windows.ended?(handle)
+              # more for the job to end, and one that has just exited before its
+              # handle signals it, so the look waits. A process refused for
+              # another reason isn't ending, and is refused a second later.
+              refused("put a project process in its job", error) unless @windows.ended?(handle, ENDING_MILLISECONDS)
             end
 
             private def refused(what, error = @windows.last_error)
