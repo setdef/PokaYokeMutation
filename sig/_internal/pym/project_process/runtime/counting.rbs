@@ -1,0 +1,16 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # The holder of a green rabbit test that counts: it records as
+      # `Recording` does, and counts each hit from the main Ractor in
+      # `HIT_COUNTS`, from which the plan gives each red rabbit test its hit
+      # limit. A hit from another Ractor, or from a forked child, isn't
+      # counted, because only the main Ractor of the process that runs a red
+      # rabbit test counts its runs.
+      class Counting < Recording
+        # Records and counts a hit for the red rabbits with `ids`.
+        def hit: (*Integer ids) -> nil
+      end
+    end
+  end
+end

@@ -52,17 +52,30 @@ module PokaYokeMutation
       end
     end
 
-    # Records the red rabbit it makes active, whether it started a green rabbit test, and the
-    # folder where it records the hits of forked processes.
+    # Records the red rabbit it makes active and its hit limit, the holder of the green rabbit
+    # test it started, and the folder where it records the hits of forked processes, and says
+    # that the red rabbit's code ran +hits+ times past any hit limit.
     class Runtime
-      attr_reader :active, :green_rabbit_test, :forks
+      attr_reader :active, :hit_limit, :green_rabbit_test, :forks
+
+      def initialize(hits = nil)
+        @hits = hits
+      end
 
       def activate_red_rabbit(id)
         @active = id
       end
 
-      def start_green_rabbit_test
-        @green_rabbit_test = true
+      def limit_hits(limit)
+        @hit_limit = limit
+      end
+
+      def hits_past(_limit)
+        @hits
+      end
+
+      def start_green_rabbit_test(holder)
+        @green_rabbit_test = holder
       end
 
       def record_forks(folder)

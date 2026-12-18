@@ -4,6 +4,8 @@ module PokaYokeMutation
     # loaded with no red rabbit active: a forked child, or a fresh process
     # started ahead of the red rabbit test. It makes the red rabbit active and
     # runs the red rabbit test's poka-yokes, stopping at the first that fails.
+    # With a hit limit, the red rabbit's code raises `Runtime::HitCount::Reached`
+    # once it runs past the limit, and the report says so before its last line.
     class RuntimeRedRabbitTest
       @runner: SharedKernel::Protocol::_TestRunner
 
@@ -15,10 +17,17 @@ module PokaYokeMutation
       # - `runtime`: for tests.
       def initialize: (SharedKernel::Protocol::_TestRunner runner, SharedKernel::Verification::RedRabbitTest run, ?singleton(Runtime) runtime) -> void
 
-      # Makes the red rabbit active, runs the red rabbit test's poka-yokes with
-      # `report` as the observer, stopping at the first that fails, and returns their
-      # results.
-      def call: (RunReport report) -> Array[SharedKernel::Verification::PokaYokeResult]
+      # Makes the red rabbit active with the red rabbit test's hit limit, runs
+      # the red rabbit test's poka-yokes with `report` as the observer, stopping
+      # at the first that fails, and writes the hit limit's line when the red
+      # rabbit's code ran past it.
+      def call: (RunReport report) -> nil
+
+      private def activate: (Integer? limit) -> void
+
+      private def run_poka_yokes: (RunReport report) -> void
+
+      private def past_hit_limit: (RunReport report, Integer limit) -> nil
     end
   end
 end

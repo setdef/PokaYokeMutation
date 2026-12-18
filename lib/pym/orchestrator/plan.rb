@@ -5,6 +5,7 @@ require_relative "events/plan_ready"
 require_relative "plan/before_hook"
 require_relative "plan/error"
 require_relative "plan/fates"
+require_relative "plan/hit_limit"
 require_relative "plan/map"
 require_relative "plan/static_ignoring_map"
 require_relative "plan/time_limit"
@@ -35,6 +36,7 @@ module PokaYokeMutation
       def initialize(green_rabbit_test, config)
         @map = (config.ignore_static ? StaticIgnoringMap : Map).new(green_rabbit_test)
         @time_limit = TimeLimit.new(green_rabbit_test, config)
+        @hit_limit = HitLimit.new(green_rabbit_test, @map)
         @fates = Fates.new(@map, BeforeHook.new(green_rabbit_test.files_loaded_before_hook))
       end
 
@@ -55,7 +57,8 @@ module PokaYokeMutation
           static: @map.static?(id),
           poka_yoke_ids: Plan.ids(poka_yokes),
           controls: Plan.ids(@map.covering(id)),
-          timeout_ms: @time_limit.of(poka_yokes)
+          timeout_ms: @time_limit.of(poka_yokes),
+          hit_limit: @hit_limit.of(id)
         )
       end
     end

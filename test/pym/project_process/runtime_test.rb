@@ -139,7 +139,8 @@ module PokaYokeMutation
 
     def test_the_green_rabbit_test_hands_the_collector_to_the_recorder_and_the_holder
       collector = Drained.new([[7]])
-      ProjectProcess::Runtime.start_green_rabbit_test(collector, namespace, process_collector)
+      holder = ProjectProcess::Runtime::Recording.new(collector:)
+      ProjectProcess::Runtime.start_green_rabbit_test(holder, namespace, process_collector)
       recorder.poka_yoke_started(:first)
 
       assert_equal([nil, collector, Set[7]], [namespace::Active.id, namespace::Active.collector, recorder.static])

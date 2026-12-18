@@ -40,10 +40,16 @@ module PokaYokeMutation
         # None by default.
         attr_reader files_loaded: Array[String]
 
-        def self.new: (results: Array[PokaYokeResult], buckets: Hash[String, Array[Integer]], static_bucket: Array[Integer], files_loaded_in_poka_yokes: Array[String], duration_ms: Float, ?files_loaded_before_hook: Array[String], ?files_loaded: Array[String]) -> instance
-                    | (Array[PokaYokeResult] results, Hash[String, Array[Integer]] buckets, Array[Integer] static_bucket, Array[String] files_loaded_in_poka_yokes, Float duration_ms, ?Array[String] files_loaded_before_hook, ?Array[String] files_loaded) -> instance
+        # How many times the main Ractor of the green rabbit test's process ran
+        # each red rabbit's site, by the red rabbit's ID, when the test counted
+        # them, from which the plan gives each red rabbit test its hit limit.
+        # Empty by default.
+        attr_reader hit_counts: Hash[Integer, Integer]
 
-        def initialize: (?files_loaded_before_hook: Array[String], ?files_loaded: Array[String], **Object members) -> void
+        def self.new: (results: Array[PokaYokeResult], buckets: Hash[String, Array[Integer]], static_bucket: Array[Integer], files_loaded_in_poka_yokes: Array[String], duration_ms: Float, ?files_loaded_before_hook: Array[String], ?files_loaded: Array[String], ?hit_counts: Hash[Integer, Integer]) -> instance
+                    | (Array[PokaYokeResult] results, Hash[String, Array[Integer]] buckets, Array[Integer] static_bucket, Array[String] files_loaded_in_poka_yokes, Float duration_ms, ?Array[String] files_loaded_before_hook, ?Array[String] files_loaded, ?Hash[Integer, Integer] hit_counts) -> instance
+
+        def initialize: (?files_loaded_before_hook: Array[String], ?files_loaded: Array[String], ?hit_counts: Hash[Integer, Integer], **Object members) -> void
 
         # Whether `results` is empty. A skipped poka-yoke has a result.
         def no_poka_yoke?: () -> bool
@@ -54,6 +60,10 @@ module PokaYokeMutation
         def self.readers: () -> Hash[Symbol, Proc]
 
         def self.read_results: (Array[Hash[String, Protocol::JsonValue::json_value]] values) -> Array[PokaYokeResult]
+
+        # `counts` with each key, a red rabbit's ID as JSON keeps it, as an
+        # Integer.
+        def self.read_hit_counts: (Hash[String, Integer] counts) -> Hash[Integer, Integer]
       end
     end
   end

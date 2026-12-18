@@ -7,12 +7,23 @@ module PokaYokeMutation
       class ActiveRedRabbit < Data
         attr_reader id: Integer
 
-        def self.new: (id: Integer) -> instance
-                    | (Integer id) -> instance
+        # How many times the red rabbit's code may run in the main Ractor, or
+        # nil for no limit, the default.
+        attr_reader hit_limit: Integer?
+
+        def self.new: (id: Integer, ?hit_limit: Integer?) -> instance
+                    | (Integer id, ?Integer? hit_limit) -> instance
+
+        def initialize: (id: Integer, ?hit_limit: Integer?) -> void
 
         def hit: (*Integer) -> nil
 
         def load_began: (String path) -> nil
+
+        # Called by the red rabbit's branch of its switch each time it runs.
+        # With a hit limit, it counts the run in `HIT_COUNT`, from the main
+        # Ractor only, which raises `HitCount::Reached` past the limit.
+        def ran: () -> nil
       end
     end
   end

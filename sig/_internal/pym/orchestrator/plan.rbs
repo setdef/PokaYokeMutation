@@ -11,7 +11,9 @@ module PokaYokeMutation
     #
     # A red rabbit test's time limit is `timeoutFactor` times the green rabbit
     # test's time for its poka-yokes, plus `timeoutMS`, plus the green rabbit
-    # test's time outside the poka-yokes, rounded up to a whole millisecond.
+    # test's time outside the poka-yokes, rounded up to a whole millisecond. A
+    # red rabbit test that isn't static gets a hit limit when the green rabbit
+    # test counted the runs of its red rabbit's site, as `HitLimit` gives it.
     class Plan
       LOADED_BEFORE_HOOK: String
 
@@ -33,6 +35,8 @@ module PokaYokeMutation
       @map: Map
 
       @time_limit: TimeLimit
+
+      @hit_limit: HitLimit
 
       @fates: Fates
 

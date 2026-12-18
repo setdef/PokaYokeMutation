@@ -25,8 +25,16 @@ module PokaYokeMutation
         # The time limit, from the start of the first poka-yoke.
         attr_reader timeout_ms: Integer
 
-        def self.new: (red_rabbit: RedRabbit, static: bool, poka_yoke_ids: Array[String], controls: Array[String], timeout_ms: Integer) -> instance
-                    | (RedRabbit red_rabbit, bool static, Array[String] poka_yoke_ids, Array[String] controls, Integer timeout_ms) -> instance
+        # How many times the red rabbit's code may run in the main Ractor of
+        # the process that made it active before the red rabbit test ends with
+        # `Timeout`, or nil for no limit, the default. Only a process that runs
+        # many red rabbit tests heeds it.
+        attr_reader hit_limit: Integer?
+
+        def self.new: (red_rabbit: RedRabbit, static: bool, poka_yoke_ids: Array[String], controls: Array[String], timeout_ms: Integer, ?hit_limit: Integer?) -> instance
+                    | (RedRabbit red_rabbit, bool static, Array[String] poka_yoke_ids, Array[String] controls, Integer timeout_ms, ?Integer? hit_limit) -> instance
+
+        def initialize: (?hit_limit: Integer?, **Object members) -> void
 
         def self.readers: () -> Hash[Symbol, Proc]
 

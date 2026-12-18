@@ -6,11 +6,15 @@ require_relative "red_rabbit"
 module PokaYokeMutation
   module SharedKernel
     module Verification
-      class RedRabbitTest < Data.define(:red_rabbit, :static, :poka_yoke_ids, :controls, :timeout_ms)
+      class RedRabbitTest < Data.define(:red_rabbit, :static, :poka_yoke_ids, :controls, :timeout_ms, :hit_limit)
         include Protocol::JsonValue
 
         def self.readers
           { red_rabbit: RedRabbit.method(:from_h).to_proc }
+        end
+
+        def initialize(hit_limit: nil, **)
+          super
         end
 
         def red_rabbit_id
@@ -21,7 +25,7 @@ module PokaYokeMutation
           { red_rabbit: red_rabbit.id }.transform_keys(&:to_s)
         end
 
-        # @dynamic red_rabbit, static, poka_yoke_ids, controls, timeout_ms
+        # @dynamic red_rabbit, static, poka_yoke_ids, controls, timeout_ms, hit_limit
       end
     end
   end

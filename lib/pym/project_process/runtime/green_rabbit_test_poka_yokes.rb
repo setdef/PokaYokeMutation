@@ -21,7 +21,8 @@ module PokaYokeMutation
           before_hook = @loader.check
           green_rabbit_test.result.with(
             files_loaded_before_hook: before_hook,
-            files_loaded: @loader.loaded + @runner.loaded_files
+            files_loaded: @loader.loaded + @runner.loaded_files,
+            hit_counts: HIT_COUNTS.to_h
           )
         end
       end

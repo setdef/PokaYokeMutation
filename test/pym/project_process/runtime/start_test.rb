@@ -44,9 +44,9 @@ module PokaYokeMutation
     end
 
     def test_a_second_green_rabbit_test_in_one_process_raises
-      collector = ProjectProcess::Runtime::Collector.new
-      ProjectProcess::Runtime.start_green_rabbit_test(collector, namespace, process_collector)
-      error = assert_raises(RuntimeError) { ProjectProcess::Runtime.start_green_rabbit_test(collector, namespace, process_collector) }
+      holder = ProjectProcess::Runtime::Recording.new(collector: ProjectProcess::Runtime::Collector.new)
+      ProjectProcess::Runtime.start_green_rabbit_test(holder, namespace, process_collector)
+      error = assert_raises(RuntimeError) { ProjectProcess::Runtime.start_green_rabbit_test(holder, namespace, process_collector) }
 
       assert_includes(error.message, "twice in one process")
     end

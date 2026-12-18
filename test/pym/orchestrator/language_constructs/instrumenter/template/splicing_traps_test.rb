@@ -16,7 +16,8 @@ class TemplateSplicingTrapsTest < Minitest::Test
     source = template("<title><%=", ' title + "!" ', "%></title><%=", " yield ", "%>\n")
     result = instrumented_template(source, [template_red_rabbit(source, 1, '"!"', '""')])
 
-    switch = '(::PokaYokeMutation::Active.id == 1 ? ("") : (::PokaYokeMutation::Active.hit(1); ("!")))'
+    switch = '(::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; ("")) : ' \
+      '(::PokaYokeMutation::Active.hit(1); ("!")))'
 
     assert_equal(["<title><%= title + #{switch} %></title><%= yield %>\n", []], [result.source, result.skipped])
   end
@@ -30,7 +31,7 @@ class TemplateSplicingTrapsTest < Minitest::Test
     rendered = rendered([[result.source, 1], ["<p><%(-a)%></p><%=b%>\n"]], locals: "a = 1\nb = 2\n")
 
     assert_equal(rendered.first, rendered.last)
-    assert_includes(result.source, "<p><%(::PokaYokeMutation::Active.id == 1 ? (-a)")
+    assert_includes(result.source, "<p><%(::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (-a))")
   end
 
   def test_a_replacement_with_a_line_break_goes_on_one_line

@@ -24,8 +24,12 @@ module PokaYokeMutation
           controls: ["Shop::DiscountTest#test_rate"],
           timeout_ms: 1500,
         },
-        red_rabbit_test.to_h
+        red_rabbit_test.to_h.except(:hit_limit)
       )
+    end
+
+    def test_has_no_hit_limit_by_default
+      assert_nil(red_rabbit_test.hit_limit)
     end
 
     def test_runs_with_equal_members_are_equal

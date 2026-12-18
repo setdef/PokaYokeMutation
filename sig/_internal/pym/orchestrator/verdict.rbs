@@ -5,6 +5,7 @@ module PokaYokeMutation
     #
     # | What happened | Status | Reason |
     # | - | - | - |
+    # | The red rabbit's code ran past the red rabbit test's hit limit | `Timeout` | The count and the hit limit |
     # | A poka-yoke failed | `Rejected` | The failure's message |
     # | The process ran past its time limit after its first poka-yoke started | `Timeout` | The time limit |
     # | The red rabbit test ended, every poka-yoke finished without failing, and the process exited with 0 | `FalselyAccepted` | None |
@@ -27,6 +28,8 @@ module PokaYokeMutation
 
       private
 
+      def past_hit_limit: () -> Outcome?
+
       def rejected: () -> Outcome?
 
       def timed_out: () -> Outcome?
@@ -36,8 +39,6 @@ module PokaYokeMutation
       def process_ending: () -> Isolation::ProcessEnding
 
       def details: () -> { controls: Array[String], poka_yokes_completed: Integer, duration_ms: Float, static: bool }
-
-      def poka_yokes_completed: () -> Integer
     end
   end
 end

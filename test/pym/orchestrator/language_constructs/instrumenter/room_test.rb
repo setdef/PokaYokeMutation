@@ -31,7 +31,9 @@ module PokaYokeMutation
       room = -> (location) { location.start_offset.zero? }
       result = Instrumenter.new(source, POOL, room).instrument([red_rabbit(1, 8, 13, "nil")])
 
-      assert_equal([[], 0], [result.skipped, result.source.index("(::PokaYokeMutation::Active.id == 1 ? (def f")])
+      switch = "(::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (def f"
+
+      assert_equal([[], 0], [result.skipped, result.source.index(switch)])
     end
 
     # The innermost node that can hold the switch is b * c. A node around it

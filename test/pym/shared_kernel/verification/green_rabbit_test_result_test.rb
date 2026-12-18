@@ -115,5 +115,17 @@ module PokaYokeMutation
 
       assert_raises(ArgumentError) { GreenRabbitTestResult.from_h(object) }
     end
+
+    def test_holds_the_hit_counts_by_red_rabbit_and_none_by_default
+      result = GreenRabbitTestResult.new(**green_rabbit_test_result.to_h, hit_counts: { 7 => 3 })
+
+      assert_equal([{ 7 => 3 }, {}], [result.hit_counts, green_rabbit_test_result.hit_counts])
+    end
+
+    def test_the_hit_counts_survive_a_round_trip_with_their_ids_as_integers
+      result = GreenRabbitTestResult.new(**green_rabbit_test_result.to_h, hit_counts: { 7 => 3, 12 => 1 })
+
+      assert_equal({ 7 => 3, 12 => 1 }, GreenRabbitTestResult.from_json(result.to_json).hit_counts)
+    end
   end
 end

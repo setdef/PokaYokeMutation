@@ -12,7 +12,7 @@ module PokaYokeMutation
 
       @relay: Relay
 
-      @folder: String
+      @works: ForkedWorks
 
       # The parent whose pipe to the orchestrator has the file descriptor that
       # `details` gives, kept from every program that the project's code runs
@@ -24,22 +24,19 @@ module PokaYokeMutation
       # when it ends the child.
       #
       # - `details`: how many red rabbit tests a worker runs at most, or 0 for
-      #   no limit, the descriptor's number, and the parent's folder.
+      #   no limit, the descriptor's number, and the parent's folder. Unless
+      #   the most is 1, the green rabbit test records with
+      #   `Runtime::Counting`, for the hit limits.
       # - `process`: for tests.
       def self.build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details, ?singleton(::Process) process) -> ForkParent
-
-      # The workers, forked with what `Forking` gives each, which record the
-      # process groups that their poka-yokes start in the folder `groups` of
-      # `folder`.
-      def self.workers: (SharedKernel::Protocol::_TestRunner runner, String folder, Integer limit) -> Workers
 
       # The pipe for results whose file descriptor has the number `descriptor`,
       # kept to the parent.
       def self.taken: (String descriptor, singleton(::Process) process) -> IO
 
-      # - `folder`: the parent's folder, where the processes that the poka-yokes
-      #   fork in the green rabbit test keep their files.
-      def initialize: (SharedKernel::Protocol::_TestRunner runner, Children children, Relay relay, String folder) -> void
+      # - `works`: what the green rabbit test's child does, before the
+      #   poka-yokes load.
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, Children children, Relay relay, ForkedWorks works) -> void
 
       # Loads the poka-yokes, writes `{"ready":true}`, runs every red rabbit
       # test and green rabbit test that comes on `input` until it closes, ends

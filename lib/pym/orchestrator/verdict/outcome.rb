@@ -8,7 +8,9 @@ module PokaYokeMutation
       class Outcome < Data.define(:status, :status_reason, :rejected_by)
         TIMED_OUT = "Your poka-yokes ran past this red rabbit's time limit of %<limit>s ms, and none of them had " \
           "failed."
-        private_constant(:TIMED_OUT)
+        HIT_LIMIT = "Your poka-yokes ran this red rabbit's code %<hits>s times, past its hit limit of %<limit>s, " \
+          "which is 100 times as often as the green rabbit test ran it."
+        private_constant(:TIMED_OUT, :HIT_LIMIT)
 
         def self.rejected(failure)
           new(status: "Rejected", status_reason: failure.failure_message, rejected_by: [failure.poka_yoke.id])
@@ -16,6 +18,10 @@ module PokaYokeMutation
 
         def self.timed_out(limit_ms)
           new(status: "Timeout", status_reason: format(TIMED_OUT, limit: limit_ms))
+        end
+
+        def self.past_hit_limit(past)
+          new(status: "Timeout", status_reason: format(HIT_LIMIT, hits: past.hits, limit: past.limit))
         end
 
         def self.falsely_accepted

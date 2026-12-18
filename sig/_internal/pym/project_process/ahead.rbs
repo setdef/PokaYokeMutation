@@ -37,7 +37,7 @@ module PokaYokeMutation
 
       private
 
-      def serve: (ReleaseWait release, RunReport report, singleton(Runtime) runtime) -> Array[SharedKernel::Verification::PokaYokeResult]
+      def serve: (ReleaseWait release, RunReport report, singleton(Runtime) runtime) -> nil
 
       def started: (ReleaseWait release) -> nil
     end

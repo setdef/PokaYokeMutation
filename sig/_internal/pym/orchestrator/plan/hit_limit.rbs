@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Plan
+      # A red rabbit test's hit limit, as PokaYokeMutation::Orchestrator::Plan
+      # gives it: 100 times the number of times the green rabbit test ran the
+      # red rabbit's site, as StrykerJS's is.
+      class HitLimit
+        FACTOR: Integer
+
+        @counts: Hash[Integer, Integer]
+
+        @map: Map
+
+        # - `map`: the plan's map, which says which red rabbits are static.
+        def initialize: (SharedKernel::Verification::GreenRabbitTestResult green_rabbit_test, Map map) -> void
+
+        # The hit limit of the red rabbit with `id`, or nil when the red rabbit
+        # is static, or the green rabbit test didn't count its runs, or counted
+        # none.
+        def of: (Integer id) -> Integer?
+      end
+    end
+  end
+end

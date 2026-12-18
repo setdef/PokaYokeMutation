@@ -13,7 +13,8 @@ module PokaYokeMutation
         :files_loaded_in_poka_yokes,
         :duration_ms,
         :files_loaded_before_hook,
-        :files_loaded
+        :files_loaded,
+        :hit_counts
       )
         include Protocol::JsonValue
 
@@ -22,14 +23,19 @@ module PokaYokeMutation
         end
 
         def self.readers
-          { results: method(:read_results).to_proc }
+          { results: method(:read_results).to_proc, hit_counts: method(:read_hit_counts).to_proc }
         end
 
         def self.read_results(values)
           values.map { |value| PokaYokeResult.from_h(value) }
         end
 
-        def initialize(files_loaded_before_hook: [], files_loaded: [], **)
+        def self.read_hit_counts(counts)
+          # JSON keeps an object's keys as text.
+          counts.to_h { |id, count| [Integer(id, 10), count] }
+        end
+
+        def initialize(files_loaded_before_hook: [], files_loaded: [], hit_counts: {}, **)
           super
         end
 
@@ -38,7 +44,7 @@ module PokaYokeMutation
         end
 
         # @dynamic results, buckets, static_bucket, files_loaded_in_poka_yokes, duration_ms, files_loaded_before_hook
-        # @dynamic files_loaded
+        # @dynamic files_loaded, hit_counts
       end
     end
   end

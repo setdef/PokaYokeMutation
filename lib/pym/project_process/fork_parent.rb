@@ -2,18 +2,12 @@
 
 require_relative "../shared_kernel/generic/processes/line_reader"
 require_relative "../shared_kernel/generic/processes/parent_only"
-require_relative "../shared_kernel/generic/processes/recorded_groups"
 require_relative "children"
 require_relative "finisher"
-require_relative "forked_streams"
-require_relative "forked_works"
-require_relative "forking"
 require_relative "loaded_poka_yokes"
 require_relative "orders"
-require_relative "piped_tests"
 require_relative "relay"
-require_relative "worker_loop"
-require_relative "workers"
+require_relative "reuse"
 
 module PokaYokeMutation
   module ProjectProcess
@@ -22,28 +16,20 @@ module PokaYokeMutation
         limit, descriptor, folder = details
         path = folder.to_s
         relay = Relay.new(taken(descriptor.to_s, process))
-        new(runner, Children.new(workers(runner, path, Integer(limit.to_s, 10)), relay), relay, path)
+        reuse = Reuse.parse(limit.to_s)
+        new(runner, Children.new(reuse.workers(runner, path), relay), relay, reuse.works(runner, path))
       end
 
-      def initialize(runner, children, relay, folder)
+      def initialize(runner, children, relay, works)
         @runner = runner
         @children = children
         @relay = relay
-        @folder = folder
+        @works = works
       end
 
       def call(input = $stdin, finisher = Finisher.new)
         finisher.call(@relay) { serve(input) }
       end
-
-      def self.workers(runner, folder, limit)
-        forking = Forking.new(
-          ForkedStreams,
-          recorded: SharedKernel::Generic::Processes::RecordedGroups.new(File.join(folder, "groups"))
-        )
-        Workers.new(forking, limit) { |commands| WorkerLoop.new(runner, PipedTests.new(commands)) }
-      end
-      private_class_method(:workers)
 
       def self.taken(descriptor, process)
         io = IO.for_fd(Integer(descriptor, 10), "w", autoclose: false)
@@ -67,7 +53,7 @@ module PokaYokeMutation
       private def ready(commands)
         poka_yokes = LoadedPokaYokes.of(@runner, @relay)
         @relay.ready
-        Orders.new(commands, @children, ForkedWorks.new(@runner, poka_yokes, @folder))
+        Orders.new(commands, @children, @works.loaded(poka_yokes))
       end
     end
   end

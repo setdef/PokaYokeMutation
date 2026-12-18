@@ -11,24 +11,27 @@ class InstrumenterTest < Minitest::Test
   include SiteCase
 
   def test_a_site_with_one_red_rabbit_gets_a_ternary
-    expected = "total = (::PokaYokeMutation::Active.id == 1 ? (a - b) : (::PokaYokeMutation::Active.hit(1); (a + b)))\n"
+    expected = "total = (::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (a - b)) : " \
+      "(::PokaYokeMutation::Active.hit(1); (a + b)))\n"
 
     assert_equal(expected, instrument("total = a + b\n", ["a + b", "a - b"]).source)
   end
 
   def test_a_site_with_several_red_rabbits_gets_an_if_elsif_chain
     result = instrument("total = a + b\n", ["a + b", "a - b"], ["a + b", "a * b"], ["a + b", "0"])
-    expected = "total = (if ::PokaYokeMutation::Active.id == 1 then (a - b) " \
-      "elsif ::PokaYokeMutation::Active.id == 2 then (a * b) " \
-      "elsif ::PokaYokeMutation::Active.id == 3 then (0) else (::PokaYokeMutation::Active.hit(1, 2, 3); (a + b)) end)\n"
+    expected = "total = (if ::PokaYokeMutation::Active.id == 1 then (::PokaYokeMutation::Active.ran; (a - b)) " \
+      "elsif ::PokaYokeMutation::Active.id == 2 then (::PokaYokeMutation::Active.ran; (a * b)) " \
+      "elsif ::PokaYokeMutation::Active.id == 3 then (::PokaYokeMutation::Active.ran; (0)) " \
+      "else (::PokaYokeMutation::Active.hit(1, 2, 3); (a + b)) end)\n"
 
     assert_equal(expected, result.source)
   end
 
   def test_an_inner_switch_goes_in_the_outer_original_branch_only
     result = instrument("total = a + b * c\n", ["a + b * c", "a - b * c"], ["b * c", "b / c"])
-    expected = "total = (::PokaYokeMutation::Active.id == 1 ? (a - b * c) : (::PokaYokeMutation::Active.hit(1); " \
-      "(a + (::PokaYokeMutation::Active.id == 2 ? (b / c) : (::PokaYokeMutation::Active.hit(2); (b * c))))))\n"
+    expected = "total = (::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (a - b * c)) : " \
+      "(::PokaYokeMutation::Active.hit(1); (a + (::PokaYokeMutation::Active.id == 2 ? " \
+      "(::PokaYokeMutation::Active.ran; (b / c)) : (::PokaYokeMutation::Active.hit(2); (b * c))))))\n"
 
     assert_equal(expected, result.source)
   end
@@ -43,14 +46,16 @@ class InstrumenterTest < Minitest::Test
     source = "# frozen_string_literal: true\n# The total.\ntotal = a + b # Why.\n__END__\na + b\n"
     result = instrument(source, ["a + b", "a - b"])
 
-    switch = "(::PokaYokeMutation::Active.id == 1 ? (a - b) : (::PokaYokeMutation::Active.hit(1); (a + b)))"
+    switch = "(::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (a - b)) : " \
+      "(::PokaYokeMutation::Active.hit(1); (a + b)))"
 
     assert_equal(source.sub("a + b", switch), result.source)
   end
 
   def test_a_multi_line_red_rabbit_goes_on_one_line
     result = instrument("def total(a, b)\n  a + b\nend\n", %w[total sum])
-    expected = "(::PokaYokeMutation::Active.id == 1 ? (def sum(a, b) a.+(b); end) : " \
+    expected = "(::PokaYokeMutation::Active.id == 1 ? " \
+      "(::PokaYokeMutation::Active.ran; (def sum(a, b) a.+(b); end)) : " \
       "(::PokaYokeMutation::Active.hit(1); (def total(a, b)\n  a + b\nend)))\n"
 
     assert_equal(expected, result.source)
@@ -60,7 +65,7 @@ class InstrumenterTest < Minitest::Test
     # The plain red rabbit is (a) + (b), which parses, though the text a) + (b
     # doesn't parse alone.
     result = instrument("total = a + b\n", ["a + b", "a) + (b"])
-    expected = "total = (::PokaYokeMutation::Active.id == 1 ? (a) + (b) : " \
+    expected = "total = (::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (a) + (b)) : " \
       "(::PokaYokeMutation::Active.hit(1); (a + b)))\n"
 
     assert_equal([expected, []], [result.source, skips(result)])
@@ -69,13 +74,15 @@ class InstrumenterTest < Minitest::Test
   def test_a_guard_holds_its_own_switch_inside_a_pattern
     result = instrument("case 5\nin Integer => y if y > 1\n  p y\nend\n", ["y > 1", "y > 9"])
 
-    assert_includes(result.source, "in Integer => y if (::PokaYokeMutation::Active.id == 1 ? (y > 9) :")
+    switch = "(::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (y > 9)) :"
+
+    assert_includes(result.source, "in Integer => y if #{switch}")
   end
 
   def test_a_pinned_expression_holds_its_own_switch_inside_a_pattern
     result = instrument("case 5\nin ^(2 + 3) then p :five\nend\n", ["2 + 3", "9"])
 
-    assert_includes(result.source, "in ^((::PokaYokeMutation::Active.id == 1 ? (9) :")
+    assert_includes(result.source, "in ^((::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (9)) :")
   end
 
   def test_the_source_keeps_its_encoding

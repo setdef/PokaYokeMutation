@@ -16,8 +16,15 @@ module PokaYokeMutation
         # Each finished poka-yoke's result, in order.
         def results: () -> Array[SharedKernel::Verification::PokaYokeResult]
 
+        # How many poka-yokes finished without skipping.
+        def completed: () -> Integer
+
         # The result of the first poka-yoke that failed, or nil.
         def failure: () -> SharedKernel::Verification::PokaYokeResult?
+
+        # What the process said when the red rabbit's code ran past the red
+        # rabbit test's hit limit, or nil.
+        def hit_limit: () -> SharedKernel::Protocol::RunMessages::HitLimit?
 
         # Whether the process wrote its last line, `{"ended":true}`.
         def ended?: () -> bool
@@ -37,6 +44,9 @@ module PokaYokeMutation
         def unfinished: () -> SharedKernel::Verification::PokaYoke?
 
         private
+
+        # The messages that are a `kind`, in order.
+        def every: [T] (Module kind) -> Array[T]
 
         def kept?: (SharedKernel::Protocol::RunMessages::Message::value? value) -> bool
       end

@@ -1,0 +1,19 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # How many hits the green rabbit test made for each red rabbit, for the hit
+      # limits. It doesn't take a lock.
+      class HitCounts
+        @counts: Hash[Integer, Integer]
+
+        def initialize: () -> void
+
+        # Counts a hit for each of the red rabbits with `ids`.
+        def count: (Array[Integer] ids) -> nil
+
+        # The counts, by each red rabbit's ID.
+        def to_h: () -> Hash[Integer, Integer]
+      end
+    end
+  end
+end

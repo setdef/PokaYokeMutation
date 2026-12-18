@@ -13,8 +13,15 @@ module PokaYokeMutation
       end
 
       def result
-        found = rejected || timed_out || falsely_accepted || Outcome.runtime_error(process_ending)
+        found = past_hit_limit || rejected || timed_out || falsely_accepted || Outcome.runtime_error(process_ending)
         found.result(@run.red_rabbit, details)
+      end
+
+      private def past_hit_limit
+        # The error that ends a red rabbit test at its hit limit can fail a poka-yoke, so the hit
+        # limit comes before a failure, as StrykerJS checks it before the tests' failures.
+        past = @messages.hit_limit
+        Outcome.past_hit_limit(past) if past
       end
 
       private def rejected
@@ -42,11 +49,12 @@ module PokaYokeMutation
       end
 
       private def details
-        { controls: @run.controls, poka_yokes_completed:, duration_ms: @ending.duration_ms, static: @run.static }
-      end
-
-      private def poka_yokes_completed
-        @messages.results.count { |result| result.status != "skipped" }
+        {
+          controls: @run.controls,
+          poka_yokes_completed: @messages.completed,
+          duration_ms: @ending.duration_ms,
+          static: @run.static,
+        }
       end
     end
   end

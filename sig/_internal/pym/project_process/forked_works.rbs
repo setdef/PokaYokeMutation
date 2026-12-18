@@ -2,16 +2,25 @@ module PokaYokeMutation
   module ProjectProcess
     # What the green rabbit test's child does: it runs every poka-yoke that the
     # parent loaded.
-    class ForkedWorks
-      @runner: SharedKernel::Protocol::_TestRunner
+    class ForkedWorks < Data
+      attr_reader runner: SharedKernel::Protocol::_TestRunner
 
-      @poka_yoke_ids: Array[String]
+      # The parent's folder, as `ForkedGreenRabbitTest` takes it.
+      attr_reader folder: String
 
-      @folder: String
+      # The holder that the green rabbit test records with, as
+      # `ForkedGreenRabbitTest` takes it. `Runtime::Recording` by default.
+      attr_reader holder: singleton(Runtime::Recording)
 
-      # - `poka_yokes`: the poka-yokes that the parent loaded.
-      # - `folder`: the parent's folder, as `ForkedGreenRabbitTest` takes it.
-      def initialize: (SharedKernel::Protocol::_TestRunner runner, Array[SharedKernel::Verification::PokaYoke] poka_yokes, String folder) -> void
+      # The IDs of the poka-yokes that the parent loaded. None by default.
+      attr_reader poka_yoke_ids: Array[String]
+
+      def self.new: (runner: SharedKernel::Protocol::_TestRunner, folder: String, ?holder: singleton(Runtime::Recording), ?poka_yoke_ids: Array[String]) -> instance
+
+      def initialize: (runner: SharedKernel::Protocol::_TestRunner, folder: String, ?holder: singleton(Runtime::Recording), ?poka_yoke_ids: Array[String]) -> void
+
+      # These works, with `poka_yokes` as the poka-yokes that the parent loaded.
+      def loaded: (Array[SharedKernel::Verification::PokaYoke] poka_yokes) -> ForkedWorks
 
       def green_rabbit_test: () -> ForkedGreenRabbitTest
     end

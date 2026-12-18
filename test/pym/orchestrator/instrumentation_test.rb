@@ -59,7 +59,9 @@ module PokaYokeMutation
       sources = instrumented.cached.sources
 
       assert_equal([File.join(@root, "lib/cart.rb"), File.join(@root, "lib/flag.rb")], sources.keys)
-      assert_includes(sources[File.join(@root, "lib/flag.rb")], "::PokaYokeMutation::Active.id == 2 ? (false)")
+      switch = "::PokaYokeMutation::Active.id == 2 ? (::PokaYokeMutation::Active.ran; (false))"
+
+      assert_includes(sources[File.join(@root, "lib/flag.rb")], switch)
     end
 
     def test_each_file_has_its_text_as_read_under_its_name_from_the_root

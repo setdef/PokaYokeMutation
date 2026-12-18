@@ -1,0 +1,24 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Protocol
+      module RunMessages
+        # That a red rabbit's code ran past its red rabbit test's hit limit, as
+        # the `"hit_limit"` line of the process that ran the test gives it. It
+        # converts to and from JSON, as `Protocol::JsonValue` says.
+        class HitLimit < Data
+          include JsonValue
+          extend JsonValue::Reading[HitLimit]
+
+          # How many times the red rabbit's code ran.
+          attr_reader hits: Integer
+
+          # The red rabbit test's hit limit.
+          attr_reader limit: Integer
+
+          def self.new: (hits: Integer, limit: Integer) -> instance
+                      | (Integer hits, Integer limit) -> instance
+        end
+      end
+    end
+  end
+end

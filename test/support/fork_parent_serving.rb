@@ -57,7 +57,7 @@ module PokaYokeMutation
     def parent(runner, results, folder, limit = 1)
       relay = ProjectProcess::Relay.new(results)
       children = ScriptedChildren.new(self, relay, limit:)
-      ProjectProcess::ForkParent.new(runner, children, relay, folder)
+      ProjectProcess::ForkParent.new(runner, children, relay, ProjectProcess::ForkedWorks.new(runner:, folder:))
     end
 
     def script_run(script, id: 7, timeout_ms: 30_000) = sample_run(id, poka_yoke_ids: [script], timeout_ms:)

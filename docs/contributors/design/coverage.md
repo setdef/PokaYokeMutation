@@ -6,7 +6,7 @@ In [coverage analysis](../glossary.md#coverage-analysis), the green rabbit test 
 
 Every switch in instrumented code records a hit when its original branch runs while no red rabbit is active: it calls `::PokaYokeMutation::Active.hit` with the IDs of its red rabbits, and the holder passes them to the hit recorder, which puts them in its current bucket. A hit means that the code at the red rabbit's site ran, so a poka-yoke that recorded one would meet the red rabbit's defect if it were active. The test runner adapter tells the recorder when each poka-yoke starts and finishes, which makes that poka-yoke's bucket or the static bucket current, and the loader's hook tells the holder when a file begins to load.
 
-With a red rabbit active, `hit` returns at once, so a red rabbit test pays only for reading the active ID. Recording a hit while a poka-yoke runs cost about 230 ns on Ruby 4.0, and about 90 ns with YJIT.
+With a red rabbit active, `hit` returns at once, so a red rabbit test pays only for reading the active ID. When the hit limit applies, the green rabbit test also counts each hit, as [The hit limit](loading-and-isolation.md#the-hit-limit) says. Recording a hit while a poka-yoke runs cost about 230 ns on Ruby 4.0, and about 90 ns with YJIT.
 
 ## Static hits inside a poka-yoke
 

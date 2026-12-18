@@ -19,6 +19,10 @@ module PokaYokeMutation
 
       # Writes `{"result":...}` with what the green rabbit test found.
       def found: (SharedKernel::Verification::GreenRabbitTestResult result) -> nil
+
+      # Writes `{"hit_limit":...}`: the red rabbit's code ran `hits` times, past
+      # the red rabbit test's hit limit, `limit`.
+      def past_hit_limit: (Integer hits, Integer limit) -> nil
     end
   end
 end

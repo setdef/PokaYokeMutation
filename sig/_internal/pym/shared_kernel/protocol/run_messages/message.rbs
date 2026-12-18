@@ -11,13 +11,14 @@ module PokaYokeMutation
         # | `"started"` | `Verification::PokaYoke` |
         # | `"finished"` | `Verification::PokaYokeResult` |
         # | `"ended"` | `true` |
+        # | `"hit_limit"` | `HitLimit` |
         # | `"error"` | String |
         # | `"result"` | `Verification::GreenRabbitTestResult` |
         # | `"load_error"` | `LoadFailure` |
         # | `"bundle_error"` | `BundleFailure` |
         # | `"unsupported"` | `Unsupported` |
         module Message
-          type value = Verification::PokaYoke | Verification::PokaYokeResult | String | bool | Verification::GreenRabbitTestResult | LoadFailure | BundleFailure | Unsupported
+          type value = Verification::PokaYoke | Verification::PokaYokeResult | String | bool | Verification::GreenRabbitTestResult | LoadFailure | BundleFailure | Unsupported | HitLimit
 
           READERS: Hash[String, Proc]
 

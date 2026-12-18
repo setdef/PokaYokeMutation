@@ -1,0 +1,39 @@
+module PokaYokeMutation
+  module ProjectProcess
+    module Runtime
+      # How many times the active red rabbit's code has run in this process
+      # since the red rabbit became active, for the red rabbit test's hit
+      # limit, as StrykerJS counts a mutant's hits. A process that a poka-yoke
+      # forks carries the count on, and never raises.
+      class HitCount
+        # What the red rabbit's code raises once it runs past the hit limit,
+        # as StrykerJS's mutant throws an Error. The red rabbit test then ends
+        # with `Timeout`, whatever its poka-yokes did with the error.
+        class Reached < StandardError
+        end
+
+        @process: singleton(::Process)
+
+        @count: Integer
+
+        @pid: Integer?
+
+        # - `process`: for tests.
+        def initialize: (?singleton(::Process) process) -> void
+
+        # How many times the red rabbit's code has run since `restart`.
+        attr_reader count: Integer
+
+        # Counts from 0 again, in this process.
+        def restart: () -> nil
+
+        # Counts one run, and raises `Reached` once the count passes `limit`,
+        # in the process that called `restart`.
+        def ran: (Integer limit) -> nil
+
+        # Whether the count has passed `limit`.
+        def reached?: (Integer limit) -> bool
+      end
+    end
+  end
+end

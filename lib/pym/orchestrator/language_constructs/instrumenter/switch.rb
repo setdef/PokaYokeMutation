@@ -18,13 +18,13 @@ module PokaYokeMutation
           end
 
           def self.ternary(branches)
-            branches.map { |branch| "(#{condition(branch)} ? (#{branch.text}) : (" }
+            branches.map { |branch| "(#{condition(branch)} ? #{red_rabbit(branch)} : (" }
               .join
           end
           private_class_method(:ternary)
 
           def self.chain(branches)
-            clauses = branches.map { |branch| "#{condition(branch)} then (#{branch.text})" }
+            clauses = branches.map { |branch| "#{condition(branch)} then #{red_rabbit(branch)}" }
             "(if #{clauses.join(' elsif ')} else ("
           end
           private_class_method(:chain)
@@ -33,6 +33,11 @@ module PokaYokeMutation
             "#{ACTIVE}.id == #{branch.id}"
           end
           private_class_method(:condition)
+
+          def self.red_rabbit(branch)
+            "(#{ACTIVE}.ran; (#{branch.text}))"
+          end
+          private_class_method(:red_rabbit)
         end
       end
     end

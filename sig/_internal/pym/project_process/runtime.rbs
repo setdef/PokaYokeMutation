@@ -59,6 +59,15 @@ module PokaYokeMutation
       # rabbit active.
       RECORDER: Recorder
 
+      # The hits of each red rabbit that a `Counting` holder counted in the
+      # green rabbit test, from which the plan gives each red rabbit test its
+      # hit limit.
+      HIT_COUNTS: HitCounts
+
+      # This process's count of the runs of the active red rabbit's code, for
+      # its red rabbit test's hit limit.
+      HIT_COUNT: HitCount
+
       # Makes the red rabbit whose ID `PYM_ACTIVE_RED_RABBIT` holds in
       # `environment` active, as `activate_red_rabbit` does; without one,
       # readies the process to record hits, as `start_green_rabbit_test` does,
@@ -87,14 +96,26 @@ module PokaYokeMutation
       # - `namespace`, `process_collector`: for tests.
       def self.activate_red_rabbit: (Integer id, ?Module namespace, ?ProcessCollector process_collector) -> _Holder
 
+      # Gives the active red rabbit, which `activate_red_rabbit` made active
+      # in `namespace`, `limit` as its hit limit, and starts `HIT_COUNT` again.
+      #
+      # - `namespace`: for tests.
+      def self.limit_hits: (Integer limit, ?Module namespace) -> _Holder
+
+      # How many times the active red rabbit's code ran, when that passed
+      # `limit`, or nil.
+      def self.hits_past: (Integer limit) -> Integer?
+
       # Readies the process to record hits, with a new collector whose Ractor
       # starts at the process's first `Ractor.new`. The green rabbit test's
       # forked child calls it again before its first poka-yoke, because it can't
       # use the collector of its parent. Raises RuntimeError on a second call in
       # one process.
       #
-      # Call it with no arguments; they are for tests.
-      def self.start_green_rabbit_test: (?Collector collector, ?Module namespace, ?ProcessCollector process_collector) -> _Holder
+      # - `holder`: a `Recording`, by default with a new collector, or a
+      #   `Counting`, which also counts the hits for the hit limits.
+      # - `namespace`, `process_collector`: for tests.
+      def self.start_green_rabbit_test: (?Recording holder, ?Module namespace, ?ProcessCollector process_collector) -> _Holder
 
       # Makes the hits of each process that this one forks during a poka-yoke
       # reach that poka-yoke's bucket, or the static bucket, as the child's

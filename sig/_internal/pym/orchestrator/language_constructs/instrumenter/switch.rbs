@@ -8,7 +8,8 @@ module PokaYokeMutation
         # is on one line, with every branch in parentheses and the whole switch
         # too, so it reads as one expression where the unchanged code did. The
         # unchanged branch records a hit for every red rabbit of the switch
-        # before it runs.
+        # before it runs, and a red rabbit's branch tells the runtime that the
+        # red rabbit's code runs, for the hit limit.
         #
         # ```ruby
         # require "pym/orchestrator/language_constructs/instrumenter"
@@ -17,7 +18,7 @@ module PokaYokeMutation
         #
         # branches = [PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Branch.new(id: 7, text: "a - b")]
         # "#{PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Switch.opening(branches)}a + b#{PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter::Switch.closing(branches)}"
-        # # => "(::PokaYokeMutation::Active.id == 7 ? (a - b) : (::PokaYokeMutation::Active.hit(7); (a + b)))"
+        # # => "(::PokaYokeMutation::Active.id == 7 ? (::PokaYokeMutation::Active.ran; (a - b)) : (::PokaYokeMutation::Active.hit(7); (a + b)))"
         # ```
         module Switch
           # The constant that holds the active red rabbit's ID and records hits,
@@ -37,6 +38,8 @@ module PokaYokeMutation
           private def self.chain: (Array[Branch] branches) -> String
 
           private def self.condition: (Branch branch) -> String
+
+          private def self.red_rabbit: (Branch branch) -> String
         end
       end
     end

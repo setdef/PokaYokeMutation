@@ -28,7 +28,7 @@ module PokaYokeMutation
       #                       start_offset: 12, end_offset: 17, replacement: "b / c"),
       # ]
       # PokaYokeMutation::Orchestrator::LanguageConstructs::Instrumenter.new(source, pool).instrument(red_rabbits).source
-      # # => "total = (::PokaYokeMutation::Active.id == 7 ? (a - b * c) : (::PokaYokeMutation::Active.hit(7); (a + (::PokaYokeMutation::Active.id == 8 ? (b / c) : (::PokaYokeMutation::Active.hit(8); (b * c))))))\n"
+      # # => "total = (::PokaYokeMutation::Active.id == 7 ? (::PokaYokeMutation::Active.ran; (a - b * c)) : (::PokaYokeMutation::Active.hit(7); (a + (::PokaYokeMutation::Active.id == 8 ? (::PokaYokeMutation::Active.ran; (b / c)) : (::PokaYokeMutation::Active.hit(8); (b * c))))))\n"
       # ```
       class Instrumenter
         ANYWHERE: ^(Prism::Location location) -> bool

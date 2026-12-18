@@ -11,9 +11,14 @@ module PokaYokeMutation
 
       @runtime: singleton(Runtime)
 
+      @holder: singleton(Runtime::Recording)
+
       # - `folder`: where the processes that a poka-yoke forks keep their files.
+      # - `holder`: the holder that the green rabbit test records with:
+      #   `Runtime::Recording` by default, or `Runtime::Counting`, which also
+      #   counts the hits for the hit limits.
       # - `runtime`: for tests.
-      def initialize: (Runtime::GreenRabbitTestPokaYokes poka_yokes, String folder, ?singleton(Runtime) runtime) -> void
+      def initialize: (Runtime::GreenRabbitTestPokaYokes poka_yokes, String folder, ?singleton(Runtime::Recording) holder, ?singleton(Runtime) runtime) -> void
 
       # Runs the green rabbit test, writing each poka-yoke's start and result to
       # `report` as it happens, and then what the green rabbit test found. A

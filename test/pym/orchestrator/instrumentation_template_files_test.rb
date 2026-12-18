@@ -29,8 +29,10 @@ module PokaYokeMutation
       cached = found.cached.templates[File.join(@root, "app/cart.html.erb")]
 
       assert_equal(
-        ["<p><%= a + b %></p>\n", "<p><%= (::PokaYokeMutation::Active.id == 1 ? (a - b)", {}],
-        [cached.text, cached.instrumented[0, 52], found.cached.sources]
+        [
+          "<p><%= a + b %></p>\n", "<p><%= (::PokaYokeMutation::Active.id == 1 ? (::PokaYokeMutation::Active.ran; (a - b))", {}
+        ],
+        [cached.text, cached.instrumented[0, 86], found.cached.sources]
       )
     end
 

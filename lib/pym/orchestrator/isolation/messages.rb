@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative "../../shared_kernel/protocol/run_messages/hit_limit"
 require_relative "../../shared_kernel/protocol/run_messages/message"
 require_relative "../../shared_kernel/protocol/run_messages/unloaded"
 require_relative "../../shared_kernel/verification/green_rabbit_test_result"
@@ -26,11 +27,19 @@ module PokaYokeMutation
         end
 
         def results
-          @values.filter_map { |value| value.is_a?(SharedKernel::Verification::PokaYokeResult) && value }
+          every(SharedKernel::Verification::PokaYokeResult)
+        end
+
+        def completed
+          results.count { |result| result.status != "skipped" }
         end
 
         def failure
           results.find { |result| result.status == "failed" }
+        end
+
+        def hit_limit
+          every(SharedKernel::Protocol::RunMessages::HitLimit).first
         end
 
         def ended?
@@ -42,24 +51,24 @@ module PokaYokeMutation
         end
 
         def error
-          errors = @values.filter_map { |value| value.is_a?(String) && value }
-          errors.first
+          every(String).first
         end
 
         def unloaded
-          unusable = @values.filter_map { |value| value.is_a?(SharedKernel::Protocol::RunMessages::Unloaded) && value }
-          unusable.first
+          every(SharedKernel::Protocol::RunMessages::Unloaded).first
         end
 
         def found
-          found = @values.filter_map { |value| value.is_a?(SharedKernel::Verification::GreenRabbitTestResult) && value }
-          found.first
+          every(SharedKernel::Verification::GreenRabbitTestResult).first
         end
 
         def unfinished
-          poka_yokes = @values.filter_map { |value| value.is_a?(SharedKernel::Verification::PokaYoke) && value }
-          started = poka_yokes.last
+          started = every(SharedKernel::Verification::PokaYoke).last
           started unless results.any? { |result| result.poka_yoke == started }
+        end
+
+        private def every(kind)
+          _ = @values.grep(kind)
         end
 
         private def kept?(value)

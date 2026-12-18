@@ -7,12 +7,18 @@ module PokaYokeMutation
       class Outcome < Data
         TIMED_OUT: String
 
+        HIT_LIMIT: String
+
         # `Rejected`, by the poka-yoke of `failure`, with its failure's message as
         # the reason.
         def self.rejected: (SharedKernel::Verification::PokaYokeResult failure) -> Outcome
 
         # `Timeout`, with the red rabbit test's time limit of `limit_ms` in the reason.
         def self.timed_out: (Integer limit_ms) -> Outcome
+
+        # `Timeout`, with how often the red rabbit's code ran and its hit limit,
+        # which `past` gives, in the reason.
+        def self.past_hit_limit: (SharedKernel::Protocol::RunMessages::HitLimit past) -> Outcome
 
         # `FalselyAccepted`, without a reason.
         def self.falsely_accepted: () -> Outcome
