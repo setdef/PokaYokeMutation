@@ -19,10 +19,8 @@ module PokaYokeMutation
         def green_rabbit_test: (Configure::Config config) -> SharedKernel::Verification::GreenRabbitTestResult
 
         # Runs the red rabbit tests of runtime red rabbits, then those of static ones,
-        # each as
-        # PokaYokeMutation::Orchestrator::Verification::Schedule orders them, and yields each
-        # result once.
-        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs, Slowdown slowdown) { (RedRabbitResult result) -> void } -> void
+        # and yields each result once, whatever its status.
+        def run_all: (Array[SharedKernel::Verification::RedRabbitTest] runs) { (RedRabbitResult result) -> void } -> void
 
         private
 

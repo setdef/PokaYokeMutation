@@ -151,7 +151,8 @@ module PokaYokeMutation
     # `open` beats the pulse it is given once when `behavior[:beats]` is true, as
     # an adapter does when a wait passes the time that the pulse is due, and
     # raises what `behavior[:open_raises]` holds, if anything, before it
-    # gives the stand-ins.
+    # gives the stand-ins. The runtime stand-in gives each red rabbit test the
+    # status that `behavior[:runtime_statuses]` holds for its red rabbit.
     class Isolations
       attr_reader :calls, :sources
 
@@ -180,7 +181,7 @@ module PokaYokeMutation
       # The two stand-ins, which record their calls here.
       def adapters
         [
-          Isolation.new(self, :runtime, { 1 => "Rejected" }, @behavior),
+          Isolation.new(self, :runtime, @behavior.fetch(:runtime_statuses, { 1 => "Rejected" }), @behavior),
           Isolation.new(self, :static, { 2 => "FalselyAccepted" }),
 ]
       end

@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Changed
+
+- `pym` runs each [red rabbit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) through its [poka-yokes](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#poka-yoke) once, and a [`Timeout`](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/statuses-counts-and-miss-rates.md#timeout) from that run is final. Before, `pym` ran each red rabbit with `Timeout` through its poka-yokes a second time, with its time limit widened by how much the processes running at once slowed one another, and the second run gave the red rabbit its status. With a high `concurrency`, a red rabbit that its poka-yokes would falsely accept if they ran alone can get `Timeout`, which counts as [detected](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#detected), so the [miss rate](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#miss-rate) can come out lower. [How to set the time limits for red rabbits and the green rabbit test](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/how-to/set-time-limits.md#if-red-rabbits-get-timeout-on-a-slow-machine) has what to do.
+
 ## [0.2.2] - 2026-12-17
 
 ### Added

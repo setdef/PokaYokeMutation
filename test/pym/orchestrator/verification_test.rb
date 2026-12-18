@@ -43,6 +43,14 @@ module PokaYokeMutation
       assert_equal([*calls, "runtime stop", "static stop"], isolations.calls)
     end
 
+    def test_a_red_rabbit_test_that_ran_past_its_time_limit_runs_once_and_its_red_rabbit_has_the_status_timeout
+      isolations = Isolations.new(found:, runtime_statuses: { 1 => "Timeout" })
+      run_pipeline(isolations)
+
+      assert_equal(["runtime run_all 1"], isolations.calls.grep(/\Aruntime run_all/))
+      assert_equal("Timeout", @reporters.first.events.last.results.first.status)
+    end
+
     def test_every_reporter_receives_each_event_in_the_order_the_run_publishes_it
       run_pipeline(Isolations.new(found:))
       first, second = @reporters.map { |reporter| reporter.events.map(&:class) }

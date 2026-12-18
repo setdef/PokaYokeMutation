@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require_relative "schedule"
-
 module PokaYokeMutation
   module Orchestrator
     class Verification
@@ -18,10 +16,10 @@ module PokaYokeMutation
           runtime.green_rabbit_test(config)
         end
 
-        def run_all(runs, slowdown, &)
+        def run_all(runs, &)
           statics, runtimes = runs.partition(&:static)
-          Schedule.new(runtime, slowdown).run_all(runtimes, &)
-          Schedule.new(static, slowdown).run_all(statics, &)
+          runtime.run_all(runtimes, &)
+          static.run_all(statics, &)
         end
 
         private def stop

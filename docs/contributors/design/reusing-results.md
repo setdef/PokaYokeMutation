@@ -21,8 +21,6 @@ The green rabbit test always runs, as StrykerJS's dry run does. What it finds is
 
 The red rabbits that run through no poka-yoke, those with `NoControls`, `Ignored`, or `CompileError`, get their status from this verification's plan and instrumentation. Working them out again costs nothing, so the file holds none of them.
 
-Reuse as an isolation adapter, which "runs" a red rabbit test by giving its stored result, lost: the schedule runs a red rabbit test that timed out again beside a measured slowdown ([A red rabbit test that times out](coverage.md#a-red-rabbit-test-that-times-out)), and a stored `Timeout` is already the final result.
-
 ## What `pym` compares
 
 The evidence is a set of fingerprints, each a SHA-256 digest of its parts with each part's length ahead of its bytes, and a fingerprint of the suite. Each member covers one kind of change, so that the line on standard error can say what changed first:

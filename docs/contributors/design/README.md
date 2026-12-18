@@ -9,7 +9,7 @@ Start with the architecture page, which lists the programs and the stages of a v
 - [Language constructs and their errors](mutators.md): how the error simulator chooses its errors and leaves out sites and equivalent red rabbits.
 - [Red rabbit placement](mutant-placement.md): where the instrumenter puts each switch, and why.
 - [ERB templates](erb-templates.md): the template instrumenter and the template hooks, which no verification reaches.
-- [Coverage analysis](coverage.md): how the green rabbit test finds each red rabbit's controls, and how a red rabbit test that timed out runs again.
+- [Coverage analysis](coverage.md): how the green rabbit test finds each red rabbit's controls, and how a red rabbit test gets its time limit and a `Timeout`.
 - [Test runners](test-runners.md): the Minitest and RSpec adapters, and the parts of each framework they depend on.
 - [Reusing results](reusing-results.md): the `incremental` option.
 - [The live HTML log](live-html-log.md): the `open-report` option and its server.

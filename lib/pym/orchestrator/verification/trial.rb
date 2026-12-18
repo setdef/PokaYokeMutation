@@ -6,9 +6,7 @@ require_relative "../pending"
 require_relative "../plan"
 require_relative "green_rabbit_test"
 require_relative "outcome"
-require_relative "red_rabbit_tests"
 require_relative "results"
-require_relative "slowdown"
 
 module PokaYokeMutation
   module Orchestrator
@@ -36,8 +34,7 @@ module PokaYokeMutation
 
         private def results(ready, isolations, observed)
           recall = @incremental.recall(ready.runs, observed)
-          slowdown = Slowdown.new(observed.green_rabbit_test, @config.concurrency)
-          Results.new(@broadcast).gather(ready, recall, RedRabbitTests.new(isolations:, slowdown:))
+          Results.new(@broadcast).gather(ready, recall, isolations)
         end
       end
     end

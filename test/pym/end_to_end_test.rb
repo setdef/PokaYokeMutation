@@ -84,8 +84,7 @@ class EndToEndTest < Minitest::Test
   end
 
   # A verification of one file's red rabbits has a miss rate over andon, and
-  # holds no red rabbit whose poka-yokes run past the time limit and run again,
-  # and no static red rabbit to run through the poka-yokes after the others.
+  # holds no static red rabbit to run through the poka-yokes after the others.
   def test_a_run_whose_miss_rate_is_over_andon_exits_with_status_one
     outcome = pym("--scope", "lib/shop/price.rb", "--andon", "0", "--log-level", "warn")
 

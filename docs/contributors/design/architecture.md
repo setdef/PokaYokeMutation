@@ -46,7 +46,7 @@ flowchart TB
 - **Instrument** runs the error simulator over each file and puts each red rabbit behind a switch ([Language constructs and their errors](mutators.md), [Red rabbit placement](mutant-placement.md)).
 - **Load** is the loader's hook in each project process ([Loading instrumented code](loading-and-isolation.md#loading-instrumented-code)).
 - **The green rabbit test** and **the plan** find each red rabbit's controls and give each its red rabbit test ([Coverage analysis](coverage.md)).
-- **Run** is the isolation adapters ([Isolation](loading-and-isolation.md#isolation)), with the incremental mode in front of them ([Reusing results](reusing-results.md)), and a second run of each test that timed out ([A red rabbit test that times out](coverage.md#a-red-rabbit-test-that-times-out)).
+- **Run** is the isolation adapters ([Isolation](loading-and-isolation.md#isolation)), with the incremental mode in front of them ([Reusing results](reusing-results.md)).
 - **Report** is the reporters, which hear every domain event.
 
 `Orchestrator::Verification` runs every stage after Configure, and owns the cache and the isolation adapters for exactly as long as the verification lasts, rather than leaving each stage or adapter to clean up after itself. So no stage can leave a project process running with a red rabbit active, or a folder behind, because it failed or was interrupted at the wrong moment.

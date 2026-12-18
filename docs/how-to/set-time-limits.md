@@ -46,9 +46,7 @@ First decide whether the machine is the cause. A defect can make your code run w
 - The red rabbits with `Timeout` have changes that can't make your code run longer, such as a changed string in a message.
 - The same red rabbits are rejected or falsely accepted when you verify the same commit on a faster machine.
 
-A red rabbit's `Timeout` already comes from a second try: `pym` runs each red rabbit whose poka-yokes ran past its limit through them again, with the limit widened for the processes that run at once, as [`Timeout`](../reference/statuses-counts-and-miss-rates.md#timeout) describes.
-
-Then raise the option that fits the kind of slowness:
+`pym` runs each red rabbit through its poka-yokes once, and a `Timeout` from that run is final, as [`Timeout`](../reference/statuses-counts-and-miss-rates.md#timeout) describes. The processes that run at once slow one another, while the green rabbit test, which each limit comes from, ran alone. So first lower [`concurrency`](../reference/pym-config-kdl.md#concurrency), and verify the same commit again. If red rabbits still get `Timeout` from the machine, raise the option that fits the kind of slowness:
 
 - **If the machine's speed changes during the verification,** as a CI runner's does when other jobs share its processors, raise `timeout-factor`. `pym` multiplies it by the time that each red rabbit's controls took in the green rabbit test, so the red rabbits whose controls took longer get more room:
 
