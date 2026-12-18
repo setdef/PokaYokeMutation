@@ -1,38 +1,8 @@
 # frozen_string_literal: true
 
 require_relative("../support/rails_project")
+require_relative("../support/rails_view_files")
 require_relative("../test_helper")
-
-# The files that a Rails app adds to render a view through ActionView: the
-# view, a test that renders it, and a configuration whose scope is the view
-# alone. ActionView takes the encoding tag out of the view's text before its
-# engine reads it, so the engine's text matches no template's, and only the
-# handler's hook can serve the instrumented view.
-module RailsViewFiles
-  VIEW = "app/views/prices/show.html.erb"
-  RAILTIE = "require \"rails\"\nrequire \"action_controller/railtie\""
-  FILES = {
-    "app/views/prices/show.html.erb": "<%# encoding: utf-8 %>" \
-      "<% if amount > 100 %>Large<% else %>Small<% end %>: <%= amount - 10 %>",
-    "test/views/price_view_test.rb": <<~RUBY,
-      require "test_helper"
-
-      class PriceViewTest < ActiveSupport::TestCase
-        test "shows the discounted amount" do
-          assert_equal("Large: 190", render_price(200))
-          assert_equal("Small: 40", render_price(50))
-        end
-
-        def render_price(amount)
-          views = ActionView::Base.with_empty_template_cache.with_view_paths([Rails.root.join("app/views").to_s])
-          views.render(template: "prices/show", locals: { amount: })
-        end
-      end
-    RUBY
-    ".config/pym/config.kdl": %(scope "app/views/**/*.erb"\nreporters json\n),
-  }.freeze
-  public_constant(:FILES, :RAILTIE, :VIEW)
-end
 
 begin
   require("herb")
@@ -50,8 +20,52 @@ if defined?(Herb)
     parallelize_me!
 
     def test_a_view_rendered_through_actionview_has_its_red_rabbits_judged_by_the_poka_yoke
-      outcome = rails_run(app: rails_view_app)
+      assert_judged(rails_run(app: rails_view_app))
+    end
 
+    # The app's test helper turns on Rails' forked workers, and `pym` never
+    # starts them, so only a class that Minitest runs in parallel by itself
+    # depends on how the adapter runs the poka-yokes.
+    def test_a_view_rendered_in_a_test_class_that_minitest_runs_in_parallel_has_its_red_rabbits_judged_by_the_poka_yoke
+      assert_judged(rails_run(app: rails_view_app(test: RailsViewFiles.test_file(mixin: "parallelize_me!"))))
+    end
+
+    def test_a_view_rendered_in_an_isolated_test_has_its_red_rabbits_judged_by_the_poka_yoke
+      isolated = RailsViewFiles.test_file(mixin: "include ActiveSupport::Testing::Isolation")
+
+      assert_judged(rails_run(app: rails_view_app(test: isolated)))
+    end
+
+    def test_a_view_rendered_in_a_thread_has_its_red_rabbits_judged_by_the_poka_yoke
+      assert_judged(rails_run(app: rails_view_app(test: RailsViewFiles.threaded_test)))
+    end
+
+    def test_a_view_rendered_for_a_request_has_its_red_rabbits_judged_by_the_poka_yoke
+      requests = {
+        "app/controllers/prices_controller.rb": RailsViewFiles::CONTROLLER,
+        "config/routes.rb": RailsViewFiles::ROUTES,
+      }
+      app = rails_view_app(test: RailsViewFiles::REQUEST_TEST, configuration: RailsViewFiles::REQUESTS, **requests)
+
+      assert_judged(rails_run(app:))
+    end
+
+    def test_a_view_that_actionview_resolves_again_before_each_render_has_its_red_rabbits_judged_by_the_poka_yoke
+      app = rails_view_app(test: RailsViewFiles.clearing_test, configuration: RailsViewFiles::RELOADING)
+
+      assert_judged(rails_run(app:))
+    end
+
+    def test_a_view_that_its_poka_yoke_edits_and_renders_again_stops_the_verification_and_says_why
+      app = rails_view_app(test: RailsViewFiles::EDITING_TEST, configuration: RailsViewFiles::RELOADING)
+      outcome = rails_run(app:)
+
+      assert_equal(2, outcome.status, outcome.err)
+      refute_bug_report(outcome.err)
+      assert_includes(outcome.err, "rendered these templates from their text and not from their instrumented text")
+    end
+
+    private def assert_judged(outcome)
       assert_equal(0, outcome.status, outcome.err)
       refute_bug_report(outcome.err)
       assert_equal({ "amount + 10": "Killed", "amount >= 100": "Survived" }, statuses_in(outcome))
@@ -63,10 +77,15 @@ if defined?(Herb)
       statuses.slice(:"amount + 10", :"amount >= 100")
     end
 
-    private def rails_view_app
+    # The app with the view and the +test+ that renders it, the +configuration+
+    # that its application adds, and the other files in +changes+.
+    private def rails_view_app(test: RailsViewFiles.test_file, configuration: nil, **changes)
       app = rails_app
+      added = configuration && "\n    #{configuration}"
       application = app[:"config/application.rb"].sub("require \"rails\"", RailsViewFiles::RAILTIE)
-      app.merge(RailsViewFiles::FILES, "config/application.rb": application)
+      application = application.sub("config.eager_load = false", "config.eager_load = false#{added}")
+      files = RailsViewFiles.files(test:)
+      app.merge(files, "config/application.rb": application, **changes)
     end
   end
 else
