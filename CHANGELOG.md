@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.2.4] - 2026-12-18
+
 ### Added
 
 - `pym` makes [red rabbits](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) from the Ruby in the tags of ERB templates, the files in [scope](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#scope) whose names end in `.erb`, and runs them through the [poka-yokes](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#poka-yoke) that render each template through ActionView, Tilt, Erubi, Herb, or ERB. `pym` never changes a template's file. The default `scope` selects the templates in `lib/` and `app/`, so a verification of a Rails app has its views' red rabbits too, which can change its [miss rate](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#miss-rate). A [deviation permit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#deviation-permit) comment in a template goes in a Ruby tag or in an ERB comment tag, as in `<%# pym permit next-line all %>`. `pym` doesn't make red rabbits from a template whose tags Herb can't read or whose Ruby Prism can't parse: it names the template in a warning and goes on. When your code renders a template through another engine, `pym` stops the verification in the [green rabbit test](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#green-rabbit-test) with exit status 2 and names the template.
@@ -122,7 +124,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.3...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.4...HEAD
+[0.2.4]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.4
 [0.2.3]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.3
 [0.2.2]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.2
 [0.2.1]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.1
