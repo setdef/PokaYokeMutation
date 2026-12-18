@@ -83,7 +83,7 @@ lib/invoice.rb:44:5
 
 **Definition.** A red rabbit that one of its poka-yokes failed with, while the red rabbit was in your code.
 
-**The rule.** `pym` runs each red rabbit that isn't `Ignored`, `CompileError`, or `NoControls` through its poka-yokes, in a separate process: its controls, or, for a static red rabbit, every poka-yoke that accepted your unchanged code. If any of them fails, the red rabbit is `Rejected`, whatever the process does after that failure: crashes, exits with an error, or runs past its time limit. The first poka-yoke that failed is the one that rejected it.
+**The rule.** `pym` runs each red rabbit that isn't `Ignored`, `CompileError`, or `NoControls` through its poka-yokes, in a separate process: its controls, or, for a static red rabbit, every poka-yoke that accepted your unchanged code. If any of them fails, the red rabbit is `Rejected`, whatever the process does after that failure: crashes, exits with an error, or runs past its time limit. A red rabbit whose code ran past the hit limit that [`Timeout`](#timeout) describes is the exception. The first poka-yoke that failed is the one that rejected it.
 
 **Where it shows.** The clear-text log's `# rejected` column, and, beside each poka-yoke in the log's tree, the number of red rabbits it rejected. In the JSON log and the HTML log, `pym` writes it as `Killed`, with the poka-yoke that rejected it in `killedBy` and its failure message in `statusReason`. `pym` doesn't count it on the progress line.
 
@@ -91,13 +91,15 @@ lib/invoice.rb:44:5
 
 ### `Timeout`
 
-**Definition.** A red rabbit whose poka-yokes ran past its time limit, with no poka-yoke failing first.
+**Definition.** A red rabbit whose poka-yokes ran past its time limit, with no poka-yoke failing first, or, with [`max-test-runner-reuse`](pym-config-kdl.md#max-test-runner-reuse) other than 1, whose code ran more than 100 times as often as it did in the green rabbit test.
 
 **The rule.** Each red rabbit has a time limit, from the time its poka-yokes took in the green rabbit test, [`timeout-factor`](pym-config-kdl.md#timeout-factor), and [`timeout-ms`](pym-config-kdl.md#timeout-ms); the `timeout-ms` entry has the formula. The limit starts when the red rabbit's first poka-yoke starts, and the red rabbit gets `Timeout` when the limit passes before any of its poka-yokes failed. Until its first poka-yoke starts, the red rabbit's process has 300 seconds instead; see [`RuntimeError`](#runtimeerror).
 
+With `max-test-runner-reuse` other than 1, a red rabbit whose code runs more than 100 times as often as it did in the green rabbit test gets `Timeout`, even when a poka-yoke failed, because past that count `pym` raises an error in the red rabbit's code, which a poka-yoke can fail on. That ends a red rabbit that loops without ending its process.
+
 `pym` runs each red rabbit through its poka-yokes once, and a `Timeout` from that run is final. The green rabbit test runs alone, and red rabbits run up to [`concurrency`](pym-config-kdl.md#concurrency) at once, which slows each of them. So with a high `concurrency`, a red rabbit that its poka-yokes would falsely accept when they run alone can get `Timeout`. [How to set the time limits for red rabbits and the green rabbit test](../how-to/set-time-limits.md#if-red-rabbits-get-timeout-on-a-slow-machine) has what to do.
 
-**Where it shows.** The clear-text log's `# Timeout` column, and the progress line's count `with Timeout`. In the JSON log and the HTML log, `pym` writes it as `Timeout`, with the reason `Timeout of N ms exceeded.`
+**Where it shows.** The clear-text log's `# Timeout` column, and the progress line's count `with Timeout`. In the JSON log and the HTML log, `pym` writes it as `Timeout`, with the reason `Your poka-yokes ran past this red rabbit's time limit of N ms, and none of them had failed.` or, for a red rabbit past its hit limit, a reason that says how many times its code ran.
 
 **Counts.** Detected: with that defect in your code, your poka-yokes wouldn't finish in CI. [About the steps of a verification](../explanation/inside-a-verification.md) has why.
 

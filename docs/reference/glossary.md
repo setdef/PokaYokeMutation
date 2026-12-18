@@ -156,7 +156,7 @@ A [red rabbit](#red-rabbit) in code that runs once, when its file loads, rather 
 
 ## `Timeout`
 
-The status of a [red rabbit](#red-rabbit) whose [poka-yokes](#poka-yoke) ran past its time limit, with no poka-yoke failing first. A red rabbit with `Timeout` is [detected](#detected). [`timeout-ms`](pym-config-kdl.md#timeout-ms) has the time limit's formula.
+The status of a [red rabbit](#red-rabbit) whose [poka-yokes](#poka-yoke) ran past its time limit, with no poka-yoke failing first, or, with [`max-test-runner-reuse`](pym-config-kdl.md#max-test-runner-reuse) other than 1, whose code ran more than 100 times as often as it did in the green rabbit test. A red rabbit with `Timeout` is [detected](#detected). [`timeout-ms`](pym-config-kdl.md#timeout-ms) has the time limit's formula.
 
 ## Verification
 
