@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, `pym` goes on when a process of your project exits at once, as one does that fails as it starts. Before, `pym` could stop the verification with `Windows refused to put a project process in its job (error 5)` for such a process.
+
 ## [0.2.6] - 2026-12-18
 
 ### Fixed
