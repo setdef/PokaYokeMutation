@@ -110,6 +110,6 @@ NameError: uninitialized constant Ractor::Port
 
 ### ERB fails in a Ractor
 
-**What happens.** The ERB that Ruby 3.3 and 3.4 install, ERB 4.0, raises `Ractor::IsolationError` from `ERB.new` in any Ractor but the main one, because it reads the constant `ERB::NOT_GIVEN`, which isn't shareable. It does so with `pym` or without it. ERB 6.0 and later, and Erubi, render a template in a Ractor on Ruby 3.3 and 3.4.
+**What happens.** The ERB that Ruby 3.3 and 3.4 install, ERB 4.0, raises `Ractor::IsolationError` from `ERB.new` in any Ractor but the main one, because it reads the constant `ERB::NOT_GIVEN`, which isn't shareable. It does so with `pym` or without it. `ERB.new` doesn't raise there in ERB 6.0 and later on Ruby 3.3 and 3.4, and neither does `Erubi::Engine.new`.
 
 **What to do.** Run your poka-yokes on Ruby 4.0 or later, or add ERB 6.0 or later to your Gemfile, as in `gem "erb", ">= 6.0"`.
