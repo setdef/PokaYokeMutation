@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.2.7] - 2026-12-18
+
 ### Fixed
 
 - On Windows, `pym` goes on when a process of your project exits at once, as one does that fails as it starts. Before, `pym` could stop the verification with `Windows refused to put a project process in its job (error 5)` for such a process.
@@ -140,7 +142,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.6...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.7...HEAD
+[0.2.7]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.7
 [0.2.6]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.6
 [0.2.5]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.5
 [0.2.4]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.4
