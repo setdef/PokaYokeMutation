@@ -1,0 +1,67 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # A process started ahead, which runs runtime red rabbit tests one after
+      # another, as a StrykerJS worker does, until its room is used, a red
+      # rabbit test raises or runs past its time limit, or nothing is left for
+      # it to run. It holds its slot from its start to its end, and what the
+      # poka-yokes start lives until it ends.
+      class AheadWorker
+        STATIC: String
+
+        @process: AheadProcess
+
+        @room: SharedKernel::Generic::Processes::Room[AheadWorker]
+
+        attr_reader slot: Integer
+
+        # Returns `run` when it is a runtime red rabbit test or the green
+        # rabbit test. Raises `ArgumentError` for a static red rabbit, whose
+        # file has to load with it active.
+        def self.runtime: (SharedKernel::Protocol::RunMessages::forked run) -> SharedKernel::Protocol::RunMessages::forked
+
+        # - `room`: how many red rabbit tests it may run.
+        def initialize: (AheadProcess process, slot: Integer, room: SharedKernel::Generic::Processes::Room[AheadWorker]) -> void
+
+        def outputs: () -> Array[IO]
+
+        # Reads what the process wrote while it waits for a red rabbit test.
+        def wait: (Array[IO] ready) -> nil
+
+        # Counts one more red rabbit test, and releases it with `line`.
+        def release: (String line) -> nil
+
+        # Reads what the process wrote while it runs a red rabbit test, and
+        # reaps the process if it has ended.
+        def take: (Array[IO] ready) -> void
+
+        # Whether the worker has rung since its last release.
+        def rung?: () -> bool
+
+        def reaped?: () -> bool
+
+        # Whether any of its pipes is still open.
+        def open?: () -> bool
+
+        # The end of what the process wrote to standard error during its red
+        # rabbit test.
+        def tail: () -> String
+
+        # Ends the process, as `AheadProcess#ended` does.
+        def ended: (SharedKernel::Generic::Processes::Timer timer) -> SharedKernel::Generic::Processes::Ending
+
+        # Starts `slotted.run` as a launch does, in this worker: writes the red
+        # rabbit test to `folder`, and gives the stage whose release hands the
+        # worker that test. Raises as `runtime` does.
+        def call: (FreshFolder folder, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe _recipe) -> FreshRun::Ahead
+
+        # The worker, when it still runs and has room for another red rabbit
+        # test. Otherwise stops it and gives `nil`.
+        def rest: () -> AheadWorker?
+
+        # Ends the worker, as `AheadProcess#stop` does.
+        def stop: () -> nil
+      end
+    end
+  end
+end

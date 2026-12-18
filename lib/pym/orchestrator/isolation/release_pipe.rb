@@ -31,6 +31,10 @@ module PokaYokeMutation
           write
         end
 
+        def hand(line)
+          write("#{line}#{LINE}")
+        end
+
         def release
           write
         ensure
@@ -41,8 +45,8 @@ module PokaYokeMutation
           @io.close
         end
 
-        private def write
-          @io.write(LINE)
+        private def write(line = LINE)
+          @io.write(line)
           nil
         rescue SystemCallError
           # A process that has ended, as one whose poka-yokes failed to load has, reads

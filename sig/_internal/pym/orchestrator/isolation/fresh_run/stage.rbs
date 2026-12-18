@@ -11,7 +11,7 @@ module PokaYokeMutation
         class Stage
           UNEXPECTED: String
 
-          def spawn: (_FreshLaunch launch, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> Stage
+          def spawn: (_Start launch, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> Stage
 
           def outputs: () -> Array[IO]
 
@@ -27,7 +27,7 @@ module PokaYokeMutation
 
           def reap: () -> Stage
 
-          def land: (^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void landing) -> nil
+          def land: (^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void landing) -> AheadWorker?
 
           # Ends what exists in this stage. Here, nothing.
           def stop: () -> void

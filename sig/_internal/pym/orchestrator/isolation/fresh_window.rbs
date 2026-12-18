@@ -4,13 +4,13 @@ module PokaYokeMutation
       # How many fresh runs may be in the set, and which that started ahead may go:
       # at most `size` red rabbit tests run, and at most `ahead` processes wait.
       class FreshWindow
-        @watches: SharedKernel::Generic::Processes::Watches[FreshRun, nil]
+        @watches: SharedKernel::Generic::Processes::Watches[FreshRun, AheadWorker?]
 
         @size: Integer
 
         @ahead: Integer
 
-        def initialize: (SharedKernel::Generic::Processes::Watches[FreshRun, nil] watches, Integer size, Integer ahead) -> void
+        def initialize: (SharedKernel::Generic::Processes::Watches[FreshRun, AheadWorker?] watches, Integer size, Integer ahead) -> void
 
         # Whether another fresh run may start.
         def room?: () -> bool

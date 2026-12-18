@@ -1,16 +1,20 @@
 # frozen_string_literal: true
 
 require_relative("../../../support/isolation_stand_ins")
+require "pym/orchestrator/isolation/ahead_process"
+require "pym/orchestrator/isolation/ahead_worker"
 require "pym/orchestrator/isolation/fresh_folder"
 require "pym/orchestrator/isolation/fresh_run"
 require "pym/orchestrator/isolation/fresh_run/ahead"
 require "pym/orchestrator/isolation/release_pipe"
+require "pym/orchestrator/isolation/worker_pipes"
+require "pym/shared_kernel/generic/processes/room"
 require "pym/shared_kernel/generic/processes/timer"
 
 module PokaYokeMutation
-  # A fresh run whose process started ahead of it: it waits, with no time
-  # limit, until it is released, and a stop before then ends the process and
-  # deletes the folder. A stand-in stands for the process.
+  # A fresh run whose worker started ahead of it: it waits, with no time limit,
+  # until it is released, and a stop before then ends the worker and deletes
+  # the folder. A stand-in stands for the worker's process.
   class FreshRunAheadTest < Minitest::Test
     parallelize_me!
 
@@ -48,10 +52,18 @@ module PokaYokeMutation
       @path = File.dirname(@folder.paths(sample_run(7)).first)
       @child = Child.new
       @released, writer = IO.pipe
-      release = Orchestrator::Isolation::ReleasePipe.new(writer)
-      stage = Orchestrator::Isolation::FreshRun::Ahead.new(@folder, @child, ended_output, release)
+      stage = Orchestrator::Isolation::FreshRun::Ahead.new(@folder, worker(writer), "")
       @fresh = Orchestrator::Isolation::FreshRun.new(sample_run(7), @folder, 0) { nil }
       @fresh.launch(GivenLaunch.new(stage), nil)
+    end
+
+    def worker(writer)
+      pipes = Orchestrator::Isolation::WorkerPipes.new(
+        Orchestrator::Isolation::ReleasePipe.new(writer), ended_output, ended_output
+      )
+      room = SharedKernel::Generic::Processes::Room.new(1)
+      process = Orchestrator::Isolation::AheadProcess.new(@child, pipes, Orchestrator::Isolation::FreshFolder.made)
+      Orchestrator::Isolation::AheadWorker.new(process, slot: 0, room:)
     end
 
     def teardown
@@ -69,7 +81,7 @@ module PokaYokeMutation
 
       assert_equal(
         [false, "\n", SharedKernel::Generic::Processes::Timer::POLL_SECONDS],
-        [@fresh.ahead?, @released.read, @fresh.wake_in]
+        [@fresh.ahead?, @released.gets, @fresh.wake_in]
       )
     end
 

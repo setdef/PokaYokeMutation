@@ -1,0 +1,53 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The red rabbit tests of a worker started ahead. The first line on the
+    # release pipe releases the red rabbit test that the command line names;
+    # each later line holds a JSON array of the paths of the next red rabbit
+    # test's file and of its results file. Each test's lines go to its results
+    # file, which is closed before the doorbell rings.
+    class ReleasedTests
+      @release: ReleaseWait
+
+      @doorbell: Doorbell
+
+      @first: String?
+
+      @file: File?
+
+      # Takes the release's pipe off `input` and the doorbell's off `output`,
+      # as `ReleaseWait.taken` and `Doorbell.taken` do.
+      def self.taken: (IO input, IO output, String run_path) -> ReleasedTests
+
+      # The red rabbit test in the file at `path`.
+      def self.read: (String path) -> SharedKernel::Verification::RedRabbitTest
+
+      # - `run_path`: the file of the red rabbit test that the first line
+      #   releases.
+      def initialize: (ReleaseWait release, Doorbell doorbell, String run_path) -> void
+
+      # Waits for the line that lets the process start, as
+      # `ReleaseWait#start` does.
+      def start: () -> nil
+
+      # Opens the results file at `results_path` for writing, and gives a
+      # report on it.
+      def opened: (String results_path) -> RunReport
+
+      # The next red rabbit test and the report on its results file, or `nil`
+      # once the release pipe has ended. Raises
+      # `SharedKernel::Protocol::RunMessages::Error` when the pipe ends before
+      # the first line. `report` goes with the first test.
+      def next_test: (RunReport report) -> [SharedKernel::Verification::RedRabbitTest, RunReport]?
+
+      # Closes the results file, and rings.
+      def ended: () -> nil
+
+      # Closes the results file that is open. A second call does nothing.
+      def close: () -> nil
+
+      private
+
+      def later: () -> [SharedKernel::Verification::RedRabbitTest, RunReport]?
+    end
+  end
+end

@@ -1,0 +1,44 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The pipes between the orchestrator and a worker started ahead: the
+      # release pipe on its standard input, its standard error, and the pipe on
+      # which it rings after each red rabbit test that ended.
+      class WorkerPipes
+        @release: ReleasePipe
+
+        @output: SharedKernel::Generic::Processes::OutputPipe
+
+        @rings: SharedKernel::Generic::Processes::OutputPipe
+
+        def initialize: (ReleasePipe release, SharedKernel::Generic::Processes::OutputPipe output, SharedKernel::Generic::Processes::OutputPipe rings) -> void
+
+        # The pipes that the orchestrator waits on, until each ends.
+        def outputs: () -> Array[IO]
+
+        # Reads what is there on each of `ready`, and nothing more.
+        def copy: (Array[IO] ready) -> nil
+
+        # Reads what is there on each of `ready`, and calls the block once
+        # standard error has ended.
+        def take: (Array[IO] ready) { () -> void } -> nil
+
+        # Forgets what came before, and writes `line` to the release pipe.
+        def release: (String line) -> nil
+
+        # Whether the worker has rung since its last release.
+        def rung?: () -> bool
+
+        # The end of what the worker wrote to standard error since its last
+        # release.
+        def tail: () -> String
+
+        # Reads what is left on standard error, and closes it.
+        def finish: () -> nil
+
+        # Closes every pipe. A second call does nothing.
+        def close: () -> nil
+      end
+    end
+  end
+end

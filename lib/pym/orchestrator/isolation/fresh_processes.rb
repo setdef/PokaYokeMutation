@@ -60,8 +60,10 @@ module PokaYokeMutation
           config = @config or raise(SharedKernel::Protocol::RunMessages::Error, UNSTARTED)
           window = config.concurrency
           StopOnRaise.around(self) do
-            @running.run(runs, window, launch.ahead(window)) do |run, slot|
-              held(run, slot, fresh).launch(launch, config.test_runner_recipe)
+            # A worker whose red rabbit test ended with room for another starts the next as a
+            # launch does, in the process that it has.
+            @running.run(runs, window, launch.ahead(window)) do |run, slot, worker|
+              held(run, slot, fresh).launch(worker || launch, config.test_runner_recipe)
             end
           end
         end

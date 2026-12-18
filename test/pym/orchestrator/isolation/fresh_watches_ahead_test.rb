@@ -47,6 +47,7 @@ module PokaYokeMutation
 
       def finish
         @events << "finished:#{@name}"
+        nil
       end
     end
     private_constant(:Watch)

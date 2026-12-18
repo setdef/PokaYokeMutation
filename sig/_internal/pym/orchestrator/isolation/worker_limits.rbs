@@ -1,0 +1,25 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # How many workers start ahead, and how many red rabbit tests each runs.
+      class WorkerLimits
+        @processors: Integer
+
+        @reuse: Integer
+
+        # - `processors`: how many logical processors the computer has.
+        # - `max_test_runner_reuse`: how many red rabbit tests a worker runs at
+        #   most, or 0 for no limit, as StrykerJS's `maxTestRunnerReuse`.
+        def initialize: (?Integer processors, ?Integer max_test_runner_reuse) -> void
+
+        # How many workers may start ahead while `window` red rabbit tests run:
+        # one for each processor that they leave free, and no more than
+        # `window`.
+        def ahead: (Integer window) -> Integer
+
+        # The room of a new worker.
+        def room: () -> SharedKernel::Generic::Processes::Room[AheadWorker]
+      end
+    end
+  end
+end

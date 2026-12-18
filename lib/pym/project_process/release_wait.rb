@@ -34,8 +34,10 @@ module PokaYokeMutation
 
       def await
         line(UNRELEASED)
-      ensure
-        close
+      end
+
+      def gets
+        @io.gets
       end
 
       def close

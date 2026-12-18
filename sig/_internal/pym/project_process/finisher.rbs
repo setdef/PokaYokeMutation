@@ -16,6 +16,9 @@ module PokaYokeMutation
       # - `process`: for tests.
       def initialize: (?singleton(::Process) process) -> void
 
+      # What ends the process.
+      attr_reader process: singleton(::Process)
+
       # Runs the block through `report.conclude`, and then ends the process with
       # `exit!`: with status 0 when the block finished, and 1 when it raised or
       # when `conclude` let an exception through.

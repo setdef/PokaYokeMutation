@@ -29,6 +29,14 @@ module PokaYokeMutation
         def started: (FreshFolder folder, SlottedRun slotted, Array[String] words) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
       end
 
+      # What starts a fresh run's red rabbit test or green rabbit test: a
+      # launch, or a worker started ahead that waits for another red rabbit
+      # test.
+      interface _Start
+        # Starts `slotted.run` in `folder`, and gives the stage that holds it.
+        def call: (FreshFolder folder, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> FreshRun::Stage
+      end
+
       # What starts the process of each red rabbit test, and of the green rabbit
       # test, of a PokaYokeMutation::Orchestrator::Isolation::FreshProcesses.
       interface _FreshLaunch

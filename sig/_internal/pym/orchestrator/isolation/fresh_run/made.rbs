@@ -10,7 +10,7 @@ module PokaYokeMutation
 
           # Starts the process with `launch`, for `slotted.run` and `slotted.slot`, and
           # gives the stage that holds it.
-          def spawn: (_FreshLaunch launch, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> Stage
+          def spawn: (_Start launch, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> Stage
 
           def stop: () -> void
         end

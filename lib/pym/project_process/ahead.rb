@@ -1,13 +1,11 @@
 # frozen_string_literal: true
 
-require_relative "../shared_kernel/verification/red_rabbit_test"
 require_relative "finisher"
 require_relative "fresh_details"
 require_relative "loaded_poka_yokes"
-require_relative "release_wait"
-require_relative "run_report"
+require_relative "released_tests"
 require_relative "runtime"
-require_relative "runtime_red_rabbit_test"
+require_relative "worker_loop"
 
 module PokaYokeMutation
   module ProjectProcess
@@ -24,27 +22,21 @@ module PokaYokeMutation
         @groups = groups
       end
 
-      def call(input = $stdin, finisher = Finisher.new, runtime = Runtime)
-        release = ReleaseWait.taken(input)
-        # Binary, because a text-mode write on Windows turns each LF into
-        # CRLF.
-        File.open(@results_path, "wb") do |file|
-          report = RunReport.new(file)
-          finisher.call(report) { serve(release, report, runtime) }
-        end
+      def call(tests = ReleasedTests.taken($stdin, $stdout, @run_path), finisher = Finisher.new, runtime = Runtime)
+        report = tests.opened(@results_path)
+        # The worker ends the process as the finisher does, so that a test's stand-in stands for both.
+        finisher.call(report) { serve(tests, report, WorkerLoop.new(@runner, tests, finisher.process, runtime)) }
+      ensure
+        # Only where the process goes on, as under a test's stand-in for the finisher: exit! ends
+        # it otherwise.
+        tests.close
       end
 
-      private def serve(release, report, runtime)
-        started(release)
-        LoadedPokaYokes.of(@runner, report)
-        release.await
-        run = SharedKernel::Verification::RedRabbitTest.from_json(File.read(@run_path, encoding: Encoding::UTF_8))
-        RuntimeRedRabbitTest.new(@runner, run, runtime).call(report)
-      end
-
-      private def started(release)
-        release.start
+      private def serve(tests, report, worker)
+        tests.start
         @groups.install
+        LoadedPokaYokes.of(@runner, report)
+        worker.call(report)
       end
     end
   end

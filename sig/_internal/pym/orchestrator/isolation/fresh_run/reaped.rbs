@@ -2,18 +2,23 @@ module PokaYokeMutation
   module Orchestrator
     module Isolation
       class FreshRun
-        # A process that ended and was reaped, with what it left in its group killed.
+        # A red rabbit test that ended, with how it ended, and its worker when
+        # the worker has room for another.
         class Reaped < Stage
           @folder: FreshFolder
 
           @ending: SharedKernel::Generic::Processes::Ending
 
-          def initialize: (FreshFolder folder, SharedKernel::Generic::Processes::Ending ending) -> void
+          @rested: AheadWorker?
 
-          # Hands the process's messages and ending to `landing`, and deletes the
-          # folder however that ends.
-          def land: (^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void landing) -> nil
+          def initialize: (FreshFolder folder, SharedKernel::Generic::Processes::Ending ending, ?AheadWorker? rested) -> void
 
+          # Hands the process's messages and ending to `landing`, deletes the
+          # folder however that ends, and gives the resting worker, which the
+          # caller holds from then on.
+          def land: (^(Messages messages, SharedKernel::Generic::Processes::Ending ending) -> void landing) -> AheadWorker?
+
+          # Stops the resting worker and deletes the folder.
           def stop: () -> void
         end
       end

@@ -99,7 +99,7 @@ module PokaYokeMutation
         launched_with(IsolationStandIns::RefusingProcess.new, Errno::ENOENT, Isolation::AheadLaunch, static: false)
       end
 
-      assert_equal([[], [true] * 4], [Dir.children(@temporary), pipes.map(&:closed?)])
+      assert_equal([[], [true] * 6], [Dir.children(@temporary), pipes.map(&:closed?)])
     end
 
     def test_a_launch_ahead_refuses_a_static_red_rabbits_run_before_it_starts_a_process_and_leaves_no_folder
@@ -117,7 +117,7 @@ module PokaYokeMutation
     # Processes that load beside the runs slow them down once the runs keep
     # every processor busy.
     def test_a_launch_ahead_starts_ahead_on_the_processors_the_runs_leave_free_and_never_more_than_the_runs
-      launch = Isolation::AheadLaunch.new("/cache", @temporary, SharedKernel::Generic::Processes::Host.with(Process), 8)
+      launch = Isolation::AheadLaunch.new("/cache", @temporary, SharedKernel::Generic::Processes::Host.with(Process), Isolation::WorkerLimits.new(8))
 
       assert_equal([1, 4, 2, 0, 0], [1, 4, 6, 8, 9].map { |window| launch.ahead(window) })
     end

@@ -1,30 +1,28 @@
 # frozen_string_literal: true
 
 require_relative "../../../shared_kernel/generic/processes/timer"
-require_relative "running"
 require_relative "stage"
+require_relative "working"
 
 module PokaYokeMutation
   module Orchestrator
     module Isolation
       class FreshRun
         class Ahead < Stage
-          def initialize(folder, child, output, release)
+          def initialize(folder, worker, line)
             super()
             @folder = folder
-            @child = child
-            @output = output
-            @release = release
+            @worker = worker
+            @line = line
           end
 
           def outputs
-            @output.outputs
+            @worker.outputs
           end
 
           def take(ready)
-            # What the process writes while it loads is copied, so it never blocks on a full pipe.
-            # Whether it has ended is checked only once it is released.
-            @output.take(ready) { nil }
+            # What the process writes while it waits is read, so it never blocks on a full pipe.
+            @worker.wait(ready)
           end
 
           def wake_in
@@ -40,17 +38,15 @@ module PokaYokeMutation
           end
 
           def release(run)
-            @release.release
+            @worker.release(@line)
             # The limit for starting counts from here, because until now the
             # process had no red rabbit test to start.
-            Running.new(@folder, @child, @output, SharedKernel::Generic::Processes::Timer.new(run.timeout_ms))
+            Working.new(@folder, @worker, SharedKernel::Generic::Processes::Timer.new(run.timeout_ms))
           end
 
           def stop
-            @release.close
-            @child.stop
+            @worker.stop
           ensure
-            @output.close
             @folder.remove
           end
         end

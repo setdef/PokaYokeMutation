@@ -38,7 +38,7 @@ module PokaYokeMutation
         # Starts the process with `launch`. A signal that arrives meanwhile raises
         # once the fresh run holds the process, so `stop` ends it. When the launch
         # raises, the fresh run holds its folder alone.
-        def launch: (_FreshLaunch launch, SharedKernel::Protocol::TestRunnerRecipe recipe) -> nil
+        def launch: (_Start launch, SharedKernel::Protocol::TestRunnerRecipe recipe) -> nil
 
         # The read end of the process's standard error, for `IO.select`, until it has
         # ended.
@@ -68,7 +68,7 @@ module PokaYokeMutation
         # Ends the process if it still runs, reaps it, and lands, which deletes the
         # folder. When a signal arrives before the process is reaped, `stop` ends
         # what is left.
-        def finish: () -> nil
+        def finish: () -> AheadWorker?
 
         # Ends whatever exists, as its stage says. When ending the process raises, the
         # folder is still deleted and the error reaches the caller.

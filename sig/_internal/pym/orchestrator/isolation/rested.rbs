@@ -1,0 +1,18 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The workers whose red rabbit tests ended with room for another.
+      class Rested
+        @workers: Array[AheadWorker]
+
+        def initialize: (Array[AheadWorker] workers) -> void
+
+        # Calls the block for each worker, while `waiting` holds runs, with the
+        # next run, the worker's slot, and the worker, which the block hands
+        # the run. Stops each worker once nothing waits, and every worker that
+        # the block didn't take when it raises.
+        def take_up: [R] (Array[R] waiting) { (R run, Integer slot, AheadWorker worker) -> void } -> void
+      end
+    end
+  end
+end

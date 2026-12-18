@@ -25,12 +25,16 @@ module PokaYokeMutation
         # process that ended raises nothing.
         def release: () -> nil
 
+        # Writes `line`, which releases a worker's later red rabbit test, and
+        # keeps the pipe open. Does nothing once the process has ended.
+        def hand: (String line) -> nil
+
         # Closes the pipe. A second call does nothing.
         def close: () -> void
 
         private
 
-        def write: () -> nil
+        def write: (?String line) -> nil
       end
     end
   end

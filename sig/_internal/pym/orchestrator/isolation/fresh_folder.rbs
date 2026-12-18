@@ -35,14 +35,18 @@ module PokaYokeMutation
         # the block, which starts the process and gives it. Gives the process and the
         # pipe. When the block raises, the pipe is closed.
         #
-        # - `input`: the process's standard input.
+        # - `standard`: the process's standard input, as `:in`, and output, as
+        #   `:out`, where they don't go to the null device.
         #
         # The block also gets where the process records the process groups that
         # its poka-yokes start, in `groups_path`.
-        def started: (?(String | IO) input) { (Hash[Symbol, String | IO] streams, SharedKernel::Generic::Processes::RecordedGroups recorded) -> SharedKernel::Generic::Processes::ChildProcess } -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
+        def started: (?Hash[Symbol, String | IO] standard) { (Hash[Symbol, String | IO] streams, SharedKernel::Generic::Processes::RecordedGroups recorded) -> SharedKernel::Generic::Processes::ChildProcess } -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
 
         # Whether the messages begin with a whole line for a poka-yoke that started.
         def started?: () -> bool
+
+        # A new folder, made in the same set of temporary folders.
+        def another: () -> FreshFolder
 
         # True: only a look shows that the first poka-yoke started.
         def polled?: () -> true

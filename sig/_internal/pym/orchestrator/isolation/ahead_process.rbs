@@ -1,0 +1,58 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      # The process of a worker started ahead, with its pipes and the folder
+      # where it records the process groups that its poka-yokes start.
+      class AheadProcess
+        @child: SharedKernel::Generic::Processes::ChildProcess
+
+        @pipes: WorkerPipes
+
+        @folder: FreshFolder
+
+        # Opens the pipe that the worker rings on and hands its write end to
+        # the block, which starts the process with it as standard output and
+        # gives what `FreshSpawn#gated` gives. Then writes the line that lets
+        # the process start, and gives the process.
+        def self.opened: (FreshFolder folder) { (IO output) -> [[SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe], ReleasePipe] } -> AheadProcess
+
+        # - `folder`: deleted when the process is stopped.
+        def initialize: (SharedKernel::Generic::Processes::ChildProcess child, WorkerPipes pipes, FreshFolder folder) -> void
+
+        def outputs: () -> Array[IO]
+
+        # Reads what the process wrote while it waits for a red rabbit test.
+        def wait: (Array[IO] ready) -> nil
+
+        # Releases a red rabbit test with `line`.
+        def release: (String line) -> nil
+
+        # Reads what the process wrote while it runs a red rabbit test, and
+        # reaps the process if it has ended.
+        def take: (Array[IO] ready) -> void
+
+        # Whether the worker has rung since its last release.
+        def rung?: () -> bool
+
+        def reaped?: () -> bool
+
+        def running?: () -> bool
+
+        # Whether any of its pipes is still open.
+        def open?: () -> bool
+
+        # The end of what the process wrote to standard error since its last
+        # release.
+        def tail: () -> String
+
+        # Ends the process, if it still runs, with what its poka-yokes started,
+        # gives how it ended, timed by `timer`, and stops it.
+        def ended: (SharedKernel::Generic::Processes::Timer timer) -> SharedKernel::Generic::Processes::Ending
+
+        # Ends the process and what its poka-yokes started, closes the pipes,
+        # and deletes the folder.
+        def stop: () -> nil
+      end
+    end
+  end
+end

@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The pipe on which a worker started ahead tells the orchestrator that a
+    # red rabbit test ended: one line each time, after the test's results file
+    # is closed.
+    class Doorbell
+      RING: String
+
+      @io: IO
+
+      # Takes the pipe off `output`, which writes to the null device from then
+      # on, so nothing that the project writes there reaches the pipe, and
+      # returns the doorbell on it.
+      def self.taken: (IO output) -> Doorbell
+
+      def initialize: (IO io) -> void
+
+      # Writes one line. Does nothing once the orchestrator has gone.
+      def ring: () -> nil
+    end
+  end
+end

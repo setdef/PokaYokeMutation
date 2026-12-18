@@ -1,43 +1,46 @@
 module PokaYokeMutation
   module Orchestrator
     module Isolation
-      # Starts the fresh process of a runtime red rabbit's red rabbit test ahead of
-      # time, with that test's slot and no red rabbit active. The process loads the
-      # project and waits until the red rabbit test is released.
+      # Starts a worker ahead of its first red rabbit test, a runtime red
+      # rabbit's, with that test's slot and no red rabbit active, in a fresh
+      # process that loads the project and waits until the red rabbit test is
+      # released (`AheadWorker`).
       class AheadLaunch
-        STATIC: String
+        FIRST: String
 
         @spawn: FreshSpawn
 
         @green_rabbit_test: FreshLaunch
 
-        @processors: Integer
+        @limits: WorkerLimits
 
-        # - `processors`: how many logical processors the computer has.
         # - `host`: what starts each project process and holds it with what it
         #   starts. By default, `Process` and this system's way.
+        # - `limits`: how many workers start ahead, and how many red rabbit
+        #   tests each runs. By default, one red rabbit test each.
         # - `program`: what starts each project process: the project's Ruby, and the
         #   `PATH` that the process starts with. By default, the running Ruby and `PATH`.
-        def initialize: (String directory, String root, ?SharedKernel::Generic::Processes::Host host, ?Integer processors, ?program: Program) -> void
+        def initialize: (String directory, String root, ?SharedKernel::Generic::Processes::Host host, ?WorkerLimits limits, ?program: Program) -> void
 
-        # How many processes start ahead while `window` red rabbit tests run: one for
-        # each processor that they leave free, at most `window`.
+        # How many workers start ahead while `window` red rabbit tests run, as
+        # `WorkerLimits#ahead` says.
         def ahead: (Integer window) -> Integer
 
-        # A PokaYokeMutation::Orchestrator::Isolation::FreshLaunch for the green rabbit
-        # test.
+        # What starts the green rabbit test's process: a fresh process, which
+        # starts when the green rabbit test does.
         def for_green_rabbit_test: () -> FreshLaunch
 
-        # Writes `slotted.run` into `folder`, starts its process, and gives the stage
-        # that holds it, with no time limit yet. Raises ArgumentError,
-        # before it starts anything, for a static red rabbit. When the system refuses
-        # to start the process, the error reaches the caller and both pipes are
-        # closed.
+        # Writes `slotted.run` to `folder`, starts its worker, with a folder of
+        # its own for the process groups that its poka-yokes start, and gives
+        # the stage that waits for the release. Raises `ArgumentError` for a
+        # static red rabbit, as `AheadWorker.runtime` does.
         def call: (FreshFolder folder, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> FreshRun::Ahead
 
         private
 
-        def launched: (FreshFolder folder, SlottedRun slotted, Array[String] words) -> FreshRun::Ahead
+        def homed: (FreshFolder home) { (FreshFolder home) -> AheadWorker } -> AheadWorker
+
+        def started: (FreshFolder home, SlottedRun slotted, Array[String] words) -> AheadWorker
       end
     end
   end

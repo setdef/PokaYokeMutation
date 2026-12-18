@@ -7,7 +7,7 @@ Instrumented code reaches a project process through a hook on Ruby's loader, and
 - **Red rabbit test:** one run of a chosen set of poka-yokes with one red rabbit active.
 - **Runtime red rabbit:** a red rabbit whose switch runs while a poka-yoke runs, so making it active at any moment before the poka-yoke starts is enough. A [static red rabbit](../../reference/glossary.md#static-red-rabbit) takes effect only when it is active before its file loads.
 - **Orchestrator:** the program that each `pym` command runs, in the Fledge app.
-- **Project process:** a process that loads the project's code. It runs one of three modes: `fork-parent`, which loads the poka-yokes once and forks a child for the green rabbit test and workers for the red rabbit tests; `fresh`, a process for one red rabbit test or for the green rabbit test; and `ahead`, a fresh process started before its red rabbit test may start.
+- **Project process:** a process that loads the project's code. It runs one of three modes: `fork-parent`, which loads the poka-yokes once and forks a child for the green rabbit test and workers for the red rabbit tests; `fresh`, a process for one red rabbit test or for the green rabbit test; and `ahead`, a worker that starts before its first red rabbit test may start.
 - **Parse worker:** a fresh process that the orchestrator starts to parse plain red rabbits. It loads Prism and not the project's code.
 - **Slot:** the place that a red rabbit test takes among the tests that run at the same moment, which the project's poka-yokes read from `PYM_WORKER` ([The slot of each red rabbit test](#the-slot-of-each-red-rabbit-test)).
 
@@ -31,7 +31,7 @@ When the app's Prism doesn't know the syntax of the project's Ruby, the first pa
 
 Fledge's launcher puts the app's Ruby first on the `PATH` before the app's program runs, by design, so that a command that a program starts by name is the app's own, as under `ruby main.rb` it is the one that the developer's `PATH` found. A project process that inherited the orchestrator's `PATH` would start the app's `ruby` and `bundle` where the project's own test command starts the project's, so a poka-yoke that starts one by name would run another Ruby.
 
-The launcher runs on the project's Ruby before the app's launcher changes the `PATH`, so it hands the app the `PATH` that it started with in `PYM_PROJECT_SEARCH_PATH`, as it hands the Ruby's path and version. The orchestrator reads the variable once, as a verification starts, and every project process starts with that `PATH`: the fork parent, a fresh process, and a process started ahead, and so each child that the fork parent forks. Where the variable is unset or empty, as when `PYM_PROJECT_RUBY` is set by hand, a project process keeps the `PATH` it inherits. Every project process starts with the variable unset (`ChildEnvironment`), so a poka-yoke never sees it.
+The launcher runs on the project's Ruby before the app's launcher changes the `PATH`, so it hands the app the `PATH` that it started with in `PYM_PROJECT_SEARCH_PATH`, as it hands the Ruby's path and version. The orchestrator reads the variable once, as a verification starts, and every project process starts with that `PATH`: the fork parent, a fresh process, and a worker started ahead, and so each child that the fork parent forks. Where the variable is unset or empty, as when `PYM_PROJECT_RUBY` is set by hand, a project process keeps the `PATH` it inherits. Every project process starts with the variable unset (`ChildEnvironment`), so a poka-yoke never sees it.
 
 The other processes that the verification starts keep the `PATH` that the orchestrator has, because none of them looks up a program by it that the project's `PATH` would change: the parse worker and the live log's server start from `RbConfig.ruby`, and need the app's Ruby, a keeper is a `/bin/sh` script that uses only the shell's own commands and, on macOS, starts `RbConfig.ruby`, and the browser's command is `/usr/bin/open` on macOS and Windows' `explorer.exe`, or `xdg-open` elsewhere, which the app's `PATH` still finds, because Fledge's launcher only puts a folder in front.
 
@@ -111,7 +111,7 @@ The isolation adapter that runs a red rabbit test depends on the system and the 
 
 | Red rabbit | Linux and macOS | Windows |
 | - | - | - |
-| Runtime | A child forked from the loaded parent, by `ForkPerRun` | A process started ahead, which makes its red rabbit active once its test is released, by `FreshProcesses` with `AheadLaunch` |
+| Runtime | A worker forked from the loaded parent, by `ForkPerRun` | A worker started ahead, which makes each red rabbit active once its test is released, by `FreshProcesses` with `AheadLaunch` |
 | Static | A fresh process with the red rabbit's ID in its environment, by `FreshProcesses` | The same |
 
 ### What a fork costs
@@ -136,23 +136,35 @@ A red rabbit's branch of its switch calls `Active.ran` before the red rabbit's c
 - **Counting in every green rabbit test.** On Linux x86_64 with Ruby 4.0.10, counting each ID of a hit took a hit's recording from 132 to 221 ns, and from 72 to 141 ns with YJIT.
 - **Instrumented code with the call only when the hit limit applies.** It saves compiling the call, about 0.8 µs for each switch in each process that loads the file, at the price of a setting threaded through the instrumenter and its template sites.
 
-### Processes started ahead
+### Workers started ahead
 
-Where the system has no `fork`, every red rabbit test pays for a fresh process, and on Windows a Ruby start with the bundle's setup took 0.7 seconds alone and far longer many at once. A process started ahead loads the project while the tests before it run, so its test doesn't wait for the load. `AheadLaunch` starts one process ahead for each processor that the running tests leave free, and no more than `concurrency`, and the orchestrator releases the oldest waiting process with a line on its standard input whenever fewer than `concurrency` tests run. Each process still runs one test and ends.
+Where the system has no `fork`, a worker is a fresh process, and on Windows a Ruby start with the bundle's setup took 0.7 seconds alone and far longer many at once. So each worker starts ahead: it loads the project while the tests before it run, and its first test doesn't wait for the load. `WorkerLimits` lets one worker start ahead for each processor that the running tests leave free, and no more than `concurrency`, and the orchestrator releases the oldest waiting worker with a line on its standard input whenever fewer than `concurrency` tests run.
 
-A process started ahead loads as the fork parent does, with no red rabbit active, and makes its red rabbit active once its poka-yokes have loaded, so a runtime red rabbit's test starts from the same state on every system. It moves the pipe off its standard input before the project loads, so no code of the project's reads the release. Its time limits start at the release. Before the release comes the line that lets every fresh process start ([What a test left on Windows](#what-a-test-left-on-windows)).
+A worker runs at most as many red rabbit tests as `WorkerLimits` allows, StrykerJS's `maxTestRunnerReuse`, where 0 means no limit. `Isolations` leaves the limit at 1, so each worker runs one red rabbit test and ends, which gives every red rabbit test a clean process, as [ADR 0012](../decisions/0012-every-red-rabbit-test-runs-in-a-clean-process.md) records. When a red rabbit test ends in a worker that has room for another, the worker takes the next waiting red rabbit test at once, in the same slot; when none waits, the worker ends, so that no worker holds a slot's database or port while the static red rabbits' fresh processes take the same slots, as the fork parent's waiting workers end. A red rabbit test that raises, or runs past its time limit, ends its worker, and the next red rabbit test goes to a new one.
 
-A process that loads beside tests that keep every processor busy slows them more than it saves, as the comment in `AheadLaunch#ahead` measures, so no process starts ahead on a processor that a test uses. Sending the whole red rabbit test on standard input lost, because the orchestrator would wait on a full pipe of a process that is still loading.
+A worker loads as the fork parent does, with no red rabbit active, and makes each red rabbit active once its test is released, so a runtime red rabbit's test starts from the same state on every system. It moves the pipe off its standard input before the project loads, so no code of the project's reads a release. The time limits of each test start at its release. Before the first release comes the line that lets every fresh process start ([What a test left on Windows](#what-a-test-left-on-windows)).
+
+The worker's command line holds the paths of its first red rabbit test's files, and the first release, an empty line, releases that test. Each later release is a line that holds a JSON array of the paths of the next red rabbit test's file and of its results file. Sending the whole red rabbit test on standard input lost, because the orchestrator would wait on a full pipe of a worker that is still loading; a line of two paths fits the pipe.
+
+A worker writes each red rabbit test's lines to that test's results file, as every fresh process does, and the orchestrator learns that the test ended when the file holds `{"ended":true}`. `IO.select` doesn't wait on a file, so after each test that ended, the worker closes the file and rings: it writes a line to a pipe that it took off its standard output before the project loaded (`Doorbell`). The ring only wakes the orchestrator to look at the file, so anything that reached the pipe before the worker took it can't change a result. These lost:
+
+- **Looking at the results file for the end on a timer.** Each red rabbit test would wait up to `Timer::POLL_SECONDS` for the look.
+- **Writing every line to the pipe, as a forked worker does.** The orchestrator would read a red rabbit test's lines in one way from a worker and in another from every other fresh process.
+- **A pipe of its own for the red rabbit tests, as a forked worker has.** Ruby's `spawn` on Windows refused to hand a child descriptor 3: checked on Windows x64 with Ruby 4.1.0, a spawn with `3 => pipe` raised `ArgumentError: wrong file descriptor (3)`.
+
+A worker records the process groups that its poka-yokes start in a folder of its own, which lives as long as the worker, because the folder of each red rabbit test is deleted once its test lands.
+
+A worker that loads beside tests that keep every processor busy slows them more than it saves, as the measurements in the comment at `WorkerLimits#ahead` show, so no worker starts ahead on a processor that a test uses.
 
 ### The slot of each red rabbit test
 
 Every process that runs the project's poka-yokes has `PYM_WORKER` in its environment, as every StrykerJS worker has `STRYKER_MUTATOR_WORKER`, so that the poka-yokes can give each test that runs at once a separate database, file, or port. Its value is the lowest slot that no running test holds, so the slots stay below the number of tests at once, and the green rabbit test, which runs alone, has 0. StrykerJS numbers each worker, which runs many mutants in turn; here every test is a process, so the counterpart of a worker is the place a test takes, and a number for each process lost because it would grow past any range of ports. `ChildEnvironment` unsets an inherited value, which would give every process the same number.
 
-The fork parent loads the project once and never runs a poka-yoke, so it has no slot, and a value that the project reads while its files load is read once in the parent, and is the same, unset, in every child. The user documentation tells a project to read the variable while a poka-yoke runs. The fork parent chooses its children's slots, because it reaps each child before it reports its end. A fresh process, and a process started ahead, has its slot from its start, as StrykerJS's workers do. These lost:
+The fork parent loads the project once and never runs a poka-yoke, so it has no slot, and a value that the project reads while its files load is read once in the parent, and is the same, unset, in every child. The user documentation tells a project to read the variable while a poka-yoke runs. The fork parent chooses its children's slots, because it reaps each child before it reports its end. A fresh process, and a worker started ahead, has its slot from its start, as StrykerJS's workers do. These lost:
 
 - **A fork parent for each slot.** Each would load and hold the project, `concurrency` times over, for projects that read the variable in the wrong place.
 - **Stopping the verification when the project reads the variable while it loads.** It would change `ENV` for the project's code, and miss a read through `ENV.to_h` or a C extension.
-- **The slot on the line that releases a process started ahead.** It would leave the variable unset while that process loads on Windows only.
+- **The slot on the line that releases a worker started ahead.** It would leave the variable unset while that worker loads on Windows only.
 
 ### The protocol
 
@@ -170,6 +182,7 @@ A red rabbit that loops while it writes can write hundreds of megabytes before i
 | - | - | - | - |
 | A forked child | The child, to a pipe | The fork parent, which relays them | The fork parent |
 | A fresh process | The process, to a file | The orchestrator | The orchestrator |
+| A worker started ahead | The worker, to each red rabbit test's file, with a ring on a pipe | The orchestrator | The orchestrator |
 
 A test's time limit counts from its first poka-yoke's start, because the plan computes it from the poka-yokes' times in the green rabbit test, and a process's start isn't a poka-yoke's. A process has a fixed limit for starting and loading its poka-yokes, and one that passes it hasn't run a poka-yoke, so its status is `RuntimeError`, never `Timeout`, which counts as detected. A process that `pym` ends on Windows exits with status 0, as one that Ruby's `KILL` ends does there, so a test's `Timeout` comes from the record of its limit alone.
 
@@ -235,11 +248,11 @@ The launcher runs inside the project's bundle, where Bundler refuses a plain `re
 
 #### What a test left on Windows
 
-Each project process has a job of its own as well, inside the orchestrator's, so that what its poka-yokes start ends with its test, as a kill of its process group ends it on Linux and macOS. `ProcessGroup::JobHeld` makes the job, with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, before the process starts, puts the process in it once `Process.spawn` returns, ends every process in it when the test ends, and closes it once nothing more of the test can be killed, the moments at which a process group is killed and its keeper reaped elsewhere. Windows puts each process that a process in a job starts in that job, whatever group it asks for, and lets a process be in a job inside another. In a probe on Windows x64 with Ruby 4.1.0, a test's process started a headless Chrome and a Ruby in a group of its own: without the job, both outlived the test; in the job, Chrome ran with its 14 to 17 processes in it, and `TerminateJobObject` ended all of them, in 4 of 4 runs. Making, filling, and ending a job cost 1 to 3 ms for each test, almost all of it the end.
+Each project process has a job of its own as well, inside the orchestrator's, so that what its poka-yokes start ends with its test, as a kill of its process group ends it on Linux and macOS. `ProcessGroup::JobHeld` makes the job, with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, before the process starts, puts the process in it once `Process.spawn` returns, ends every process in it when the test ends, and closes it once nothing more of the test can be killed, the moments at which a process group is killed and its keeper reaped elsewhere. Windows puts each process that a process in a job starts in that job, whatever group it asks for, and lets a process be in a job inside another. In a probe on Windows x64 with Ruby 4.1.0, a test's process started a headless Chrome and a Ruby in a group of its own: without the job, both outlived the test; in the job, Chrome ran with its 14 to 17 processes in it, and `TerminateJobObject` ended all of them, in 4 of 4 runs. Making, filling, and ending a job cost 1 to 3 ms for each test, almost all of it the end. A worker started ahead keeps its job until it ends, so what one of its red rabbit tests starts runs on through the next, as it does in a forked worker's group.
 
 The orchestrator takes each process into its job by a handle that `OpenProcess` gives for the process's ID. Windows ignores the two lowest bits of a process ID (checked on Windows x64 with Ruby 4.1.0: IDs 25292 to 25295 opened process 25292), so a made-up ID, such as one that a test's stand-in gives, can open another process, which the job's end would then kill. So the orchestrator checks the handle's ID with `GetProcessId` (`ProcessGroup::JobTake`), and refuses another process. When Windows refuses a step, the start stops with `Job::Refused`, because `pym` couldn't end what the test starts; a process that its job refused is killed and reaped by its own ID first. Windows refuses a process that has ended as well, and a process can end before its job takes it, as one that fails at once does, so `JobTake` asks whether the process has ended before it calls the refusal one. The orchestrator's job holds a process from its first instruction, so whatever the process starts before its own job takes it, a moment after `Process.spawn` returns, ends when `pym` ends.
 
-`Process.spawn` can't start a process suspended, so the process runs before its job takes it, a moment after the spawn returns. So every fresh process, the process of a static red rabbit, of the green rabbit test, or started ahead, waits for a line on its standard input before it loads the project's code, and the orchestrator writes the line once the process is in its job; Linux and macOS get the line too, so the protocol is one on every system. Bundler sets up the project's bundle before the wait, and evaluates the Gemfile and each gemspec as it does, so a process that they start and leave running ends only when `pym` ends. These lost:
+`Process.spawn` can't start a process suspended, so the process runs before its job takes it, a moment after the spawn returns. So every fresh process, the process of a static red rabbit, of the green rabbit test, or a worker started ahead, waits for a line on its standard input before it loads the project's code, and the orchestrator writes the line once the process is in its job; Linux and macOS get the line too, so the protocol is one on every system. Bundler sets up the project's bundle before the wait, and evaluates the Gemfile and each gemspec as it does, so a process that they start and leave running ends only when `pym` ends. These lost:
 
 - **The line before the bundle's setup.** The setup runs as `project_process.rb` loads, which the tests load in their own process, where a wait on standard input would block them.
 - **A wait in the fork parent.** It runs only where the system has groups, whose keeper holds the group before the process starts.
@@ -272,7 +285,8 @@ When a signal ended the verification, `Cleanup::LeftFolders`, a reporter that th
 
 ## What this design doesn't do
 
-- It doesn't reuse a process for a second red rabbit test, or start a static red rabbit's process ahead.
+- It doesn't let a worker run a second red rabbit test: a verification leaves the limit at 1 on every system.
+- It doesn't start a static red rabbit's process ahead.
 - It doesn't fork on Windows.
 - It doesn't give each forked child a separate value for what the project read from `PYM_WORKER` while the fork parent loaded it.
 - It doesn't make, empty, or delete a database, a file, or a port for a slot.

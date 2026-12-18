@@ -23,12 +23,12 @@ module PokaYokeMutation
           spawned([environment, words], streams, SharedKernel::Generic::Processes::RecordedGroups.new(nil))
         end
 
-        def gated(folder, command)
-          ReleasePipe.opened { |input| started_in(folder, command, input) }
+        def gated(folder, command, output = File::NULL)
+          ReleasePipe.opened { |input| started_in(folder, command, { in: input, out: output }) }
         end
 
-        private def started_in(folder, command, input)
-          folder.started(input) { |streams, recorded| spawned(command, streams, recorded) }
+        private def started_in(folder, command, standard)
+          folder.started(standard) { |streams, recorded| spawned(command, streams, recorded) }
         end
 
         private def spawned(command, streams, recorded)

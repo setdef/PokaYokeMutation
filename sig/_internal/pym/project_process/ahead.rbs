@@ -1,13 +1,15 @@
 module PokaYokeMutation
   module ProjectProcess
-    # The mode `"ahead"`: a fresh process that waits for the line that lets it
-    # start, loads the project's poka-yokes with no red rabbit active, waits for
-    # the line that releases its red rabbit test, and then runs that red rabbit
-    # test as `RuntimeRedRabbitTest` does.
+    # The mode `"ahead"`: a worker started ahead, which waits for the line that
+    # lets it start, loads the project's poka-yokes with no red rabbit active,
+    # and then runs each red rabbit test that a line releases, as
+    # `RuntimeRedRabbitTest` does, until standard input ends
+    # (`ReleasedTests`). It rings its doorbell after each red rabbit test that
+    # ended, and ends as soon as one raises.
     #
     # When the poka-yokes raise while they load, it writes `{"load_error":...}`
-    # and ends without waiting. When standard input ends before either line, its
-    # results hold the error, and no poka-yoke runs.
+    # and ends without waiting. When standard input ends before the start or
+    # the first release, its results hold the error, and no poka-yoke runs.
     class Ahead
       @runner: SharedKernel::Protocol::_TestRunner
 
@@ -27,19 +29,20 @@ module PokaYokeMutation
       #   By default, nothing.
       def initialize: (SharedKernel::Protocol::_TestRunner runner, String run_path, String results_path, ?NewGroups groups) -> void
 
-      # Takes the release's pipe off `input`, which reads the null device from
-      # then on, waits for the start, loads the poka-yokes, waits for the release, runs the red
-      # rabbit test, writes each poka-yoke's start and result to the results
-      # file as it happens, and ends the process.
+      # Waits for the start, loads the poka-yokes, runs each red rabbit test
+      # as it is released, writes each poka-yoke's start and result to that
+      # test's results file as it happens, and ends the process.
       #
-      # - `runtime`: for tests.
-      def call: (?IO input, ?Finisher finisher, ?singleton(Runtime) runtime) -> void
+      # - `tests`: the red rabbit tests. By default, those that come on
+      #   standard input, with the doorbell on standard output, which both use
+      #   the null device from then on.
+      # - `finisher`, whose process the worker ends too, and `runtime`: for
+      #   tests.
+      def call: (?ReleasedTests tests, ?Finisher finisher, ?singleton(Runtime) runtime) -> void
 
       private
 
-      def serve: (ReleaseWait release, RunReport report, singleton(Runtime) runtime) -> nil
-
-      def started: (ReleaseWait release) -> nil
+      def serve: (ReleasedTests tests, RunReport report, WorkerLoop worker) -> bot
     end
   end
 end

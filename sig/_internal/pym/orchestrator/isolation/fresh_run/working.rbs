@@ -1,0 +1,48 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      class FreshRun
+        # A red rabbit test that runs in a worker started ahead, until the
+        # worker says that it ended, the worker ends, or the test passes its
+        # time limit.
+        class Working < Stage
+          @folder: FreshFolder
+
+          @worker: AheadWorker
+
+          @timer: SharedKernel::Generic::Processes::Timer
+
+          @ended: bool
+
+          def initialize: (FreshFolder folder, AheadWorker worker, SharedKernel::Generic::Processes::Timer timer) -> void
+
+          def outputs: () -> Array[IO]
+
+          # Reads what the worker wrote, and starts the time limit once the
+          # first poka-yoke has started.
+          def take: (Array[IO] ready) -> nil
+
+          def wake_in: () -> Float
+
+          def done?: () -> bool
+
+          # The reaped stage. A red rabbit test that the worker says ended ends
+          # as a process that exits with 0, and leaves the worker resting when
+          # it has room for another. Any other ends the worker.
+          def reap: () -> Reaped
+
+          # Stops the worker and deletes the folder.
+          def stop: () -> void
+
+          private
+
+          def ended?: () -> bool
+
+          def ended_test: () -> SharedKernel::Generic::Processes::Ending
+
+          def polled?: () -> bool
+        end
+      end
+    end
+  end
+end

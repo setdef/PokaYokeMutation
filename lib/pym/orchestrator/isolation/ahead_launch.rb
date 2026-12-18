@@ -1,41 +1,34 @@
 # frozen_string_literal: true
 
-require "etc"
-require "rbconfig"
-require_relative "../../shared_kernel/verification/red_rabbit_test"
+require_relative "ahead_process"
+require_relative "ahead_worker"
 require_relative "fresh_launch"
 require_relative "fresh_run/ahead"
 require_relative "fresh_spawn"
 require_relative "program"
+require_relative "worker_limits"
 
 module PokaYokeMutation
   module Orchestrator
     module Isolation
       class AheadLaunch
-        STATIC = "Red rabbit %<id>p is static, so pym runs it through the poka-yokes in a fresh process that starts " \
-          "with the red rabbit active. A process that starts ahead loads your code with no red rabbit active."
-        private_constant(:STATIC)
+        FIRST = ""
+        private_constant(:FIRST)
 
         def initialize(
           directory,
           root,
           host = SharedKernel::Generic::Processes::Host.running,
-          processors = Etc.nprocessors,
+          limits = WorkerLimits.new,
           program: Program.running
         )
           @spawn = FreshSpawn.new("ahead", directory, root, host, program:)
           @green_rabbit_test = FreshLaunch.new(directory, root, host, program:)
-          @processors = processors
+          @limits = limits
         end
 
         def ahead(window)
-          # Once the red rabbit tests keep every processor busy, a process that
-          # loads beside them slows them down by more than it saves. On Windows,
-          # with Ruby 4.0.10 and 216 runtime red rabbits, processes started ahead
-          # halved the verification at a concurrency of 1, gained nothing from 8
-          # red rabbit tests at once, and, at the default concurrency, a process
-          # ahead for every red rabbit test made it 6% slower.
-          (@processors - window).clamp(0, window)
+          @limits.ahead(window)
         end
 
         def for_green_rabbit_test
@@ -45,25 +38,28 @@ module PokaYokeMutation
         end
 
         def call(folder, slotted, recipe)
-          run = slotted.run
-          if run.is_a?(SharedKernel::Verification::RedRabbitTest) && run.static
-            raise(ArgumentError, format(STATIC, id: run.red_rabbit_id))
-          end
-
-          launched(folder, slotted, [*recipe.words, *folder.paths(run)])
+          run_path, results_path, = folder.paths(AheadWorker.runtime(slotted.run))
+          words = [*recipe.words, run_path, results_path]
+          worker = homed(folder.another) { |home| started(home, slotted, [*words, home.groups_path]) }
+          # The first release releases the red rabbit test that the command line holds.
+          FreshRun::Ahead.new(folder, worker, FIRST)
         end
 
-        private def launched(folder, slotted, words)
-          # No red rabbit is active while the project loads: the process makes its red rabbit active
-          # once its red rabbit test is released. As in every fresh process, its slot is its own from the
-          # start.
+        private def homed(home)
+          yield(home)
+        rescue
+          home.remove
+          raise
+        end
+
+        private def started(home, slotted, words)
+          # No red rabbit is active while the project loads: the worker makes each red rabbit active
+          # once its red rabbit test is released. As in every fresh process, its slot is its own
+          # from the start, and stays its own for each red rabbit test it runs.
           # @type var command: [Hash[String, String?], Array[String]]
           command = [slotted.environment(nil), words]
-          (child, output), release = @spawn.gated(folder, command)
-          # The process waits for this line before it loads the project's code,
-          # and the spawn has put it in its group by now.
-          release.start
-          FreshRun::Ahead.new(folder, child, output, release)
+          process = AheadProcess.opened(home) { |output| @spawn.gated(home, command, output) }
+          AheadWorker.new(process, slot: slotted.slot, room: @limits.room)
         end
       end
     end

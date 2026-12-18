@@ -42,9 +42,13 @@ module PokaYokeMutation
           { in: File::NULL, out: File::NULL, err: errors }
         end
 
-        def started(input = File::NULL)
+        def started(standard = {})
           recorded = SharedKernel::Generic::Processes::RecordedGroups.new(groups_path)
-          SharedKernel::Generic::Processes::OutputPipe.opened { |errors| yield(output_options(errors).merge(in: input), recorded) }
+          SharedKernel::Generic::Processes::OutputPipe.opened { |errors| yield(output_options(errors).merge(standard), recorded) }
+        end
+
+        def another
+          FreshFolder.made(log: @log, folders: @folders)
         end
 
         def started?

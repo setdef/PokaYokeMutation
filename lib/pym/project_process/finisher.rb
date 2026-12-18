@@ -3,6 +3,8 @@
 module PokaYokeMutation
   module ProjectProcess
     class Finisher
+      attr_reader :process
+
       def initialize(process = Process)
         @process = process
       end
@@ -19,6 +21,8 @@ module PokaYokeMutation
           @process.exit!(code)
         end
       end
+
+      # @dynamic process
     end
   end
 end

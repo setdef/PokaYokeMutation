@@ -36,11 +36,13 @@ module PokaYokeMutation
         # die with its group.
         #
         # - `command`: the environment and the words, as `call` takes them.
-        def gated: (FreshFolder folder, [Hash[String, String?], Array[String]] command) -> [[SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe], ReleasePipe]
+        # - `output`: the process's standard output. By default, the null
+        #   device.
+        def gated: (FreshFolder folder, [Hash[String, String?], Array[String]] command, ?(String | IO) output) -> [[SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe], ReleasePipe]
 
         private
 
-        def started_in: (FreshFolder folder, [Hash[String, String?], Array[String]] command, IO input) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
+        def started_in: (FreshFolder folder, [Hash[String, String?], Array[String]] command, Hash[Symbol, String | IO] standard) -> [SharedKernel::Generic::Processes::ChildProcess, SharedKernel::Generic::Processes::OutputPipe]
 
         def spawned: ([Hash[String, String?], Array[String]] command, Hash[Symbol | IO, String | IO] streams, SharedKernel::Generic::Processes::RecordedGroups recorded) -> SharedKernel::Generic::Processes::ChildProcess
 
