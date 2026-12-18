@@ -17,5 +17,3 @@ coverage/
 !/packaging/app/vendor/cache/ferro-usage_lib-*.gem
 *.rbc
 /mutation.json
-# The benchmark's measurements stay out of the repository.
-/benchmark/strykers/results/
