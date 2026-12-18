@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.2.3] - 2026-12-18
+
 ### Changed
 
 - `pym` runs each [red rabbit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) through its [poka-yokes](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#poka-yoke) once, and a [`Timeout`](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/statuses-counts-and-miss-rates.md#timeout) from that run is final. Before, `pym` ran each red rabbit with `Timeout` through its poka-yokes a second time, with its time limit widened by how much the processes running at once slowed one another, and the second run gave the red rabbit its status. With a high `concurrency`, a red rabbit that its poka-yokes would falsely accept if they ran alone can get `Timeout`, which counts as [detected](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#detected), so the [miss rate](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#miss-rate) can come out lower. [How to set the time limits for red rabbits and the green rabbit test](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/how-to/set-time-limits.md#if-red-rabbits-get-timeout-on-a-slow-machine) has what to do.
@@ -112,7 +114,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.2...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.3...HEAD
+[0.2.3]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.3
 [0.2.2]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.2
 [0.2.1]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.1
 [0.2.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.0
