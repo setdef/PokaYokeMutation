@@ -35,8 +35,9 @@ libraries = %w[
 ]
 
 target :lib do
-  # steep/ holds signatures for the parts of gems that ship none, which the
-  # gem doesn't publish.
+  # steep/ holds signatures that Steep lacks or gets wrong for what the code
+  # calls, such as Herb's parse, whose shipped signature omits keywords that
+  # HerbTags passes. The gem doesn't publish them.
   signature "sig", "steep"
   check "lib"
 
