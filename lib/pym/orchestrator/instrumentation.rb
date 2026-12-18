@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../shared_kernel/language_constructs/syntax"
+require_relative "instrumentation/herb_templates"
 require_relative "instrumentation/instrumented_file"
 require_relative "instrumentation/making"
 require_relative "instrumentation/pools"
@@ -14,8 +15,15 @@ require_relative "scope/templates"
 module PokaYokeMutation
   module Orchestrator
     class Instrumentation
+      TEMPLATES = { true => TemplateRefusal, false => HerbTemplates }.freeze
+      public_constant(:TEMPLATES)
+
       def initialize(
-        project, config, simulated_errors = LanguageConstructs::ErrorSimulator::ALL, log:, templates: TemplateRefusal
+        project,
+        config,
+        simulated_errors = LanguageConstructs::ErrorSimulator::ALL,
+        log:,
+        templates: TEMPLATES[Gem.win_platform?].new
       )
         @root = project.root
         policy = LanguageConstructs::ErrorSimulator::Policy.new(permitted: config.permit, log:)

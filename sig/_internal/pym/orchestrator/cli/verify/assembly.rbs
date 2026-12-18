@@ -19,9 +19,8 @@ module PokaYokeMutation
           def initialize: (SharedKernel::Verification::Project project, env: SharedKernel::Generic::_Environment, forks: bool, pipeline: singleton(Verification)?) -> void
 
           # Runs a verification as `config` says and gives its miss rate, or nil. It
-          # leaves out the ERB templates that only the default `scope` selects, with
-          # one warning; it never changes the environment, and no process of the
-          # verification gets the dashboard's API key. The log shows the status on standard error when it is a terminal, and the
+          # never changes the environment, and no process of the verification gets
+          # the dashboard's API key. The log shows the status on standard error when it is a terminal, and the
           # `clear-text` reporter writes to standard output. Raises
           # PokaYokeMutation::SharedKernel::Generic::UnsupportedError, before the verification
           # starts, as PokaYokeMutation::Orchestrator::Reporters::JsonScope#refuse does.

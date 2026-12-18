@@ -15,8 +15,8 @@ module PokaYokeMutation
           def initialize: (Assembly assembly, Terminal::Output stderr) -> void
 
           # The red rabbits of the files that `config` selects and `target` keeps, as
-          # PokaYokeMutation::Orchestrator::Verification#discover gives them. It refuses and
-          # leaves out what `pym verify` does.
+          # PokaYokeMutation::Orchestrator::Verification#discover gives them. It refuses
+          # what `pym verify` does.
           def discover: (Configure::Config config, Scope::_Target target) -> Instrumentation::Result
 
           # Runs a verification of the red rabbits that `target` keeps, with
@@ -27,8 +27,6 @@ module PokaYokeMutation
           private
 
           def started: (Configure::Config config) -> Log
-
-          def checked: (Configure::Config config, Log log) -> Configure::Config
         end
       end
     end

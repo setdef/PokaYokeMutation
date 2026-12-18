@@ -7,12 +7,14 @@ require_relative "../scope/templates"
 module PokaYokeMutation
   module Orchestrator
     class Instrumentation
-      module TemplateRefusal
-        MESSAGE = "pym doesn't make red rabbits from ERB templates, and a scope pattern matches %<path>s. " \
-          'Leave templates out with a pattern such as "%<leave_out>s".'
+      class TemplateRefusal
+        MESSAGE = "pym can't make red rabbits from ERB templates on Windows, where Herb, which finds their tags, " \
+          "doesn't install, and %<path>s is in scope. Leave templates out with a pattern such as " \
+          '"%<leave_out>s" after your other scope patterns, as in ' \
+          '--scope "lib/**/*.rb" "app/**/*.rb" "%<leave_out>s".'
         private_constant(:MESSAGE)
 
-        def self.file(_root, path)
+        def file(_root, path)
           shown = SharedKernel::Generic::ProjectPaths::FileName.shown(path)
           raise(SharedKernel::Generic::UnsupportedError, format(MESSAGE, path: shown, leave_out: Scope::Templates::LEAVE_OUT))
         end

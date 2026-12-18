@@ -26,7 +26,7 @@ module PokaYokeMutation
               *reporting(config, log, folders).reporters(streams, color),
               Reporters::UnwrittenLogs.new(config.reporters, log),
             ]
-            verify(Scope::Templates::LeftOut.new(config, root).config(log), pipeline(reporters, log, folders))
+            verify(config, pipeline(reporters, log, folders))
           end
 
           def prepare(config)

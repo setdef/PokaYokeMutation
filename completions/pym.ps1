@@ -131,7 +131,7 @@ Each option of the configuration file has a flag of the same name, and a flag''s
     example "pym verify --green-rabbit-test-only --andon 0" header="Pull the andon cord when a red rabbit has no controls, without running any through your poka-yokes"
     exit_code 0 "pym finished the verification, and its miss rate is at or below --andon, or --andon is none, or the miss rate is n/a, with 0 red rabbits detected or missed, or pym didn''t find a poka-yoke in the green rabbit test and you gave --allow-empty; or, with --green-rabbit-test-only, the miss rate isn''t over --andon so far, which isn''t a pass; or pym showed the help or the version."
     exit_code 1 "pym finished the verification, and its miss rate, or with --green-rabbit-test-only its minimum miss rate, is over --andon: pym pulled the andon cord."
-    exit_code 2 "pym couldn''t finish the verification: a mistake on the command line or in the configuration; a file in scope that can''t be read or isn''t valid Ruby, or a pattern that matches an ERB template; a log or a results file that can''t be written; a bundle that can''t be set up; poka-yokes that failed to load; a green rabbit test with a false alarm, past its time limit, or in which pym didn''t find a poka-yoke; or a bug in pym."
+    exit_code 2 "pym couldn''t finish the verification: a mistake on the command line or in the configuration; a file in scope that can''t be read or isn''t valid Ruby, or, on Windows, an ERB template in scope; a log or a results file that can''t be written; a bundle that can''t be set up; poka-yokes that failed to load; a green rabbit test with a false alarm, past its time limit, or in which pym didn''t find a poka-yoke; or a bug in pym."
     exit_code 129 "A HUP signal stopped the verification."
     exit_code 130 "An INT signal, such as Ctrl-C, stopped the verification."
     exit_code 141 "Standard output or standard error closed before the verification finished."
@@ -434,8 +434,9 @@ outside the project''s root. Write each pattern in quotes or as a raw string: KD
 lib, a comment, and the text *.rb, so pym refuses a pattern outside quotes.
 
 Without the option, the scope is the Ruby and ERB files in lib/ and app/, except those in test/ and spec/ folders and
-those whose names end in _test.rb or _spec.rb. pym doesn''t make red rabbits from ERB templates: it leaves out, with a
-warning, the ones that the default patterns select, and stops with status 2 when a pattern that you give selects one.
+those whose names end in _test.rb or _spec.rb. A file whose name ends in .erb, in any letter case, is an ERB template,
+and pym makes red rabbits from the Ruby in its tags. On Windows pym can''t make red rabbits from ERB templates, and stops
+with status 2 when the scope selects one, the default scope included.
 
 Each file in scope adds its red rabbits to the verification, and pym runs each of them through your poka-yokes.
 """# {

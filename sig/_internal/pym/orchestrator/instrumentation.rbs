@@ -33,6 +33,12 @@ module PokaYokeMutation
         def file: (String root, String path) -> _FileInScope
       end
 
+      # What an ERB template in scope gets, by whether the system is
+      # Windows: there `TemplateRefusal`, because Herb doesn't install there
+      # ([#165](https://github.com/setdef/PokaYokeMutation/issues/165)), and
+      # elsewhere `HerbTemplates`.
+      TEMPLATES: Hash[bool, singleton(TemplateRefusal) | singleton(HerbTemplates)]
+
       @root: String
 
       @making: Making
@@ -49,9 +55,8 @@ module PokaYokeMutation
       # - `simulated_errors`: the errors to simulate,
       #   `LanguageConstructs::ErrorSimulator::ALL` by default.
       # - `log`: where a warning about a file goes.
-      # - `templates`: what an ERB template in scope gets: by default,
-      #   `TemplateRefusal`, and `Templates`, with a parser of tags such as
-      #   `HerbTags`, to instrument it.
+      # - `templates`: what an ERB template in scope gets: by default, what
+      #   `TEMPLATES` gives for this system.
       def initialize: (SharedKernel::Verification::Project project, Configure::Config config, ?Array[LanguageConstructs::_LanguageConstructErrors] simulated_errors, log: Log, ?templates: _Templates) -> void
 
       # The red rabbits of the files at `paths`, paths from the root, and each
@@ -59,7 +64,8 @@ module PokaYokeMutation
       # it returns or raises.
       #
       # Raises what `templates` raises for an ERB template, before it reads
-      # any file: `SharedKernel::Generic::UnsupportedError`, by default.
+      # any file: `SharedKernel::Generic::UnsupportedError`, by default on
+      # Windows.
       # Raises `LanguageConstructs::SourceCode::Unparsable` for a Ruby file
       # that doesn't parse, `LanguageConstructs::Instrumenter::Error` when the
       # instrumenter or a parse worker fails, and

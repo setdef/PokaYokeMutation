@@ -11,7 +11,7 @@
 | Program | Where it runs | What it loads |
 | - | - | - |
 | The launcher | The project's Ruby, from the gem's `exe/pym` | What starts the app, and Fiddle on Windows |
-| The orchestrator | The Fledge app's Ruby | Prism, refract, regexp_parser, ferro-kdl, and ferro-usage_lib |
+| The orchestrator | The Fledge app's Ruby | Prism, refract, regexp_parser, ferro-kdl, ferro-usage_lib, and, outside Windows, Herb |
 | The project process | The project's Ruby, inside the project's bundle | The standard library alone |
 | The parse worker | The app's Ruby | Prism |
 | The live HTML log's server | The app's Ruby | `socket` and `ipaddr` |
@@ -114,7 +114,7 @@ The text is escaped where it leaves `pym` for a terminal, at the three places th
 
 The user chooses, with `log-level`, which log messages appear. A stage writes each line in one of three ways, and the code makes it choose: as a log message at a level, as a line that every level writes, or as the status of the stage at work, which the log draws in place on a terminal and takes away. A log message goes out without a timestamp or a level prefix, so it reads like the other lines.
 
-A line is a log message only when the verification it comes with ends normally and can be trusted, as with the warning that the default scope left out ERB templates, a warning about a folder that couldn't be deleted, the line that says the green rabbit test passed, and the dashboard reporter's line that says it sent nothing. Every other line goes out at every level, because it says why the verification ended, what it can't be trusted with, what its results rest on, or what it does on the network: a stop's reason and the signal that caused it, a bug report, the folders that a stopped verification left, what `incremental` stored or reuses, the line before the dashboard upload and the reason it failed, and the lines of the live HTML log. A user who sets `off` to quiet a CI log still has to learn why the build is red, and that a miss rate rests on an earlier verification. Where StrykerJS logs such a line at a level that its option can hide, `pym` doesn't. The [security rules](../../../CONTRIBUTING.md#security) require the line before a network request, so no level hides it.
+A line is a log message only when the verification it comes with ends normally and can be trusted, as with the warning about an ERB template whose tags Herb can't read, a warning about a folder that couldn't be deleted, the line that says the green rabbit test passed, and the dashboard reporter's line that says it sent nothing. Every other line goes out at every level, because it says why the verification ended, what it can't be trusted with, what its results rest on, or what it does on the network: a stop's reason and the signal that caused it, a bug report, the folders that a stopped verification left, what `incremental` stored or reuses, the line before the dashboard upload and the reason it failed, and the lines of the live HTML log. A user who sets `off` to quiet a CI log still has to learn why the build is red, and that a miss rate rests on an earlier verification. Where StrykerJS logs such a line at a level that its option can hide, `pym` doesn't. The [security rules](../../../CONTRIBUTING.md#security) require the line before a network request, so no level hides it.
 
 ## Why this isn't an information system
 

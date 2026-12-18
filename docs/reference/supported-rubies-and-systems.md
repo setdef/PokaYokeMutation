@@ -86,6 +86,7 @@ What differs between them:
 | - | - | - | - |
 | The process for each red rabbit | Forked from a process that loaded your code | Forked from a process that loaded your code | Started fresh, and loads your code |
 | A Minitest class with `ActiveSupport::Testing::Isolation` | Runs, unless `NO_FORK` is set | Runs, unless `NO_FORK` is set | Refused |
+| An ERB template in [scope](glossary.md#scope) | Red rabbits from the Ruby in its tags | Red rabbits from the Ruby in its tags | Refused: `pym` stops with exit status 2, because Herb, which finds a template's tags, doesn't install on Windows |
 | The program that [`open-report`](pym-config-kdl.md) opens the live log with | `xdg-open` | `open` | Explorer |
 
 On Windows, each red rabbit takes longer by the time your project takes to load, because its process loads your code again. [The processes that run your poka-yokes](processes.md) describes each kind of process.
@@ -106,3 +107,9 @@ NameError: uninitialized constant Ractor::Port
 ```
 
 **What to do.** Run your poka-yokes on Ruby 4.0 or later. To stay on Ruby 3.3 or 3.4, leave the files of the poka-yokes that start a Ractor out of `minitest.test-files` or `rspec.test-files` in the [configuration file](pym-config-kdl.md).
+
+### ERB fails in a Ractor
+
+**What happens.** The ERB that Ruby 3.3 and 3.4 install, ERB 4.0, raises `Ractor::IsolationError` from `ERB.new` in any Ractor but the main one, because it reads the constant `ERB::NOT_GIVEN`, which isn't shareable. It does so with `pym` or without it. ERB 6.0 and later, and Erubi, render a template in a Ractor on Ruby 3.3 and 3.4.
+
+**What to do.** Run your poka-yokes on Ruby 4.0 or later, or add ERB 6.0 or later to your Gemfile, as in `gem "erb", ">= 6.0"`.

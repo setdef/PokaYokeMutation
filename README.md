@@ -107,7 +107,7 @@ Run with `--andon 25`, the same verification ends with exit status 1 and the lin
 
 On Windows, where Ruby has no `fork`, `pym` refuses a Minitest class that includes `ActiveSupport::Testing::Isolation`, because Rails would run its poka-yokes in a new process that loads your unchanged code.
 
-`pym` doesn't make red rabbits from ERB templates.
+On Windows, `pym` doesn't make red rabbits from ERB templates, because Herb, which finds a template's tags, doesn't install there.
 
 ## Installation
 

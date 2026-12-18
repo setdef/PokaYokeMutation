@@ -45,8 +45,9 @@ outside the project's root. Write each pattern in quotes or as a raw string: KDL
 lib, a comment, and the text `*.rb`, so `pym` refuses a pattern outside quotes.
 
 Without the option, the [scope](glossary.md#scope) is the Ruby and ERB files in `lib/` and `app/`, except those in `test/` and `spec/` folders and
-those whose names end in `_test.rb` or `_spec.rb`. `pym` doesn't make red rabbits from ERB templates: it leaves out, with a
-warning, the ones that the default patterns select, and stops with status 2 when a pattern that you give selects one.
+those whose names end in `_test.rb` or `_spec.rb`. A file whose name ends in `.erb`, in any letter case, is an ERB template,
+and `pym` makes red rabbits from the Ruby in its tags. On Windows `pym` can't make red rabbits from ERB templates, and stops
+with status 2 when the scope selects one, the default scope included.
 
 Each file in scope adds its red rabbits to the verification, and `pym` runs each of them through your poka-yokes.
 

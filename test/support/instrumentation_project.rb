@@ -45,7 +45,7 @@ module PokaYokeMutation
       paths = %w[lib/cart.rb lib/flag.rb],
       simulated_errors: OPERATORS,
       warnings: StringIO.new,
-      templates: Orchestrator::Instrumentation::TemplateRefusal,
+      templates: Orchestrator::Instrumentation::TemplateRefusal.new,
       **
     )
       config = Orchestrator::Configure::Config.new(scope: ["lib/**/*.rb"], test_runner: "minitest", concurrency: 1, **)

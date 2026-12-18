@@ -23,32 +23,15 @@ module PokaYokeMutation
   class VerifyAssemblerTest < Minitest::Test
     include ShippedPipeline
 
-    def test_the_templates_that_only_the_default_matches_are_left_out_of_the_patterns_the_pipeline_gets
+    def test_the_templates_that_the_default_matches_stay_in_the_patterns_the_pipeline_gets_without_a_warning
       Dir.mktmpdir do |root|
         File.write(File.join(root, "a.erb"), "")
         streams = streams_of(StringIO.new, stderr = StringIO.new)
         assembler = assembler_in(root)
         assembler.call(config(scope: %w[*.erb], reporters: []), streams, Orchestrator::CLI::Terminal::Color.new(false))
 
-        assert_equal(
-          [%w[*.erb !**/*.[eE][rR][bB]], true],
-          [ShippedPipeline::Verification.config.scope, stderr.string.start_with?("Warning: ")]
-        )
+        assert_equal([%w[*.erb], ""], [ShippedPipeline::Verification.config.scope, stderr.string])
       end
-    end
-
-    def test_the_log_level_decides_whether_the_warning_for_the_left_out_templates_is_written
-      written = %w[warn error].map do |log_level|
-        Dir.mktmpdir do |root|
-          File.write(File.join(root, "a.erb"), "")
-          streams = streams_of(StringIO.new, stderr = StringIO.new)
-          assembler = assembler_in(root)
-          assembler.call(config(scope: %w[*.erb], reporters: [], log_level:), streams, Orchestrator::CLI::Terminal::Color.new(false))
-          stderr.string.start_with?("Warning: ")
-        end
-      end
-
-      assert_equal([true, false], written)
     end
 
     def test_the_pipeline_gets_a_log_of_standard_error_for_the_warnings_of_its_stages

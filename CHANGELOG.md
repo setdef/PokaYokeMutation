@@ -4,6 +4,14 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Added
+
+- `pym` makes [red rabbits](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#red-rabbit) from the Ruby in the tags of ERB templates, the files in [scope](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#scope) whose names end in `.erb`, and runs them through the [poka-yokes](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#poka-yoke) that render each template through ActionView, Tilt, Erubi, Herb, or ERB. `pym` never changes a template's file. The default `scope` selects the templates in `lib/` and `app/`, so a verification of a Rails app has its views' red rabbits too, which can change its [miss rate](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#miss-rate). A [deviation permit](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#deviation-permit) comment in a template goes in a Ruby tag or in an ERB comment tag, as in `<%# pym permit next-line all %>`. `pym` doesn't make red rabbits from a template whose tags Herb can't read or whose Ruby Prism can't parse: it names the template in a warning and goes on. When your code renders a template through another engine, `pym` stops the verification in the [green rabbit test](https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/reference/glossary.md#green-rabbit-test) with exit status 2 and names the template.
+
+### Changed
+
+- On Windows, `pym` stops with exit status 2 when an ERB template is in scope, the default `scope` included, because Herb, which finds a template's tags, doesn't install there. Before, `pym` left the templates that the default `scope` selects out with a warning. Leave templates out with the pattern `"!**/*.[eE][rR][bB]"` after your other `scope` patterns.
+
 ## [0.2.3] - 2026-12-18
 
 ### Changed

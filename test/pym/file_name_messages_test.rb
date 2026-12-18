@@ -71,10 +71,11 @@ module PokaYokeMutation
       config = Configure::Config.new(scope: ["lib/**/*"], test_runner: "minitest", reporters: %w[clear-text])
       template = "#{BROKEN.delete_suffix('.rb')}.erb".b
       project = SharedKernel::Verification::Project.new(root: "/app", ruby: SharedKernel::Verification::Project::Ruby.running)
-      instrumentation = Instrumentation.new(project, config, log: Log.new(StringIO.new))
+      templates = Instrumentation::TemplateRefusal.new
+      instrumentation = Instrumentation.new(project, config, log: Log.new(StringIO.new), templates:)
       error = assert_raises(SharedKernel::Generic::UnsupportedError) { instrumentation.call([template]) }
 
-      assert_includes(error.message, "matches #{SHOWN.delete_suffix('.rb')}.erb. ")
+      assert_includes(error.message, "and #{SHOWN.delete_suffix('.rb')}.erb is in scope. ")
     end
 
     def test_the_error_of_a_parse_worker_gives_the_file_of_the_red_rabbit_as_shown

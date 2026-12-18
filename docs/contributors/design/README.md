@@ -8,7 +8,7 @@ Start with the architecture page, which lists the programs and the stages of a v
 - [Loading and isolation](loading-and-isolation.md): the kinds of process, the parse workers, the loader's hook, the isolation adapters, how processes end, the name of the temporary folder, and how a signal stops a verification.
 - [Language constructs and their errors](mutators.md): how the error simulator chooses its errors and leaves out sites and equivalent red rabbits.
 - [Red rabbit placement](mutant-placement.md): where the instrumenter puts each switch, and why.
-- [ERB templates](erb-templates.md): the template instrumenter and the template hooks, which no verification reaches.
+- [ERB templates](erb-templates.md): the template instrumenter, Herb on each system, and the template hooks.
 - [Coverage analysis](coverage.md): how the green rabbit test finds each red rabbit's controls, and how a red rabbit test gets its time limit and a `Timeout`.
 - [Test runners](test-runners.md): the Minitest and RSpec adapters, and the parts of each framework they depend on.
 - [Reusing results](reusing-results.md): the `incremental` option.

@@ -2,7 +2,15 @@
 
 Three parts put red rabbits into an ERB template: the instrumentation's template file, `Orchestrator::Instrumentation::TemplateFile`, which reads a template, makes its red rabbits, and gives it to the cache; the template instrumenter in the orchestrator, `lib/pym/orchestrator/language_constructs/instrumenter/template/`; and the template hooks in the project process, `lib/pym/project_process/runtime/templates/`, which give an engine the instrumented template. Their doc comments say what each class does, and [ADR 0013](../decisions/0013-red-rabbits-are-compiled-into-the-code-once-and-switched-on-at-run-time.md) records why a template's switches go into its text and are switched on at run time.
 
-No verification reaches these parts. `pym` leaves templates out of the default scope with a warning, and the instrumentation refuses a template that a `scope` pattern matches, through `Instrumentation::TemplateRefusal`, so the orchestrator never writes a template to the cache, and a project process never installs a hook. `Instrumentation` takes what a template gets as an argument, and only the tests give it `Instrumentation::Templates`, with the Herb adapter of the parser of tags, `Instrumentation::HerbTags`, or with tags that they write by hand. The parts and their tests are whole all the same, and this page describes them.
+## Herb on each system
+
+`Instrumentation::TEMPLATES` gives what a template in scope gets on the system that runs the orchestrator. Outside Windows, `Instrumentation::HerbTemplates` loads Herb at the first template and gives each template to `Instrumentation::Templates` with the Herb adapter of the parser of tags, `Instrumentation::HerbTags`. On Windows, where Herb doesn't install and pym's app is built without it ([#165](https://github.com/setdef/PokaYokeMutation/issues/165)), `Instrumentation::TemplateRefusal` stops the verification before any file is read, for a template that the default scope selects as for one that a pattern of the user's selects. The tests give `Instrumentation` a stand-in for Herb, or tags that they write by hand, so the parts run on every system.
+
+The choice goes by the system, and these lost:
+
+- **Requiring Herb and refusing templates on a `LoadError`.** On Linux or macOS a Herb that doesn't load is a fault of the gem, which `pym` reports as a bug, where a refusal would have `pym` tell the user that templates can't be verified there. On Windows `pym` can say why it refuses: Herb doesn't install there. The app's Gemfile lists Herb for every platform but Windows, so the two change together when Herb installs on Windows.
+- **Leaving out, with a warning, the templates that only the default scope selects, on Windows.** `pym` would then verify different files on each system with the same configuration, and give a miss rate on Windows that leaves out the views without a stop.
+- **Loading Herb as the instrumentation starts.** It adds about 24 ms to every verification, and one with no template in scope has no use for it.
 
 ## Terms
 
@@ -133,3 +141,4 @@ These chose among ways inside the design that [ADR 0013](../decisions/0013-red-r
 - It doesn't tell a copy of a template that no pattern selects from the template it copies, when a library gives an engine the text alone, as `ERB.new(File.read(path))` does.
 - It doesn't simulate errors in a template's text outside its tags.
 - Its tests don't render through Herb, which has no gem for Windows.
+- It doesn't make red rabbits from templates on Windows.

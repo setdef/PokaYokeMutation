@@ -252,7 +252,7 @@ With [`log-level`](pym-config-kdl.md#log-level), you set the lowest level of the
 
 | Level | Lines |
 | - | - |
-| `warn` | ERB templates left out of the default scope; a name in a [permit comment](deviation-permit-comments.md) that isn't a language construct's; a temporary folder that `pym` couldn't delete |
+| `warn` | An ERB template whose tags Herb can't read, or whose Ruby Prism can't parse; a name in a [permit comment](deviation-permit-comments.md) that isn't a language construct's; a temporary folder that `pym` couldn't delete |
 | `info` | The green rabbit test's line; ending without poka-yokes under [`allow-empty`](pym-config-kdl.md#allow-empty); the dashboard's `Log available at` and `didn't send` lines |
 
 So `debug` and `trace` show the same lines as `info`. Whatever `log-level` is, `pym` writes its other lines to standard error, such as the errors that end a verification, the andon line, the live HTML log's lines, the dashboard's other lines, the lines about stored results, and the bug report.

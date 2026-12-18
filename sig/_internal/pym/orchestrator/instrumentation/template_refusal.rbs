@@ -1,15 +1,16 @@
 module PokaYokeMutation
   module Orchestrator
     class Instrumentation
-      # What an ERB template in scope gets while `pym` doesn't make red
-      # rabbits from templates: an error that stops the verification.
-      module TemplateRefusal
+      # What an ERB template in scope gets on Windows, where Herb doesn't
+      # install ([#165](https://github.com/setdef/PokaYokeMutation/issues/165)):
+      # an error that stops the verification.
+      class TemplateRefusal
         MESSAGE: String
 
         # Raises `SharedKernel::Generic::UnsupportedError`, whose message
-        # names the template at `path` and gives a pattern that leaves every
-        # template out.
-        def self.file: (String root, String path) -> bot
+        # says why, names the template at `path`, and gives a pattern that
+        # leaves every template out.
+        def file: (String root, String path) -> bot
       end
     end
   end
