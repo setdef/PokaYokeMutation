@@ -7,7 +7,7 @@ require "pym/project_process/runtime/green_rabbit_test_poka_yokes"
 
 module PokaYokeMutation
   # Checks how a project process learns and heeds the hit limits: the green rabbit test counts
-  # only when its fork parent's workers run more than one red rabbit test, and the code of a red
+  # only when the workers beside it may run more than one red rabbit test, and the code of a red
   # rabbit with a hit limit counts its runs. The holders replace the constant in a module of
   # their own, so this process keeps its PokaYokeMutation::Active.
   #
@@ -77,6 +77,22 @@ module PokaYokeMutation
       ProjectProcess::Runtime.start_green_rabbit_test(holder, namespace, ProjectProcess::Runtime::ProcessCollector.new)
 
       assert_instance_of(ProjectProcess::Runtime::Counting, namespace::Active)
+    end
+
+    def test_a_green_rabbit_test_that_records_with_another_holder_keeps_its_collector
+      collector = Drained.new
+      ProjectProcess::Runtime.activate(ProjectProcess::Runtime::Recording.new(collector:), namespace)
+      ProjectProcess::Runtime.record_with(ProjectProcess::Runtime::Counting, namespace)
+
+      assert_equal(ProjectProcess::Runtime::Counting.new(collector:), namespace::Active)
+    end
+
+    def test_a_green_rabbit_test_that_records_with_the_holder_it_has_keeps_it
+      holder = ProjectProcess::Runtime::Recording.new(collector: Drained.new)
+      ProjectProcess::Runtime.activate(holder, namespace)
+      ProjectProcess::Runtime.record_with(ProjectProcess::Runtime::Recording, namespace)
+
+      assert_same(holder, namespace::Active)
     end
 
     def test_a_hit_limit_goes_to_the_active_red_rabbit_and_starts_the_count_again

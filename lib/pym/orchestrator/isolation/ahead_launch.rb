@@ -23,7 +23,7 @@ module PokaYokeMutation
           program: Program.running
         )
           @spawn = FreshSpawn.new("ahead", directory, root, host, program:)
-          @green_rabbit_test = FreshLaunch.new(directory, root, host, program:)
+          @green_rabbit_test = FreshLaunch.new(directory, root, host, program:, reuse: limits.reuse)
           @limits = limits
         end
 

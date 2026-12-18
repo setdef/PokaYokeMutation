@@ -1,0 +1,23 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # How many red rabbit tests each worker runs at most, StrykerJS's
+    # `maxTestRunnerReuse`, and so whether the red rabbit tests have hit
+    # limits.
+    class ReuseLimit < Data
+      # The limit that `text`, a whole number in base 10, gives. Raises
+      # ArgumentError for any other text.
+      def self.parse: (String text) -> instance
+
+      def self.new: (limit: Integer) -> instance
+
+      # The most red rabbit tests that a worker runs, or 0 for no limit.
+      attr_reader limit: Integer
+
+      # The holder that the green rabbit test records with:
+      # `Runtime::Recording` when each worker runs one red rabbit test, and
+      # otherwise `Runtime::Counting`, which also counts the hits for the hit
+      # limits.
+      def holder: () -> singleton(Runtime::Recording)
+    end
+  end
+end

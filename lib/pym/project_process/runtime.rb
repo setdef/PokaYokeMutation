@@ -69,6 +69,15 @@ module PokaYokeMutation
         activate(holder, namespace)
       end
 
+      def self.record_with(holder, namespace = PokaYokeMutation)
+        active = namespace.const_get(:Active, false)
+        return active if active.instance_of?(holder)
+
+        # The collector stays, because the hits that the project's Ractors made while it loaded
+        # went to it.
+        activate(holder.new(collector: active.collector), namespace)
+      end
+
       def self.record_forks(folder, recorder = RECORDER, process = Process)
         recorder.record_forks(Forks::Parent.new(folder))
         process.singleton_class.prepend(Forks::Hook.new(recorder))

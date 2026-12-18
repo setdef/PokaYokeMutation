@@ -19,8 +19,10 @@ module PokaYokeMutation
 
       # - `details`: the path of the file that holds the red rabbit test or the
       #   green rabbit test, as the fork parent gets it on a line, the path of
-      #   the file for the results, and the folder where the process records
-      #   each process group that its poka-yokes start.
+      #   the file for the results, the folder where the process records each
+      #   process group that its poka-yokes start, and, optionally, the most red
+      #   rabbit tests that each worker beside it runs, which chooses the
+      #   holder that the green rabbit test records with.
       def self.build: (SharedKernel::Protocol::_TestRunner runner, Array[String] details) -> Fresh
 
       # - `start`: what the process does before it loads the project's code.

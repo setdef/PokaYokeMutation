@@ -12,6 +12,9 @@ module PokaYokeMutation
         #   most, or 0 for no limit, as StrykerJS's `maxTestRunnerReuse`.
         def initialize: (?Integer processors, ?Integer max_test_runner_reuse) -> void
 
+        # How many red rabbit tests a worker runs at most, or 0 for no limit.
+        attr_reader reuse: Integer
+
         # How many workers may start ahead while `window` red rabbit tests run:
         # one for each processor that they leave free, and no more than
         # `window`.

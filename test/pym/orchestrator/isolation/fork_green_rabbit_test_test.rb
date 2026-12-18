@@ -17,7 +17,7 @@ class ForkGreenRabbitTestTest < Minitest::Test
   private_constant(:FORKS)
 
   def green_rabbit_test_isolation(cache, root)
-    UnbundledIsolations.runtime(cache, root, forks: FORKS)
+    UnbundledIsolations.runtime(cache, root, forks: FORKS, reuse: @reuse || 1)
   end
 
   # Where the system has fork, the green rabbit test is a child of the parent
@@ -36,5 +36,17 @@ class ForkGreenRabbitTestTest < Minitest::Test
     found = green_rabbit_test("  def test_total = #{reach}")
 
     assert_equal([2], found.buckets["ShopTest#test_total"])
+  end
+
+  # A worker that runs one red rabbit test ends with it, so the hit limit, and the green rabbit
+  # test's counts that it comes from, are there only for workers that may run more. Red rabbit 1's
+  # hit comes as the project loads, before any poka-yoke, and red rabbit 2's in the poka-yoke.
+  def test_the_green_rabbit_test_counts_the_hits_in_its_poka_yokes_when_a_worker_may_run_more_than_one_red_rabbit_test
+    counts = [1, 0].map do |reuse|
+      @reuse = reuse
+      green_rabbit_test("  def test_total = assert_equal(20, Shop.total(10))").hit_counts
+    end
+
+    assert_equal([{}, { 2 => 1 }], counts)
   end
 end

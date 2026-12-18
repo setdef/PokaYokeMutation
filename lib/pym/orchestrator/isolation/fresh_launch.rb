@@ -9,8 +9,17 @@ module PokaYokeMutation
   module Orchestrator
     module Isolation
       class FreshLaunch
-        def initialize(directory, root, host = SharedKernel::Generic::Processes::Host.running, program: Program.running)
+        def initialize(
+          directory,
+          root,
+          host = SharedKernel::Generic::Processes::Host.running,
+          program: Program.running,
+          reuse: nil
+        )
           @spawn = FreshSpawn.new("fresh", directory, root, host, program:)
+          # The green rabbit test counts its hits when the workers beside it may run more than one
+          # red rabbit test, as it learns from the limit, the last word on its command line.
+          @details = reuse ? [reuse.to_s] : []
         end
 
         def ahead(_window)
@@ -23,7 +32,7 @@ module PokaYokeMutation
 
         def call(folder, slotted, recipe)
           run = slotted.run
-          words = [*recipe.words, *folder.paths(run)]
+          words = [*recipe.words, *folder.paths(run), *@details]
           child, output = started(folder, slotted, words)
           FreshRun::Running.new(folder, child, output, SharedKernel::Generic::Processes::Timer.new(run.timeout_ms))
         end

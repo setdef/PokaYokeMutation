@@ -18,8 +18,8 @@ module PokaYokeMutation
       private_constant(:OTHER_RED_RABBIT)
 
       def self.build(runner, details)
-        run, results, groups = FreshDetails.of(details)
-        new(FreshWorks.new(runner:), run, results, FreshStart.new(groups))
+        run, results, groups, reuse = FreshDetails.of(details)
+        new(FreshWorks.new(runner:, holder: reuse.holder), run, results, FreshStart.new(groups))
       end
 
       def initialize(works, run_path, results_path, start = FreshStart.new)

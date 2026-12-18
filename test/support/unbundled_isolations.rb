@@ -3,6 +3,7 @@
 require_relative("../test_helper")
 require_relative("locked_gems")
 require "delegate"
+require "etc"
 require "pym/orchestrator/isolation/ahead_launch"
 require "pym/orchestrator/isolation/fork_per_run"
 require "pym/orchestrator/isolation/fresh_processes"
@@ -32,6 +33,19 @@ module PokaYokeMutation
     HOST = SharedKernel::Generic::Processes::Host.with(UnbundledProcess.new)
     private_constant(:HOST)
 
+    # A launch of the fork parent that passes its workers' limit, which a verification leaves at
+    # 1.
+    class ReusingLaunch < SimpleDelegator
+      def initialize(launch, reuse)
+        super(launch)
+        @reuse = reuse
+      end
+
+      def call(recipe)
+        __getobj__.call(recipe, @reuse)
+      end
+    end
+
     def self.fresh(cache, root, pulse = SILENT)
       launch = Orchestrator::Isolation::FreshLaunch.new(cache, root, HOST)
       Orchestrator::Isolation::FreshProcesses.new(cache, root, launch, pulse:)
@@ -42,13 +56,17 @@ module PokaYokeMutation
       Orchestrator::Isolation::FreshProcesses.new(cache, root, launch, pulse:)
     end
 
-    def self.forking(cache, root, pulse = SILENT)
-      launch = Orchestrator::Isolation::ParentLaunch.new(cache, root, HOST)
+    def self.forking(cache, root, pulse = SILENT, reuse: 1)
+      launch = ReusingLaunch.new(Orchestrator::Isolation::ParentLaunch.new(cache, root, HOST), reuse)
       Orchestrator::Isolation::ForkPerRun.new(cache, root, launch, advice: Orchestrator::TestRunnerAdvice, pulse:)
     end
 
-    def self.runtime(cache, root, pulse = SILENT, forks: Process.respond_to?(:fork))
-      forks ? forking(cache, root, pulse) : ahead(cache, root, pulse)
+    # The adapter for the system's runtime red rabbits, whose workers each run at most +reuse+ red
+    # rabbit tests.
+    def self.runtime(cache, root, pulse = SILENT, forks: Process.respond_to?(:fork), reuse: 1)
+      return forking(cache, root, pulse, reuse:) if forks
+
+      ahead(cache, root, pulse, limits: Orchestrator::Isolation::WorkerLimits.new(Etc.nprocessors, reuse))
     end
   end
 end

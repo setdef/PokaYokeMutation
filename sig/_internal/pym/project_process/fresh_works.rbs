@@ -2,11 +2,17 @@ module PokaYokeMutation
   module ProjectProcess
     # What a fresh process does with the line in its run file, with `runner`:
     # the green rabbit test or a red rabbit test, as the fork parent tells them
-    # apart.
+    # apart. The green rabbit test records with `holder` once its poka-yokes
+    # have loaded: `Runtime::Recording` by default, or `Runtime::Counting`,
+    # which also counts the hits for the hit limits.
     class FreshWorks < Data
-      def self.new: (runner: SharedKernel::Protocol::_TestRunner) -> instance
+      def self.new: (runner: SharedKernel::Protocol::_TestRunner, ?holder: singleton(Runtime::Recording)) -> instance
+
+      def initialize: (runner: SharedKernel::Protocol::_TestRunner, ?holder: singleton(Runtime::Recording)) -> void
 
       attr_reader runner: SharedKernel::Protocol::_TestRunner
+
+      attr_reader holder: singleton(Runtime::Recording)
 
       # The work that `line` holds. The green rabbit test runs its poka-yokes
       # through `poka_yokes`, `Runtime::GreenRabbitTestPokaYokes` or a stand-in

@@ -4,10 +4,12 @@ module PokaYokeMutation
     # `Ahead` take them.
     module FreshDetails
       # The path of the file that holds the run, the path of the file for the
-      # results, and what records the process groups that the poka-yokes
-      # start, in the folder that the third detail names, or nowhere without
-      # one.
-      def self.of: (Array[String] details) -> [String, String, NewGroups]
+      # results, what records the process groups that the poka-yokes start, in
+      # the folder that the third detail names, or nowhere without one, and the
+      # reuse limit of the workers beside the process, which the fourth detail
+      # gives, or 1 without one. Raises ArgumentError for a fourth detail that
+      # isn't a whole number.
+      def self.of: (Array[String] details) -> [String, String, NewGroups, ReuseLimit]
     end
   end
 end

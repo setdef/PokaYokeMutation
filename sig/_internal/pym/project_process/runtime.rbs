@@ -117,6 +117,14 @@ module PokaYokeMutation
       # - `namespace`, `process_collector`: for tests.
       def self.start_green_rabbit_test: (?Recording holder, ?Module namespace, ?ProcessCollector process_collector) -> _Holder
 
+      # Makes a new holder of class `holder` the green rabbit test's, with the
+      # collector of the holder that it replaces, unless the holder is of that
+      # class already. A fresh process's green rabbit test calls it once its
+      # poka-yokes have loaded.
+      #
+      # - `namespace`: for tests.
+      def self.record_with: (singleton(Recording) holder, ?Module namespace) -> _Holder
+
       # Makes the hits of each process that this one forks during a poka-yoke
       # reach that poka-yoke's bucket, or the static bucket, as the child's
       # stack shows. Each fork gets a file in `folder`, which must exist and

@@ -12,6 +12,8 @@ module PokaYokeMutation
           @reuse = max_test_runner_reuse
         end
 
+        attr_reader :reuse
+
         def ahead(window)
           # Once the red rabbit tests keep every processor busy, a process that
           # loads beside them slows them down by more than it saves. On Windows,
@@ -25,6 +27,8 @@ module PokaYokeMutation
         def room
           SharedKernel::Generic::Processes::Room.new(@reuse)
         end
+
+        # @dynamic reuse
       end
     end
   end

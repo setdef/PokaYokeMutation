@@ -56,7 +56,7 @@ module PokaYokeMutation
     # test it started, and the folder where it records the hits of forked processes, and says
     # that the red rabbit's code ran +hits+ times past any hit limit.
     class Runtime
-      attr_reader :active, :hit_limit, :green_rabbit_test, :forks
+      attr_reader :active, :hit_limit, :green_rabbit_test, :forks, :recording
 
       def initialize(hits = nil)
         @hits = hits
@@ -80,6 +80,10 @@ module PokaYokeMutation
 
       def record_forks(folder)
         @forks = folder
+      end
+
+      def record_with(holder)
+        @recording = holder
       end
     end
 
