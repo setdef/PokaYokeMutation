@@ -33,7 +33,7 @@ Each entry has the same parts: what runs in the process, when it starts and ends
 
 ## A red rabbit's process
 
-**What runs there.** One red rabbit runs through its [controls](glossary.md#controls), or, for a static red rabbit, through every poka-yoke that accepted your unchanged code in the green rabbit test. Each process runs one red rabbit through its poka-yokes and ends: no process runs a poka-yoke after another red rabbit's. With [`max-test-runner-reuse`](pym-config-kdl.md#max-test-runner-reuse) above 1, a runtime red rabbit's process runs up to that many red rabbits through their poka-yokes, one after another.
+**What runs there.** One red rabbit runs through its [controls](glossary.md#controls), or, for a static red rabbit, through every poka-yoke that accepted your unchanged code in the green rabbit test. A runtime red rabbit's process runs up to [`max-test-runner-reuse`](pym-config-kdl.md#max-test-runner-reuse) red rabbits through their poka-yokes, one after another, or any number when it is 0, and ends after the last. A static red rabbit's process runs that red rabbit alone, whatever the setting.
 
 **When it starts and ends.** After the green rabbit test: every runtime red rabbit's process first, then every static red rabbit's.
 

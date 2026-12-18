@@ -54,4 +54,4 @@ The isolation adapters' contract tests: `ForkPerRunContractTest`, `AheadProcesse
 
 ## More Information
 
-This record replaces [ADR 0012](https://github.com/setdef/PokaYokeMutation/blob/6b854a1dab427cfeaf557776a4522aa8032049ec/docs/contributors/decisions/0012-every-red-rabbit-test-runs-in-a-clean-process.md) once the code does what it says, and ADR 0012 stands until then. Revisit the default if a comparison on real suites finds workers' results that repeat and match a clean process's.
+This record replaces [ADR 0012](https://github.com/setdef/PokaYokeMutation/blob/6b854a1dab427cfeaf557776a4522aa8032049ec/docs/contributors/decisions/0012-every-red-rabbit-test-runs-in-a-clean-process.md). Revisit the default if a comparison on real suites finds workers' results that repeat and match a clean process's.
