@@ -1,0 +1,20 @@
+module PokaYokeMutation
+  module ProjectProcess
+    # The red rabbit tests of a forked worker, each a line on the pipe on which
+    # the fork parent gives them, as `SharedKernel::Verification::RedRabbitTest#to_json`
+    # writes it. Every test's lines go to the worker's one report.
+    class PipedTests
+      @commands: IO
+
+      # - `commands`: the read end of the pipe.
+      def initialize: (IO commands) -> void
+
+      # Reads the next line, and returns its red rabbit test with `report`, or
+      # `nil` once the pipe has ended.
+      def next_test: (RunReport report) -> [SharedKernel::Verification::RedRabbitTest, RunReport]?
+
+      # Does nothing: the report's `{"ended":true}` tells the fork parent.
+      def ended: () -> nil
+    end
+  end
+end

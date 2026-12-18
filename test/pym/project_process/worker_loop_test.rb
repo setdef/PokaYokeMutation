@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../../support/project_side_stand_ins")
+require "pym/project_process/piped_tests"
 require "pym/project_process/run_report"
 require "pym/project_process/worker_loop"
 require "stringio"
@@ -30,8 +31,12 @@ module PokaYokeMutation
       exits = Exits.new
       runtime = ProjectSideStandIns::Runtime.new
       output = StringIO.new
-      catch(:exited) { ProjectProcess::WorkerLoop.new(runner, StringIO.new(commands), exits, runtime).call(ProjectProcess::RunReport.new(output)) }
+      catch(:exited) { worker(commands, runner, exits, runtime).call(ProjectProcess::RunReport.new(output)) }
       [output.string.lines.map { |line| JSON.parse(line).keys.first }, exits.code, runtime.active]
+    end
+
+    def worker(commands, runner, exits, runtime)
+      ProjectProcess::WorkerLoop.new(runner, ProjectProcess::PipedTests.new(StringIO.new(commands)), exits, runtime)
     end
 
     def commands(*runs)

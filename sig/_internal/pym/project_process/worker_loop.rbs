@@ -1,36 +1,47 @@
 module PokaYokeMutation
   module ProjectProcess
-    # The work of a forked worker: it runs one runtime red rabbit test after
-    # another, each as it comes on its pipe of commands, with that red rabbit
-    # made active before its poka-yokes run, until the pipe ends. It writes
-    # each red rabbit test's lines to the report, closed by `{"ended":true}`,
-    # or by `{"error":...}` when the test raised.
+    # Where a worker's red rabbit tests come from, one at a time, each with the
+    # report that its lines go to.
+    interface _WorkerTests
+      # The next red rabbit test, and the report for its lines, or `nil` once
+      # no more will come. `report` is the report that the worker's work was
+      # given.
+      def next_test: (RunReport report) -> [SharedKernel::Verification::RedRabbitTest, RunReport]?
+
+      # Called after each red rabbit test that ended without a raise, once its
+      # report holds `{"ended":true}`.
+      def ended: () -> nil
+    end
+
+    # The work of a worker: it runs one runtime red rabbit test after another,
+    # each as it comes from its tests, with that red rabbit made active before
+    # its poka-yokes run, until no more come. It writes each red rabbit test's
+    # lines to that test's report, closed by `{"ended":true}`, or by
+    # `{"error":...}` when the test raised.
     class WorkerLoop
       @runner: SharedKernel::Protocol::_TestRunner
 
-      @commands: IO
+      @tests: _WorkerTests
 
       @process: singleton(::Process)
 
       @runtime: singleton(Runtime)
 
-      # - `runner`: the test runner adapter, with the poka-yokes that the fork
-      #   parent loaded.
-      # - `commands`: the read end of the pipe on which the fork parent gives
-      #   the worker each red rabbit test, as a line that
-      #   `SharedKernel::Verification::RedRabbitTest#to_json` writes.
+      # - `runner`: the test runner adapter, with the poka-yokes that the
+      #   process loaded.
+      # - `tests`: where the red rabbit tests come from.
       # - `process` and `runtime`: for tests.
-      def initialize: (SharedKernel::Protocol::_TestRunner runner, IO commands, ?singleton(::Process) process, ?singleton(Runtime) runtime) -> void
+      def initialize: (SharedKernel::Protocol::_TestRunner runner, _WorkerTests tests, ?singleton(::Process) process, ?singleton(Runtime) runtime) -> void
 
       # Runs each red rabbit test that comes, as `RuntimeRedRabbitTest` does,
       # and ends the process with `exit!`: with the status that
       # `LineWriter#conclude` gives as soon as a red rabbit test raised, and
-      # with 0 once the pipe ends. Never returns.
+      # with 0 once no more come. Never returns.
       def call: (RunReport report) -> bot
 
       private
 
-      def test: (String line) -> RuntimeRedRabbitTest
+      def ran: (SharedKernel::Verification::RedRabbitTest run, RunReport report) -> nil
     end
   end
 end

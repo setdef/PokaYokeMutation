@@ -10,6 +10,7 @@ require_relative "forked_works"
 require_relative "forking"
 require_relative "loaded_poka_yokes"
 require_relative "orders"
+require_relative "piped_tests"
 require_relative "relay"
 require_relative "worker_loop"
 require_relative "workers"
@@ -40,7 +41,7 @@ module PokaYokeMutation
           ForkedStreams,
           recorded: SharedKernel::Generic::Processes::RecordedGroups.new(File.join(folder, "groups"))
         )
-        Workers.new(forking, limit) { |commands| WorkerLoop.new(runner, commands) }
+        Workers.new(forking, limit) { |commands| WorkerLoop.new(runner, PipedTests.new(commands)) }
       end
       private_class_method(:workers)
 
