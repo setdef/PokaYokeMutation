@@ -12,6 +12,7 @@ require "pym/orchestrator/configure/origin"
 require "pym/orchestrator/configure/resolution"
 require "pym/orchestrator/configure/types"
 require "pym/orchestrator/log"
+require "pym/orchestrator/scope/default"
 require "pym/project_process/test_runners"
 require_relative("usage_setting")
 
@@ -44,6 +45,7 @@ class UsageSettings
     # Takes the gem's namespace.
     def initialize(pym = PokaYokeMutation)
       orchestrator = pym.const_get(:Orchestrator)
+      @default_scope = orchestrator::Scope::Default::PATTERNS
       @configure = orchestrator::Configure
       @config = @configure::Config
       @types = @configure::Types
@@ -73,10 +75,10 @@ class UsageSettings
       [defaults.fetch(symbol, given), given, choices.fetch(symbol, [])]
     end
 
-    # The defaults that Orchestrator::Configure::Config::DEFAULTS doesn't hold: Resolution gives the
+    # The defaults that Orchestrator::Configure::Config::DEFAULTS doesn't hold: Scope::Default gives the
     # scope, and the minitest test runner its files.
     private def defaults
-      { scope: @configure::Resolution.const_get(:SCOPE), "minitest.testFiles": @runners["minitest"]::FILES }
+      { scope: @default_scope, "minitest.testFiles": @runners["minitest"]::FILES }
     end
 
     private def choices

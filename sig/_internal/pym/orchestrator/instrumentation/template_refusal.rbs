@@ -7,9 +7,12 @@ module PokaYokeMutation
       class TemplateRefusal
         MESSAGE: String
 
+        DEFAULT_WITHOUT_TEMPLATES: String
+
         # Raises `SharedKernel::Generic::UnsupportedError`, whose message
         # says why, names the template at `path`, and gives a pattern that
-        # leaves every template out.
+        # leaves every template out and the default `scope` without its
+        # patterns for templates.
         def file: (String root, String path) -> bot
       end
     end

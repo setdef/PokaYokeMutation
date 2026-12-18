@@ -2,6 +2,7 @@
 
 require_relative("../../support/instrumentation_project")
 require_relative("../../test_helper")
+require "pym/orchestrator/scope/default"
 require "pym/orchestrator/scope/files"
 
 module PokaYokeMutation
@@ -14,8 +15,9 @@ module PokaYokeMutation
 
     REFUSAL = "pym can't make red rabbits from ERB templates on Windows, where Herb, which finds their tags, " \
       "doesn't install, and app/views/cart.html.erb is in scope. Leave templates out with a pattern such as " \
-      "\"!**/*.[eE][rR][bB]\" after your other scope patterns, as in " \
-      "--scope \"lib/**/*.rb\" \"app/**/*.rb\" \"!**/*.[eE][rR][bB]\"."
+      "\"!**/*.[eE][rR][bB]\" after your other scope patterns. To select what the default scope selects, " \
+      "without templates, pass --scope \"lib/**/*.rb\" \"app/**/*.rb\" \"!**/test/**/*\" \"!**/spec/**/*\" " \
+      "\"!**/*_test.rb\" \"!**/*_spec.rb\"."
     private_constant(:REFUSAL)
 
     def test_on_windows_an_erb_template_stops_the_run_before_any_file_is_instrumented_and_says_why
@@ -41,6 +43,22 @@ module PokaYokeMutation
       suggested = error.message[/"(![^"]+)"/, 1]
 
       assert_empty(Orchestrator::Scope::Files.new(@root, ["lib/*.[eE][rR][bB]", suggested]).to_a)
+    end
+
+    def test_the_scope_that_the_error_advises_selects_what_the_default_scope_selects_without_templates
+      templates = %w[app/v.html.erb lib/w.ERB]
+      (%w[lib/a.rb lib/a_test.rb lib/a_spec.rb lib/test/b.rb lib/spec/b.rb app/c.rb app/test/d.rb] + templates)
+        .each { |path| write(path, "") }
+      by_default = Orchestrator::Scope::Files.new(@root, Orchestrator::Scope::Default::PATTERNS).to_a
+
+      assert_equal(by_default - templates, Orchestrator::Scope::Files.new(@root, advised_scope).to_a)
+    end
+
+    private def advised_scope
+      error = assert_raises(SharedKernel::Generic::UnsupportedError) do
+        instrumented(%w[lib/w.ERB], templates: Orchestrator::Instrumentation::TEMPLATES[true].new)
+      end
+      error.message[/--scope (.+)\.\z/, 1].scan(/"([^"]+)"/).flatten
     end
   end
 end

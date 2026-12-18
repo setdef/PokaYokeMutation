@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative("../scope/default")
 require_relative("config")
 require_relative("error")
 require_relative("test_runner_choice")
@@ -9,18 +10,6 @@ module PokaYokeMutation
   module Orchestrator
     class Configure
       class Resolution
-        SCOPE = %w[
-          lib/**/*.rb
-          app/**/*.rb
-          lib/**/*.erb
-          app/**/*.erb
-          !**/test/**/*
-          !**/spec/**/*
-          !**/*_test.rb
-          !**/*_spec.rb
-        ].freeze
-        private_constant(:SCOPE)
-
         def initialize(settings, root, processors)
           @settings = settings
           @root = root
@@ -29,7 +18,8 @@ module PokaYokeMutation
 
         def config
           values = given
-          Config.new(scope: Types.strings(values.fetch(:scope, SCOPE)), test_runner: runner(values)).with(
+          scope = Types.strings(values.fetch(:scope, Scope::Default::PATTERNS))
+          Config.new(scope:, test_runner: runner(values)).with(
             **values,
             concurrency: concurrency(values[:concurrency]),
             given: values.keys

@@ -3,9 +3,6 @@ module PokaYokeMutation
     class Configure
       # Turns checked settings into a config.
       class Resolution
-        # The patterns of `scope` when no setting gives it.
-        SCOPE: Array[String]
-
         @settings: Hash[String, Setting]
         @root: String
         @processors: Integer

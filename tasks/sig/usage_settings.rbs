@@ -23,6 +23,7 @@ class UsageSettings
   class Facts
     @config: untyped
     @configure: untyped
+    @default_scope: Array[String]
     @types: untyped
     @cli: untyped
     @runners: untyped

@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Scope
+      # The patterns of `scope` when no setting gives it.
+      module Default
+        RUBY: Array[String]
+
+        TEMPLATES: Array[String]
+
+        LEFT_OUT: Array[String]
+
+        # The Ruby and ERB files in `lib/` and `app/`, except those in
+        # `test/` and `spec/` folders and those whose names end in
+        # `_test.rb` or `_spec.rb`.
+        PATTERNS: Array[String]
+
+        # `PATTERNS` without the ones that select ERB templates.
+        WITHOUT_TEMPLATES: Array[String]
+      end
+    end
+  end
+end

@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Fixed
+
+- On Windows, the error for an ERB template in scope advises a `scope` that selects the files that the default `scope` selects, without templates. Before, the `scope` that it advised also selected test files.
+
 ## [0.2.5] - 2026-12-18
 
 ### Added
