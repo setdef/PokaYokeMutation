@@ -20,7 +20,8 @@ module PokaYokeMutation
     private_constant(:Project)
 
     def isolation_under_test(cache, root, pulse)
-      UnbundledIsolations.ahead(cache, root, pulse, limits: Orchestrator::Isolation::WorkerLimits.new(1, @reuse))
+      limits = Orchestrator::Isolation::WorkerLimits.new(@processors || 1, @reuse)
+      UnbundledIsolations.ahead(cache, root, pulse, limits:)
     end
 
     def runs_static_red_rabbits?
@@ -54,6 +55,22 @@ module PokaYokeMutation
       end
 
       assert_equal([2, %w[Timeout FalselyAccepted FalselyAccepted]], [processes, statuses.values])
+    end
+
+    # With two processors, one worker starts ahead, so the worker of red rabbit 7 takes red rabbit
+    # 9 while the worker ahead runs red rabbit 8 first. Red rabbit 8 marks the project, and the
+    # thread that red rabbit 7's test left ends its worker while red rabbit 9 waits there.
+    def test_a_worker_that_ended_while_its_next_red_rabbit_test_waited_gives_way_to_another
+      @processors = 2
+      statuses, processes = worked(0) do |sample|
+        [
+          sample.run(7, :ends_its_process_once_marked),
+          sample.run(8, :marks_and_hangs, timeout_ms: 1_000),
+          sample.run(9, :passes),
+        ]
+      end
+
+      assert_equal([3, %w[FalselyAccepted Timeout FalselyAccepted]], [processes, statuses.values_at(7, 8, 9)])
     end
   end
 end

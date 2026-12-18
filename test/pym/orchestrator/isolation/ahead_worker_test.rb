@@ -18,6 +18,25 @@ module PokaYokeMutation
 
     parallelize_me!
 
+    # A launch that starts nothing, and whose stage, once released, gives what it released.
+    class Replacement
+      attr_reader :calls
+
+      def initialize
+        @calls = []
+      end
+
+      def call(folder, slotted, recipe)
+        @calls << [folder, slotted.run, recipe]
+        self
+      end
+
+      def release(run)
+        [:released, run]
+      end
+    end
+    private_constant(:Replacement)
+
     def setup
       super
       @released, writer = IO.pipe
@@ -34,17 +53,17 @@ module PokaYokeMutation
       Orchestrator::Isolation::FreshFolder.made.tap { |made| @folders << made }
     end
 
-    def worker(script, limit)
+    def worker(script, limit, launch: nil, home: folder)
       child, = scripted_child(script)
       pipes = Orchestrator::Isolation::WorkerPipes.new(@release, ended_output, ended_output)
       room = SharedKernel::Generic::Processes::Room.new(limit)
-      process = Orchestrator::Isolation::AheadProcess.new(child, pipes, folder)
-      Orchestrator::Isolation::AheadWorker.new(process, slot: 2, room:)
+      process = Orchestrator::Isolation::AheadProcess.new(child, pipes, home)
+      Orchestrator::Isolation::AheadWorker.new(process, slot: 2, room:, launch:)
     end
 
-    def started(worker, given)
+    def started(worker, given, recipe = nil)
       slotted = Orchestrator::Isolation::SlottedRun.new(run: sample_run(8), slot: 2)
-      worker.call(given, slotted, nil).release(sample_run(8))
+      worker.call(given, slotted, recipe).release(sample_run(8))
     end
 
     def test_a_worker_with_room_left_rests_and_one_without_stops
@@ -67,6 +86,17 @@ module PokaYokeMutation
       @release.close
 
       assert_equal([[run_path, results_path]], @released.read.lines.map { |line| JSON.parse(line) })
+    end
+
+    def test_a_worker_that_ended_before_the_release_of_its_next_red_rabbit_test_gives_way_to_another
+      launch = Replacement.new
+      home = folder
+      ended = worker("exit!(4)", 0, launch:, home:)
+      ended.take([]) until ended.reaped?
+      given = folder
+
+      assert_equal([:released, sample_run(8)], started(ended, given, :recipe))
+      assert_equal([[[given, sample_run(8), :recipe]], false], [launch.calls, Dir.exist?(home.path)])
     end
 
     def test_a_worker_that_ended_gives_its_status

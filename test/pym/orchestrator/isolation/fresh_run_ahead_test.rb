@@ -63,7 +63,7 @@ module PokaYokeMutation
       )
       room = SharedKernel::Generic::Processes::Room.new(1)
       process = Orchestrator::Isolation::AheadProcess.new(@child, pipes, Orchestrator::Isolation::FreshFolder.made)
-      Orchestrator::Isolation::AheadWorker.new(process, slot: 0, room:)
+      Orchestrator::Isolation::AheadWorker.new(process, slot: 0, room:, launch: nil)
     end
 
     def teardown

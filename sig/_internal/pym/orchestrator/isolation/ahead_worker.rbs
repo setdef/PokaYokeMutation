@@ -13,6 +13,8 @@ module PokaYokeMutation
 
         @room: SharedKernel::Generic::Processes::Room[AheadWorker]
 
+        @launch: AheadLaunch
+
         attr_reader slot: Integer
 
         # Returns `run` when it is a runtime red rabbit test or the green
@@ -21,7 +23,9 @@ module PokaYokeMutation
         def self.runtime: (SharedKernel::Protocol::RunMessages::forked run) -> SharedKernel::Protocol::RunMessages::forked
 
         # - `room`: how many red rabbit tests it may run.
-        def initialize: (AheadProcess process, slot: Integer, room: SharedKernel::Generic::Processes::Room[AheadWorker]) -> void
+        # - `launch`: what starts another worker in its place, when it ends
+        #   while its next red rabbit test waits.
+        def initialize: (AheadProcess process, slot: Integer, room: SharedKernel::Generic::Processes::Room[AheadWorker], launch: AheadLaunch) -> void
 
         def outputs: () -> Array[IO]
 
@@ -40,6 +44,9 @@ module PokaYokeMutation
 
         def reaped?: () -> bool
 
+        # Whether the process still runs, which reaps it if it has ended.
+        def running?: () -> bool
+
         # Whether any of its pipes is still open.
         def open?: () -> bool
 
@@ -52,8 +59,9 @@ module PokaYokeMutation
 
         # Starts `slotted.run` as a launch does, in this worker: writes the red
         # rabbit test to `folder`, and gives the stage whose release hands the
-        # worker that test. Raises as `runtime` does.
-        def call: (FreshFolder folder, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe _recipe) -> FreshRun::Ahead
+        # worker that test, or hands it to a worker that `launch` starts with
+        # `recipe` if this one has ended by then. Raises as `runtime` does.
+        def call: (FreshFolder folder, SlottedRun slotted, SharedKernel::Protocol::TestRunnerRecipe recipe) -> FreshRun::Resting
 
         # The worker, when it still runs and has room for another red rabbit
         # test. Otherwise stops it and gives `nil`.

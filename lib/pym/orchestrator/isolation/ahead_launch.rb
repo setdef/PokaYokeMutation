@@ -59,7 +59,7 @@ module PokaYokeMutation
           # @type var command: [Hash[String, String?], Array[String]]
           command = [slotted.environment(nil), words]
           process = AheadProcess.opened(home) { |output| @spawn.gated(home, command, output) }
-          AheadWorker.new(process, slot: slotted.slot, room: @limits.room)
+          AheadWorker.new(process, slot: slotted.slot, room: @limits.room, launch: self)
         end
       end
     end

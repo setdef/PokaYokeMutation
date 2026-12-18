@@ -49,6 +49,10 @@ module PokaYokeMutation
           ensure
             @folder.remove
           end
+
+          private attr_reader(:worker)
+
+          # @dynamic worker
         end
       end
     end

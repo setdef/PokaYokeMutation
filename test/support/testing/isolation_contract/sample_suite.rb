@@ -8,8 +8,9 @@ module PokaYokeMutation
       # The test helper and the poka-yokes of the contract's sample project. Each
       # poka-yoke does one thing that a red rabbit test can meet: it passes, fails unless the
       # library is as written, hangs, exits, calls `exit`, fails and then ends its
-      # process, changes the process's state or checks that nothing changed it, or
-      # records its process ID.
+      # process, changes the process's state or checks that nothing changed it,
+      # records its process ID, or leaves a thread that ends its process once
+      # another poka-yoke marks the project.
       module SampleSuite
         CLASS = "IsolationSampleTest"
         POLLING = File.expand_path("../../../fixtures/polling", __dir__)
@@ -113,6 +114,16 @@ module PokaYokeMutation
               pids = File.expand_path("../pids", __dir__)
               Polling.within(30, every: 0.01) { Dir.children(pids).size > 1 }
               flunk("another test recorded its process")
+            end
+
+            def test_ends_its_process_once_marked
+              marked = File.expand_path("../marked", __dir__)
+              Thread.new { exit!(5) if Polling.within(30, every: 0.01) { File.exist?(marked) } }
+            end
+
+            def test_marks_and_hangs
+              File.write(File.expand_path("../marked", __dir__), "")
+              sleep
             end
           end
         RUBY

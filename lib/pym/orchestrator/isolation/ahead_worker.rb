@@ -2,7 +2,7 @@
 
 require "json"
 require_relative "../../shared_kernel/verification/red_rabbit_test"
-require_relative "fresh_run/ahead"
+require_relative "fresh_run/resting"
 
 module PokaYokeMutation
   module Orchestrator
@@ -22,10 +22,11 @@ module PokaYokeMutation
           run
         end
 
-        def initialize(process, slot:, room:)
+        def initialize(process, slot:, room:, launch:)
           @process = process
           @slot = slot
           @room = room
+          @launch = launch
         end
 
         def outputs
@@ -53,6 +54,10 @@ module PokaYokeMutation
           @process.reaped?
         end
 
+        def running?
+          @process.running?
+        end
+
         def open?
           @process.open?
         end
@@ -65,14 +70,16 @@ module PokaYokeMutation
           @process.ended(timer)
         end
 
-        def call(folder, slotted, _recipe)
+        def call(folder, slotted, recipe)
           run_path, results_path, = folder.paths(AheadWorker.runtime(slotted.run))
           # Each later release holds the paths of the files of the red rabbit test that it releases.
-          FreshRun::Ahead.new(folder, self, JSON.generate([run_path, results_path]))
+          FreshRun::Resting.new(folder, self, JSON.generate([run_path, results_path])) do
+            @launch.call(folder, slotted, recipe)
+          end
         end
 
         def rest
-          return self if @room.free? && @process.running?
+          return self if @room.free? && running?
 
           stop
         end

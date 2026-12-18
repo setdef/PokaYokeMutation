@@ -1,0 +1,22 @@
+module PokaYokeMutation
+  module Orchestrator
+    module Isolation
+      class FreshRun
+        # A red rabbit test that waits for its release in a worker that has
+        # run another and rests with room for it.
+        class Resting < Ahead
+          @replacement: ^() -> Ahead
+
+          # - `replacement`: starts another worker for the red rabbit test, and
+          #   gives the stage of that worker before its release.
+          def initialize: (FreshFolder folder, AheadWorker worker, String line) { () -> Ahead } -> void
+
+          # Releases `run` as `Ahead#release` does, or, when the worker has
+          # ended, stops it and releases `run` in the worker that `replacement`
+          # starts.
+          def release: (SharedKernel::Protocol::RunMessages::forked run) -> Working
+        end
+      end
+    end
+  end
+end
