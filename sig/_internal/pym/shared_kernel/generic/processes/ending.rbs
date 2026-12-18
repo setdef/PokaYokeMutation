@@ -32,6 +32,11 @@ module PokaYokeMutation
           # The ending of a process with `status`, with empty `errors`.
           def self.of: (_Status status, timed_out: bool, duration_ms: Float) -> Ending
 
+          # The ending of a red rabbit test that its worker said ended, which
+          # may run on: the ending of a process that exits with 0, with empty
+          # `errors`.
+          def self.ended_test: (duration_ms: Float) -> Ending
+
           def self.new: (exit_status: Integer?, signal: String?, timed_out: bool, duration_ms: Float, errors: String) -> instance
                       | (Integer? exit_status, String? signal, bool timed_out, Float duration_ms, String errors) -> instance
 

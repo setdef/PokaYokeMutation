@@ -1,0 +1,31 @@
+module PokaYokeMutation
+  module SharedKernel
+    module Generic
+      module Processes
+        # How many more red rabbit tests a worker runs, and what takes the
+        # worker once a red rabbit test ends and it waits for another.
+        class Room[W]
+          @left: Integer | Float
+
+          @rest: (^(W worker) -> void)?
+
+          # - `limit`: how many red rabbit tests the worker runs at most, or 0
+          #   for no limit, as StrykerJS's `maxTestRunnerReuse`.
+          # - the block: takes the worker that waits for another red rabbit
+          #   test. Without one, `rest` does nothing.
+          def initialize: (Integer limit) ?{ (W worker) -> void } -> void
+
+          # Counts one more red rabbit test.
+          def use: () -> nil
+
+          # Whether the worker has room for another red rabbit test.
+          def free?: () -> bool
+
+          # Hands `worker`, which waits for another red rabbit test, to the
+          # block.
+          def rest: (W worker) -> nil
+        end
+      end
+    end
+  end
+end

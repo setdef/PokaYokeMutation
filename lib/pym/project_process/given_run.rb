@@ -41,9 +41,7 @@ module PokaYokeMutation
       def ended_cleanly
         # The worker said that the red rabbit test ended, so the test ended as a process of its
         # own ends when it exits with 0, whatever the worker does after it.
-        SharedKernel::Generic::Processes::Ending.new(
-          exit_status: 0, signal: nil, timed_out: false, duration_ms: @timer.elapsed_ms, errors: ""
-        )
+        SharedKernel::Generic::Processes::Ending.ended_test(duration_ms: @timer.elapsed_ms)
       end
 
       def ended_with(status, timed_out:)

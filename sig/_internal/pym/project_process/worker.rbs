@@ -17,7 +17,7 @@ module PokaYokeMutation
 
       @process: WorkerProcess
 
-      @room: Room
+      @room: SharedKernel::Generic::Processes::Room[Worker]
 
       # The red rabbit test that the worker runs or ran last.
       @given: GivenRun?
@@ -28,7 +28,7 @@ module PokaYokeMutation
       # - `commands`: the write end of the worker's pipe of commands.
       # - `room`: how many more red rabbit tests the worker runs, and what takes
       #   it once a red rabbit test ends and it waits for another.
-      def initialize: ([SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe] started, IO commands, Integer slot, Room room) -> void
+      def initialize: ([SharedKernel::Generic::Processes::ChildProcess, IO, SharedKernel::Generic::Processes::OutputPipe] started, IO commands, Integer slot, SharedKernel::Generic::Processes::Room[Worker] room) -> void
 
       # Whether the worker's process still runs.
       def running?: () -> bool

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative "../shared_kernel/generic/cleanup_steps"
+require_relative "../shared_kernel/generic/processes/room"
 require_relative "../shared_kernel/protocol/run_messages/slot"
 require_relative "command_pipe"
 require_relative "slotted_work"
@@ -47,7 +48,9 @@ module PokaYokeMutation
 
       private def forked(slot)
         started, commands = CommandPipe.opened { |reader| forked_child(@loop.call(reader), slot) }
-        Worker.new(started, commands, slot, Room.new(@limit) { |worker| @idle << worker })
+        # @type var room: SharedKernel::Generic::Processes::Room[Worker]
+        room = SharedKernel::Generic::Processes::Room.new(@limit) { |worker| @idle << worker }
+        Worker.new(started, commands, slot, room)
       end
     end
   end

@@ -16,6 +16,10 @@ module PokaYokeMutation
             )
           end
 
+          def self.ended_test(duration_ms:)
+            new(exit_status: 0, signal: nil, timed_out: false, duration_ms:, errors: "")
+          end
+
           def clean?
             exit_status.eql?(0)
           end

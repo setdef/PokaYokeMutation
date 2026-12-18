@@ -3,6 +3,7 @@
 require_relative("../../support/isolation_stand_ins")
 require "pym/project_process/worker"
 require "pym/shared_kernel/generic/processes/output_pipe"
+require "pym/shared_kernel/generic/processes/room"
 
 module PokaYokeMutation
   # The fork parent's side of a worker, with a real Ruby process that runs a
@@ -19,7 +20,7 @@ module PokaYokeMutation
       commands, reading = IO.pipe.reverse
       reading.close
       started = [child, results, SharedKernel::Generic::Processes::OutputPipe.new(errors)]
-      ProjectProcess::Worker.new(started, commands, 0, ProjectProcess::Room.new(0) { nil })
+      ProjectProcess::Worker.new(started, commands, 0, SharedKernel::Generic::Processes::Room.new(0) { nil })
     end
 
     # A worker that has ended can't read the red rabbit test, and its reap ends

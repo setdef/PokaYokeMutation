@@ -1,7 +1,6 @@
 # frozen_string_literal: true
 
 require_relative "given_run"
-require_relative "room"
 require_relative "worker_process"
 
 module PokaYokeMutation
