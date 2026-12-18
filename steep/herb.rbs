@@ -1,0 +1,7 @@
+# Herb 0.11.3 ships signatures, but its signature of Herb.parse lacks the
+# timeout: and max_errors: keywords that its parse takes, and its gem doesn't
+# install on Windows. These cover the part of its API that
+# Instrumentation::HerbTags calls.
+module Herb
+  def self.parse: (String source, html: bool, analyze: bool, timeout: Integer, max_errors: nil) -> PokaYokeMutation::Orchestrator::Instrumentation::HerbParse::_Result
+end

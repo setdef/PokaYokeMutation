@@ -1,0 +1,26 @@
+module PokaYokeMutation
+  module Orchestrator
+    class Instrumentation
+      # What instruments each ERB template in scope with the tags that Herb
+      # finds in it. It loads Herb at the first template, because loading
+      # Herb adds about 24 ms to a start of Ruby, which a verification
+      # without a template in scope then doesn't pay.
+      class HerbTemplates
+        # Requires Herb's gem and gives its `Herb` module. Raises `LoadError`
+        # where Herb isn't installed, as on Windows.
+        HERB: ^() -> HerbTags::_Herb
+
+        @herb: ^() -> HerbTags::_Herb
+
+        @templates: Templates?
+
+        # - `herb`: what gives the `Herb` module, `HERB` by default.
+        def initialize: (?^() -> HerbTags::_Herb herb) -> void
+
+        # The template at `path`, a path from `root`, on its way to the
+        # cache. The first call loads Herb, and raises what `herb` raises.
+        def file: (String root, String path) -> TemplateFile
+      end
+    end
+  end
+end
