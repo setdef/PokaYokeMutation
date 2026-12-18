@@ -9,7 +9,7 @@ module PokaYokeMutation
     class Fresh
       OTHER_RED_RABBIT: String
 
-      @runner: SharedKernel::Protocol::_TestRunner
+      @works: FreshWorks
 
       @run_path: String
 
@@ -26,7 +26,9 @@ module PokaYokeMutation
       # - `start`: what the process does before it loads the project's code.
       #   By default, it waits for the line on standard input and records
       #   nothing.
-      def initialize: (SharedKernel::Protocol::_TestRunner runner, String run_path, String results_path, ?FreshStart start) -> void
+      # - `works`: what the process does with the line in the file at
+      #   `run_path`.
+      def initialize: (FreshWorks works, String run_path, String results_path, ?FreshStart start) -> void
 
       # Starts as `FreshStart#call` does, runs the red rabbit test or the green
       # rabbit test, and ends the process. When the input ends before the

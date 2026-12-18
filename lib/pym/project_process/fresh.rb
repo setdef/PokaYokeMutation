@@ -3,13 +3,10 @@
 require "json"
 require_relative "../shared_kernel/protocol/active_red_rabbit_variable"
 require_relative "../shared_kernel/protocol/run_messages/error"
-require_relative "../shared_kernel/protocol/run_messages/green_rabbit_test"
-require_relative "../shared_kernel/verification/red_rabbit_test"
 require_relative "finisher"
 require_relative "fresh_details"
-require_relative "fresh_green_rabbit_test"
-require_relative "fresh_red_rabbit_test"
 require_relative "fresh_start"
+require_relative "fresh_works"
 require_relative "run_report"
 require_relative "runtime/green_rabbit_test_poka_yokes"
 
@@ -22,11 +19,11 @@ module PokaYokeMutation
 
       def self.build(runner, details)
         run, results, groups = FreshDetails.of(details)
-        new(runner, run, results, FreshStart.new(groups))
+        new(FreshWorks.new(runner:), run, results, FreshStart.new(groups))
       end
 
-      def initialize(runner, run_path, results_path, start = FreshStart.new)
-        @runner = runner
+      def initialize(works, run_path, results_path, start = FreshStart.new)
+        @works = works
         @run_path = run_path
         @results_path = results_path
         @start = start
@@ -47,15 +44,7 @@ module PokaYokeMutation
       end
 
       private def work(green_rabbit_test)
-        # The file at @run_path holds the green rabbit test or a red rabbit test, as a line in the form
-        # that the fork parent reads, so this process tells one from the other as the fork parent does.
-        line = File.read(@run_path, encoding: Encoding::UTF_8)
-        found = SharedKernel::Protocol::RunMessages::GreenRabbitTest.from_line(line)
-        if found
-          FreshGreenRabbitTest.new(@runner, found, green_rabbit_test)
-        else
-          FreshRedRabbitTest.new(@runner, SharedKernel::Verification::RedRabbitTest.from_json(line))
-        end
+        @works.for(File.read(@run_path, encoding: Encoding::UTF_8), green_rabbit_test)
       end
 
       private def checked(work, active)
