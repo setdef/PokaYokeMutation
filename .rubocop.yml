@@ -40,6 +40,10 @@ AllCops:
     # Gems that a bundle install puts in the workspace, such as the ones in
     # gemfiles/vendor/bundle. "vendor/**/*" matches only the top-level folder.
     - "**/vendor/bundle/**/*"
+    # The benchmark's ports answer to benchmark/strykers/harness/bench.md, which
+    # asks for the same tests and coverage across languages, and not to the
+    # style this repository holds pym's own code to.
+    - "benchmark/**/*"
 
 Markdown:
   # Lint only code blocks tagged ruby. With autodetection on, rubocop-md

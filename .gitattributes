@@ -1,3 +1,7 @@
 # Check out every file with LF line endings on every system, so Windows
 # runs of RuboCop, REUSE, and the tests read the same bytes as Linux and macOS.
 * text=auto eol=lf
+
+# Without this line, the benchmark's ports of one program into four languages
+# count in the language statistics that GitHub shows (Linguist).
+benchmark/** linguist-vendored

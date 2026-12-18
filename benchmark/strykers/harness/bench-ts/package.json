@@ -1,0 +1,22 @@
+{
+  "name": "logsum",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Summarizes web-server access-log lines (benchmark program, throwaway).",
+  "bin": { "logsum": "dist/main.js" },
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "mutate": "stryker run"
+  },
+  "devDependencies": {
+    "@stryker-mutator/core": "10.1.1",
+    "@stryker-mutator/vitest-runner": "10.1.1",
+    "@types/node": "26.6.11",
+    "@vitest/coverage-v8": "5.1.2",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "stryker-config": {
+    "project": "logsum.csproj",
+    "mutate": [
+      "**/*.cs",
+      "!**/Types.cs"
+    ],
+    "reporters": [
+      "html",
+      "progress",
+      "json"
+    ],
+    "coverage-analysis": "perTest",
+    "concurrency": 8
+  }
+}

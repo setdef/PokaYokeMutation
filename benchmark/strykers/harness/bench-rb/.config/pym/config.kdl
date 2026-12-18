@@ -1,0 +1,7 @@
+scope "lib/**/*.rb" "!lib/types.rb"
+test-runner minitest
+reporters clear-text progress html json
+concurrency 8
+minitest {
+    test-files "test/**/*_test.rb"
+}
