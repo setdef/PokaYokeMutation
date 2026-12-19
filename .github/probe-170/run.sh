@@ -6,6 +6,9 @@ project=$1 project_ruby=$2 out=$3
 shift 3
 mkdir -p "$out"
 version=$("$project_ruby" -e 'print RUBY_VERSION')
+# The PATH of the project's own mise environment, as `mise x -- pym verify` in the project gives its processes: the
+# tests of this repository start usage, which mise installs.
+project_path=$(mise -C "$project" exec -- printenv PATH)
 eval "$(mise -C "$PYM" env -s bash)"
 cd "$PYM/packaging/app" || exit 2
 {
@@ -16,7 +19,7 @@ cd "$PYM/packaging/app" || exit 2
 } | tee "$out/setting.txt"
 start=$(date +%s)
 env PYM_PROJECT_RUBY="$project_ruby" PYM_PROJECT_RUBY_VERSION="$version" \
-  PYM_PROJECT_SEARCH_PATH="$(dirname "$project_ruby"):/usr/local/bin:/usr/bin:/bin" \
+  PYM_PROJECT_SEARCH_PATH="$project_path" \
   bundle exec ruby "$PYM/benchmark/strykers/harness/scripts/pym.rb" "$project" verify "$@" 2>&1 | tee "$out/pym.log"
 status=${PIPESTATUS[0]}
 end=$(date +%s)
