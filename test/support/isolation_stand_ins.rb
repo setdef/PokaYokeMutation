@@ -298,6 +298,26 @@ module PokaYokeMutation
       [child, reader]
     end
 
+    # A scripted_child whose process waits for a line on its standard input
+    # before it runs +script+, as a project process waits before it loads the
+    # project's code, and gets the line once the code under test holds it. On
+    # Windows a process runs a moment before its job takes it, and whatever it
+    # starts in that moment ends only with the orchestrator.
+    def released_child(script)
+      input, release = IO.pipe
+      child, reader = scripted_child("$stdin.gets; #{script}", input:)
+      send_release(input, release)
+      [child, reader]
+    end
+
+    # Closes the +input+ end of a release pipe, now that the child has it, and
+    # writes the line down its +release+ end.
+    def send_release(input, release)
+      input.close
+      release.puts
+      release.close
+    end
+
     def running_fresh(folder, child, timer, output: ended_output, &landing)
       landing ||= -> (_messages, _ending) {}
       Orchestrator::Isolation::FreshRun.new(sample_run(7, static: true), folder, 0, &landing).tap do |fresh|

@@ -20,7 +20,7 @@ module PokaYokeMutation
     # its group where the system has groups, and in its job on Windows.
     def test_ending_a_process_ends_what_it_started
       started = "puts(spawn(*#{LeanRuby::COMMAND.inspect}, '-e', 'sleep')); $stdout.flush; sleep"
-      child, reader = scripted_child(started)
+      child, reader = released_child(started)
       grandchild = Integer(reader.gets)
       child.end_now
 
@@ -59,8 +59,9 @@ module PokaYokeMutation
     RUBY
     private_constant(:START, :START_IN_A_FORK)
 
-    # Records the groups that it starts in the folder that it is given, starts
-    # a process as the script says, and runs on.
+    # Waits for the line that says its job holds it, as a project process
+    # does, records the groups that it starts in the folder that it is given,
+    # starts a process as the script says, and runs on.
     private def recording(start)
       <<~RUBY
         require "pym/project_process/new_groups"
@@ -68,6 +69,7 @@ module PokaYokeMutation
           ProjectProcess::NewGroups.new(SharedKernel::Generic::Processes::RecordedGroups.new(ARGV.first)).install
         end
         $stdout.binmode
+        $stdin.gets
         #{start}
         sleep
       RUBY
@@ -86,11 +88,14 @@ module PokaYokeMutation
 
     private def recording_child(folder, start)
       reader, writer = IO.pipe
+      input, release = IO.pipe
       recorded = SharedKernel::Generic::Processes::RecordedGroups.new(folder)
+      script = recording(start)
       child = SharedKernel::Generic::Processes::ChildProcess.started({}, recorded:) do |group|
-        start_process(*PymPaths::LEAN_RUBY, "-e", recording(start), folder, out: writer, **group.spawn_options)
+        start_process(*PymPaths::LEAN_RUBY, "-e", script, folder, in: input, out: writer, **group.spawn_options)
       end
       writer.close
+      send_release(input, release)
       [child, reader]
     end
 
