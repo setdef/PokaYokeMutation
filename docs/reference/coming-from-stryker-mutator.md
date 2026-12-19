@@ -195,7 +195,7 @@ On 2026-12-17, `pym`, StrykerJS, Stryker.NET, and Stryker4s each verified the sa
 
 **The program.** A batch command-line program that summarizes the lines of a web server's access log, written in TypeScript with 311 tests, then ported test for test to Ruby, C#, and Scala, so each port has the same 311 tests. Each tool verified two sizes of it: the program, and the program doubled, with a second copy of the program and of its 311 tests under another name.
 
-**The machine.** One computer, running Linux under WSL 2 (kernel 6.18.58) on Windows. Each tool ran with a `concurrency` of 8, three times at each size, and the order of the tools changed from one round to the next. The runs weren't quiet: nobody reserved the machine for them, so other programs on it could run at the same time.
+**The machine.** An AMD Ryzen 9 7950X (16 cores), running Linux under WSL 2 (kernel 6.18.58) on Windows, with 16 logical processors and 23.5 GiB of memory available to Linux, as `nproc` and `free` report them. Each tool ran with a `concurrency` of 8, three times at each size, and the order of the tools changed from one round to the next. The runs weren't quiet: nobody reserved the machine for them, so other programs on it could run at the same time.
 
 **The versions.**
 
