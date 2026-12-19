@@ -16,6 +16,8 @@ Install [mise](https://mise.jdx.dev), and run `mise x -- bash bin/setup` in the 
 
 `bundle exec rake` runs every check of the gate. `bundle exec rake -T gate` describes `gate:impact`, which runs only the checks that a change can reach from a commit whose tree passed the gate, and refuses, with `narrow`, a change that needs the whole gate. `bundle exec rake docs:links` checks the relative links in Markdown, and `bundle exec rake` runs it.
 
+Turn on the pre-push hook with `cp .githooks/pre-push "$(git rev-parse --git-path hooks)/pre-push"`. The hook runs `rake "gate:impact[GREEN]"` before each push, where GREEN is the commit that the push replaces. Don't set `core.hooksPath` instead. `pre-commit install` refuses to run while it is set, and Git ignores `.git/hooks`, where pre-commit keeps its hook, until you unset it.
+
 ## Continuous integration
 
 The workflows are in `.github/workflows/`, and each one's header comment describes it.

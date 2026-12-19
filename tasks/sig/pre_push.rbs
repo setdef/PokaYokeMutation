@@ -1,0 +1,80 @@
+class PrePush
+  class Ref < Data
+    attr_reader local_ref: String
+
+    attr_reader local_oid: String
+
+    attr_reader remote_ref: String
+
+    attr_reader remote_oid: String
+
+    def self.new: (String local_ref, String local_oid, String remote_ref, String remote_oid) -> instance
+                | (local_ref: String, local_oid: String, remote_ref: String, remote_oid: String) -> instance
+
+    def self.parse: (String line) -> Ref
+
+    def deletion?: () -> bool
+
+    def tag?: () -> bool
+
+    def new?: () -> bool
+
+    private def zeros?: (String oid) -> bool
+  end
+
+  class Step < Data
+    attr_reader command: Array[String]
+
+    attr_reader environment: Hash[Symbol, String]
+
+    def self.new: (Array[String] command, Hash[Symbol, String] environment) -> instance
+                | (command: Array[String], environment: Hash[Symbol, String]) -> instance
+  end
+
+  class Shell
+    @root: String
+
+    @environment: Hash[String, String?]
+
+    def self.outside_repository: (String root) -> Shell
+
+    def initialize: (String root, Hash[String, String?] environment) -> void
+
+    def capture: (*String command) -> String?
+
+    def succeeds?: (Step step) -> bool
+  end
+
+  class Refusal < StandardError
+  end
+
+  TRUNK: String
+
+  GATE: String
+
+  @remote: String
+
+  @input: IO | StringIO
+
+  @err: IO | StringIO
+
+  @shell: Shell
+
+  @bundle_path: String
+
+  def initialize: (remote: String, input: IO | StringIO, err: IO | StringIO, shell: Shell, bundle_path: String) -> void
+
+  def run: () -> Integer
+
+  private def steps: (Array[Ref] pushed) -> Array[Step]
+
+  private def green: (Ref ref) -> String
+
+  private def refs: () -> Array[Ref]
+
+  private def ensure_checked_out: (Array[Ref] pushed) -> void
+
+  private def ensure_clean: () -> void
+
+  private def passes?: (Step step) -> bool
+end
