@@ -1,0 +1,98 @@
+# A probe for issue 170, on a throwaway branch: how long `pym verify --ignore-static`,
+# from this commit's source, takes on a GitHub-hosted ubuntu-24.04 runner.
+name: Probe 170
+
+on:
+  push:
+    branches: [probe/170-github-runner]
+
+permissions:
+  contents: read
+
+env:
+  MISE_TRUSTED_CONFIG_PATHS: ${{ github.workspace }}
+  MISE_GITHUB_TOKEN: ${{ github.token }}
+
+jobs:
+  pym:
+    name: This repository
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pym
+          persist-credentials: false
+
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.7
+          install: false
+          cache: false
+
+      - name: Set up
+        run: pym/.github/probe-170/setup.sh self
+
+      - name: Write the configuration
+        run: |
+          cd pym
+          mise exec -- bundle exec ruby .github/probe-170/config.rb "${RUNNER_TEMP}/self.kdl"
+          cat "${RUNNER_TEMP}/self.kdl" | cut -c1-300
+
+      - name: Verify with ignore-static
+        run: |
+          pym/.github/probe-170/run.sh "${GITHUB_WORKSPACE}/pym" "$(mise -C pym where http:fledge-ruby)/bin/ruby" "${RUNNER_TEMP}/out" \
+            --config-file "${RUNNER_TEMP}/self.kdl" --reporters clear-text,progress,json,html
+
+      - name: Summarize
+        if: ${{ always() }}
+        run: pym/.github/probe-170/summary.sh "${RUNNER_TEMP}/out"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: probe-170-pym
+          path: ${{ runner.temp }}/out
+          if-no-files-found: warn
+
+  rdoculous:
+    name: setdef/RDoculous at 8b102b53
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: pym
+          persist-credentials: false
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: setdef/RDoculous
+          ref: 8b102b53f56b53bf13b70286623724a694e0881a
+          path: rdoculous
+          persist-credentials: false
+
+      - uses: jdx/mise-action@138657d3802327733c2c415677eb495ff96a46ca # v5.6.0
+        with:
+          version: 2026.12.7
+          install: false
+          cache: false
+
+      - name: Set up
+        run: pym/.github/probe-170/setup.sh rdoculous
+
+      - name: Verify with ignore-static
+        run: |
+          pym/.github/probe-170/run.sh "${GITHUB_WORKSPACE}/rdoculous" "$(mise -C rdoculous where http:ruby)/bin/ruby" "${RUNNER_TEMP}/out" \
+            --concurrency 4 --ignore-static --reporters clear-text,progress,json,html
+
+      - name: Summarize
+        if: ${{ always() }}
+        run: pym/.github/probe-170/summary.sh "${RUNNER_TEMP}/out"
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ always() }}
+        with:
+          name: probe-170-rdoculous
+          path: ${{ runner.temp }}/out
+          if-no-files-found: warn
