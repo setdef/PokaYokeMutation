@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.2.8] - 2026-12-22
+
 ### Changed
 
 - On Windows, the error for an ERB template in scope ends with a `scope` line to add to a configuration file that doesn't set `scope`.
@@ -147,7 +149,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.7...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.2.8...HEAD
+[0.2.8]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.8
 [0.2.7]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.7
 [0.2.6]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.6
 [0.2.5]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.5
