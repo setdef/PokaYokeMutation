@@ -6,7 +6,7 @@ This guide shows how to accept a [red rabbit](../reference/glossary.md#red-rabbi
 
 A permit isn't a [countermeasure](../reference/glossary.md#countermeasure): it accepts the miss instead of answering it. Grant one only once you've decided that no poka-yoke should reject the red rabbit. To weigh the countermeasures first, read [How to choose a countermeasure for a miss](answer-a-miss.md), and for when a permit is the right answer, [About deviation permits](../explanation/when-to-permit.md).
 
-The examples start from Acme's shop with coupons, the folder [`docs/examples/shop/coupons/`](../examples/shop/coupons/). There, `pym verify` prints this red rabbit, [falsely accepted](../reference/glossary.md#falselyaccepted), in its [clear-text log](../reference/reporters-and-logs.md#clear-text):
+The examples start from Acme's shop with coupons, the folder [`docs/examples/shop/coupons/`](../examples/shop/coupons/README.md). There, `pym verify` prints this red rabbit, [falsely accepted](../reference/glossary.md#falselyaccepted), in its [clear-text log](../reference/reporters-and-logs.md#clear-text):
 
 ```text
 [FalselyAccepted] StringLiteral

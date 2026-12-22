@@ -193,7 +193,7 @@ StrykerJS's `dashboard.baseUrl` ends with `/api/reports`, as in its default, `ht
 
 ## Time and memory beside StrykerJS, Stryker.NET, and Stryker4s
 
-On 2026-12-17, `pym`, StrykerJS, Stryker.NET, and Stryker4s each verified the same program, ported to its language, on the same machine. [`benchmark/strykers/harness/`](../../benchmark/strykers/harness/) has the program's ports and the scripts that ran and measured them, so you can run the benchmark again.
+On 2026-12-17, `pym`, StrykerJS, Stryker.NET, and Stryker4s each verified the same program, ported to its language, on the same machine. [`benchmark/strykers/harness/`](../../benchmark/strykers/harness/bench.md) has the program's ports and the scripts that ran and measured them, so you can run the benchmark again.
 
 **The program.** A batch command-line program that summarizes the lines of a web server's access log, written in TypeScript with 311 tests, then ported test for test to Ruby, C#, and Scala, so each port has the same 311 tests. Each tool verified two sizes of it: the program, and the program doubled, with a second copy of the program and of its 311 tests under another name.
 

@@ -23,7 +23,7 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
 
 2. **The red rabbits.** The [`progress` reporter](../reference/reporters-and-logs.md#progress) shows the time elapsed, the time that `pym` expects the rest to take, and how many red rabbits have run through your poka-yokes. When standard error isn't a terminal, as in CI, `pym` writes that line at most once every 10 seconds. If the remaining time is much longer than the green rabbit test took, most of the time goes to the red rabbits, and each change below cuts it. The table at the end of the log gives each file's red rabbits by status, and each of them is one more process that runs your poka-yokes.
 
-3. **The poka-yokes behind each red rabbit.** The clear-text log starts with every poka-yoke and the count of red rabbits it rejected or was a [control](../reference/glossary.md#controls) of. After the red rabbits' entries, it gives the average count of poka-yokes that each red rabbit ran through. In Acme's shop ([`docs/examples/shop/coupons/`](../examples/shop/coupons/)), the log starts with:
+3. **The poka-yokes behind each red rabbit.** The clear-text log starts with every poka-yoke and the count of red rabbits it rejected or was a [control](../reference/glossary.md#controls) of. After the red rabbits' entries, it gives the average count of poka-yokes that each red rabbit ran through. In Acme's shop ([`docs/examples/shop/coupons/`](../examples/shop/coupons/README.md)), the log starts with:
 
    ```text
    All poka-yokes

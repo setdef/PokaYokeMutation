@@ -8,7 +8,7 @@ This tutorial builds on [Find the defects your poka-yokes miss](find-what-your-p
 
 ## Start from Acme's shop
 
-You also need Git and a terminal. Copy the folder [`docs/examples/shop/changes/`](../examples/shop/changes/) of **Poka-Yoke Mutation**'s repository to a folder of your own, and open a terminal in your copy. It holds Acme's shop:
+You also need Git and a terminal. Copy the folder [`docs/examples/shop/changes/`](../examples/shop/changes/README.md) of **Poka-Yoke Mutation**'s repository to a folder of your own, and open a terminal in your copy. It holds Acme's shop:
 
 - `lib/invoice.rb`, the `Invoice` class, with line items, a subtotal, a discount once the subtotal reaches $100, a total, and whether the invoice is overdue on a given day;
 - `test/invoice_test.rb`, its poka-yokes, which [reject](../reference/glossary.md#rejected) every [red rabbit](../reference/glossary.md#red-rabbit) that `pym` makes from `lib/invoice.rb`;

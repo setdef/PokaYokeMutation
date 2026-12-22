@@ -22,7 +22,7 @@ It's mutation testing for Ruby and ERB, free and open source. It works on Ruby p
 - **Windows developers welcome.** mutant supports Linux and macOS. With PYM, your whole team can verify its poka-yokes, on Windows as well.
 - **Rails views, not only models.** A wrong condition in an ERB template reaches your users like any other bug. PYM makes red rabbits from your templates too.
 
-Take [a log-summary program](benchmark/strykers/harness/bench-rb/) whose 311 poka-yokes run every line and every branch. `pym` makes 1,874 red rabbits from it, and the poka-yokes miss 92 of them.
+Take [a log-summary program](benchmark/strykers/harness/bench.md) whose 311 poka-yokes run every line and every branch. `pym` makes 1,874 red rabbits from it, and the poka-yokes miss 92 of them.
 
 ## A first example
 

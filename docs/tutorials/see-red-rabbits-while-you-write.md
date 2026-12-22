@@ -8,7 +8,7 @@ The tutorial builds on [Find the defects your poka-yokes miss](find-what-your-po
 
 ## Start from the editor folder
 
-Copy the folder [`docs/examples/shop/editor/`](../examples/shop/editor/) of the **Poka-Yoke Mutation** repository to a folder of your own, and open a terminal in your copy. It holds the `Invoice` class in `lib/invoice.rb`, its poka-yokes in `test/invoice_test.rb`, and `pym`'s configuration file.
+Copy the folder [`docs/examples/shop/editor/`](../examples/shop/editor/README.md) of the **Poka-Yoke Mutation** repository to a folder of your own, and open a terminal in your copy. It holds the `Invoice` class in `lib/invoice.rb`, its poka-yokes in `test/invoice_test.rb`, and `pym`'s configuration file.
 
 `late_fee` is at the end of `lib/invoice.rb`. An invoice gets a week of grace after its due day, and once that week has passed, paying costs $5 more:
 

@@ -4,7 +4,7 @@
 
 This guide installs `pym`, the command of **Poka-Yoke Mutation**, for a Ruby project that has a bundle: a `Gemfile` (or `gems.rb`) and its lockfile, with `bundle install` already run. When you finish, `pym --version` prints the version, and `pym verify` runs your [poka-yokes](../reference/glossary.md#poka-yoke) on your project's Ruby, inside your project's bundle.
 
-The examples use Acme's shop, a Ruby library with Minitest poka-yokes, as in [`docs/examples/shop/first/`](../examples/shop/first/), on a Mac with Apple silicon. On Linux and Windows the steps are the same, with the gem for that platform; where a command differs, the step shows each.
+The examples use Acme's shop, a Ruby library with Minitest poka-yokes, as in [`docs/examples/shop/first/`](../examples/shop/first/README.md), on a Mac with Apple silicon. On Linux and Windows the steps are the same, with the gem for that platform; where a command differs, the step shows each.
 
 ## Before you start
 

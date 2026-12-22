@@ -10,7 +10,7 @@ Each tutorial is a lesson in **Poka-Yoke Mutation**: you follow its steps on Acm
 4. **[Keep the miss rate down as the code changes](keep-the-miss-rate-down.md).** Over a series of commits, we set the team's zones and `andon`, have a script fail the build when `pym` pulls the andon cord, answer the pull, and have `pym` reuse the results it stored in earlier [verifications](../reference/glossary.md#verification). It builds on the first and second tutorials.
 5. **[See red rabbits while you write poka-yokes](see-red-rabbits-while-you-write.md).** In Visual Studio Code, with Stryker Mutator's extension starting `pym serve stdio`, we write a poka-yoke for a new method while the editor shows its [red rabbits](../reference/glossary.md#red-rabbit) at their lines. It builds on the first tutorial.
 
-Each tutorial starts from a folder under [`docs/examples/shop/`](../examples/shop/) in Poka-Yoke Mutation's repository that holds the shop as that tutorial starts it. So with `pym` installed, you can start any tutorial fresh from its folder, and start it over whenever you like.
+Each tutorial starts from a folder under [`docs/examples/shop/`](../examples/shop/README.md) in Poka-Yoke Mutation's repository that holds the shop as that tutorial starts it. So with `pym` installed, you can start any tutorial fresh from its folder, and start it over whenever you like.
 
 If you get stuck, ask on the [Poka-Yoke Mutation forum](https://forum.setdef.com/c/pym/16), and say which tutorial and which step you were on.
 
