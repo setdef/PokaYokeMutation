@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
+#++
 
 require_relative "boot"
 
@@ -20,4 +22,6 @@ module Shop
     config.eager_load = false
   end
 end
+#--
 # SPDX-SnippetEnd
+#++

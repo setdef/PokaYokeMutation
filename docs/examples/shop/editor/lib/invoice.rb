@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
+#++
 
 # An invoice of Acme's shop. Each amount is in cents.
 class Invoice
@@ -53,4 +55,6 @@ class Invoice
     (day > due_on + GRACE_DAYS) ? LATE_FEE : 0
   end
 end
+#--
 # SPDX-SnippetEnd
+#++

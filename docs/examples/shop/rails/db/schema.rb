@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
+#++
 
 ActiveRecord::Schema[8.1].define do
   create_table("invoices", force: :cascade) do |t|
@@ -16,4 +18,6 @@ ActiveRecord::Schema[8.1].define do
     t.integer("quantity", null: false, default: 1)
   end
 end
+#--
 # SPDX-SnippetEnd
+#++

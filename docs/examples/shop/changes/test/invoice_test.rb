@@ -1,7 +1,10 @@
+# frozen_string_literal: true
+
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
-# frozen_string_literal: true
+#++
 
 require "date"
 require "invoice"
@@ -49,4 +52,6 @@ class InvoiceTest < Minitest::Test
     refute(invoice.overdue?(Date.new(2026, 12, 31)))
   end
 end
+#--
 # SPDX-SnippetEnd
+#++

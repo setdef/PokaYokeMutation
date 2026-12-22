@@ -22,7 +22,7 @@ cd shop-coupons
 bundle install
 ```
 
-The shop has Acme's `Invoice` in `lib/invoice.rb`, with its poka-yokes in `test/invoice_test.rb`. A teammate added coupons, in `lib/coupon.rb`. This page leaves out the file's first six lines, a magic comment and the license, which `pym` counts in the line numbers it prints:
+The shop has Acme's `Invoice` in `lib/invoice.rb`, with its poka-yokes in `test/invoice_test.rb`. A teammate added coupons, in `lib/coupon.rb`. This page leaves out the file's first eight lines, a magic comment and the license, which `pym` counts in the line numbers it prints:
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -97,7 +97,7 @@ Find this entry in the log:
 
 ```text
 [FalselyAccepted] StringLiteral
-lib/coupon.rb:35:5
+lib/coupon.rb:37:5
 -       "Coupon #{code}: #{percent}% off"
 +       ""
 Controls:
@@ -143,7 +143,7 @@ Each of the ten entries with no controls is a red rabbit whose change is in `Cou
 
 ```text
 [NoControls] MethodExpression
-lib/coupon.rb:17:9
+lib/coupon.rb:19:9
 -       new(code.upcase, Integer(percent))
 +       new(code.downcase, Integer(percent))
 ```
@@ -189,7 +189,7 @@ This is the hardest judgment of the tutorial, and it's normal to weigh it for a 
 
 ```text
 [FalselyAccepted] StringLiteral
-lib/coupon.rb:13:26
+lib/coupon.rb:15:26
 -       raise(ArgumentError, "a coupon takes 1 to 100 percent off") unless percent.between?(1, 100)
 +       raise(ArgumentError, "") unless percent.between?(1, 100)
 Controls:
@@ -254,7 +254,7 @@ pym verify
 `pym` warns about the name, and lists the names it takes:
 
 ```text
-lib/coupon.rb:13: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NullLiteral, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, SymbolLiteral, UnaryOperator.
+lib/coupon.rb:15: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NullLiteral, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, SymbolLiteral, UnaryOperator.
 ```
 
 The permit doesn't cover the red rabbit now, so your poka-yokes falsely accept it again, and the miss is back:

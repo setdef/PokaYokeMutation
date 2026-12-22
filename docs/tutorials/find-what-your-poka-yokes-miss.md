@@ -160,7 +160,7 @@ Next come the red rabbits that the poka-yokes missed. Find the one marked `[Fals
 
 ```text
 [FalselyAccepted] EqualityOperator
-lib/invoice.rb:31:6
+lib/invoice.rb:33:6
 -       (subtotal >= DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
 +       (subtotal > DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
 Controls:
@@ -174,7 +174,7 @@ The other five red rabbits are marked `[NoControls]`. All five change line 41, i
 
 ```text
 [NoControls] BlockStatement
-lib/invoice.rb:41:5
+lib/invoice.rb:43:5
 -       today > @due_on
 +       nil
 ```

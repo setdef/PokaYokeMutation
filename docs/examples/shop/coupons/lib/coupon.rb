@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
+#++
 
 # A coupon that takes a percentage off an invoice.
 class Coupon
@@ -35,4 +37,6 @@ class Coupon
     "Coupon #{code}: #{percent}% off"
   end
 end
+#--
 # SPDX-SnippetEnd
+#++

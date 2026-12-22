@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
+#++
 
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
@@ -18,4 +20,6 @@ module ActiveSupport
     fixtures :all
   end
 end
+#--
 # SPDX-SnippetEnd
+#++

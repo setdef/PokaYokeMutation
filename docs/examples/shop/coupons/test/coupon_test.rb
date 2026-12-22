@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
+#++
 
 require "minitest/autorun"
 require_relative "../lib/coupon"
@@ -34,4 +36,6 @@ class CouponTest < Minitest::Test
     assert_kind_of(String, Coupon.new("SPRING", 25).line)
   end
 end
+#--
 # SPDX-SnippetEnd
+#++

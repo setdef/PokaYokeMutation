@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
+#++
 
 # What a customer owes Acme's shop for one order: its line items, in cents, a
 # discount once the subtotal reaches a threshold, and the day it is due.
@@ -33,4 +35,6 @@ class Invoice < ApplicationRecord
     today > due_on
   end
 end
+#--
 # SPDX-SnippetEnd
+#++

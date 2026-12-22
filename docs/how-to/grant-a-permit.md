@@ -10,7 +10,7 @@ The examples start from Acme's shop with coupons, the folder [`docs/examples/sho
 
 ```text
 [FalselyAccepted] StringLiteral
-lib/coupon.rb:22:26
+lib/coupon.rb:24:26
 -       raise(ArgumentError, "a coupon takes 1 to 100 percent off") unless percent.between?(1, 100)
 +       raise(ArgumentError, "") unless percent.between?(1, 100)
 Controls:
@@ -86,7 +86,7 @@ A wider permit covers red rabbits that you haven't looked at. In the coupons, a 
 If `pym` prints a warning for the comment, the comment has a name that isn't a language construct's, and `pym` leaves that name out of the permit. With `StringLitteral` for `StringLiteral`, the red rabbit stays falsely accepted, and `pym` prints:
 
 ```text
-lib/coupon.rb:22: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NullLiteral, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, SymbolLiteral, UnaryOperator.
+lib/coupon.rb:24: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NullLiteral, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, SymbolLiteral, UnaryOperator.
 ```
 
 Correct the name, and run a verification again.

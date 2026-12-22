@@ -22,7 +22,7 @@ cd shop-rails
 bundle install
 ```
 
-The shop is a Rails app with the parts of Rails that it uses: its models, a layout, and a SQLite database. Its `Invoice` model is in `app/models/invoice.rb`. Here it is without the file's first six lines, a magic comment and the license, which `pym` counts in the line numbers it prints:
+The shop is a Rails app with the parts of Rails that it uses: its models, a layout, and a SQLite database. Its `Invoice` model is in `app/models/invoice.rb`. Here it is without the file's first eight lines, a magic comment and the license, which `pym` counts in the line numbers it prints:
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -182,7 +182,7 @@ Find this entry in the log, the one red rabbit of the models that your poka-yoke
 
 ```text
 [FalselyAccepted] EqualityOperator
-app/models/invoice.rb:23:6
+app/models/invoice.rb:25:6
 -       (subtotal >= DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
 +       (subtotal > DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
 Controls:

@@ -169,37 +169,37 @@ All poka-yokes/invoice_test.rb
   ✓ test_the_subtotal_adds_each_price_times_its_quantity (rejected 1)
 
 [NoControls] BlockStatement
-lib/invoice.rb:50:5
+lib/invoice.rb:53:5
 -       overdue?(day) ? 5_00 : 0
 +       nil
 
 [NoControls] BlockStatement
-lib/invoice.rb:50:21
+lib/invoice.rb:53:21
 -       overdue?(day) ? 5_00 : 0
 +       overdue?(day) ? nil : 0
 
 [NoControls] BlockStatement
-lib/invoice.rb:50:28
+lib/invoice.rb:53:28
 -       overdue?(day) ? 5_00 : 0
 +       overdue?(day) ? 5_00 : nil
 
 [NoControls] ConditionalExpression
-lib/invoice.rb:50:5
+lib/invoice.rb:53:5
 -       overdue?(day) ? 5_00 : 0
 +       true ? 5_00 : 0
 
 [NoControls] ConditionalExpression
-lib/invoice.rb:50:5
+lib/invoice.rb:53:5
 -       overdue?(day) ? 5_00 : 0
 +       false ? 5_00 : 0
 
 [NoControls] NumberLiteral
-lib/invoice.rb:50:21
+lib/invoice.rb:53:21
 -       overdue?(day) ? 5_00 : 0
 +       overdue?(day) ? 0 : 0
 
 [NoControls] NumberLiteral
-lib/invoice.rb:50:28
+lib/invoice.rb:53:28
 -       overdue?(day) ? 5_00 : 0
 +       overdue?(day) ? 5_00 : 1
 

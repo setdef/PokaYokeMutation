@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
+#--
 # SPDX-SnippetBegin
 # SPDX-License-Identifier: MIT-0
 # SPDX-SnippetCopyrightText: 2026 setdef
+#++
 
 require "date"
 require "minitest/autorun"
@@ -50,4 +52,6 @@ class InvoiceTest < Minitest::Test
     assert_equal(5_00, @invoice.late_fee(Date.new(2027, 1, 8)))
   end
 end
+#--
 # SPDX-SnippetEnd
+#++
