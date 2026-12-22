@@ -6,7 +6,8 @@
 # of files, the statuses that the glossary writes in code font, and the
 # names of options that hold a dot or a hyphen. Linked: the first use on the
 # page of each term of the glossary. Escaped: `*` and `<` in plain text. Left
-# as they are: headings, fenced code, code spans, links, and HTML comments.
+# as they are: headings, fenced code, code spans, links, web addresses,
+# which GitHub links, and HTML comments.
 # Literal text that holds none of these marks, such as a KDL snippet or an
 # option whose name is one word, stays plain.
 class PageMarkup

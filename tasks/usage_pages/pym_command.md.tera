@@ -117,5 +117,5 @@ Default: {% for value in flag.default %}`{{ value }}`{% if not loop.last %}, {% 
 
 ## Help
 
-{{ spec.after_help | escape_md }}
+{{ spec.after_help | trim | escape_md | replace(from="\n", to="\n\n") }}
 {%- endif %}

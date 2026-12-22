@@ -355,5 +355,6 @@ pym help verify
 
 ## Help
 
-Documentation: https:`//github.com/setdef/PokaYokeMutation/blob/trunk/docs/README.md`
-Problems: https:`//forum.setdef.com/c/pym/16`
+Documentation: https://github.com/setdef/PokaYokeMutation/blob/trunk/docs/README.md
+
+Problems: https://forum.setdef.com/c/pym/16

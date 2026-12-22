@@ -8,14 +8,14 @@ require_relative("glossary_terms")
 # linked to its heading. Literal text is `pym` and its commands, a flag, a
 # value of KDL such as #null, a word in quotes, a name of an environment
 # variable, a file's path or name, a status, and the name of an option that
-# holds a dot or a hyphen. The page's headings, code, links, and HTML
-# comments stay as they are.
+# holds a dot or a hyphen. The page's headings, code, links, web addresses,
+# and HTML comments stay as they are.
 #
 #   PageMarkup.new(terms, %w[zone.red]).call("pym reads zone.red.") # => "`pym` reads `zone.red`."
 class PageMarkup
   FENCE = /\A```/
   KEPT_LINE = /\A(?:\#{1,6} |<!--)/
-  KEPT = /`[^`]*`|\[[^\]]*\]\([^)]*\)|<!--.*?-->/
+  KEPT = %r{`[^`]*`|\[[^\]]*\]\([^)]*\)|<!--.*?-->|\bhttps?://[^\s<>]*[^\s<>.,;:!?)]}
   LITERALS = [
     /"[^"\n]+"/,
     /\bpym(?: serve (?:stdio|socket)| (?:verify|init|serve|help))?\b/,
