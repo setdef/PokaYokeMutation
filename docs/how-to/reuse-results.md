@@ -47,7 +47,7 @@ Reusing the stored results of 33 red rabbits from the verification of 2026-12-19
 **You changed anything else that the results rest on.** `pym` runs every red rabbit through your poka-yokes again, and says what changed: the files in [scope](../reference/glossary.md#scope), the options that the results rest on, the project's Ruby, the build of `pym`, or the files that your poka-yokes loaded. After you change one file in scope, `pym` runs every red rabbit through your poka-yokes again, not only that file's. Here is the line after you add a comment to `lib/coupon.rb`:
 
 ```text
-Running every red rabbit through your poka-yokes, and storing the results in reports/pym-incremental.json: the files in scope changed since the verification of 2026-12-06 22:56:02 UTC.
+Running every red rabbit through your poka-yokes, and storing the results in reports/pym-incremental.json: the files in scope changed since the verification of 2026-12-19 21:32:24 UTC.
 ```
 
 When you change an option that only affects what `pym` does with the results, such as `reporters`, `zone.yellow`, `zone.red`, or `andon`, `pym` still reuses them. When you change one that affects how it runs red rabbits through your poka-yokes, such as `concurrency` or a time limit, it runs every red rabbit again, so give each verification whose results you want to reuse the same values. [About reusing stored results](../explanation/stored-results.md) explains what a stored result rests on, and why.

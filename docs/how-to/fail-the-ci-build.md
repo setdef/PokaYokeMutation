@@ -27,10 +27,10 @@ A miss rate of exactly 25% doesn't pull the cord, and any miss rate over 25% doe
 
 To have `pym` pull the cord in CI alone, leave the file as it is and give the flag on the job's command line instead: `pym verify --andon 25`. `pym` uses a flag's value in place of the option's value in the file, as [`pym verify`](../reference/pym-command.md#pym-verify) describes.
 
-Check the value where you work before you push it. Run `pym verify`, and read the last line on standard error. When the miss rate is over `andon`, `pym` writes the line that the job's log will show, and `echo $?` prints `1`. For example, from a verification of [Acme's shop with coupons](../examples/shop/coupons/) with `andon` set to 20:
+Check the value where you work before you push it. Run `pym verify`, and read the last line on standard error. When the miss rate is over `andon`, `pym` writes the line that the job's log will show, and `echo $?` prints `1`. For example, from a verification of [Acme's shop with coupons](../examples/shop/coupons/) with `andon` set to 15:
 
 ```text
-Andon cord pulled: the miss rate, 21.57%, is over 20% (andon).
+Andon cord pulled: the miss rate, 18.46%, is over 15% (andon).
 ```
 
 When the miss rate is at or below `andon`, `pym` doesn't write that line, and the status is 0.

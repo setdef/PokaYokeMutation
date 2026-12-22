@@ -16,14 +16,14 @@ This page is for you if you have used [StrykerJS](https://stryker-mutator.io/doc
 | Initial test run, or dry run | [Green rabbit test](glossary.md#green-rabbit-test) |
 | The tests that cover a mutant | The red rabbit's [controls](glossary.md#controls) |
 | Static mutant | [Static red rabbit](glossary.md#static-red-rabbit) |
-| Disable comment | [Deviation permit](glossary.md#deviation-permit) |
+| A disable comment, or Stryker4s's `@SuppressWarnings` annotation | [Deviation permit](glossary.md#deviation-permit) |
 | Mutation score | 100 minus the [miss rate](glossary.md#miss-rate) |
 | Mutation score based on covered code | 100 minus the [miss rate based on controlled red rabbits](glossary.md#miss-rate-based-on-controlled-red-rabbits) |
 | The colors of the `high` and `low` thresholds | The [zones](glossary.md#zone) |
 | The `break` threshold, and exit code 1 | [`andon`](pym-config-kdl.md#andon), and the pull of the [andon](glossary.md#andon) cord |
 | Worker | A process that runs your poka-yokes, numbered in [`PYM_WORKER`](processes.md) |
-| `stryker run` | [`pym verify`](pym-command.md#pym-verify) |
-| `stryker init` | [`pym init`](pym-command.md#pym-init) |
+| StrykerJS's `stryker run` | [`pym verify`](pym-command.md#pym-verify) |
+| StrykerJS's `stryker init` | [`pym init`](pym-command.md#pym-init) |
 
 ### Miss rates and mutation scores
 
@@ -39,10 +39,10 @@ A mutation score is the share of the mutants that your tests detected, so higher
 
 ### Language constructs and mutators
 
-`pym` simulates errors in 16 language constructs. Their names are StrykerJS's mutator names, and you write them the same way in a deviation permit or in [`permit`](pym-config-kdl.md#permit):
+`pym` simulates errors in 19 language constructs. Fifteen of their names are StrykerJS's mutator names, and you write those the same way in a deviation permit or in [`permit`](pym-config-kdl.md#permit):
 
 - In both: `ArithmeticOperator`, `ArrayDeclaration`, `AssignmentOperator`, `BlockStatement`, `BooleanLiteral`, `CallExpression`, `ConditionalExpression`, `EqualityOperator`, `LogicalOperator`, `MethodExpression`, `ObjectLiteral`, `OptionalChaining`, `Regex`, `StringLiteral`, and `UnaryOperator`.
-- In `pym` alone: `RangeOperator`, for Ruby's ranges.
+- In `pym` alone: `NullLiteral`, for `nil`; `NumberLiteral`, for numbers; `RangeOperator`, for ranges; and `SymbolLiteral`, for symbols.
 - In StrykerJS alone: `ArrowFunction` and `UpdateOperator`.
 
 The names match, but `pym` simulates errors in Ruby's syntax, so its changes differ from those StrykerJS makes in JavaScript. [Language constructs](language-constructs.md) lists the changes in each.
@@ -121,7 +121,7 @@ Any StrykerJS option that has no counterpart in this table is unknown to `pym`: 
 Stryker's thresholds are floors on the mutation score, and `pym`'s are ceilings on the miss rate, so each is 100 minus its counterpart:
 
 - `zone.yellow` is 100 minus `thresholds.high`, and `zone.red` is 100 minus `thresholds.low`. The defaults, 20 and 40, are 100 minus Stryker's 80 and 60.
-- `andon` is 100 minus `thresholds.break`. Its default, none, is Stryker's `null`: `pym` never pulls the andon cord.
+- `andon` is 100 minus `thresholds.break`. Its default, none, is StrykerJS's `null`: `pym` never pulls the andon cord. Stryker.NET and Stryker4s give `break` a default of 0, which never fails a build either.
 - A value equal to its threshold falls on the same side in both. A miss rate of exactly `zone.yellow` is in the green zone, as a mutation score of exactly `high` is green. At a miss rate of exactly `andon`, `pym` doesn't pull the cord, as StrykerJS doesn't exit with code 1 at a score of exactly `break`.
 - `pym` accepts only whole numbers for `zone.yellow` and `zone.red`, while StrykerJS accepts fractions for its thresholds. For `andon`, `pym` accepts a fraction too.
 - `pym` stops with exit status 2 when `zone.yellow` is above `zone.red`.
@@ -155,7 +155,7 @@ StrykerJS's `dashboard.baseUrl` ends with `/api/reports`, as in its default, `ht
 
 `pym` has none of these:
 
-| StrykerJS or Stryker.NET | In `pym` |
+| StrykerJS | In `pym` |
 | - | - |
 | `plugins`, `appendPlugins` | No counterpart |
 | `checkers`, `checkerNodeArgs` | No counterpart |
@@ -176,6 +176,8 @@ StrykerJS's `dashboard.baseUrl` ends with `/api/reports`, as in its default, `ht
 | `disableTypeChecks`, `tsconfigFile`, `mutator.plugins`, `packageManager` | No counterpart |
 | A mutation range, such as `src/app.js:1-11`, in `mutate` | No counterpart |
 | The `dots` and `event-recorder` reporters | No counterpart |
+| The `progress-append-only` reporter | No counterpart: where standard error isn't a terminal, the `progress` reporter writes a new line at most once every 10 seconds |
+| `maxConcurrentTestRunners`, which StrykerJS deprecates | No counterpart: use `concurrency` |
 
 ## Files
 

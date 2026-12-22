@@ -2,7 +2,7 @@
 
 This guide installs `pym`, the command of **Poka-Yoke Mutation**, for a Ruby project that has a bundle: a `Gemfile` (or `gems.rb`) and its lockfile, with `bundle install` already run. When you finish, `pym --version` prints the version, and `pym verify` runs your [poka-yokes](../reference/glossary.md#poka-yoke) on your project's Ruby, inside your project's bundle.
 
-The examples use Acme's shop, a Ruby library with Minitest poka-yokes, on a Mac with Apple silicon. On Linux and Windows the steps are the same, with the gem for that platform; where a command differs, the step shows each.
+The examples use Acme's shop, a Ruby library with Minitest poka-yokes, as in [`docs/examples/shop/first/`](../examples/shop/first/), on a Mac with Apple silicon. On Linux and Windows the steps are the same, with the gem for that platform; where a command differs, the step shows each.
 
 ## Before you start
 
@@ -80,7 +80,7 @@ pym verify
 `pym` first runs your poka-yokes on your unchanged code, in the [green rabbit test](../reference/glossary.md#green-rabbit-test). A line that starts with `In the green rabbit test` shows that `pym` started your project's Ruby, set up your bundle, and loaded your poka-yokes:
 
 ```text
-In the green rabbit test, 2 poka-yokes accepted your unchanged code in 0 seconds: 1 ms inside the poka-yokes and 0 ms outside them, which pym adds to each red rabbit's time limit.
+In the green rabbit test, 3 poka-yokes accepted your unchanged code in 0 seconds: 1 ms inside the poka-yokes and 0 ms outside them, which pym adds to each red rabbit's time limit.
 ```
 
 If `pym` ends with exit status 2 before that line, [How to fix a verification that ends with status 2](fix-a-verification-that-cant-finish.md) has what to do for each cause.
@@ -90,7 +90,7 @@ If `pym` ends with exit status 2 before that line, [How to fix a verification th
 The gem holds a man page and a completion script for each of five shells, in its `man` and `completions` folders. `gem contents pym` lists them with the gem's other files. To read the man page without installing it, give `man` its path:
 
 ```sh
-man "$(gem contents pym | grep '/man/pym.1$')"
+man "$(gem contents pym | grep '/man/pym.1$' | head -n 1)"
 ```
 
 To install the man page, copy `man/pym.1` into a `man1` folder on your `MANPATH`, such as `~/.local/share/man/man1`.

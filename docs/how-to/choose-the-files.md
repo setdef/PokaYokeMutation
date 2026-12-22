@@ -38,55 +38,56 @@ Invoice total: <%= invoice.total %>
 Run `pym verify`, and read the File column of the miss-rate table at the end of the clear-text log. With the default scope, the shop's log ends like this:
 
 ```text
-------------|---------------------|------------|-----------|--------------------|---------------|----------------|----------------|
-            |         % Miss rate |            |           |                    |               |                |                |
-File        |  total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
-------------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   |  24.53 |       4.76 |         40 |         0 |                  2 |            11 |              0 |              0 |
- rates      | 100.00 |     100.00 |          0 |         0 |                  0 |             2 |              0 |              0 |
-  table.rb  | 100.00 |     100.00 |          0 |         0 |                  0 |             2 |              0 |              0 |
- coupon.rb  |  52.38 |      16.67 |         10 |         0 |                  2 |             9 |              0 |              0 |
- invoice.rb |   0.00 |       0.00 |         30 |         0 |                  0 |             0 |              0 |              0 |
-------------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 24.53%, in the yellow zone.
+-------------------|---------------------|------------|-----------|--------------------|---------------|----------------|----------------|
+                   |         % Miss rate |            |           |                    |               |                |                |
+File               |  total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
+-------------------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
+All files          |  26.39 |       3.64 |         53 |         0 |                  2 |            17 |              0 |              0 |
+ rates             | 100.00 |     100.00 |          0 |         0 |                  0 |             6 |              0 |              0 |
+  table.rb         | 100.00 |     100.00 |          0 |         0 |                  0 |             6 |              0 |              0 |
+ receipts          | 100.00 |     100.00 |          0 |         0 |                  0 |             1 |              0 |              0 |
+  receipt.text.erb | 100.00 |     100.00 |          0 |         0 |                  0 |             1 |              0 |              0 |
+ coupon.rb         |  44.44 |      11.76 |         15 |         0 |                  2 |            10 |              0 |              0 |
+ invoice.rb        |   0.00 |       0.00 |         38 |         0 |                  0 |             0 |              0 |              0 |
+-------------------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
+Miss rate 26.39%, in the yellow zone.
 ```
 
-The generated file is in scope, and its two [red rabbits](../reference/glossary.md#red-rabbit) have [no controls](../reference/glossary.md#nocontrols). The template isn't in the table: before the green rabbit test, `pym` printed this warning on standard error:
-
-```text
-Warning: pym leaves out 1 ERB template, which the default scope patterns match, because it doesn't make red rabbits from ERB templates. Name the files you want in scope, as in --scope "lib/**/*.rb", to choose your own.
-```
+The generated file is in scope, and its six [red rabbits](../reference/glossary.md#red-rabbit) have [no controls](../reference/glossary.md#nocontrols). The template is in scope too: `pym` makes red rabbits from the Ruby in an ERB template's tags, and no [poka-yoke](../reference/glossary.md#poka-yoke) of the shop renders the receipt, so its red rabbit has no controls either. On Windows, `pym` stops with exit status 2 instead, because the template is in the default scope; [Leave ERB templates out on Windows](#leave-erb-templates-out-on-windows) has what to do.
 
 ## Write the patterns in the configuration file
 
-Add `scope` to `.config/pym/config.kdl`, with a pattern for each set of files you want and a pattern that starts with `!` for each set you want left out. For the shop, that is every Ruby file in `lib/` except the generated ones:
+Add `scope` to `.config/pym/config.kdl`, with a pattern for each set of files you want and a pattern that starts with `!` for each set you want left out. For the shop, that is every Ruby file and every ERB template in `lib/`, except the generated files:
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
 <!-- SPDX-SnippetCopyrightText: 2026 setdef -->
 ```kdl
 test-runner minitest
-scope "lib/**/*.rb" "!lib/rates/**/*.rb"
+scope "lib/**/*.rb" "lib/**/*.erb" "!lib/rates/**/*.rb"
 ```
 <!-- SPDX-SnippetEnd -->
 
-Run `pym verify` again. The table has only the files you chose, and `pym` doesn't warn about the template, because none of your patterns matches it:
+Run `pym verify` again. The table has only the files you chose:
 
 ```text
-------------|--------------------|------------|-----------|--------------------|---------------|----------------|----------------|
-            |        % Miss rate |            |           |                    |               |                |                |
-File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
-------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 21.57 |       4.76 |         40 |         0 |                  2 |             9 |              0 |              0 |
- coupon.rb  | 52.38 |      16.67 |         10 |         0 |                  2 |             9 |              0 |              0 |
- invoice.rb |  0.00 |       0.00 |         30 |         0 |                  0 |             0 |              0 |              0 |
-------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 21.57%, in the yellow zone.
+-------------------|---------------------|------------|-----------|--------------------|---------------|----------------|----------------|
+                   |         % Miss rate |            |           |                    |               |                |                |
+File               |  total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
+-------------------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
+All files          |  19.70 |       3.64 |         53 |         0 |                  2 |            11 |              0 |              0 |
+ receipts          | 100.00 |     100.00 |          0 |         0 |                  0 |             1 |              0 |              0 |
+  receipt.text.erb | 100.00 |     100.00 |          0 |         0 |                  0 |             1 |              0 |              0 |
+ coupon.rb         |  44.44 |      11.76 |         15 |         0 |                  2 |            10 |              0 |              0 |
+ invoice.rb        |   0.00 |       0.00 |         38 |         0 |                  0 |             0 |              0 |              0 |
+-------------------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
+Miss rate 19.70%, in the green zone.
 ```
 
 Keep these in mind as you write the patterns:
 
-- `pym` uses your `scope` in place of the whole default, its `!` patterns for test and spec files included. If your patterns reach a folder that holds [poka-yokes](../reference/glossary.md#poka-yoke), add a `!` pattern for them, such as `"!**/test/**/*"`.
+- `pym` uses your `scope` in place of the whole default, its `!` patterns for test and spec files included. If your patterns reach a folder that holds poka-yokes, add a `!` pattern for them, such as `"!**/test/**/*"`.
+- With patterns that end in `.rb` alone, `pym` leaves your ERB templates out. Add a pattern for them, such as `"lib/**/*.erb"` for the shop, unless you run `pym` on Windows.
 - `pym` reads the patterns in order. For a `!` pattern, it leaves out the files that it matches among those that the patterns before it matched, and a pattern after it can bring some of them back.
 - Write each pattern in quotes. Outside quotes, KDL reads `/*` as the start of a comment, and `pym` stops with status 2:
 
@@ -137,8 +138,8 @@ In the shop, bash finds one file, the generated one. `pym` makes red rabbits fro
           |         % Miss rate |            |           |                    |               |                |                |
 File      |  total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ----------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files | 100.00 |     100.00 |          0 |         0 |                  0 |             2 |              0 |              0 |
- table.rb | 100.00 |     100.00 |          0 |         0 |                  0 |             2 |              0 |              0 |
+All files | 100.00 |     100.00 |          0 |         0 |                  0 |             6 |              0 |              0 |
+ table.rb | 100.00 |     100.00 |          0 |         0 |                  0 |             6 |              0 |              0 |
 ----------|--------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
 Miss rate 100.00%, in the red zone.
 ```
@@ -179,7 +180,7 @@ pym verify -s 'lib/legacy[[]2019].rb'
 <!-- SPDX-License-Identifier: MIT-0 -->
 <!-- SPDX-SnippetCopyrightText: 2026 setdef -->
 ```kdl
-scope "lib/**/*.rb" "!lib/rates/**/*.rb" "!lib/legacy[[]2019].rb"
+scope "lib/**/*.rb" "lib/**/*.erb" "!lib/rates/**/*.rb" "!lib/legacy[[]2019].rb"
 ```
 <!-- SPDX-SnippetEnd -->
 

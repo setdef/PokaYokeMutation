@@ -2,7 +2,7 @@
 
 ![Pym, the red rabbit, lifts a wooden stencil frame from a scroll. The lines that the frame covered are clean, and red ink smudges the lines around them.](../images/stencil-frame.webp)
 
-A [deviation permit](glossary.md#deviation-permit) comment is a Ruby comment, in a file of the [scope](glossary.md#scope), with which you exempt [red rabbits](glossary.md#red-rabbit) from the [verification](glossary.md#verification). `pym` reads these comments in each file as it makes the file's red rabbits. It still makes each red rabbit that a permit comment covers, gives it the status [`Ignored`](glossary.md#ignored) with the comment's reason, and doesn't run it through your [poka-yokes](glossary.md#poka-yoke). What an `Ignored` red rabbit counts for is on [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md).
+A [deviation permit](glossary.md#deviation-permit) comment is a Ruby comment, in a file of the [scope](glossary.md#scope), or in an ERB template's tag, with which you exempt [red rabbits](glossary.md#red-rabbit) from the [verification](glossary.md#verification). `pym` reads these comments in each file as it makes the file's red rabbits. It still makes each red rabbit that a permit comment covers, gives it the status [`Ignored`](glossary.md#ignored) with the comment's reason, and doesn't run it through your [poka-yokes](glossary.md#poka-yoke). What an `Ignored` red rabbit counts for is on [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md).
 
 This page has the grammar of the comments. To permit a [language construct](glossary.md#language-construct) in every file, use the [`permit`](pym-config-kdl.md#permit) option instead. [How to grant a deviation permit for red rabbits](../how-to/grant-a-permit.md) has the steps and the choice between the two, and [About deviation permits](../explanation/when-to-permit.md) has when to grant one.
 
@@ -120,7 +120,7 @@ LATE_FEE_MESSAGE = "A late fee applies to this invoice.".freeze
 The warning that `pym verify` printed for a misspelled name in `lib/invoice.rb`:
 
 ```text
-lib/invoice.rb:23: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, UnaryOperator.
+lib/invoice.rb:23: warning: "StringLitteral" isn't the name of a language construct, so pym leaves it out of this comment. The valid names are ArithmeticOperator, ArrayDeclaration, AssignmentOperator, BlockStatement, BooleanLiteral, CallExpression, ConditionalExpression, EqualityOperator, LogicalOperator, MethodExpression, NullLiteral, NumberLiteral, ObjectLiteral, OptionalChaining, RangeOperator, Regex, StringLiteral, SymbolLiteral, UnaryOperator.
 ```
 
 ## The reason
@@ -144,4 +144,41 @@ lib/invoice.rb:23: warning: "StringLitteral" isn't the name of a language constr
 - Write `next-line` with its hyphen. In `# pym permit next line StringLiteral`, `pym` reads `next line StringLiteral` as one name, which isn't a language construct's, and prints the warning in [Names and `all`](#names-and-all).
 - Write at least one name. `# pym permit` and `# pym end permit` alone are ordinary comments. In `# pym permit next-line` with no names, `pym` reads `next` as a name, and prints the warning.
 
-`pym` reads only Ruby's `#` comments in code. A `# pym permit` inside a string or a heredoc, inside an `=begin` and `=end` block comment, or after `__END__` is text, and `pym` doesn't read it as a permit.
+In a Ruby file, `pym` reads only Ruby's `#` comments in code. A `# pym permit` inside a string or a heredoc, inside an `=begin` and `=end` block comment, or after `__END__` is text, and `pym` doesn't read it as a permit.
+
+## In an ERB template
+
+In an ERB template, write a permit comment in a comment tag, `<%#`, or as a Ruby comment in a Ruby tag, `<%`. Both have the forms, names, reason, and spacing of a comment in a Ruby file, and each covers lines of the template:
+
+- A `next-line` comment covers the next line that holds a Ruby tag, and skips the lines of text before it.
+- A comment without `next-line` covers the rest of the template, or the lines up to a `# pym end permit` comment that lists the same language construct.
+- The warning for a name that isn't a language construct's has the template's path and the comment's line, as for a Ruby file.
+
+**Example.** A receipt of Acme's shop, in `lib/receipts/receipt.text.erb`. The comment covers line 3, the next line with a Ruby tag, and not the heading on line 2:
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+
+```erb
+<%# pym permit next-line all: the receipt is for people, and no program reads it %>
+<h1>Receipt</h1>
+Invoice total: <%= invoice.total %>
+```
+
+<!-- SPDX-SnippetEnd -->
+
+**Example.** A permit as a Ruby comment in a Ruby tag, which covers the words of the heading, and a comment tag that ends it, so that the red rabbits of the thanks run through your poka-yokes as usual:
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+
+```erb
+<% # pym permit StringLiteral: words for people %>
+<h1><%= "Receipt" %></h1>
+<%# pym end permit StringLiteral %>
+<p><%= "Thank you" %></p>
+```
+
+<!-- SPDX-SnippetEnd -->

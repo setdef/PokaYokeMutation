@@ -141,9 +141,9 @@ Then `pym` prints its log. It starts with your poka-yokes, and how many red rabb
 
 ```text
 All poka-yokes/invoice_test.rb
-  ✓ test_no_discount_below_the_threshold (rejected 11)
+  ✓ test_no_discount_below_the_threshold (rejected 14)
   ✓ test_subtotal_adds_each_price_times_its_quantity (rejected 1)
-  ✓ test_ten_percent_off_from_the_threshold (rejected 5)
+  ✓ test_ten_percent_off_from_the_threshold (rejected 7)
 ```
 
 Next come the red rabbits that the poka-yokes missed. Find the one marked `[FalselyAccepted]`:
@@ -174,14 +174,14 @@ No poka-yoke calls `overdue?`, so none ran the code these red rabbits change, an
 Both kinds are [misses](../reference/glossary.md#miss). The log ends with a table of the counts, and the [miss rate](../reference/glossary.md#miss-rate):
 
 ```text
-All files   | 26.09 |       5.56 |         17 |         0 |                  1 |             5 |              0 |              0 |
+All files   | 21.43 |       4.35 |         22 |         0 |                  1 |             5 |              0 |              0 |
 ```
 
 ```text
-Miss rate 26.09%, in the yellow zone.
+Miss rate 21.43%, in the yellow zone.
 ```
 
-Of the 23 red rabbits, your poka-yokes rejected 17 and missed 6, which makes a miss rate of 26.09%. Lower is better. `pym` shows the miss rate in a [zone](../reference/glossary.md#zone): with the defaults, a miss rate over 20% is in the yellow zone, and one over 40% is in the red zone. You change those limits with [`zone.yellow`](../reference/pym-config-kdl.md#zoneyellow) and [`zone.red`](../reference/pym-config-kdl.md#zonered).
+Of the 28 red rabbits, your poka-yokes rejected 22 and missed 6, which makes a miss rate of 21.43%. Lower is better. `pym` shows the miss rate in a [zone](../reference/glossary.md#zone): with the defaults, a miss rate over 20% is in the yellow zone, and one over 40% is in the red zone. You change those limits with [`zone.yellow`](../reference/pym-config-kdl.md#zoneyellow) and [`zone.red`](../reference/pym-config-kdl.md#zonered).
 
 ## Find the red rabbit in the HTML log
 
@@ -215,14 +215,14 @@ pym verify
 The strengthened poka-yoke rejected one more red rabbit than before, and the log has no `[FalselyAccepted]` entry:
 
 ```text
-  ✓ test_ten_percent_off_from_the_threshold (rejected 6)
+  ✓ test_ten_percent_off_from_the_threshold (rejected 8)
 ```
 
 ```text
-Miss rate 21.74%, in the yellow zone.
+Miss rate 17.86%, in the green zone.
 ```
 
-The five red rabbits that change `overdue?` are left, still with no controls.
+The miss rate is in the green zone, and the five red rabbits that change `overdue?` are left, still with no controls. A miss rate in the green zone doesn't mean that every miss has its answer, so we answer those five too.
 
 ## Implement a poka-yoke
 
@@ -259,8 +259,6 @@ The poka-yoke you added rejected all five red rabbits that change `overdue?`, so
 Miss rate 0.00%, in the green zone.
 ```
 
-The miss rate is in the green zone.
-
 ## Pull the andon cord
 
 A zone only shows where the miss rate stands. To have `pym` signal a miss rate that's too high, set [`andon`](../reference/pym-config-kdl.md#andon): when the miss rate is over that value, `pym` pulls the [andon](../reference/glossary.md#andon) cord, by exiting with status 1, so that a CI build can fail. Your team chooses the value; [About the zones and the andon cord](../explanation/zones-and-the-andon-cord.md) discusses how. Here we set it to 0, so that `pym` pulls the cord for any miss. Add the line to `.config/pym/config.kdl`:
@@ -291,7 +289,7 @@ pym verify
 The red rabbit at line 31 is falsely accepted again, and `pym` pulls the cord:
 
 ```text
-Andon cord pulled: the miss rate, 4.35%, is over 0% (andon).
+Andon cord pulled: the miss rate, 3.57%, is over 0% (andon).
 ```
 
 Check the status that `pym` exited with (in PowerShell, `echo $LASTEXITCODE`):

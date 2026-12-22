@@ -23,7 +23,7 @@ If your team accepts the red rabbit's defect instead, with a reason it can state
 
 ```text
 [FalselyAccepted] EqualityOperator
-lib/invoice.rb:19:5
+lib/invoice.rb:27:5
 -       subtotal >= DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0
 +       subtotal > DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0
 Controls:
@@ -38,7 +38,7 @@ Controls:
 
 An entry with `[NoControls]` has the first four parts and no `Controls:` list. The HTML log, `reports/mutation/mutation.html`, shows the same red rabbits beside your code. [Reporters and their logs](../reference/reporters-and-logs.md) describes each log, and [Statuses, counts, and miss rates](../reference/statuses-counts-and-miss-rates.md) has the rule behind each status.
 
-Several entries at one place usually call for one countermeasure: in Acme's shop, five red rabbits with no controls are at `lib/invoice.rb:27:5`, and one new poka-yoke rejects all five.
+Several entries at one place usually call for one countermeasure: in Acme's shop, five red rabbits with no controls are at `lib/invoice.rb:37:5`, and one new poka-yoke rejects all five.
 
 ## When nothing needs the code, remove it
 
@@ -48,7 +48,7 @@ This entry comes from a later verification, after Acme's shop added a constant t
 
 ```text
 [FalselyAccepted] StringLiteral
-lib/invoice.rb:4:14
+lib/invoice.rb:5:14
 -     CURRENCY = "USD"
 +     CURRENCY = ""
 Ran this red rabbit through every poka-yoke.
@@ -58,11 +58,11 @@ Nothing in Acme's shop reads `CURRENCY`, so the countermeasure is to delete the 
 
 ## When the red rabbit has no controls, implement a poka-yoke
 
-`[NoControls]` means that no poka-yoke ran the line, so none could reject a red rabbit there. Implement a poka-yoke that runs the line and checks its result. This is one of the five entries at line 27, where `Invoice#overdue?` compares a day with the invoice's due date:
+`[NoControls]` means that no poka-yoke ran the line, so none could reject a red rabbit there. Implement a poka-yoke that runs the line and checks its result. This is one of the five entries at line 37, where `Invoice#overdue?` compares a day with the invoice's due date:
 
 ```text
 [NoControls] EqualityOperator
-lib/invoice.rb:27:5
+lib/invoice.rb:37:5
 -       today > @due_on
 +       today >= @due_on
 ```

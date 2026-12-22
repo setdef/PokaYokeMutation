@@ -96,10 +96,10 @@ In a verification that `pym` finishes, the line that starts "In the green rabbit
 
 ```text
 All poka-yokes/invoice_spec.rb
-  ✓ test_0001_adds each price times its quantity for the subtotal (rejected 7)
+  ✓ test_0001_adds each price times its quantity for the subtotal (rejected 8)
   ~ test_0002_has a subtotal of zero without items (control of 3)
-  ✓ test_0003_gives no discount a cent below the threshold (rejected 5)
-  ✓ test_0004_takes ten percent of the subtotal as the discount (rejected 4)
+  ✓ test_0003_gives no discount a cent below the threshold (rejected 6)
+  ✓ test_0004_takes ten percent of the subtotal as the discount (rejected 6)
 ```
 
 Compare the number and the list with the poka-yokes you meant. When a file or a poka-yoke you expected isn't there, check the patterns against the file's path from the project's root. [Reporters and their logs](../reference/reporters-and-logs.md#clear-text) gives the meaning of each mark in the list. When `pym` doesn't find a poka-yoke, or a poka-yoke rejects your unchanged code (a [false alarm](../reference/glossary.md#false-alarm)), see [How to fix a verification that ends with status 2](fix-a-verification-that-cant-finish.md).

@@ -15,53 +15,55 @@ In a verification, `pym` writes the clear-text log to standard output, and every
 ```text
 
 All poka-yokes/invoice_test.rb
-  ✓ test_discount_above_the_threshold (rejected 13)
-  ✓ test_no_discount_below_the_threshold (rejected 2)
-  ✓ test_subtotal_adds_each_line_item (rejected 1)
+  ✓ test_no_discount_below_the_threshold (rejected 11)
+  ✓ test_subtotal_adds_each_line_item (rejected 3)
+  ✓ test_ten_percent_off_above_the_threshold (rejected 4)
+  ✓ test_total_takes_off_the_discount (rejected 2)
 
 [NoControls] BlockStatement
-lib/invoice.rb:33:5
+lib/invoice.rb:39:5
 -       today > @due_on
 +       nil
 
 [NoControls] ConditionalExpression
-lib/invoice.rb:33:5
+lib/invoice.rb:39:5
 -       today > @due_on
 +       true
 
 [NoControls] ConditionalExpression
-lib/invoice.rb:33:5
+lib/invoice.rb:39:5
 -       today > @due_on
 +       false
 
 [FalselyAccepted] EqualityOperator
-lib/invoice.rb:25:5
--       subtotal >= DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0
-+       subtotal > DISCOUNT_THRESHOLD ? subtotal * DISCOUNT_RATE : 0
+lib/invoice.rb:29:6
+-       (subtotal >= DISCOUNT_THRESHOLD) ? (subtotal * DISCOUNT_RATE).round : 0
++       (subtotal > DISCOUNT_THRESHOLD) ? (subtotal * DISCOUNT_RATE).round : 0
 Controls:
-    test_discount_above_the_threshold
     test_no_discount_below_the_threshold
+    test_ten_percent_off_above_the_threshold
+    test_total_takes_off_the_discount
 
 
 [NoControls] EqualityOperator
-lib/invoice.rb:33:5
+lib/invoice.rb:39:5
 -       today > @due_on
 +       today >= @due_on
 
 [NoControls] EqualityOperator
-lib/invoice.rb:33:5
+lib/invoice.rb:39:5
 -       today > @due_on
 +       today <= @due_on
 
-Ran 0.95 poka-yokes per red rabbit on average.
+Ran 1.12 poka-yokes per red rabbit on average.
 ------------|--------------------|------------|-----------|--------------------|---------------|----------------|----------------|
             |        % Miss rate |            |           |                    |               |                |                |
 File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 27.27 |       5.88 |         16 |         0 |                  1 |             5 |              0 |              0 |
- invoice.rb | 27.27 |       5.88 |         16 |         0 |                  1 |             5 |              0 |              0 |
+All files   | 23.08 |       4.76 |         20 |         0 |                  1 |             5 |              0 |              0 |
+ invoice.rb | 23.08 |       4.76 |         20 |         0 |                  1 |             5 |              0 |              0 |
 ------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 27.27%, in the yellow zone.
+Miss rate 23.08%, in the yellow zone.
 ```
 
 **What each part means.** The log has five parts, in this order.
@@ -77,7 +79,7 @@ Miss rate 27.27%, in the yellow zone.
    - `Controls:`, for a red rabbit falsely accepted: the first three of its controls, then `and 1 more poka-yoke` or `and N more poka-yokes` when it has more. For a [static red rabbit](glossary.md#static-red-rabbit) falsely accepted, the line is `Ran this red rabbit through every poka-yoke.` instead.
 3. **The average:** the number of poka-yokes that ran to a result, over the number of red rabbits, `Ignored` ones included, to two decimal places. When the verification has no red rabbits at all, the line is `Ran 0 red rabbits through your poka-yokes.`
 4. **The table:** a row for all files, then a row for each folder and file, indented under its folder. Its columns are the [miss rate](glossary.md#miss-rate) (`total`), the [miss rate based on controlled red rabbits](glossary.md#miss-rate-based-on-controlled-red-rabbits) (`controlled`), and the count of red rabbits with each status. A miss rate that has no value is `n/a`. The table has no column for red rabbits with the status `Ignored`.
-5. **The miss rate line:** the whole verification's miss rate and its [zone](glossary.md#zone), as `Miss rate 27.27%, in the yellow zone.` When no red rabbit was detected or missed, the line is `Miss rate n/a: 0 red rabbits detected or missed.`
+5. **The miss rate line:** the whole verification's miss rate and its [zone](glossary.md#zone), as `Miss rate 23.08%, in the yellow zone.` When no red rabbit was detected or missed, the line is `Miss rate n/a: 0 red rabbits detected or missed.`
 
 When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pulled: ...` to standard error after the log. [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md) has the rule.
 
@@ -125,20 +127,21 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
           "mutatorName": "ArithmeticOperator",
           "replacement": "price / quantity",
           "location": {
-            "start": { "line": 21, "column": 41 },
-            "end": { "line": 21, "column": 57 }
+            "start": { "line": 24, "column": 41 },
+            "end": { "line": 24, "column": 57 }
           },
           "status": "Killed",
-          "statusReason": "Failure:\nInvoiceTest#test_subtotal_adds_each_line_item [test/invoice_test.rb:11]:\nExpected: 35\n  Actual: 6\n",
+          "statusReason": "Failure:\nInvoiceTest#test_subtotal_adds_each_line_item [test/invoice_test.rb:17]:\nExpected: 60\n  Actual: 22\n",
           "coveredBy": [
-            "InvoiceTest#test_discount_above_the_threshold",
             "InvoiceTest#test_no_discount_below_the_threshold",
-            "InvoiceTest#test_subtotal_adds_each_line_item"
+            "InvoiceTest#test_subtotal_adds_each_line_item",
+            "InvoiceTest#test_ten_percent_off_above_the_threshold",
+            "InvoiceTest#test_total_takes_off_the_discount"
           ],
           "killedBy": [
             "InvoiceTest#test_subtotal_adds_each_line_item"
           ],
-          "testsCompleted": 3,
+          "testsCompleted": 2,
           "static": false
         },
         {
@@ -146,8 +149,8 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
           "mutatorName": "BlockStatement",
           "replacement": "nil",
           "location": {
-            "start": { "line": 33, "column": 5 },
-            "end": { "line": 33, "column": 20 }
+            "start": { "line": 39, "column": 5 },
+            "end": { "line": 39, "column": 20 }
           },
           "status": "NoCoverage",
           "static": false
@@ -159,8 +162,8 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
     "test/invoice_test.rb": {
       "tests": [
         {
-          "id": "InvoiceTest#test_discount_above_the_threshold",
-          "name": "test_discount_above_the_threshold"
+          "id": "InvoiceTest#test_no_discount_below_the_threshold",
+          "name": "test_no_discount_below_the_threshold"
         }
       ]
     }

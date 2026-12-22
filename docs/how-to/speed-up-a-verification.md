@@ -6,8 +6,9 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
 
 - fewer files in [scope](../reference/glossary.md#scope), while you work on a few of them;
 - more processes at once;
+- on Windows, several [red rabbits](../reference/glossary.md#red-rabbit) in each process, which can change their statuses;
 - stored results, reused while they still hold;
-- faster [poka-yokes](../reference/glossary.md#poka-yoke) behind each [red rabbit](../reference/glossary.md#red-rabbit), or fewer;
+- faster [poka-yokes](../reference/glossary.md#poka-yoke) behind each red rabbit, or fewer;
 - [static red rabbits](../reference/glossary.md#static-red-rabbit) ignored, which leaves them unchecked.
 
 [About the steps of a verification](../explanation/inside-a-verification.md) explains why `pym` spends its time where it does.
@@ -27,16 +28,16 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
    ```text
    All poka-yokes
      coupon_test.rb
-       ✓ test_has_a_line_for_the_invoice (rejected 4)
-       ✓ test_refuses_0_percent (rejected 3)
-       ~ test_refuses_more_than_100_percent (control of 6)
-       ~ test_takes_from_1_to_100_percent_off (control of 4)
-       ✓ test_takes_its_percentage_off (rejected 3)
+       ✓ test_has_a_line_for_the_invoice (rejected 7)
+       ✓ test_refuses_0_percent (rejected 4)
+       ~ test_refuses_more_than_100_percent (control of 8)
+       ~ test_takes_from_1_to_100_percent_off (control of 6)
+       ✓ test_takes_its_percentage_off (rejected 4)
      invoice_test.rb
-       ✓ test_coupon_comes_off_after_the_discount (rejected 19)
-       ✓ test_discount_at_the_threshold (rejected 3)
-       ✓ test_no_discount_below_the_threshold (rejected 2)
-       ✓ test_not_overdue_on_the_day_it_is_due (rejected 3)
+       ✓ test_coupon_comes_off_after_the_discount (rejected 23)
+       ✓ test_discount_at_the_threshold (rejected 4)
+       ✓ test_no_discount_below_the_threshold (rejected 4)
+       ✓ test_not_overdue_on_the_day_it_is_due (rejected 4)
        ✓ test_overdue_after_the_day_it_is_due (rejected 2)
        ✓ test_subtotal_adds_each_line_item (rejected 1)
    ```
@@ -44,7 +45,7 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
    and, after the entries:
 
    ```text
-   Ran 1.16 poka-yokes per red rabbit on average.
+   Ran 1.52 poka-yokes per red rabbit on average.
    ```
 
    Many red rabbits run through a poka-yoke with a high count. If that poka-yoke is also slow, it is where the time goes.
@@ -89,7 +90,7 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
 pym verify -s lib/invoice.rb
 ```
 
-In Acme's shop, `pym` then makes 30 red rabbits from `lib/invoice.rb`, in place of 51 from both files, and the [miss rate](../reference/glossary.md#miss-rate) is that file's alone. Keep the whole scope for the verification your CI build runs, so that its miss rate covers all your code.
+In Acme's shop, `pym` then makes 38 red rabbits from `lib/invoice.rb`, in place of 65 from both files, and the [miss rate](../reference/glossary.md#miss-rate) is that file's alone. Keep the whole scope for the verification your CI build runs, so that its miss rate covers all your code.
 
 To leave a folder out for good, such as generated code that no poka-yoke is meant for, change `scope` in the configuration file. [How to choose the files `pym` makes red rabbits from](choose-the-files.md) has the patterns and how to quote them.
 
@@ -121,6 +122,22 @@ More processes than processors don't make the verification shorter. The processe
 
 If your poka-yokes share a database, a port, or a folder, more processes can make them fail for each other: see [How to give each process its own database, port, or files](keep-processes-apart.md). Where Ruby can't fork, as on Windows, `pym` starts each red rabbit's process fresh, and each red rabbit takes longer; [A red rabbit's process](../reference/processes.md#a-red-rabbits-process) has the details.
 
+## Run several red rabbits in each process, on Windows
+
+Where Ruby can't fork, as on Windows, each red rabbit's process loads your project before it runs the red rabbit's poka-yokes, so each red rabbit takes at least as long as your project takes to load. With [`max-test-runner-reuse`](../reference/pym-config-kdl.md#max-test-runner-reuse) above 1, `pym` runs up to that many red rabbits through your poka-yokes in each process, one after another, and spares a load for each red rabbit after a process's first:
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```kdl
+max-test-runner-reuse 10
+```
+<!-- SPDX-SnippetEnd -->
+
+Or give `--max-test-runner-reuse 10` for one verification. On Linux and macOS, `pym` forks each process from one that has loaded your project, which takes milliseconds, so the option saves little time there.
+
+**A process that runs several red rabbits can change their statuses.** Each red rabbit's poka-yokes start from what ran before them in the same process, such as a value that your code or a poka-yoke keeps in a class or in the environment. So a red rabbit can get another status than it gets in a process of its own, most often [`Rejected`](../reference/glossary.md#rejected) where it would be [falsely accepted](../reference/glossary.md#falselyaccepted), and the miss rate comes out lower than it is. And a red rabbit whose code runs more than 100 times as often as it did in the green rabbit test gets `Timeout`. Keep the default, 1, in the verification whose miss rate you go by, such as your CI build's.
+
 ## Reuse the results that still hold
 
 With [`incremental`](../reference/pym-config-kdl.md#incremental), `pym` stores each red rabbit's result in `reports/pym-incremental.json`, and in the next verification it reuses each result whose files, options, and Ruby haven't changed since. Turn it on in the configuration file:
@@ -145,7 +162,7 @@ Stored results cut the most where each change touches a few files out of many. T
 
 ## Make the poka-yokes behind each red rabbit faster
 
-`pym` runs each red rabbit only through its controls, the poka-yokes that ran the code it changes in the green rabbit test, and stops at the first poka-yoke that rejects it. So a red rabbit that your poka-yokes reject early costs little, and a red rabbit [falsely accepted](../reference/glossary.md#falselyaccepted) costs the most, since it runs through every one of its controls. A [countermeasure](../reference/glossary.md#countermeasure) for a [miss](../reference/glossary.md#miss) can make later verifications shorter too.
+`pym` runs each red rabbit only through its controls, the poka-yokes that ran the code it changes in the green rabbit test, and stops at the first poka-yoke that rejects it. So a red rabbit that your poka-yokes reject early costs little, and a red rabbit falsely accepted costs the most, since it runs through every one of its controls. A [countermeasure](../reference/glossary.md#countermeasure) for a [miss](../reference/glossary.md#miss) can make later verifications shorter too.
 
 Two kinds of red rabbit run through many poka-yokes:
 
