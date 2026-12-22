@@ -143,13 +143,13 @@ pym didn't find a poka-yoke in the green rabbit test. As allow-empty is on, it e
 
 ## Writing the log
 
-`pym` stops when a reporter can't write its file, and names the reporter and the file, here with `/path/to/shop` for the shop's folder:
+`pym` stops when a reporter can't write its file, and names the reporter, the file, and the reason. Here a file named `reports` stands where `pym` needs a folder:
 
 ```text
-The html reporter couldn't write reports/mutation/mutation.html: Not a directory @ realpath_rec - /path/to/shop/reports/mutation. Fix the error, or take html out of reporters.
+The html reporter couldn't write reports/mutation/mutation.html, because reports is a file, where a folder has to be. Move that file, or take html out of reporters.
 ```
 
-Make the folder writable, or remove what stands in its way, here a file named `reports` where `pym` needs a folder. Or take the reporter out of [`reporters`](../reference/pym-config-kdl.md#reporters). [The files `pym` reads and writes](../reference/files.md) lists each path.
+Move the file out of the way, or take the reporter out of [`reporters`](../reference/pym-config-kdl.md#reporters). For another reason, such as a folder that you don't have permission to write to, the message gives the system's reason instead. [The files `pym` reads and writes](../reference/files.md) lists each path.
 
 ## Warnings that explain a result
 

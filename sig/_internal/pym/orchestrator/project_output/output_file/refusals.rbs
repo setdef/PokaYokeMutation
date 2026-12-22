@@ -7,6 +7,8 @@ module PokaYokeMutation
         class Refusals < Data
           UNWRITTEN: String
 
+          BLOCKED: String
+
           OUTSIDE: String
 
           MOVED: String
@@ -20,8 +22,12 @@ module PokaYokeMutation
           def self.new: (writer: Writer, file_name: String) -> instance
                       | (Writer writer, String file_name) -> instance
 
-          # The system refused, with `error`.
+          # The system refused, with `error`. The message gives the system's
+          # reason alone.
           def unwritten: (SystemCallError error) -> WriteError
+
+          # The file `blocker` stands where a folder of the path has to be.
+          def blocked: (String blocker) -> WriteError
 
           # A symbolic link leads the file to `target`, outside the root.
           def outside: (String target) -> WriteError
@@ -29,7 +35,7 @@ module PokaYokeMutation
           # A symbolic link on the way changed while the folders were made.
           def moved: () -> WriteError
 
-          private def refusal: (String text, **Object details) -> WriteError
+          private def refusal: (String text, **String details) -> WriteError
         end
       end
     end

@@ -1,7 +1,8 @@
 module PokaYokeMutation
   module Orchestrator
     module ProjectOutput
-      # Whether the real path where a write lands is inside the project's root.
+      # Where a write lands, whether that is inside the project's root, and what
+      # stands in its way there.
       class Write
         @containment: SharedKernel::Generic::ProjectPaths::Boundary::PathContainment
 
@@ -20,6 +21,10 @@ module PokaYokeMutation
         # Whether `target`, a real path, is inside the root. Raises Errno::ENOENT for
         # a root that doesn't exist.
         def inside?: (String target) -> bool
+
+        # The first folder on the way to `path`, from the root, that is a file, so that
+        # nothing can be written below it, or nil when none is.
+        def blocker: (String path) -> String?
       end
     end
   end

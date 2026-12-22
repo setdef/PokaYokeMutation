@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Changed
+
+- When a reporter can't write its log because a file stands where a folder of the log's path has to be, `pym` names that file. For any other cause, it gives the system's reason without the details that Ruby adds.
+
 ## [0.2.7] - 2026-12-18
 
 ### Fixed

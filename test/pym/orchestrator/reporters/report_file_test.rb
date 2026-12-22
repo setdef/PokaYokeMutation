@@ -32,12 +32,22 @@ module PokaYokeMutation
       )
     end
 
-    def test_names_the_file_and_the_error_when_the_system_refuses_to_write_it
+    def test_names_a_file_that_stands_where_a_folder_of_the_path_has_to_be
       error = refused("reports/plain.txt") { |root| File.write(File.join(root, "reports"), "a file, not a folder") }
 
       assert_equal(
-        "The plain reporter couldn't write reports/plain.txt: #{error.cause.message}. " \
-          "Fix the error, or take plain out of reporters.",
+        "The plain reporter couldn't write reports/plain.txt, because reports is a file, where a folder has to be. " \
+          "Move that file, or take plain out of reporters.",
+        error.message
+      )
+    end
+
+    def test_gives_the_systems_reason_alone_when_it_refuses_for_another_cause
+      error = refused("reports") { |root| FileUtils.mkdir_p(File.join(root, "reports")) }
+
+      assert_equal(
+        "The plain reporter couldn't write reports: #{SystemCallError.new(nil, error.cause.errno).message}. " \
+          "Fix that, or take plain out of reporters.",
         error.message
       )
     end

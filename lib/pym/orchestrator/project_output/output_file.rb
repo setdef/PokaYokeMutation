@@ -20,6 +20,7 @@ module PokaYokeMutation
 
         def initialize(writer, root, file_name)
           @refusals = Refusals.new(writer:, file_name:)
+          @file_name = file_name
           @path = File.join(root, file_name)
           @boundary = Write.new(root)
         end
@@ -60,7 +61,12 @@ module PokaYokeMutation
         private def refusing_the_system
           yield
         rescue SystemCallError
-          raise(@refusals.unwritten(_ = $ERROR_INFO))
+          raise(refused_by_the_system(_ = $ERROR_INFO))
+        end
+
+        private def refused_by_the_system(error)
+          blocker = @boundary.blocker(@file_name)
+          blocker ? @refusals.blocked(blocker) : @refusals.unwritten(error)
         end
 
         # @dynamic path

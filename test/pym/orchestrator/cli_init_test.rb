@@ -126,7 +126,7 @@ module PokaYokeMutation
       error = assert_raises(Orchestrator::ProjectOutput::OutputFile::WriteError) { writer.write(answers) }
 
       assert_operator(error.message, :start_with?, "The init command couldn't write #{FILE}: ")
-      assert_operator(error.message, :end_with?, ". Fix the error, or write the file yourself.")
+      assert_operator(error.message, :end_with?, ". Fix that, or write the file yourself.")
     end
 
     private def init_spec
