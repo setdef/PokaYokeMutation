@@ -6,12 +6,17 @@ The tutorial builds on [Find the defects your poka-yokes miss](find-what-your-po
 
 ## Start from the coupons
 
-Copy the shop as this tutorial starts it, from `docs/examples/shop/coupons/` in **Poka-Yoke Mutation**'s repository, and install its gems:
+Open a terminal in the folder where you cloned **Poka-Yoke Mutation**'s repository for the first tutorial. If you don't have a clone, make one:
 
 ```sh
 git clone https://github.com/setdef/PokaYokeMutation.git
-cp -R PokaYokeMutation/docs/examples/shop/coupons shop
-cd shop
+```
+
+Copy the shop as this tutorial starts it, from `docs/examples/shop/coupons/` in the clone, and install its gems:
+
+```sh
+cp -R PokaYokeMutation/docs/examples/shop/coupons shop-coupons
+cd shop-coupons
 bundle install
 ```
 
