@@ -60,6 +60,12 @@ version-files:
   - path: docs/reference/reporters-and-logs.md
     before: '"version": "'
     after: '"'
+  - path: docs/how-to/fail-the-ci-build.md
+    before: 'PYM_VERSION: "'
+    after: '"'
+  - path: docs/tutorials/find-what-your-poka-yokes-miss.md
+    before: "Downloads/pym-"
+    after: "-arm64-darwin.gem"
   - path: docs/tutorials/find-what-your-poka-yokes-miss.md
     before: ""
     after: ""

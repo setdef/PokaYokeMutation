@@ -14,7 +14,7 @@ Look under **Changed** and **Removed** for options, flags, and output that your 
 
 ## Install the later release
 
-Each release has one `pym` gem for each system, with a `SHA256SUMS` file, on the [releases page](https://github.com/setdef/PokaYokeMutation/releases). Download the gem for your system, and check it against `SHA256SUMS` as you did when you installed `pym`. Then install it the way you installed the release you have.
+Each release has one `pym` gem for each system, with a `SHA256SUMS` file, on the [releases page](https://github.com/setdef/PokaYokeMutation/releases). If mise installs `pym` for you, go to [If you installed with mise](#if-you-installed-with-mise). Otherwise, download the gem for your system, and check it against `SHA256SUMS` as you did when you installed `pym`.
 
 ### If you installed with `gem install`
 
@@ -30,21 +30,9 @@ Each release has one `pym` gem for each system, with a `SHA256SUMS` file, on the
 
 3. To remove the earlier releases, run `gem cleanup pym`.
 
-### If your Gemfile lists `pym`
+### If you installed with mise
 
-1. Put the later release's gem where your bundle installs `pym` from. If that is the project's `vendor/cache` folder, replace each `pym` gem there with the later release's gem for the same system.
-
-2. Update the bundle's `pym`, and only it:
-
-   ```sh
-   bundle update pym --local
-   ```
-
-   Leave out `--local` when your bundle installs `pym` from a gem server rather than `vendor/cache`. Bundler prints `Installing pym` with the later version and the one it replaced, and `Gemfile.lock` lists the later version.
-
-3. Commit `Gemfile.lock`, with `vendor/cache` if it holds the gem, so that your CI job and everyone else on the project run the same release.
-
-4. Check that `bundle exec pym --version` prints the later release's version.
+With `version = "latest"` in `mise.toml`, run `mise upgrade "github:setdef/PokaYokeMutation"`. With a release's number there, change the number, and run `mise install`. Then check that `pym --version` prints the later release's version.
 
 ## Check the configuration file
 

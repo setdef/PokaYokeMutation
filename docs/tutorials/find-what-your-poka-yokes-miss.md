@@ -81,10 +81,20 @@ Every poka-yoke passes. Passing poka-yokes show that the code does what they che
 
 ## Install pym
 
-Install `pym` with RubyGems, then ask it for its version:
+Each release of `pym` has one file for each kind of computer. Open the [latest release](https://github.com/setdef/PokaYokeMutation/releases/latest), and download the file for yours:
+
+| Your computer | The end of the file's name |
+| - | - |
+| Mac with Apple silicon | `arm64-darwin.gem` |
+| Linux on x86_64 | `x86_64-linux.gem` |
+| Linux on ARM64 | `aarch64-linux.gem` |
+| Windows on x64 | `x64-mingw-ucrt.gem` |
+| Windows on ARM64 | `aarch64-mingw-ucrt.gem` |
+
+Install the file, then ask `pym` for its version. This is the command for a Mac with Apple silicon; put the path of the file you downloaded in place of the one shown:
 
 ```sh
-gem install pym
+gem install --local --no-document ~/Downloads/pym-0.2.7-arm64-darwin.gem
 pym --version
 ```
 
@@ -94,7 +104,7 @@ pym --version
 0.2.7
 ```
 
-If `gem install` or `pym --version` prints an error instead, [How to install PYM](../how-to/install-pym.md) has the steps for each system, and [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md) lists what `pym` runs on.
+If `gem install` or `pym --version` prints an error instead, [How to install Poka-Yoke Mutation](../how-to/install-pym.md) has the steps for each system, and [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md) lists what `pym` runs on.
 
 ## Write the configuration file
 

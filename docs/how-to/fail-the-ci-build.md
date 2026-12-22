@@ -52,7 +52,15 @@ jobs:
       - uses: ruby/setup-ruby@145243922b4465b78e04dd66294782c7de45901f # v1.345.0
         with:
           bundler-cache: true
-      # Install pym here, with the steps of "How to install Poka-Yoke Mutation".
+      - name: Install pym
+        working-directory: ${{ runner.temp }}
+        env:
+          PYM_VERSION: "0.2.7"
+        run: |
+          release="https://github.com/setdef/PokaYokeMutation/releases/download/v$PYM_VERSION"
+          curl -fsSL -O "$release/pym-$PYM_VERSION-x86_64-linux.gem" -O "$release/SHA256SUMS"
+          sha256sum --ignore-missing -c SHA256SUMS
+          gem install --local --no-document "pym-$PYM_VERSION-x86_64-linux.gem"
       - name: Verify the poka-yokes with red rabbits
         run: |
           set +e
@@ -75,8 +83,9 @@ jobs:
 
 Each step does one thing:
 
-- **`actions/checkout` and `ruby/setup-ruby`** check out the commit and install your project's Ruby and bundle, as your CI's job for the poka-yokes already does. Install `pym` after them, as [How to install Poka-Yoke Mutation](install-pym.md) shows, so that it finds that Ruby and bundle.
-- **The `run` step** starts one verification. `set +e` keeps the shell running the step after `pym` exits with a status other than 0, so that the step can read that status. For status 1 and for status 2, the step writes an `::error::` line with the kind of failure, so that whoever answers the failed build can tell a miss from a broken job, then exits with `pym`'s status, which fails the job for any status but 0.
+- **`actions/checkout` and `ruby/setup-ruby`** check out the commit and install your project's Ruby and bundle, as your CI's job for the poka-yokes already does.
+- **`Install pym`** downloads the gem for the runner's platform, checks it against the release's `SHA256SUMS`, and installs it with the project's Ruby, so it comes after `ruby/setup-ruby`. For a runner on another platform, change the end of the gem's name, as [How to install Poka-Yoke Mutation](install-pym.md) shows.
+- **`Verify the poka-yokes with red rabbits`** starts one verification. `set +e` keeps the shell running the step after `pym` exits with a status other than 0, so that the step can read that status. For status 1 and for status 2, the step writes an `::error::` line with the kind of failure, so that whoever answers the failed build can tell a miss from a broken job, then exits with `pym`'s status, which fails the job for any status but 0.
 - **`actions/upload-artifact`** keeps `reports/mutation/` as the job's files. With `if: always()`, GitHub Actions runs it after a failed step too, which is when the log matters most. With the default [reporters](../reference/pym-config-kdl.md#reporters), the folder holds `mutation.html`, the HTML log; add `json` to `reporters` for `mutation.json` as well. [Reporters and their logs](../reference/reporters-and-logs.md) describes each.
 
 Don't pipe `pym`'s output into a program that stops reading early, such as `head`: `pym` then ends with status 141 before it finishes the verification.
@@ -90,7 +99,7 @@ Open the failed build's log, and read the last lines of the step that runs `pym`
 
 ## In another CI service
 
-The step that runs `pym` is a bash script. In a CI service that runs a step in bash and fails the build when the step exits with a status other than 0, it works as written, and the service prints each `::error::` line as it is. Keep `reports/mutation/` with the service's setting for a job's files, often called artifacts, and set it to keep them when the job fails.
+The steps that install and run `pym` are bash scripts. In a CI service that runs a step in bash and fails the build when a command in it fails, they work as written, once you set `PYM_VERSION`, and the service prints each `::error::` line as it is. Run the install step outside your project's folder, so that the gem stays out of it. Keep `reports/mutation/` with the service's setting for a job's files, often called artifacts, and set it to keep them when the job fails.
 
 ## Related tasks
 

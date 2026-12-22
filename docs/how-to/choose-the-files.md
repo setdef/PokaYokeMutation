@@ -146,7 +146,7 @@ Miss rate 100.00%, in the red zone.
 
 Other shells match other files: zsh, for one, reads `**` as any number of folders, and passes all three Ruby files as separate words. With quotes, `pym` gets the same pattern in every shell.
 
-On Windows, write each pattern in double quotes, in cmd.exe and in PowerShell alike. Ruby on Windows expands a word with `*`, `?`, `[`, or `{` into the files it matches before `pym` starts, so `pym` reads the words you typed from the command line that Windows keeps for the process. If you start `pym` through `bundle exec` and it stops with status 2, saying that `bundle exec` ran it in a process of its own, write each pattern after an equals sign, as in `--scope="lib/**/*.rb"`, or put the patterns in the configuration file.
+On Windows, write each pattern in double quotes, in cmd.exe and in PowerShell alike. Ruby on Windows expands a word with `*`, `?`, `[`, or `{` into the files it matches before `pym` starts, so `pym` reads the words you typed from the command line that Windows keeps for the process.
 
 ## Match a file whose name has a bracket
 

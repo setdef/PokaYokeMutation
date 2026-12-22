@@ -10,6 +10,8 @@ Check that your computer and your project's Ruby are on [Supported Rubies, test 
 
 ## Download the gem for your platform
 
+If you use [mise](https://mise.jdx.dev), [install `pym` with mise](#install-pym-with-mise) instead of taking the steps in this section and the next.
+
 `pym` comes as a platform gem: one gem for each platform, which holds `pym` and the Ruby that runs it, so each gem is tens of megabytes. Nothing of it goes into your project's bundle.
 
 1. Open the latest release on the [releases page](https://github.com/setdef/PokaYokeMutation/releases).
@@ -61,6 +63,50 @@ Check that your computer and your project's Ruby are on [Supported Rubies, test 
    On Windows, give the path to the `.gem` file the way your shell writes paths.
 
 If the folders of your projects use more than one Ruby, install the gem with each Ruby whose poka-yokes you verify.
+
+## Install `pym` with mise
+
+mise can download the gem and install it with your project's Ruby. Put this in your project's `mise.toml`, with your project's Ruby, and run `mise install`:
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```toml
+[tools]
+ruby = "4.0"
+
+[tools."github:setdef/PokaYokeMutation"]
+version = "latest"
+depends = ["ruby"]
+rename_exe = "pym.gem"
+postinstall = 'gem install --local --no-document "$MISE_TOOL_INSTALL_PATH/pym.gem"'
+
+[tools."github:setdef/PokaYokeMutation".platforms]
+linux-x64 = { asset_pattern = "pym-*-x86_64-linux.gem" }
+linux-arm64 = { asset_pattern = "pym-*-aarch64-linux.gem" }
+macos-arm64 = { asset_pattern = "pym-*-arm64-darwin.gem" }
+windows-x64 = { asset_pattern = "pym-*-x64-mingw-ucrt.gem" }
+windows-arm64 = { asset_pattern = "pym-*-aarch64-mingw-ucrt.gem" }
+```
+<!-- SPDX-SnippetEnd -->
+
+On Windows, write the `postinstall` line this way instead, because mise runs it with `cmd.exe` there:
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```toml
+postinstall = 'gem install --local --no-document "%MISE_TOOL_INSTALL_PATH%\pym.gem"'
+```
+<!-- SPDX-SnippetEnd -->
+
+mise downloads the gem from the release, and `postinstall` installs it with the Ruby in the same file. To have everyone on the project use one release, write its number in place of `latest`.
+
+When you change `ruby` in the file, install `pym` with the Ruby you changed to:
+
+```sh
+mise install --force "github:setdef/PokaYokeMutation"
+```
 
 ## Check that `pym` runs
 
@@ -116,6 +162,6 @@ Start a new shell, and press Tab after `pym ver`.
 
 Each process that runs your poka-yokes sets up your project's bundle, as `bundle exec` would: from the file whose path is in `BUNDLE_GEMFILE`, or else from the `Gemfile` or `gems.rb` in the folder where you run `pym`, or in the nearest folder above it that has one. In a project with neither, `pym` runs your poka-yokes without Bundler.
 
-So run `pym` by name, and leave it out of your `Gemfile`. `bundle exec pym` stops with `can't find executable pym for gem pym` when your bundle doesn't list `pym`, and Bundler can't add `pym` to a bundle, because RubyGems.org doesn't have the gem. In a script or a CI job, install the gem with the job's Ruby as this guide does, then call `pym` by name.
+`pym` is a program that you install beside your project, not a gem of its bundle. So leave `pym` out of your `Gemfile`, and run it by name: `bundle exec pym` stops with `can't find executable pym for gem pym`. In a script or a CI job, install the gem with the job's Ruby as this guide does, then call `pym` by name.
 
 When your project moves to another Ruby, install the gem with that Ruby too: a gem installed with one Ruby isn't installed for another, and the `pym` command comes with the gem. [How to upgrade Poka-Yoke Mutation](upgrade-pym.md) covers installing a later release, and [The `pym` command](../reference/pym-command.md) describes every command and flag.
