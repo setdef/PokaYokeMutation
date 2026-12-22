@@ -7,7 +7,8 @@
 # run ends when the last job of it does. In every run, the platform gems'
 # build waits for the other gates, and the release job for all of them. Cutter
 # releases in the run of a push to trunk, when the commit's changelog lists
-# something new, and in the run that a pushed tag `vX.Y.Z` starts.
+# something new, and in the run that a pushed tag `vX.Y.Z` starts. A run
+# that releases then publishes the documentation site.
 #
 # The build cop (build-cop.yml) starts it on a branch bisect/SHA to try one
 # commit, with workflow_dispatch. It doesn't run on a push to such a branch,
@@ -63,7 +64,7 @@ jobs:
       version: ${{ needs.version.outputs.version }}
 
   # Cutter's release workflow, pinned to the commit of its v0.10.4 tag. The
-  # version and gates jobs are every other job of this run, which Cutter
+  # version and gates jobs are every job that runs before it, which Cutter
   # requires in needs, and the gems it releases are the platform gems that the
   # gates built, one for each platform, with the version job's version, in
   # the artifact that the gates' gems job gathers them into.
@@ -102,3 +103,18 @@ jobs:
       app-environment: release
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+  # A job of this run, because GitHub starts no workflow for a release that a
+  # run publishes with its own token.
+  #
+  # After a failure, run only this job again. When the whole run is run again,
+  # the release job finds its release published, and this job is skipped.
+  docs:
+    name: Docs site
+    needs: [release]
+    if: ${{ needs.release.outputs.published == 'true' }}
+    uses: setdef/RDoculous/.github/workflows/github-pages.yml@6e5379ce1aa746f2440cf4e4413534594ec8a43a # v0.9.0
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
