@@ -1,5 +1,7 @@
 # How-to guides
 
+![Pym, the red rabbit, stands on a stool and lifts a wrench off a wooden tool board, where a dark outline shows its place beside a hammer, pliers, calipers, a saw, and an oil can.](../images/shadow-board.webp)
+
 Each guide starts from a situation in your own project and takes you to a result, with the choices you make on the way. The guides assume that you can run `pym verify`, read its log, and edit `.config/pym/config.kdl`, as [Find the defects your poka-yokes miss](../tutorials/find-what-your-poka-yokes-miss.md) teaches, and each says at its start where it begins. The guides are grouped by when you need them.
 
 ## Setting up

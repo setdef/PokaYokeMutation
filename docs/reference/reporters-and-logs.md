@@ -1,5 +1,7 @@
 # Reporters and their logs
 
+![Pym, the red rabbit, turns the wheel of a printing press that makes a scroll, a punched tape, and a framed picture, while a pigeon flies off with a sealed letter.](../images/printing-press.webp)
+
 A reporter is a part of `pym` that writes one form of the [error-proofing verification log](glossary.md#error-proofing-verification-log) of a [verification](glossary.md#verification). You choose the reporters with [`reporters`](pym-config-kdl.md#reporters), whose default is `clear-text`, `progress`, and `html`. Each reporter has an entry, in the order of the names in `reporters`; after them come the live HTML log, the log level, color, and the bug report. The paths of the files are in [The files `pym` reads and writes](files.md), and what each status means is in [Statuses, counts, and miss rates](statuses-counts-and-miss-rates.md).
 
 In a verification, `pym` writes the clear-text log to standard output, and every other line it prints to standard error. The samples come from `pym verify` on Acme's shop, whose `lib/invoice.rb` defines `Invoice` and whose poka-yokes are in `test/invoice_test.rb`.

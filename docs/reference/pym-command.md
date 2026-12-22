@@ -3,6 +3,8 @@
 
 # The `pym` command
 
+![Pym, the red rabbit, presses a finger to the dark screen of a brass terminal, where a prompt waits for a command.](../images/terminal.webp)
+
 `pym` verifies your [poka-yokes](glossary.md#poka-yoke), your automated tests. A [red rabbit](glossary.md#red-rabbit) is your code with one known [defect](glossary.md#defect): `pym` makes red rabbits from your code, runs each one through your poka-yokes, and reports each one that your poka-yokes missed.
 
 | Command | What it does |

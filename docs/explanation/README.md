@@ -1,5 +1,7 @@
 # Explanation
 
+![Pym, the red rabbit, reads a book in a leather armchair by a fire, feet up on a stool, with a tidy workbench unused behind.](../images/fireside-armchair.webp)
+
 These pages are for reading away from the keyboard. Each page is about one question: why **Poka-Yoke Mutation** works as it does, or how to think about a choice it leaves to you. For the steps and the facts, each links the tutorials, the how-to guides, and the reference.
 
 - [About verifying poka-yokes with red rabbits](why-red-rabbits.md): why verify [poka-yokes](../reference/glossary.md#poka-yoke) that already pass, and why does a [miss rate](../reference/glossary.md#miss-rate) show more than code coverage?

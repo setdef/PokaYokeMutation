@@ -1,5 +1,7 @@
 # How to watch a verification as it runs
 
+![Pym, the red rabbit, leans forward on a stool to watch a board of lamps. The lamps on the left are lit, most green and two red, one in the middle flashes on, and those on the right are still dark.](../images/lamp-board.webp)
+
 This guide shows you how to have `pym` open the live HTML log in your browser, so that you see each [red rabbit](../reference/glossary.md#red-rabbit)'s status as it gets one, while a long [verification](../reference/glossary.md#verification) goes on. It starts from a verification long enough that you want to read results before it ends, and ends with the log open in a browser and filled in until `pym` finishes.
 
 The live HTML log is the page that the `html` reporter writes, with each result added as `pym` has it; [The live HTML log](../reference/reporters-and-logs.md#the-live-html-log) describes it. It doesn't take the place of `reports/mutation/mutation.html`, which the `html` reporter writes when the verification ends.

@@ -8,6 +8,8 @@
 
 # The `{{ spec.bin }}` command
 
+![Pym, the red rabbit, presses a finger to the dark screen of a brass terminal, where a prompt waits for a command.](../images/terminal.webp)
+
 {{ spec.about_long | default(value=spec.about) | escape_md }}
 
 | Command | What it does |

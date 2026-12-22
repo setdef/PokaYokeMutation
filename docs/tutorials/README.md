@@ -1,5 +1,7 @@
 # Tutorials
 
+![Pym, the red rabbit, leaps along five stepping stones across a pond, toward a green pennant on the far bank.](../images/stepping-stones.webp)
+
 Each tutorial is a lesson in **Poka-Yoke Mutation**: you follow its steps on Acme's shop, an example Ruby project, and learn `pym` by using it. The tutorials are a series. Take them in this order the first time, since each builds on earlier ones, and says which.
 
 1. **[Find the defects your poka-yokes miss](find-what-your-poka-yokes-miss.md).** We install `pym`, write its configuration file, and verify the [poka-yokes](../reference/glossary.md#poka-yoke) of the shop's `Invoice`. We read the log in a terminal and in a browser, strengthen a poka-yoke until the [miss rate](../reference/glossary.md#miss-rate) is in the green [zone](../reference/glossary.md#zone), implement another for code that none runs, and see `pym` pull the [andon](../reference/glossary.md#andon) cord. It builds on no other tutorial.

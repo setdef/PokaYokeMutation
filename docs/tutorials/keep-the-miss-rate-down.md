@@ -1,5 +1,7 @@
 # Keep the miss rate down as the code changes
 
+![Pym, the red rabbit, hauls on the lever of a machine as crates ride a conveyor belt beside it. The needle of the gauge on top points to the green zone, short of the yellow and the red.](../images/steady-needle.webp)
+
 In this tutorial, we make a series of commits to Acme's shop. Along the way, we set the team's [zones](../reference/glossary.md#zone) and its [`andon`](../reference/pym-config-kdl.md#andon), watch `pym` pull the [andon](../reference/glossary.md#andon) cord after we commit code that no [poka-yoke](../reference/glossary.md#poka-yoke) runs, answer the pull, and have `pym` reuse, in later [verifications](../reference/glossary.md#verification), the results that it stored in earlier ones.
 
 This tutorial builds on [Find the defects your poka-yokes miss](find-what-your-poka-yokes-miss.md) and [Answer every kind of miss](answer-every-kind-of-miss.md). It uses the `pym` you installed there, and the clear-text log you learned to read there. If you get stuck, ask on the forum, at <https://forum.setdef.com/c/pym/16>.

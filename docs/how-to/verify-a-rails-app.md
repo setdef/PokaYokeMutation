@@ -1,5 +1,7 @@
 # How to verify the poka-yokes of a Rails app
 
+![Pym, the red rabbit, couples a hose to the last of three small locomotives. Each stands on its own track, with its own water tank and hose.](../images/engines-and-tanks.webp)
+
 This guide starts with a Rails app whose [poka-yokes](../reference/glossary.md#poka-yoke) pass under `bin/rails test` or `bundle exec rspec`. It ends with a [verification](../reference/glossary.md#verification) of the app's code in which each process that runs your poka-yokes has a database of its own. The examples come from Acme's shop as a Rails app: `app/models/invoice.rb`, with Minitest poka-yokes in `test/models/invoice_test.rb`, on the SQLite database that `rails new` sets up.
 
 ## Check that the scope covers `app/`

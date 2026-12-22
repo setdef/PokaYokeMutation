@@ -2,6 +2,8 @@
 
 # Glossary
 
+![Pym, the red rabbit, stands on a pile of books to turn a page of an enormous dictionary, with drawings of a rope, a shield, a balance, and a gear beside its lines.](../images/open-dictionary.webp)
+
 This page defines each term that [`pym`](pym-command.md) prints and that the documentation of **Poka-Yoke Mutation** uses, as the term means in Poka-Yoke Mutation, for readers who know neither Lean manufacturing nor mutation testing. Each entry defines its term and links the page that documents the thing itself. Most terms come from Lean manufacturing and from quality practice in factories, and each of those entries ends with where the term comes from, with a public source. The terms are in alphabetical order.
 
 ## Andon

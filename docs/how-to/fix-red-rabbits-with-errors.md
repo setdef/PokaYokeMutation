@@ -1,5 +1,7 @@
 # How to deal with red rabbits with `RuntimeError` or `CompileError`
 
+![Pym, the red rabbit, crouches on a stalled sorting machine and peers into its open hatch. A red ball is stuck halfway down the chute, and both baskets under it are empty.](../images/jammed-chute.webp)
+
 This guide starts from the log of a [verification](../reference/glossary.md#verification) with [red rabbits](../reference/glossary.md#red-rabbit) counted under `# RuntimeError` or `# CompileError`, and ends with the cause of each found: something in your code, your [poka-yokes](../reference/glossary.md#poka-yoke), or the machine that ended their process, or a bug to report.
 
 A red rabbit with [`RuntimeError`](../reference/glossary.md#runtimeerror) or [`CompileError`](../reference/glossary.md#compileerror) is in neither [miss rate](../reference/glossary.md#miss-rate): none of your poka-yokes rejected it or falsely accepted it, so it is no evidence of how well they detect defects. [Statuses, counts, and miss rates](../reference/statuses-counts-and-miss-rates.md) has the rule for each status.

@@ -1,5 +1,7 @@
 # How to upgrade Poka-Yoke Mutation
 
+![Pym, the red rabbit, pulls the chain of a hoist to lower a gleaming brass engine onto its frame, while the worn engine it replaces sits on a pallet.](../images/engine-hoist.webp)
+
 This guide takes a project that already runs `pym` to a later release of **Poka-Yoke Mutation**, and checks the project's configuration file and stored results against that release. To install `pym` for the first time, see [How to install Poka-Yoke Mutation](install-pym.md).
 
 ## Read what changed

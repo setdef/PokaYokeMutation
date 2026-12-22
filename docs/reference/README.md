@@ -1,5 +1,7 @@
 # Reference
 
+![Pym, the red rabbit, looks through the cards in a drawer of a tall wooden card catalog, under a brass lamp.](../images/card-catalog.webp)
+
 These pages describe `pym`, the command of **Poka-Yoke Mutation**, for looking up a fact while you work. They come in this order: what you type and configure, what `pym` makes from your code, what it reports, what it reads and writes, how it runs your [poka-yokes](glossary.md#poka-yoke), and where it runs. The Glossary and the page for readers who know Stryker Mutator come last.
 
 - [The `pym` command](pym-command.md): each command of `pym`, its flags, its exit statuses, and the environment variables `pym` reads.

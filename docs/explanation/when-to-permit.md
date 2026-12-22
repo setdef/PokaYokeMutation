@@ -1,5 +1,7 @@
 # About deviation permits
 
+![Pym, the red rabbit, ties a blank tag with a green ribbon to a red gear on a conveyor belt, before a gate with its bar raised and an hourglass on top. A row of brass gears without tags waits behind.](../images/tagged-part.webp)
+
 When is accepting a [red rabbit](../reference/glossary.md#red-rabbit) the right answer to a [miss](../reference/glossary.md#miss), and why does `pym` still make that red rabbit and list it as [`Ignored`](../reference/glossary.md#ignored)? This page is about the judgment behind a [deviation permit](../reference/glossary.md#deviation-permit) and what a permit costs over time. [Deviation permit comments](../reference/deviation-permit-comments.md) has the grammar of `# pym permit`, and [How to grant a deviation permit for red rabbits](../how-to/grant-a-permit.md) has the steps.
 
 ## A permission given before the parts are made

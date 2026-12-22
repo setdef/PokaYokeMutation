@@ -1,5 +1,7 @@
 # Verify the poka-yokes of a Rails app
 
+![Pym, the red rabbit, drives a small steam locomotive past a green lamp, pulling three cars that each carry one barrel, banded in red, yellow, or green.](../images/barrel-train.webp)
+
 In this tutorial, we verify the [poka-yokes](../reference/glossary.md#poka-yoke) of Acme's shop as a Rails app, whose poka-yokes write rows to a database. We give each process that `pym` runs a database of its own, see the same [miss rate](../reference/glossary.md#miss-rate) in one [verification](../reference/glossary.md#verification) after another, and answer a [miss](../reference/glossary.md#miss) in a model.
 
 This tutorial builds on [Find the defects your poka-yokes miss](find-what-your-poka-yokes-miss.md) and [Answer every kind of miss](answer-every-kind-of-miss.md). You need the `pym` that you installed in the first of them, Git, and a terminal. If you get stuck, ask on the forum, at <https://forum.setdef.com/c/pym/16>.

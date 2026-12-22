@@ -1,5 +1,7 @@
 # Poka-Yoke Mutation documentation
 
+![Pym, the red rabbit, runs along a conveyor belt, under an inspection lamp and into a brass gauge. Past the gauge, a gate blocks the belt, and a red lamp flashes on top of it.](images/inspection-line.webp)
+
 These pages document **Poka-Yoke Mutation** and its command, `pym`. `pym` verifies your [poka-yokes](reference/glossary.md#poka-yoke), your automated tests: it makes [red rabbits](reference/glossary.md#red-rabbit), each your code with one known [defect](reference/glossary.md#defect), runs each one through your poka-yokes, and reports each one that they [miss](reference/glossary.md#miss).
 
 ## Where to start

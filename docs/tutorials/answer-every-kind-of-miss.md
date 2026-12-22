@@ -1,5 +1,7 @@
 # Answer every kind of miss
 
+![Pym, the red rabbit, hammers a steel plate onto a shield at a workbench, beside a basket with a discarded gear in it and a scroll closed with a green seal.](../images/three-answers.webp)
+
 In this tutorial, we verify the poka-yokes of the coupons that a teammate added to Acme's shop, and answer each [miss](../reference/glossary.md#miss) they leave. Two misses call for a [countermeasure](../reference/glossary.md#countermeasure): we strengthen a [poka-yoke](../reference/glossary.md#poka-yoke) for a line that a customer reads, and remove code that nothing calls. One miss the team accepts, so we grant a [deviation permit](../reference/glossary.md#deviation-permit) for its [red rabbit](../reference/glossary.md#red-rabbit). Each answer is a judgment, and each step says what the judgment rests on.
 
 The tutorial builds on [Find the defects your poka-yokes miss](find-what-your-poka-yokes-miss.md), where we installed `pym` and read its logs. With `pym` installed, you can start here, from this tutorial's folder. If you get stuck, ask on the forum, at <https://forum.setdef.com/c/pym/16>.
