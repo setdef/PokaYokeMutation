@@ -2,9 +2,8 @@
 
 require "English"
 require "fileutils"
-require_relative "../../shared_kernel/generic/project_paths/file_name"
+require_relative "output_file/refusals"
 require_relative "output_file/whole_file"
-require_relative "output_file/write_error"
 require_relative "write"
 
 module PokaYokeMutation
@@ -19,16 +18,8 @@ module PokaYokeMutation
           # @dynamic name, again, remedy
         end
 
-        NOT_WRITTEN = "%<writer>s couldn't write %<file>s: %<error>s. Fix the error, or %<remedy>s."
-        OUTSIDE = "%<writer>s won't write %<file>s, because a symbolic link leads it to " \
-          "\"%<real>s\", outside the project's root. Make the link lead inside the root, or %<remedy>s."
-        MOVED = "%<writer>s won't write %<file>s, because a symbolic link on the way to it " \
-          "changed while %<again>s made the folders for it. Run again, or %<remedy>s."
-        private_constant(:NOT_WRITTEN, :OUTSIDE, :MOVED)
-
         def initialize(writer, root, file_name)
-          @writer = writer
-          @file_name = file_name
+          @refusals = Refusals.new(writer:, file_name:)
           @path = File.join(root, file_name)
           @boundary = Write.new(root)
         end
@@ -54,7 +45,7 @@ module PokaYokeMutation
         private def made
           target = landing
           FileUtils.mkdir_p(File.dirname(target))
-          raise(WriteError, message(MOVED)) unless landing == target
+          raise(@refusals.moved) unless landing == target
 
           target
         end
@@ -63,18 +54,13 @@ module PokaYokeMutation
           target = @boundary.target(@path)
           return target if @boundary.inside?(target)
 
-          raise(WriteError, message(OUTSIDE, real: SharedKernel::Generic::ProjectPaths::FileName.shown(target)))
+          raise(@refusals.outside(target))
         end
 
         private def refusing_the_system
           yield
         rescue SystemCallError
-          raise(WriteError, message(NOT_WRITTEN, error: $ERROR_INFO))
-        end
-
-        private def message(text, **details)
-          writer = @writer
-          format(text, writer: writer.name, again: writer.again, remedy: writer.remedy, file: @file_name, **details)
+          raise(@refusals.unwritten(_ = $ERROR_INFO))
         end
 
         # @dynamic path

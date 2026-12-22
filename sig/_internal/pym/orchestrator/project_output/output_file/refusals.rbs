@@ -1,0 +1,37 @@
+module PokaYokeMutation
+  module Orchestrator
+    module ProjectOutput
+      class OutputFile
+        # The errors that say why a writer's file isn't written, each naming the
+        # writer, the file, and what the user can do about it.
+        class Refusals < Data
+          UNWRITTEN: String
+
+          OUTSIDE: String
+
+          MOVED: String
+
+          # What writes the file.
+          attr_reader writer: Writer
+
+          # The file's path from the root.
+          attr_reader file_name: String
+
+          def self.new: (writer: Writer, file_name: String) -> instance
+                      | (Writer writer, String file_name) -> instance
+
+          # The system refused, with `error`.
+          def unwritten: (SystemCallError error) -> WriteError
+
+          # A symbolic link leads the file to `target`, outside the root.
+          def outside: (String target) -> WriteError
+
+          # A symbolic link on the way changed while the folders were made.
+          def moved: () -> WriteError
+
+          private def refusal: (String text, **Object details) -> WriteError
+        end
+      end
+    end
+  end
+end
