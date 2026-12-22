@@ -7,10 +7,8 @@ module PokaYokeMutation
   class SyntaxTest < Minitest::Test
     parallelize_me!
 
-    UNKNOWN_RUBY_MESSAGE = "pym parses your files with Prism #{Prism::VERSION}, " \
-      "which can't parse the syntax of Ruby 9.9.9. " \
-      "Run your poka-yokes on Ruby 3.3 to 4.1, " \
-      "or install a release of pym whose Prism parses the syntax of Ruby 9.9.9.".freeze
+    UNKNOWN_RUBY_MESSAGE = "pym can't read the syntax of Ruby 9.9.9, the Ruby that runs your poka-yokes. " \
+      "Run your poka-yokes on Ruby 4.0 or 4.1, or install a release of pym that reads Ruby 9.9.9."
     IT = "[1].each { it }\n"
     private_constant(:IT, :UNKNOWN_RUBY_MESSAGE)
 
@@ -69,9 +67,10 @@ module PokaYokeMutation
       assert_equal(UNKNOWN_RUBY_MESSAGE, error.message)
     end
 
-    # The refusal names the Rubies from 3.3 to 4.1, so a Prism that parses
-    # another range fails this test until the refusal names that range.
-    def test_prism_parses_the_syntax_of_the_rubies_that_the_refusal_names_and_no_other
+    # The refusal names the supported Rubies, 4.0 and 4.1, and pym runs on 3.3
+    # and 3.4 unsupported. A Prism that parses another range fails this test,
+    # so that whoever updates Prism checks which Rubies the refusal names.
+    def test_prism_parses_the_syntax_of_ruby_3_3_to_4_1_and_no_other
       parses = %w[3.2.0 3.3.0 4.1.0 4.2.0].map do |ruby|
         syntax(ruby).parse("p 1\n")
         true

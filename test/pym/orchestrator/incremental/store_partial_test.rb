@@ -29,8 +29,7 @@ module PokaYokeMutation
     # test rests on that a test gives.
     TestFilesOf = Data.define(:digests, :rests_on)
     RUNNING = "storing the results in reports/pym-incremental.json: only files of poka-yokes changed since the " \
-      "verification of 2026-12-01 09:14:03 UTC, so the red rabbits that run through your poka-yokes are those that " \
-      "the changed poka-yokes reach, the static ones, and any without a stored result."
+      "verification of 2026-12-01 09:14:03 UTC."
     private_constant(:DISCOUNT, :TAX, :FILES, :FIRST, :SECOND, :TestFilesOf, :RUNNING)
 
     # Gives each run it is given a falsely accepted result, and records the runs.

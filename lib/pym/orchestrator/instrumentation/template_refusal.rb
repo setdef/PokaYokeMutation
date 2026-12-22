@@ -9,10 +9,10 @@ module PokaYokeMutation
   module Orchestrator
     class Instrumentation
       class TemplateRefusal
-        MESSAGE = "pym can't make red rabbits from ERB templates on Windows, where Herb, which finds their tags, " \
-          "doesn't install, and %<path>s is in scope. Leave templates out with a pattern such as " \
-          "\"%<leave_out>s\" after your other scope patterns. To select what the default scope selects, " \
-          "without templates, pass --scope %<default_without_templates>s."
+        MESSAGE = "pym can't make red rabbits from ERB templates on Windows, and %<path>s is in scope.\n" \
+          "Leave templates out with \"%<leave_out>s\" as the last pattern of scope. " \
+          "If your configuration file doesn't set scope, add this line to it:\n" \
+          "scope %<default_without_templates>s"
         DEFAULT_WITHOUT_TEMPLATES = Scope::Default::WITHOUT_TEMPLATES.map(&:inspect).join(" ").freeze
         private_constant(:MESSAGE, :DEFAULT_WITHOUT_TEMPLATES)
 

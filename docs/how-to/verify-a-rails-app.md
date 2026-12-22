@@ -4,17 +4,19 @@ This guide starts with a Rails app whose [poka-yokes](../reference/glossary.md#p
 
 ## Check that the scope covers `app/`
 
-When you leave [`scope`](../reference/pym-config-kdl.md#scope) out, `pym` makes [red rabbits](../reference/glossary.md#red-rabbit) from the Ruby files in `lib/` and `app/`, so your models, controllers, and jobs are in [scope](../reference/glossary.md#scope) without a setting. If you set `scope` yourself, include `app/**/*.rb`:
+When you leave [`scope`](../reference/pym-config-kdl.md#scope) out, `pym` makes [red rabbits](../reference/glossary.md#red-rabbit) from the Ruby files and the ERB templates in `lib/` and `app/`, so your models, controllers, jobs, and views are in [scope](../reference/glossary.md#scope) without a setting. If you set `scope` yourself, include `app/**/*.rb`, and `app/**/*.erb` for your views:
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
 <!-- SPDX-SnippetCopyrightText: 2026 setdef -->
 ```kdl
-scope "app/**/*.rb" "lib/**/*.rb"
+scope "app/**/*.rb" "app/**/*.erb" "lib/**/*.rb"
 ```
 <!-- SPDX-SnippetEnd -->
 
-`pym` doesn't make red rabbits from ERB templates, so it leaves your views out. With the default scope, it prints a warning about them; when a pattern of yours matches one, it stops the verification with status 2. [Keep ERB templates out of your patterns](choose-the-files.md#keep-erb-templates-out-of-your-patterns) has what to do.
+`pym` makes a view's red rabbits from the Ruby in its tags. Their [controls](../reference/glossary.md#controls) are the poka-yokes that render the view, so in an app whose poka-yokes don't render views, each of them has [no controls](../reference/glossary.md#nocontrols).
+
+On Windows, `pym` can't make red rabbits from ERB templates, and it stops with exit status 2 when one is in scope, the default scope included. There, set `scope` without your views, as in `scope "app/**/*.rb" "lib/**/*.rb"`. [Leave ERB templates out on Windows](choose-the-files.md#leave-erb-templates-out-on-windows) has the message and other patterns.
 
 ## Give each process a database of its own
 

@@ -39,7 +39,7 @@ module PokaYokeMutation
           Prism.parse("", version:)
           version
         rescue ArgumentError
-          raise(UnknownSyntaxError.of(Prism::VERSION, ruby_version))
+          raise(UnknownSyntaxError.of(ruby_version))
         end
 
         # @dynamic ruby_version, script

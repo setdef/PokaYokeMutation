@@ -8,7 +8,7 @@ module PokaYokeMutation
     module Incremental
       class Reused
         LINE = "Reusing the stored results of %<count>s from %<origin>s: none of the files, options, or Ruby " \
-          "that those results rest on has changed, so pym doesn't run those red rabbits through your poka-yokes again."
+          "that they rest on has changed."
         private_constant(:LINE)
 
         def initialize(results, shown_at)

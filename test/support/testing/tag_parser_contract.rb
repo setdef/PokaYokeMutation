@@ -37,14 +37,14 @@ module PokaYokeMutation
       end
 
       def test_a_tag_it_cannot_read_gives_a_fault_at_its_line
-        reason = "Herb can't read the template's tags: ERB tag `<%` at (2:0) is missing closing `%>`"
+        reason = "its ERB tags don't parse: ERB tag `<%` at (2:0) is missing closing `%>`"
 
         assert_tags(Tags.unread(reason, 2), "<p>\n<% a ")
       end
 
       # Herb stops reading at a NUL byte without an error.
       def test_a_nul_byte_gives_a_fault_at_its_line
-        reason = "the template holds a NUL byte, after which Herb reads no tags"
+        reason = "it holds a NUL byte"
 
         assert_tags(Tags.unread(reason, 2), "<% a %>\n\0<% b %>")
       end

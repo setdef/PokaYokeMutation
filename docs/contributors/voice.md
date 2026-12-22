@@ -23,7 +23,7 @@ The actors in these pages are `pym`, the running program; your poka-yokes; and p
 Nothing that the verification observes has changed since, so no red rabbit runs.
 
 # Right
-None of the files, options, or Ruby that those results rest on has changed, so pym doesn't run those red rabbits through your poka-yokes again.
+pym reuses the results of those red rabbits, because none of the files, options, or Ruby that they rest on has changed.
 ```
 
 Write `pym`, in code font, for the running program, where it does something the reader sees or has to answer. Write **Poka-Yoke Mutation**, in bold on its first use in a page, for the product and the project. Once the name has appeared, you may write PYM for it if the short form reads better.

@@ -7,10 +7,7 @@ module PokaYokeMutation
   module Orchestrator
     class Instrumentation
       class HerbParse
-        REASONS = {
-          herb: "Herb can't read the template's tags: %<message>s",
-          nul: "the template holds a NUL byte, after which Herb reads no tags",
-        }.freeze
+        REASONS = { herb: "its ERB tags don't parse: %<message>s", nul: "it holds a NUL byte" }.freeze
         Tags = LanguageConstructs::Instrumenter::Template::Tags
         private_constant(:REASONS, :Tags)
 

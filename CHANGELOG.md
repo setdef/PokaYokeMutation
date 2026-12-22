@@ -6,6 +6,7 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ### Changed
 
+- On Windows, the error for an ERB template in scope ends with a `scope` line to add to a configuration file that doesn't set `scope`.
 - When a reporter can't write its log because a file stands where a folder of the log's path has to be, `pym` names that file. For any other cause, it gives the system's reason without the details that Ruby adds.
 
 ## [0.2.7] - 2026-12-18

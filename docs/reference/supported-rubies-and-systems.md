@@ -30,7 +30,7 @@ Two Rubies take part in a [verification](glossary.md#verification). Your project
 `pym` can't parse the syntax of a Ruby newer than 4.1. It ends the verification with [exit status 2](pym-command.md#exit-statuses-of-pym-verify) before any [red rabbit](glossary.md#red-rabbit) runs through your poka-yokes, and says why. For a Ruby whose version is 4.2.0:
 
 ```text
-pym parses your files with Prism 2.1.0, which can't parse the syntax of Ruby 4.2.0. Run your poka-yokes on Ruby 3.3 to 4.1, or install a release of pym whose Prism parses the syntax of Ruby 4.2.0.
+pym can't read the syntax of Ruby 4.2.0, the Ruby that runs your poka-yokes. Run your poka-yokes on Ruby 4.0 or 4.1, or install a release of pym that reads Ruby 4.2.0.
 ```
 
 ### Ruby 3.3 and 3.4
@@ -86,7 +86,7 @@ What differs between them:
 | - | - | - | - |
 | The process for each red rabbit | Forked from a process that loaded your code | Forked from a process that loaded your code | Started fresh, and loads your code |
 | A Minitest class with `ActiveSupport::Testing::Isolation` | Runs, unless `NO_FORK` is set | Runs, unless `NO_FORK` is set | Refused |
-| An ERB template in [scope](glossary.md#scope) | Red rabbits from the Ruby in its tags | Red rabbits from the Ruby in its tags | Refused: `pym` stops with exit status 2, because Herb, which finds a template's tags, doesn't install on Windows |
+| An ERB template in [scope](glossary.md#scope) | Red rabbits from the Ruby in its tags | Red rabbits from the Ruby in its tags | Refused: `pym` stops with exit status 2 |
 | The program that [`open-report`](pym-config-kdl.md) opens the live log with | `xdg-open` | `open` | Explorer |
 
 On Windows, each process that runs red rabbits takes longer by the time your project takes to load, because it loads your code again. [The processes that run your poka-yokes](processes.md) describes each kind of process.

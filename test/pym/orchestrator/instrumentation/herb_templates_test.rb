@@ -21,8 +21,8 @@ module PokaYokeMutation
       instrumented(%w[app/total.html.erb], warnings:, templates:)
 
       assert_equal(
-        "Warning: pym doesn't make red rabbits from app/total.html.erb, because Herb can't read the template's " \
-          "tags: ERB tag `<%` at (2:0) is missing closing `%>`, on line 2.\n",
+        "Warning: pym doesn't make red rabbits from app/total.html.erb, because its ERB tags don't parse: " \
+          "ERB tag `<%` at (2:0) is missing closing `%>`, on line 2.\n",
         warnings.string
       )
     end

@@ -75,7 +75,7 @@ module PokaYokeMutation
       instrumentation = Instrumentation.new(project, config, log: Log.new(StringIO.new), templates:)
       error = assert_raises(SharedKernel::Generic::UnsupportedError) { instrumentation.call([template]) }
 
-      assert_includes(error.message, "and #{SHOWN.delete_suffix('.rb')}.erb is in scope. ")
+      assert_includes(error.message, "and #{SHOWN.delete_suffix('.rb')}.erb is in scope.\n")
     end
 
     def test_the_error_of_a_parse_worker_gives_the_file_of_the_red_rabbit_as_shown

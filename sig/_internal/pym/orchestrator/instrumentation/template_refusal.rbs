@@ -10,9 +10,11 @@ module PokaYokeMutation
         DEFAULT_WITHOUT_TEMPLATES: String
 
         # Raises `SharedKernel::Generic::UnsupportedError`, whose message
-        # says why, names the template at `path`, and gives a pattern that
-        # leaves every template out and the default `scope` without its
-        # patterns for templates.
+        # says that `pym` can't make red rabbits from templates on Windows,
+        # names the template at `path`, and gives the pattern that leaves
+        # every template out, and a `scope` line, the default without its
+        # patterns for templates, for a configuration file that doesn't set
+        # `scope`.
         def file: (String root, String path) -> bot
       end
     end

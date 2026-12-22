@@ -28,7 +28,7 @@ module PokaYokeMutation
         ].freeze
         REACHED = "the poka-yokes that pym found in the green rabbit test, or what they reached,"
         CHANGES = {
-          tools: "the Ruby or the Prism that pym runs with",
+          tools: "the build of pym",
           ruby: "the project's Ruby",
           options: "the options that the results rest on",
           scope: "the files in scope",

@@ -77,14 +77,14 @@ module PokaYokeMutation
     end
 
     def test_a_template_whose_tags_the_parser_cannot_read_is_named_in_a_warning_and_the_others_go_on
-      reason = "Herb can't read the template's tags: an unclosed tag"
+      reason = "its ERB tags don't parse: an unclosed tag"
       write("app/broken.html.erb", @tags.unread("<p>\n<% a ", reason, 2))
       warnings = StringIO.new
       found = instrumented_templates(%w[app/broken.html.erb lib/cart.rb], warnings:)
 
       assert_equal(
-        "Warning: pym doesn't make red rabbits from app/broken.html.erb, because Herb can't read the template's " \
-          "tags: an unclosed tag, on line 2.\n",
+        "Warning: pym doesn't make red rabbits from app/broken.html.erb, because its ERB tags don't parse: " \
+          "an unclosed tag, on line 2.\n",
         warnings.string
       )
       assert_equal([[1, "lib/cart.rb"]], found.red_rabbits.map { |red_rabbit| [red_rabbit.id, red_rabbit.file] })

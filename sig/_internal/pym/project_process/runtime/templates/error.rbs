@@ -16,9 +16,9 @@ module PokaYokeMutation
         # require "pym/project_process/runtime/templates/error"
         #
         # puts PokaYokeMutation::ProjectProcess::Runtime::Templates::Error.new({ "/app/views/show.html.erb" => "/gems/temple/engine.rb:12" }, {}).message
-        # # An engine rendered these templates from their text and not from their instrumented text, so pym can't simulate errors in them:
+        # # Your poka-yokes rendered these templates without their red rabbits, so pym can't simulate errors in them:
         # #   /app/views/show.html.erb, compiled at /gems/temple/engine.rb:12
-        # # Render each of them through ERB, Erubi, Herb, Tilt, or ActionView, or leave it out of scope with a pattern that starts with "!".
+        # # Render each one from its file through ERB, Erubi, Herb, Tilt, or ActionView, or leave it out of scope with a pattern that starts with "!".
         # ```
         class Error < StandardError
           # As `Cached#unswitched` gives it. Frozen.

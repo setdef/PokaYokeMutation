@@ -7,11 +7,11 @@ module PokaYokeMutation
     module Runtime
       module Templates
         class Error < StandardError
-          UNSWITCHED = "An engine rendered these templates from their text and not from their instrumented text, " \
+          UNSWITCHED = "Your poka-yokes rendered these templates without their red rabbits, " \
             "so pym can't simulate errors in them:"
-          SHARED = "These templates have the same text, and a library rendered it without saying which file it read, " \
-            "so pym can't tell which of them the library rendered, or simulate errors in them when it renders them:"
-          ADVICE = "Render each of them through ERB, Erubi, Herb, Tilt, or ActionView, " \
+          SHARED = "These templates have the same text, and your poka-yokes rendered it without its file's path, " \
+            "so pym can't tell which template rendered, or simulate errors in it:"
+          ADVICE = "Render each one from its file through ERB, Erubi, Herb, Tilt, or ActionView, " \
             "or leave it out of scope with a pattern that starts with \"!\"."
           SHARED_ADVICE = "Give the engine the template's path, as Tilt and ActionView do, " \
             "or leave all but one of them out of scope with a pattern that starts with \"!\"."

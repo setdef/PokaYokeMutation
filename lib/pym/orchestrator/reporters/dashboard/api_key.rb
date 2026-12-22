@@ -12,7 +12,7 @@ module PokaYokeMutation
           HIDDEN = "[the dashboard API key]"
           UNUSABLE = "The #{SharedKernel::Protocol::DashboardApiKeyVariable::NAME} environment variable " \
             "has no API key, " \
-            "or the key holds a character that an HTTP header can't.".freeze
+            "or the key holds a control character, such as a line break, or a character outside ASCII.".freeze
           public_constant(:HEADER, :UNUSABLE)
           private_constant(:VISIBLE, :HIDDEN)
 

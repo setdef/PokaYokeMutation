@@ -20,7 +20,7 @@ module PokaYokeMutation
     include WitnessEvidence
 
     CHANGES = {
-      tools: "the Ruby or the Prism that pym runs with",
+      tools: "the build of pym",
       ruby: "the project's Ruby",
       options: "the options that the results rest on",
       scope: "the files in scope",
@@ -95,7 +95,7 @@ module PokaYokeMutation
       before = evidence
       @parser = "Prism 9.9.9"
 
-      assert_equal("the Ruby or the Prism that pym runs with", evidence.change_since(before))
+      assert_equal("the build of pym", evidence.change_since(before))
     end
 
     def test_another_path_of_the_projects_ruby_is_a_change_of_the_projects_ruby

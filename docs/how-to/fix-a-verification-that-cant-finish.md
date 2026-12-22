@@ -58,7 +58,7 @@ The other causes of this kind each have a message that says what to change:
 
 - `pym` refuses a release of Minitest or rspec-core that its test runner doesn't take. Lock a release that it takes in the `Gemfile`; [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md) lists them.
 - `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION` hold the path and the version of the Ruby that runs your poka-yokes. Set both, or neither, and set the path to a Ruby program; [How to install Poka-Yoke Mutation](install-pym.md) says how `pym` chooses the project's Ruby.
-- The `prism` gem that `pym` loads is too old to parse the project's Ruby. Install a newer one, as the message says.
+- Your poka-yokes run on a Ruby newer than `pym` can read. Run them on Ruby 4.1 or older, or install a later release of `pym`, as the message says; [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md#ruby-newer-than-41) has the message.
 
 ## A file in scope
 
@@ -68,10 +68,12 @@ The other causes of this kind each have a message that says what to change:
 pym can't parse lib/receipt.rb as Ruby 4.0.10: unexpected 'end', ignoring it, on line 5. Fix the file, or leave it out of scope with a pattern that starts with "!".
 ```
 
-It stops, too, for an ERB template that a pattern of yours matches, since `pym` doesn't make red rabbits from ERB templates:
+On Windows, it stops for an ERB template in scope, the default scope included, since it can't make red rabbits from templates there:
 
 ```text
-pym doesn't make red rabbits from ERB templates, and a scope pattern matches app/views/receipt.html.erb. Leave templates out with a pattern such as "!**/*.[eE][rR][bB]".
+pym can't make red rabbits from ERB templates on Windows, and lib/receipts/receipt.text.erb is in scope.
+Leave templates out with "!**/*.[eE][rR][bB]" as the last pattern of scope. If your configuration file doesn't set scope, add this line to it:
+scope "lib/**/*.rb" "app/**/*.rb" "!**/test/**/*" "!**/spec/**/*" "!**/*_test.rb" "!**/*_spec.rb"
 ```
 
 It also stops for a file that a pattern matches outside the project's root, a symbolic link that leads to nothing, and a file that you don't have permission to read.
@@ -127,6 +129,10 @@ The green rabbit test's process exited with status 3, while ReceiptTest#test_pri
 
 Look at that poka-yoke, and at the code it runs, for a call that ends the process, such as `exit!`, or that crashes Ruby. If nothing in your code ends the process, report it as a bug.
 
+### A template that `pym` can't reach
+
+`pym` can simulate errors in an ERB template when a poka-yoke renders the template through ERB, Erubi, Herb, Tilt, or ActionView. When a poka-yoke renders a template in scope some other way, or a library renders the text of several templates without saying which file it read, `pym` stops in the green rabbit test, names each template, and says what to do.
+
 ### No poka-yoke found
 
 ```text
@@ -153,7 +159,13 @@ Move the file out of the way, or take the reporter out of [`reporters`](../refer
 
 ## Warnings that explain a result
 
-For some causes, `pym` finishes the verification and prints a warning rather than stopping: the ERB templates that the default scope leaves out, and a name in a [deviation permit](../reference/glossary.md#deviation-permit) comment that isn't a [language construct](../reference/glossary.md#language-construct)'s. `pym` shows warnings at the `info` and `warn` levels of `log-level`, and hides them at `error`, `fatal`, and `off`. At `trace` and `debug`, `pym` shows nothing more than at `info`. If you lowered `log-level`, set it back to `info` while you look for a cause.
+For some causes, `pym` finishes the verification and prints a warning rather than stopping: an ERB template whose tags or Ruby don't parse, and a name in a [deviation permit](../reference/glossary.md#deviation-permit) comment that isn't a [language construct](../reference/glossary.md#language-construct)'s. `pym` doesn't make red rabbits from such a template. For a template with the tag `<%= invoice.total( %>`, whose parenthesis isn't closed, `pym` prints:
+
+```text
+Warning: pym doesn't make red rabbits from lib/receipts/broken.text.erb, because it can't parse the Ruby in the template's tags as Ruby 4.0.10: unexpected ';'; expected an argument, on line 1.
+```
+
+`pym` shows warnings at the `info` and `warn` levels of `log-level`, and hides them at `error`, `fatal`, and `off`. At `trace` and `debug`, `pym` shows nothing more than at `info`. If you lowered `log-level`, set it back to `info` while you look for a cause.
 
 ## A bug in `pym`
 

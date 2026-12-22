@@ -185,17 +185,14 @@ scope "lib/**/*.rb" "!lib/rates/**/*.rb" "!lib/legacy[[]2019].rb"
 
 Whenever you change the patterns, check the File column of the next log for the files you meant.
 
-## Keep ERB templates out of your patterns
+## Leave ERB templates out on Windows
 
-`pym` doesn't make red rabbits from ERB templates. With the default scope, it leaves them out with the warning shown in [See which files a verification covers](#see-which-files-a-verification-covers). When a pattern of yours matches a template, `pym` stops with status 2 before it makes any red rabbit:
-
-```sh
-# Wrong: lib/**/* matches lib/receipts/receipt.text.erb
-pym verify -s 'lib/**/*'
-```
+On Windows, `pym` can't make red rabbits from ERB templates, and it stops with exit status 2 before it makes any red rabbit when a template is in scope, the default scope included. For the shop, `pym verify` prints:
 
 ```text
-pym doesn't make red rabbits from ERB templates, and a scope pattern matches lib/receipts/receipt.text.erb. Leave templates out with a pattern such as "!**/*.[eE][rR][bB]".
+pym can't make red rabbits from ERB templates on Windows, and lib/receipts/receipt.text.erb is in scope.
+Leave templates out with "!**/*.[eE][rR][bB]" as the last pattern of scope. If your configuration file doesn't set scope, add this line to it:
+scope "lib/**/*.rb" "app/**/*.rb" "!**/test/**/*" "!**/spec/**/*" "!**/*_test.rb" "!**/*_spec.rb"
 ```
 
 End your patterns in `.rb` where you can, as in `"lib/**/*.rb"`. Where a pattern has to match more than Ruby files, add the `!` pattern from the message after it:
@@ -208,4 +205,4 @@ scope "lib/**/*" "!lib/rates/**/*" "!**/*.[eE][rR][bB]"
 ```
 <!-- SPDX-SnippetEnd -->
 
-Each pair of brackets in `[eE][rR][bB]` matches its letter in either case, so `pym` leaves out `.erb` and `.ERB` files alike.
+Each pair of brackets in `[eE][rR][bB]` matches its letter in either case, so `pym` leaves out `.erb` and `.ERB` files alike. On Windows, `pym` then doesn't make your templates' red rabbits, so run `pym` on Linux or macOS for those.

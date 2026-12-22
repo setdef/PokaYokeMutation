@@ -56,8 +56,7 @@ class StoreScopesTest < Minitest::Test
 
     assert_equal(
       "Reusing the stored results of 2 red rabbits from the verification of 2026-12-01 09:14:03 UTC: none of the " \
-        "files, options, or Ruby that those results rest on has changed, so pym doesn't run those red rabbits " \
-        "through your poka-yokes again.",
+        "files, options, or Ruby that they rest on has changed.",
       @store.recall(runs, whole).line
     )
   end

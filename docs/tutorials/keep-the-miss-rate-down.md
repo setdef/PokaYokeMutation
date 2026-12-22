@@ -304,7 +304,7 @@ pym verify
 ```
 
 ```text
-Reusing the stored results of 29 red rabbits from the verification of 2026-12-06 21:43:25 UTC: none of the files, options, or Ruby that those results rest on has changed, so pym doesn't run those red rabbits through your poka-yokes again.
+Reusing the stored results of 43 red rabbits from the verification of 2026-12-19 21:32:46 UTC: none of the files, options, or Ruby that they rest on has changed.
 ```
 
 This time `pym` reused the stored results of all 29 red rabbits, and didn't run any of them through your poka-yokes. In your log, the date and time are those of your first verification with `incremental` on. The log and the miss rate are the same as before, because nothing they rest on has changed. [About reusing stored results](../explanation/stored-results.md) discusses when a stored result still holds. Commit the configuration:
@@ -347,7 +347,7 @@ pym verify
 ```
 
 ```text
-Reusing the stored results of 16 red rabbits from the verification of 2026-12-06 21:43:25 UTC, running 13 red rabbits through your poka-yokes, and storing the results in reports/pym-incremental.json: only files of poka-yokes changed since the verification of 2026-12-06 21:43:25 UTC, so the red rabbits that run through your poka-yokes are those that the changed poka-yokes reach, the static ones, and any without a stored result.
+Reusing the stored results of 22 red rabbits from the verification of 2026-12-19 21:32:46 UTC, running 21 red rabbits through your poka-yokes, and storing the results in reports/pym-incremental.json: only files of poka-yokes changed since the verification of 2026-12-19 21:32:46 UTC.
 ```
 
 Only a file of poka-yokes changed, so `pym` ran 13 red rabbits through your poka-yokes: those that the poka-yokes of `test/late_fee_test.rb` reach, such as the red rabbits of `late_fee` and of `overdue?`, which `late_fee` calls, and the [static red rabbits](../reference/glossary.md#static-red-rabbit), whose code runs once, when its file loads. For the other 16, such as the red rabbits of `discount`, which no poka-yoke of `test/late_fee_test.rb` calls, `pym` reused the stored results. Commit the change:

@@ -17,9 +17,7 @@ module PokaYokeMutation
         include SharedKernel::Protocol::JsonValue
 
         CHANGED = "%<what>s changed since the verification of %<when>s"
-        POKA_YOKES_CHANGED = "only files of poka-yokes changed since the verification of %<when>s, so the red " \
-          "rabbits that run through your poka-yokes are those that the changed poka-yokes reach, the static ones, " \
-          "and any without a stored result"
+        POKA_YOKES_CHANGED = "only files of poka-yokes changed since the verification of %<when>s"
         UNSTORED = "none of the files, options, or Ruby that the stored results rest on has changed since the " \
           "verification of %<when>s, but the file doesn't hold results for these red rabbits"
         private_constant(:CHANGED, :POKA_YOKES_CHANGED, :UNSTORED)

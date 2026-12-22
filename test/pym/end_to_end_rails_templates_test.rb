@@ -62,7 +62,7 @@ if defined?(Herb)
 
       assert_equal(2, outcome.status, outcome.err)
       refute_bug_report(outcome.err)
-      assert_includes(outcome.err, "rendered these templates from their text and not from their instrumented text")
+      assert_includes(outcome.err, "rendered these templates without their red rabbits")
     end
 
     private def assert_judged(outcome)

@@ -126,10 +126,10 @@ Before it sends the log, `pym` prints a line that starts with `Sending the log t
 
 When the dashboard accepts the log, `pym` prints `Log available at:` and the address of the log on the dashboard. It prints that line at the `info` level too.
 
-When `pym` can't send the log, or the dashboard answers with an error, `pym` prints `Could not upload the log to the dashboard.` and the reason. For example, a step without the key prints:
+When `pym` can't send the log, or the dashboard answers with an error, `pym` prints `pym couldn't send the log to the dashboard.` and the reason. For example, a step without the key prints:
 
 ```text
-Could not upload the log to the dashboard. The STRYKER_DASHBOARD_API_KEY environment variable has no API key, or the key holds a character that an HTTP header can't.
+pym couldn't send the log to the dashboard. The STRYKER_DASHBOARD_API_KEY environment variable has no API key, or the key holds a control character, such as a line break, or a character outside ASCII.
 ```
 
 > **Warning:** `pym` exits with the same status whether or not it sent the log. The build passes or fails on the miss rate and [`andon`](../reference/glossary.md#andon), so a build can pass with no log on the dashboard. Read the step's output after you set the reporter up, and after you change the key.

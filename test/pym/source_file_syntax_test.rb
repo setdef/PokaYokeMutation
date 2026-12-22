@@ -55,9 +55,8 @@ module PokaYokeMutation
       error = assert_raises(SharedKernel::LanguageConstructs::UnknownSyntaxError) { instrumented("p 1\n", "9.9.9") }
 
       assert_equal(
-        "pym parses your files with Prism #{Prism::VERSION}, which can't parse the syntax of Ruby 9.9.9. " \
-          "Run your poka-yokes on Ruby 3.3 to 4.1, " \
-          "or install a release of pym whose Prism parses the syntax of Ruby 9.9.9.",
+        "pym can't read the syntax of Ruby 9.9.9, the Ruby that runs your poka-yokes. " \
+          "Run your poka-yokes on Ruby 4.0 or 4.1, or install a release of pym that reads Ruby 9.9.9.",
         error.message
       )
     end

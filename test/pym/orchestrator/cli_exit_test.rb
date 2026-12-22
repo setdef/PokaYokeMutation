@@ -52,9 +52,8 @@ module PokaYokeMutation
     end
 
     def test_a_prism_that_does_not_know_the_rubys_syntax_exits_with_status_two_and_its_message_alone
-      message = "pym parses your files with Prism 2.1.0, which can't parse the syntax of Ruby 4.2.0. " \
-        "Run your poka-yokes on Ruby 3.3 to 4.1, " \
-        "or install a release of pym whose Prism parses the syntax of Ruby 4.2.0."
+      message = "pym can't read the syntax of Ruby 4.2.0, the Ruby that runs your poka-yokes. " \
+        "Run your poka-yokes on Ruby 4.0 or 4.1, or install a release of pym that reads Ruby 4.2.0."
       failure = SharedKernel::LanguageConstructs::UnknownSyntaxError.new(message)
       outcome = pym("verify", pipeline: RecordingPipeline.new(raises: failure))
 

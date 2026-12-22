@@ -13,11 +13,11 @@ module PokaYokeMutation
 
     parallelize_me!
 
-    REFUSAL = "pym can't make red rabbits from ERB templates on Windows, where Herb, which finds their tags, " \
-      "doesn't install, and app/views/cart.html.erb is in scope. Leave templates out with a pattern such as " \
-      "\"!**/*.[eE][rR][bB]\" after your other scope patterns. To select what the default scope selects, " \
-      "without templates, pass --scope \"lib/**/*.rb\" \"app/**/*.rb\" \"!**/test/**/*\" \"!**/spec/**/*\" " \
-      "\"!**/*_test.rb\" \"!**/*_spec.rb\"."
+    REFUSAL = <<~MESSAGE.chomp
+      pym can't make red rabbits from ERB templates on Windows, and app/views/cart.html.erb is in scope.
+      Leave templates out with "!**/*.[eE][rR][bB]" as the last pattern of scope. If your configuration file doesn't set scope, add this line to it:
+      scope "lib/**/*.rb" "app/**/*.rb" "!**/test/**/*" "!**/spec/**/*" "!**/*_test.rb" "!**/*_spec.rb"
+    MESSAGE
     private_constant(:REFUSAL)
 
     def test_on_windows_an_erb_template_stops_the_run_before_any_file_is_instrumented_and_says_why
@@ -58,7 +58,7 @@ module PokaYokeMutation
       error = assert_raises(SharedKernel::Generic::UnsupportedError) do
         instrumented(%w[lib/w.ERB], templates: Orchestrator::Instrumentation::TEMPLATES[true].new)
       end
-      error.message[/--scope (.+)\.\z/, 1].scan(/"([^"]+)"/).flatten
+      error.message[/^scope (.+)\z/, 1].scan(/"([^"]+)"/).flatten
     end
   end
 end

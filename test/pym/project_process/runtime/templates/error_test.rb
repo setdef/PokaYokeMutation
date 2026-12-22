@@ -16,10 +16,9 @@ module PokaYokeMutation
     def test_a_template_compiled_from_its_text_is_named_with_where
       lines = ProjectProcess::Runtime::Templates::Error.new({ SHOW => "/gems/temple/engine.rb:12" }, {}).message.lines
       expected = [
-        "An engine rendered these templates from their text and not from their instrumented text, " \
-          "so pym can't simulate errors in them:\n",
+        "Your poka-yokes rendered these templates without their red rabbits, so pym can't simulate errors in them:\n",
         "  /app/views/show.html.erb, compiled at /gems/temple/engine.rb:12\n",
-        "Render each of them through ERB, Erubi, Herb, Tilt, or ActionView, " \
+        "Render each one from its file through ERB, Erubi, Herb, Tilt, or ActionView, " \
           "or leave it out of scope with a pattern that starts with \"!\".",
       ]
 
@@ -30,8 +29,8 @@ module PokaYokeMutation
       error = ProjectProcess::Runtime::Templates::Error.new({}, { [SHOW, EDIT] => "ERB.new" })
 
       assert_equal(
-        "These templates have the same text, and a library rendered it without saying which file it read, " \
-          "so pym can't tell which of them the library rendered, or simulate errors in them when it renders them:",
+        "These templates have the same text, and your poka-yokes rendered it without its file's path, " \
+          "so pym can't tell which template rendered, or simulate errors in it:",
         error.message.lines(chomp: true).first
       )
 

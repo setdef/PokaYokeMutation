@@ -62,8 +62,8 @@ module PokaYokeMutation
 
     def test_sends_nothing_without_a_usable_key
       messages = [nil, "", "two\nlines"].map { |key| failure(url("ok"), key:) }
-      message = "The STRYKER_DASHBOARD_API_KEY environment variable has no API key, or the key holds a character " \
-        "that an HTTP header can't."
+      message = "The STRYKER_DASHBOARD_API_KEY environment variable has no API key, or the key holds a control " \
+        "character, such as a line break, or a character outside ASCII."
 
       assert_equal([[message] * 3, []], [messages, requests("ok")])
     end
