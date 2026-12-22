@@ -118,7 +118,7 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
   },
   "framework": {
     "name": "Poka-Yoke Mutation",
-    "version": "0.2.7"
+    "version": "0.2.8"
   },
   "files": {
     "lib/invoice.rb": {

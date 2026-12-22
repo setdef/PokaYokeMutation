@@ -94,14 +94,14 @@ Each release of `pym` has one file for each kind of computer. Open the [latest r
 Install the file, then ask `pym` for its version. This is the command for a Mac with Apple silicon; put the path of the file you downloaded in place of the one shown:
 
 ```sh
-gem install --local --no-document ~/Downloads/pym-0.2.7-arm64-darwin.gem
+gem install --local --no-document ~/Downloads/pym-0.2.8-arm64-darwin.gem
 pym --version
 ```
 
 `pym` prints the version it installed, such as:
 
 ```text
-0.2.7
+0.2.8
 ```
 
 If `gem install` or `pym --version` prints an error instead, [How to install Poka-Yoke Mutation](../how-to/install-pym.md) has the steps for each system, and [Supported Rubies, test runners, and systems](../reference/supported-rubies-and-systems.md) lists what `pym` runs on.

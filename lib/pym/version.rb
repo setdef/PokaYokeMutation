@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 module PokaYokeMutation
-  VERSION = "0.2.7"
+  VERSION = "0.2.8"
   public_constant(:VERSION)
 
   # @dynamic self.main
