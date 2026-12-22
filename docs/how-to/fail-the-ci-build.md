@@ -103,6 +103,6 @@ The steps that install and run `pym` are bash scripts. In a CI service that runs
 
 ## Related tasks
 
-- [How to verify only what changed since the last verification](reuse-results.md) keeps stored results between CI builds, so that each build takes less time.
+- [How to reuse the results of the last verification](reuse-results.md) keeps stored results between CI builds, so that each build takes less time.
 - [How to send the log to the Stryker Dashboard](send-the-log-to-the-dashboard.md) sends each CI build's log to the Stryker Dashboard.
 - [Pulling the andon cord](../reference/statuses-counts-and-miss-rates.md#pulling-the-andon-cord) has the rule for when `pym` pulls the andon cord.

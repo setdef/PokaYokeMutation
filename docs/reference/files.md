@@ -62,7 +62,7 @@ When `pym` splits the red rabbits of a large file among several processes to che
 
 `pym` can't use stored results that another version of `pym` stored, or a file it can't read; it runs every red rabbit through your poka-yokes again and replaces the file. [About reusing stored results](../explanation/stored-results.md) says what a stored result rests on.
 
-**Commit it or keep it:** keep it from one CI job to the next, as [How to verify only what changed since the last verification](../how-to/reuse-results.md) shows.
+**Commit it or keep it:** keep it from one CI job to the next, as [How to reuse the results of the last verification](../how-to/reuse-results.md) shows.
 
 ## The logs
 

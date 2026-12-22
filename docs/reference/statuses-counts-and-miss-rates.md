@@ -43,6 +43,7 @@ In the JSON log and the HTML log, `pym` writes each status as the value that the
 
 - A [deviation permit](glossary.md#deviation-permit) comment covers it. The reason is the one written in the comment, or `Ignored under a deviation permit comment that doesn't have a reason.` [Deviation permit comments](deviation-permit-comments.md) has the grammar.
 - The [`permit`](pym-config-kdl.md#permit) option lists the name of its language construct. The reason is `Ignored under a deviation permit: the permit option lists "NAME".`
+- [`ignore-static`](pym-config-kdl.md#ignore-static) is on, and the red rabbit is a [static red rabbit](glossary.md#static-red-rabbit) whose code runs only while its file loads. The reason is `This red rabbit is in code that runs once, when Ruby loads its file, and ignore-static is on, so pym doesn't run it through your poka-yokes.`
 - Its file loaded before `pym` could build its red rabbits into it, as when Bundler loads the file while it sets up the project's bundle.
 - `pym` can't build the red rabbit into your code: it can't put a switch at that place, or the change can't be written on one line.
 

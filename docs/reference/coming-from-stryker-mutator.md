@@ -104,6 +104,7 @@ In `.config/pym/config.kdl` and on the command line, the options of `pym` have n
 | `timeoutMS` | [`timeout-ms`](pym-config-kdl.md#timeout-ms), in the same formula |
 | `timeoutFactor` | [`timeout-factor`](pym-config-kdl.md#timeout-factor), in the same formula |
 | `dryRunTimeoutMinutes` | [`green-rabbit-test-timeout-minutes`](pym-config-kdl.md#green-rabbit-test-timeout-minutes) |
+| `dryRunOnly` | [`green-rabbit-test-only`](pym-config-kdl.md#green-rabbit-test-only), with which `pym` also lists the red rabbits with no controls, and pulls the andon cord when the minimum miss rate is over `andon` |
 | `ignoreStatic` | [`ignore-static`](pym-config-kdl.md#ignore-static), `--ignore-static` |
 | `mutator.excludedMutations` | [`permit`](pym-config-kdl.md#permit) |
 | `allowEmpty` | [`allow-empty`](pym-config-kdl.md#allow-empty) |
@@ -163,7 +164,6 @@ StrykerJS's `dashboard.baseUrl` ends with `/api/reports`, as in its default, `ht
 | `coverageAnalysis` | No option: `pym` works as StrykerJS does with `perTest`, finding each red rabbit's controls in the green rabbit test |
 | `commandRunner` | No counterpart: `test-runner` is `minitest` or `rspec` |
 | `buildCommand` | No counterpart |
-| `dryRunOnly` | No counterpart |
 | `disableBail` | No counterpart |
 | `testRunnerNodeArgs` | No counterpart |
 | `inPlace`, `tempDirName`, `cleanTempDir` | No counterpart |

@@ -2,7 +2,7 @@
 
 With the [`incremental`](../reference/pym-config-kdl.md#incremental) option on, `pym` stores the result of each [red rabbit](../reference/glossary.md#red-rabbit) that it ran through your [poka-yokes](../reference/glossary.md#poka-yoke) in a [verification](../reference/glossary.md#verification), and in the next verification it can reuse that result in place of running the red rabbit through them again. Reusing a result saves the time the red rabbit would take. It is worth that only while the result is still true: while it is the result your poka-yokes would give that red rabbit if `pym` ran it through them now.
 
-This page is about when a stored result is still true, and why `pym` runs every red rabbit through your poka-yokes again when it can't tell. [How to verify only what changed since the last verification](../how-to/reuse-results.md) has the steps, and [The files `pym` reads and writes](../reference/files.md) has where the results are stored.
+This page is about when a stored result is still true, and why `pym` runs every red rabbit through your poka-yokes again when it can't tell. [How to reuse the results of the last verification](../how-to/reuse-results.md) has the steps, and [The files `pym` reads and writes](../reference/files.md) has where the results are stored.
 
 ## What a result is about
 

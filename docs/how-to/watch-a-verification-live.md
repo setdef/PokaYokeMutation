@@ -32,7 +32,7 @@ If the file is committed and `pym` reads it in your CI build too, give the flag 
 4. Start on a [miss](../reference/glossary.md#miss) as soon as it shows, if you like: open the red rabbit's change in the page and choose its [countermeasure](../reference/glossary.md#countermeasure), as [How to choose a countermeasure for a miss](answer-a-miss.md) shows. `pym` sends each red rabbit's status once, when it is final, so the status you read won't change before the verification ends.
 5. When the verification ends, read the summary in your terminal as usual. Your browser goes on showing the page as it last was, but `pym` stops its server and deletes the page's folder, so the browser can't load the page again if you reload it or open its path. For a log to keep, read `reports/mutation/mutation.html`, which the `html` reporter writes by default.
 
-With the live log or without it, a verification has the same results, the same miss rate, and the same exit status. `open-report` isn't among the options that stored results rest on, either, so turning it on or off doesn't keep `pym` from reusing them (see [How to verify only what changed since the last verification](reuse-results.md)).
+With the live log or without it, a verification has the same results, the same miss rate, and the same exit status. `open-report` isn't among the options that stored results rest on, either, so turning it on or off doesn't keep `pym` from reusing them (see [How to reuse the results of the last verification](reuse-results.md)).
 
 ## If no browser opens, or the log stops
 

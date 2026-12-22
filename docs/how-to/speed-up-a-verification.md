@@ -17,7 +17,7 @@ This guide is for a [verification](../reference/glossary.md#verification) that t
 
 `pym` spends a verification's time in two places: the green rabbit test, and the red rabbits. Four parts of what `pym verify` writes show how much goes to each.
 
-1. **The [green rabbit test](../reference/glossary.md#green-rabbit-test).** In every verification, before it makes any red rabbit, `pym` runs every poka-yoke once with your unchanged code. Its line starts with `In the green rabbit test,` and gives how many poka-yokes accepted your unchanged code, how long that took, and how many milliseconds of it went inside your poka-yokes and outside them. The times differ from one verification to the next, with the computer's load.
+1. **The [green rabbit test](../reference/glossary.md#green-rabbit-test).** In every verification, before it runs any red rabbit through your poka-yokes, `pym` runs every poka-yoke once with your unchanged code. Its line starts with `In the green rabbit test,` and gives how many poka-yokes accepted your unchanged code, how long that took, and how many milliseconds of it went inside your poka-yokes and outside them. The times differ from one verification to the next, with the computer's load.
 
    Only fewer or faster poka-yokes cut this part. A narrower scope, stored results, and ignored static red rabbits don't, because `pym` runs the whole green rabbit test every time.
 
@@ -140,7 +140,7 @@ Or give `--max-test-runner-reuse 10` for one verification. On Linux and macOS, `
 
 ## Reuse the results that still hold
 
-With [`incremental`](../reference/pym-config-kdl.md#incremental), `pym` stores each red rabbit's result in `reports/pym-incremental.json`, and in the next verification it reuses each result whose files, options, and Ruby haven't changed since. Turn it on in the configuration file:
+With [`incremental`](../reference/pym-config-kdl.md#incremental), `pym` stores each red rabbit's result in `reports/pym-incremental.json`, and in the next verification it reuses the results that still hold. Turn it on in the configuration file:
 
 <!-- SPDX-SnippetBegin -->
 <!-- SPDX-License-Identifier: MIT-0 -->
@@ -158,7 +158,7 @@ Running every red rabbit through your poka-yokes, and storing the results in rep
 
 In the next one, when nothing has changed, `pym` reuses every stored result, and says so in a line that starts with `Reusing the stored results of`, followed by the count of red rabbits and the time of the verification that stored their results.
 
-Stored results cut the most where each change touches a few files out of many. They don't shorten the green rabbit test. When you change only files of poka-yokes, `pym` runs every static red rabbit again, because each one runs through every poka-yoke, the changed ones among them. For a CI build, the stored results have to be kept between its runs: [How to verify only what changed since the last verification](reuse-results.md) has the steps, and [About reusing stored results](../explanation/stored-results.md) explains when a stored result still holds. To run every red rabbit again and store new results, give `--force` ([`force`](../reference/pym-config-kdl.md#force)).
+Stored results cut the most while you work on your poka-yokes and leave the code in scope as it is. After a change to any file in scope, `pym` runs every red rabbit again. Stored results don't shorten the green rabbit test, and when you change only files of poka-yokes, `pym` still runs every static red rabbit again, because each one runs through every poka-yoke, the changed ones among them. For a CI build, the stored results have to be kept between its runs: [How to reuse the results of the last verification](reuse-results.md) has the steps, and [About reusing stored results](../explanation/stored-results.md) explains when a stored result still holds. To run every red rabbit again and store new results, give `--force` ([`force`](../reference/pym-config-kdl.md#force)).
 
 ## Make the poka-yokes behind each red rabbit faster
 
