@@ -1,182 +1,228 @@
 # Poka-Yoke Mutation
 
-[![CI](https://github.com/setdef/PokaYokeMutation/actions/workflows/ci.yml/badge.svg?branch=trunk)](https://github.com/setdef/PokaYokeMutation/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/setdef/PokaYokeMutation)](https://github.com/setdef/PokaYokeMutation/releases/latest)
-[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
+[![Certified Shovelware](https://justin.searls.co/img/shovelware.svg)](https://justin.searls.co/shovelware/)
+[![Latest release](https://img.shields.io/github/v/release/setdef/PokaYokeMutation)](https://github.com/setdef/PokaYokeMutation/releases/latest) [![CI](https://github.com/setdef/PokaYokeMutation/actions/workflows/ci.yml/badge.svg?branch=trunk)](https://github.com/setdef/PokaYokeMutation/actions/workflows/ci.yml)
 [![Forum: Discussion](https://img.shields.io/badge/forum-discussion-5865F2.svg?logo=discourse)](https://forum.setdef.com/tags/c/pym/16/discussion) [![Forum: Bug Reports](https://img.shields.io/badge/forum-bug_reports-4954d5.svg?logo=discourse)](https://forum.setdef.com/tags/c/pym/16/bug) [![Forum: Announcements](https://img.shields.io/badge/forum-announcements-3b44ac.svg?logo=discourse)](https://forum.setdef.com/tags/c/pym/16/announcement)
 
-![Pym, the red rabbit, feeds a punched paper tape into a machine of gears and gauges, whose arms sort green balls into a basket and red balls into a crate.](docs/images/sorting-machine.webp)
+Know when green means safe.
 
-Find the defects that your Ruby tests let through.
+https://github.com/user-attachments/assets/f1e211d6-ddd5-483e-889e-363c604a470d
 
-**Poka-Yoke Mutation** verifies your [poka-yokes](docs/reference/glossary.md#poka-yoke), your Minitest or RSpec tests. Its command, `pym`, puts one known defect at a time into your code, runs your poka-yokes with each defect in place, and reports each defect that none of them failed on. From that report you learn which poka-yoke to strengthen, which code no poka-yoke runs, and which code nothing needs.
+**Poka-Yoke Mutation** shows you the [defects](docs/reference/glossary.md#defect) that your [poka-yokes](docs/reference/glossary.md#poka-yoke), your automated tests, would let through.
 
-It's for Ruby developers whose poka-yokes pass and who want to know what those poka-yokes would let through, whether a person or an agent wrote the code. It runs on Linux, macOS, and Windows, for plain Ruby projects and Rails apps.
+Its command, `pym`, makes [red rabbits](docs/reference/glossary.md#red-rabbit). Each one is your code with one defect put there on purpose, such as a `>` where you wrote `>=`. `pym` runs each red rabbit through your poka-yokes. If a poka-yoke fails, it rejects the red rabbit. If none does, that defect could reach your users, and `pym` shows you the line, the change, and any poka-yokes that ran it.
 
-Code coverage, as [SimpleCov](https://github.com/simplecov-ruby/simplecov) measures it, shows which lines your poka-yokes run. `pym` finds which defects in those lines your poka-yokes would accept, and counts each defect in a line that no poka-yoke runs as a miss too. If you know mutation testing, Poka-Yoke Mutation uses the same method, in the words of Lean manufacturing. If you have used a Stryker Mutator tool, [Poka-Yoke Mutation for those coming from Stryker Mutator](docs/reference/coming-from-stryker-mutator.md) pairs each term, status, option, and file you know with its counterpart here. `pym` writes its JSON log in the schema that Stryker Mutator's tools share, sends it to the Stryker Dashboard, and serves Stryker Mutator's extension for Visual Studio Code.
+It's mutation testing for Ruby and ERB, free and open source. It works on Ruby projects that use [Minitest](https://github.com/minitest/minitest) or [RSpec](https://rspec.info), Rails apps included.
 
-## Terms
+## How Poka-Yoke Mutation compares
 
-Poka-Yoke Mutation takes its words from error-proofing in factories, where a poka-yoke is a device that detects a defect, and the [Glossary](docs/reference/glossary.md) defines each one. These are enough to read its output:
+- **See what 100% coverage misses.** With [SimpleCov](https://github.com/simplecov-ruby/simplecov), you learn which lines your poka-yokes run. With PYM, you learn which of those lines could be wrong while every poka-yoke still passes.
+- **Trust your tests, whoever wrote them.** In a code review, you judge a poka-yoke (test) by reading it, even one an agent wrote a minute ago. With PYM, you watch it reject a defect, or let one through.
+- **Free at work, too.** [mutant](https://github.com/mbj/mutant) is free for public open source projects, and commercial use takes a subscription for each developer. PYM is free on every project, closed source included.
+- **Windows developers welcome.** mutant supports Linux and macOS. With PYM, your whole team can verify its poka-yokes, on Windows as well.
+- **Rails views, not only models.** A wrong condition in an ERB template reaches your users like any other bug. PYM makes red rabbits from your templates too.
 
-- A [red rabbit](docs/reference/glossary.md#red-rabbit) is your code with one known [defect](docs/reference/glossary.md#defect), such as a `>=` changed to `>`. `pym` runs each red rabbit through your poka-yokes. A poka-yoke that fails [rejects](docs/reference/glossary.md#rejected) it.
-- A [miss](docs/reference/glossary.md#miss) is a red rabbit that no poka-yoke rejected: one [falsely accepted](docs/reference/glossary.md#falselyaccepted), when the poka-yokes that run the changed code all passed, or one with [no controls](docs/reference/glossary.md#nocontrols), when no poka-yoke runs that code.
-- The [miss rate](docs/reference/glossary.md#miss-rate) is the share of the red rabbits that your poka-yokes missed. Lower is better.
+Take [a log-summary program](benchmark/strykers/harness/bench-rb/) whose 311 poka-yokes run every line and every branch. `pym` makes 1,874 red rabbits from it, and the poka-yokes miss 92 of them.
 
-## An example
+## A first example
 
-Acme's shop is a Ruby library with one class, `Invoice`, in 44 lines, and three Minitest poka-yokes, which pass. It's in [`docs/examples/shop/first/`](docs/examples/shop/first/). In the shop's folder, with `pym` installed and the shop's bundle installed, `pym verify` verifies the poka-yokes and prints its log:
+Acme's shop takes ten percent off an order from $100 up. Here is its invoice, with amounts in cents:
 
-```console
-$ pym verify
-In the green rabbit test, 3 poka-yokes accepted your unchanged code in 0 seconds: 0 ms inside the poka-yokes and 0 ms outside them, which pym adds to each red rabbit's time limit.
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```ruby
+# lib/invoice.rb
+class Invoice
+  def initialize(subtotal)
+    @subtotal = subtotal
+  end
 
-All poka-yokes/invoice_test.rb
-  ✓ test_no_discount_below_the_threshold (rejected 11)
-  ✓ test_subtotal_adds_each_price_times_its_quantity (rejected 1)
-  ✓ test_ten_percent_off_from_the_threshold (rejected 5)
+  # Ten percent off, from $100 up.
+  def total
+    (@subtotal >= 100_00) ? @subtotal * 90 / 100 : @subtotal
+  end
+end
+```
+<!-- SPDX-SnippetEnd -->
 
-[NoControls] BlockStatement
-lib/invoice.rb:41:5
--       today > @due_on
-+       nil
+Its two poka-yokes check an order of $50 and an order of $200:
 
-[NoControls] ConditionalExpression
-lib/invoice.rb:41:5
--       today > @due_on
-+       true
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```ruby
+assert_equal(50_00, Invoice.new(50_00).total)
+assert_equal(180_00, Invoice.new(200_00).total)
+```
+<!-- SPDX-SnippetEnd -->
 
-[NoControls] ConditionalExpression
-lib/invoice.rb:41:5
--       today > @due_on
-+       false
+Both pass, and SimpleCov, with branch coverage on, reports 100%:
 
-[FalselyAccepted] EqualityOperator
-lib/invoice.rb:31:6
--       (subtotal >= DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
-+       (subtotal > DISCOUNT_THRESHOLD) ? subtotal * DISCOUNT_PERCENT / 100 : 0
-Controls:
-    test_no_discount_below_the_threshold
-    test_ten_percent_off_from_the_threshold
-
-
-[NoControls] EqualityOperator
-lib/invoice.rb:41:5
--       today > @due_on
-+       today >= @due_on
-
-[NoControls] EqualityOperator
-lib/invoice.rb:41:5
--       today > @due_on
-+       today <= @due_on
-
-Ran 0.96 poka-yokes per red rabbit on average.
-------------|--------------------|------------|-----------|--------------------|---------------|----------------|----------------|
-            |        % Miss rate |            |           |                    |               |                |                |
-File        | total | controlled | # rejected | # Timeout | # falsely accepted | # no controls | # CompileError | # RuntimeError |
-------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-All files   | 26.09 |       5.56 |         17 |         0 |                  1 |             5 |              0 |              0 |
- invoice.rb | 26.09 |       5.56 |         17 |         0 |                  1 |             5 |              0 |              0 |
-------------|-------|------------|------------|-----------|--------------------|---------------|----------------|----------------|
-Miss rate 26.09%, in the yellow zone.
+```text
+Line coverage: 5 / 5 (100.00%)
+Branch coverage: 2 / 2 (100.00%)
 ```
 
-The times in the first line differ from run to run. At a terminal, `pym` also writes in color and draws a progress bar.
+Now run `pym verify`. `pym` makes 13 red rabbits from this class. The poka-yokes reject 12 of them, and [falsely accept](docs/reference/glossary.md#falselyaccepted) this one:
 
-First, in the [green rabbit test](docs/reference/glossary.md#green-rabbit-test), `pym` ran the poka-yokes on the unchanged code, and all three passed. Then it made 23 red rabbits. The poka-yokes rejected 17 of them and missed 6:
+```text
+[FalselyAccepted] EqualityOperator
+lib/invoice.rb:9:6
+-       (@subtotal >= 100_00) ? @subtotal * 90 / 100 : @subtotal
++       (@subtotal > 100_00) ? @subtotal * 90 / 100 : @subtotal
+Controls:
+    test_full_price_for_a_small_order
+    test_ten_percent_off_a_big_order
+```
 
-- **One red rabbit falsely accepted.** With the discount starting above $100 instead of at $100, both poka-yokes that run that line still pass, because neither tests a subtotal of exactly $100. The countermeasure is to strengthen one of them with that case.
-- **Five red rabbits with no controls.** No poka-yoke calls `overdue?`, so any change to line 41 goes unnoticed. The countermeasure is to implement a poka-yoke for it, or delete the method if nothing needs it.
+With `>` in place of `>=`, a customer whose order comes to exactly $100 pays full price, and both poka-yokes still pass. They ran the changed line, so they are the red rabbit's [controls](docs/reference/glossary.md#controls), but neither one checks an order of $100. Add one that does:
 
-`pym` also wrote the same log as a web page, `reports/mutation/mutation.html`, where you can find each red rabbit's change in your code.
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```ruby
+assert_equal(90_00, Invoice.new(100_00).total)
+```
+<!-- SPDX-SnippetEnd -->
 
-Run with `--andon 25`, the same verification ends with exit status 1 and the line `Andon cord pulled: the miss rate, 26.09%, is over 25% (andon).`, and a CI job that runs it fails the build on that status. `pym` pulls the [andon](docs/reference/glossary.md#andon) cord, and the people who land commits answer it. In the tutorial [Find the defects your poka-yokes miss](docs/tutorials/find-what-your-poka-yokes-miss.md), you take this shop through those countermeasures, until the miss rate is in the green [zone](docs/reference/glossary.md#zone).
+Run `pym verify` again, and the new poka-yoke rejects the red rabbit:
+
+```text
+All poka-yokes/invoice_test.rb
+  ✓ test_full_price_for_a_small_order (rejected 6)
+  ✓ test_ten_percent_off_a_big_order (rejected 6)
+  ✓ test_ten_percent_off_from_100_dollars (rejected 1)
+```
 
 ## Compatibility
 
-| Item | Supported |
+| What | Supported |
 | - | - |
-| Ruby that runs your poka-yokes | 4.0 and 4.1 |
-| Test runners | Minitest 6, and rspec-core 3.13 or a later 3.x release |
-| Rails | Through Minitest or RSpec |
-| Linux | x86_64, with glibc |
+| The Ruby that runs your poka-yokes | 4.0 and 4.1 |
+| Minitest | 6 |
+| RSpec | rspec-core 3.13, or a later 3.x release |
+| Linux | x86_64 and ARM64, with glibc 2.28 or later |
 | macOS | Apple silicon |
-| Windows | x64 |
+| Windows | x64 and ARM64 |
 
-`pym` runs your poka-yokes on Ruby 3.3 and 3.4 too, but Poka-Yoke Mutation doesn't support them, and `pym` prints a notice at the start of each verification there. RubyGems refuses to install it on a Ruby older than 3.3. [Supported Rubies, test runners, and systems](docs/reference/supported-rubies-and-systems.md) has what `pym` does outside this table, and the problems known on Ruby 3.3 and 3.4.
-
-On Windows, where Ruby has no `fork`, `pym` refuses a Minitest class that includes `ActiveSupport::Testing::Isolation`, because Rails would run its poka-yokes in a new process that loads your unchanged code.
-
-On Windows, `pym` doesn't make red rabbits from ERB templates, because Herb, which finds a template's tags, doesn't install there.
+On Windows, `pym` can't make red rabbits from ERB templates, so leave them out of [`scope`](docs/reference/pym-config-kdl.md#scope) there. [Supported Rubies, test runners, and systems](docs/reference/supported-rubies-and-systems.md) has the details, and what happens on Ruby 3.3 and 3.4.
 
 ## Installation
 
-`pym` comes as a gem for each platform, which contains the Ruby that runs `pym` itself. It isn't on RubyGems.org, and it doesn't go in your project's `Gemfile`.
+1. Open the [latest release](https://github.com/setdef/PokaYokeMutation/releases/latest), and download the gem for your computer:
 
-1. From the [latest release](https://github.com/setdef/PokaYokeMutation/releases/latest), download the gem for your platform and `SHA256SUMS`, and check the gem against `SHA256SUMS`.
-2. In your project's folder, so that your Ruby version manager picks the project's Ruby, install the gem from the file. On Linux, for example:
+   | Your computer | The end of the gem's name |
+   | - | - |
+   | Mac with Apple silicon | `arm64-darwin.gem` |
+   | Linux on x86_64 | `x86_64-linux.gem` |
+   | Linux on ARM64 | `aarch64-linux.gem` |
+   | Windows on x64 | `x64-mingw-ucrt.gem` |
+   | Windows on ARM64 | `aarch64-mingw-ucrt.gem` |
 
-   ```console
-   $ gem install --local --no-document pym-0.2.7-x86_64-linux.gem
-   Successfully installed pym-0.2.7-x86_64-linux
-   1 gem installed
+2. In your project's folder, install the gem with your project's Ruby:
+
+   ```sh
+   gem install --local --no-document ~/Downloads/pym-*.gem
    ```
 
-3. Check that it runs:
+   On Windows, type the gem's full path.
 
-   ```console
-   $ pym --version
-   0.2.7
+3. Check that `pym` runs:
+
+   ```sh
+   pym --version
    ```
 
-`pym` runs your poka-yokes on the Ruby that you installed it with, inside your project's bundle, so install it with each Ruby whose poka-yokes you verify. [How to install Poka-Yoke Mutation](docs/how-to/install-pym.md) has the checksum command for each system, the man page, and the shell completions.
+Leave `pym` out of your `Gemfile`, and run it by name, without `bundle exec`. If you use [mise](https://mise.jdx.dev), it can download and install `pym` for you: [How to install Poka-Yoke Mutation](docs/how-to/install-pym.md) has the lines for your `mise.toml`, how to check the gem's SHA-256, and the shell completions.
 
 ## Usage
 
-Run `pym` by name in your project's folder, not through `bundle exec`.
+![Pym, the red rabbit, feeds a punched paper tape into a machine of gears and gauges, whose arms sort green balls into a basket and red balls into a crate.](docs/images/sorting-machine.webp)
 
-1. **Write a configuration file, if you want one.** `pym init` writes `.config/pym/config.kdl` with the test runner it chose from your `test/` or `spec/` folder and the default reporters. The file is optional: without it, each option has its default.
+### Verify your poka-yokes
 
-   ```console
-   $ pym init --no-input
-   Wrote .config/pym/config.kdl, with the test runner "minitest" and the reporters "clear-text", "progress", and "html". Every other option has its default, and pym verify reads the file.
-   $ cat .config/pym/config.kdl
-   test-runner minitest
-   reporters clear-text progress html
-   ```
+In your project's folder, run:
 
-2. **Verify your poka-yokes.** `pym verify` makes red rabbits from the Ruby files in `lib/` and `app/`, and `-s` limits a [verification](docs/reference/glossary.md#verification) to the files you name, as in `pym verify -s lib/invoice.rb`. It writes the log to the terminal and to `reports/mutation/mutation.html`, and leaves your files as they are: it builds the red rabbits in a temporary folder, and deletes the folder when it ends. It runs several processes at once, and sets the `PYM_WORKER` environment variable to a different number in each, so that poka-yokes that share a database, a file, or a port can use one each; [How to give each process its own database, port, or files](docs/how-to/keep-processes-apart.md) has the steps.
-3. **Answer each miss** with its [countermeasure](docs/reference/glossary.md#countermeasure): strengthen a poka-yoke, implement one, or remove the code. Where your team accepts a red rabbit, grant a [deviation permit](docs/reference/glossary.md#deviation-permit), a `# pym permit` comment with your reason, and `pym` lists that red rabbit as `Ignored` instead.
-4. **Fail the CI build when the miss rate rises.** Set `andon` in the configuration file, or give `--andon`, and `pym verify` exits with status 1 when the miss rate is over it. Status 2 means that `pym` couldn't finish the verification, and [How to fix a verification that ends with status 2](docs/how-to/fix-a-verification-that-cant-finish.md) has what to do for each cause. With `incremental`, `pym` reuses the results it stored in the last verification wherever they still hold, so the next verification runs fewer red rabbits through your poka-yokes.
-5. **See red rabbits while you write.** `pym serve stdio` answers Stryker Mutator's extension for Visual Studio Code, which shows each red rabbit at its line.
+```sh
+pym verify
+```
 
-`pym help` lists the commands, and `pym help verify` lists every flag.
+`pym` makes red rabbits from the Ruby and ERB files in `lib/` and `app/`. It runs your unchanged code through your poka-yokes once, and every one has to pass. Then it runs the red rabbits through them.
+
+`pym` prints each miss in your terminal, and writes `reports/mutation/mutation.html`, a page that shows each red rabbit in your code. On the page, a miss is marked `Survived`, or `NoCoverage` where no poka-yoke ran the line. Add `reports/` to your `.gitignore`.
+
+`pym` runs your poka-yokes in several processes at once. If they share a database, a port, or a folder, [give each process its own](docs/how-to/keep-processes-apart.md) first, as [a Rails app](docs/how-to/verify-a-rails-app.md) needs, or run one process at a time with `pym verify -c 1`.
+
+While you work on one file, have `pym` make red rabbits from that file alone:
+
+```sh
+pym verify -s lib/invoice.rb
+```
+
+### Answer each miss
+
+Each [miss](docs/reference/glossary.md#miss) calls for a [countermeasure](docs/reference/glossary.md#countermeasure): strengthen a poka-yoke, implement one for code that none runs, or remove code that nothing needs. [How to choose a countermeasure for a miss](docs/how-to/answer-a-miss.md) shows how to tell which.
+
+When a defect doesn't matter, such as a reworded log message, accept it with a [deviation permit](docs/how-to/grant-a-permit.md): a comment in your code that gives your reason.
+
+### Fail your CI build when the miss rate is too high
+
+Your [miss rate](docs/reference/glossary.md#miss-rate) is the share of red rabbits that your poka-yokes missed, so lower is better. Choose the highest one your team accepts, and set it as `andon` in `.config/pym/config.kdl`, the optional file for `pym`'s settings. `pym init` writes one to start from.
+
+<!-- SPDX-SnippetBegin -->
+<!-- SPDX-License-Identifier: MIT-0 -->
+<!-- SPDX-SnippetCopyrightText: 2026 setdef -->
+```kdl
+andon 5
+```
+<!-- SPDX-SnippetEnd -->
+
+Over that rate, `pym` pulls the [andon](docs/reference/glossary.md#andon) cord: it exits with status 1, so your CI build can fail.
+
+```text
+Andon cord pulled: the miss rate, 7.69%, is over 5% (andon).
+```
+
+[How to fail your CI build when `pym` pulls the andon cord](docs/how-to/fail-the-ci-build.md) has a complete [GitHub Actions](https://docs.github.com/en/actions) job.
+
+### Reuse stored results
+
+To spend less time on your next [verification](docs/reference/glossary.md#verification), run `pym verify --incremental`. `pym` stores the results, and [reuses the ones that still hold](docs/how-to/reuse-results.md).
+
+### See red rabbits in your editor
+
+In [Visual Studio Code](https://code.visualstudio.com), you can [see each red rabbit at its line](docs/how-to/see-red-rabbits-in-an-editor.md) while you write the poka-yoke that rejects it.
+
+### Upgrade
+
+Install the later release's gem the way you installed the first. [How to upgrade Poka-Yoke Mutation](docs/how-to/upgrade-pym.md) shows how to check your configuration file against it.
 
 ## Documentation
 
-The [documentation](docs/README.md) has four kinds of page:
+- [Tutorials](docs/tutorials/README.md): lessons on an example shop. Start with [Find the defects your poka-yokes miss](docs/tutorials/find-what-your-poka-yokes-miss.md).
+- [How-to guides](docs/how-to/README.md): steps for a task in your project, such as a faster verification or a Rails app's databases.
+- [Reference](docs/reference/README.md): every [command and flag](docs/reference/pym-command.md), [option](docs/reference/pym-config-kdl.md), and [change that `pym` makes to your code](docs/reference/language-constructs.md), and the [Glossary](docs/reference/glossary.md).
+- [Explanation](docs/explanation/README.md): why `pym` works as it does, and [how to choose the miss rate you accept](docs/explanation/zones-and-the-andon-cord.md).
+- [Poka-Yoke Mutation for those coming from Stryker Mutator](docs/reference/coming-from-stryker-mutator.md): where to start if you've used a Stryker Mutator tool.
+- [Changelog](CHANGELOG.md): what changed in each release.
 
-- [Tutorials](docs/tutorials/README.md): lessons on the example shop, from a first verification to a Rails app, CI, and your editor.
-- [How-to guides](docs/how-to/README.md): steps for a task in your own project, such as choosing the files to verify, speeding up a verification, or sending the log to the Stryker Dashboard.
-- [Reference](docs/reference/README.md): the commands and options, the configuration file, the language constructs `pym` changes, the statuses and miss rates, the logs, and the supported Rubies and systems.
-- [Explanation](docs/explanation/README.md): why `pym` works as it does, and how to choose the values it leaves to you.
+## Help and bug reports
 
-This README and the documentation describe the code on `trunk`. The [changelog](CHANGELOG.md) lists what changed in each release, and its Unreleased section lists what is on `trunk` and in no release yet.
+Ask a question or report a bug on [the forum](https://forum.setdef.com/c/pym/16). For a bug, include the command you ran, everything `pym` printed, the output of `pym --version` and `ruby -v`, and your operating system.
 
-## Getting help
-
-Ask on the [Poka-Yoke Mutation forum](https://forum.setdef.com/c/pym/16), for questions and for bugs. Say what you ran, what `pym` printed, the version that `pym --version` prints, your Ruby version, and your operating system. When `pym` stops because of a bug in it, it prints a bug report: post that too. Report a security vulnerability privately, as [SECURITY.md](SECURITY.md) says.
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes.
 
 ## Contributing
 
-[CONTRIBUTING.md](CONTRIBUTING.md) has the rules for changing Poka-Yoke Mutation, for people and for the AI agents they run, and the [contributor documentation](docs/contributors/README.md) explains how the code works inside, and why.
+[CONTRIBUTING.md](CONTRIBUTING.md) has the rules for every change, and the [contributor documentation](docs/contributors/README.md) has the setup and the design.
 
 ## License
 
-Poka-Yoke Mutation is copyright 2026 setdef, under the [Apache License 2.0](LICENSE). Files copied from other projects keep their own licenses, which `REUSE.toml` and the files' comments list, following the [REUSE Specification](https://reuse.software/spec-3.3/). The HTML log that `pym` writes contains the viewer from the mutation-testing-elements package, which bundles code under the Apache License 2.0, 0BSD, BSD-3-Clause, and MIT licenses. A comment at the start of its script lists each copyright and license, so a log you publish includes them.
+Poka-Yoke Mutation is under the [Apache License 2.0](LICENSE). You can use it on any project, commercial and closed-source ones included.
 
 ## How this was made
 
 I use three words for how code and prose comes to exist. Code or prose I wrote, I typed by hand, with nothing generated. Code or prose I wrought, an AI agent generated while I iterated with it, and I reviewed every change before committing it, so I take responsibility for every diff. Code or prose I requested, an agent built with little or no review from me, in the style of a "dark factory."
 
-The code, tests, and documentation of **Poka-Yoke Mutation**, this README included, were requested. Agents built them from my goals and decisions, with little review of the diffs. In place of review, the project's rules require test-driven development with each new test seen to fail first, 100% test coverage of every file, RubyCritic, RuboCop, Steep, documentation coverage, and `reuse lint` with no errors or warnings, a run of the tests on Ruby 4.0 before each push, and the full build on Linux, macOS, and Windows after it. [declare-ai.org](https://declare-ai.org/1.0.0/total.html).
+The code, poka-yokes, and documentation of Poka-Yoke Mutation, this README included, were requested. In place of review, the project's rules require every change to pass its quality gates: 100% line and branch coverage for each file, type checks with [Steep](https://github.com/soutaro/steep), and the linters [RuboCop](https://rubocop.org) and [RubyCritic](https://github.com/whitesmith/rubycritic). [declare-ai.org](https://declare-ai.org/1.0.0/total.html).

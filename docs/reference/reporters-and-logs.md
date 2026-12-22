@@ -192,7 +192,7 @@ When `pym` pulls the [andon](glossary.md#andon) cord, it writes `Andon cord pull
 
 ## `html`
 
-**What it writes.** The whole log, as one HTML page, to `reports/mutation/mutation.html` under the project's root. The page holds the same log as the `json` reporter's file, and the script that shows it, so you can open it from disk in a browser, without a server or a network. You need a browser that supports custom elements, such as a current Chrome, Firefox, or Safari.
+**What it writes.** The whole log, as one HTML page, to `reports/mutation/mutation.html` under the project's root. The page holds the same log as the `json` reporter's file, and the script that shows it, so you can open it from disk in a browser, without a server or a network. You need a browser that supports custom elements, such as a current Chrome, Firefox, or Safari. The script contains code from other projects. A comment at its start lists each copyright and license, so a page that you publish or share includes them.
 
 **When.** Once, after `pym` has run every red rabbit through your poka-yokes, replacing the file from an earlier verification. Before any red rabbit runs, `pym` ends the verification with status 2 for a symbolic link or a poka-yoke file's name, as it does for `json`.
 

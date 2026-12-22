@@ -26,16 +26,6 @@ version-files:
   # `pym --version`. Each declaration gives the text around the version on one
   # line, which Cutter reads literally, and the first line that holds the text
   # in order is the line it writes.
-  - path: README.md
-    before: "no-document pym-"
-    after: "-x86_64-linux.gem"
-  - path: README.md
-    before: "Successfully installed pym-"
-    after: "-x86_64-linux"
-  - path: README.md
-    below: "$ pym --version"
-    before: "   "
-    after: ""
   - path: docs/how-to/install-pym.md
     before: "`pym-"
     after: "-arm64-darwin.gem` on a Mac"
