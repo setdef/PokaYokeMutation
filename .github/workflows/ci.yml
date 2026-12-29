@@ -123,23 +123,23 @@ jobs:
   # which installs the gem with Ruby 4.0 and runs it, with that Ruby as the
   # project's Ruby. Every other platform only builds the app and packs the
   # gem. The job starts once every test job of the run has passed. Fledge
-  # builds an app only for the platform it runs on, so each platform builds its
-  # app, on a runner of its processor.
-  # packaging/mise.toml and mise.toml pin the Ruby 4.1 that Fledge runs on,
-  # and the Rust that compiles the ferro gems from source on every platform,
-  # which mise installs here. Cutter publishes each platform's gem in a
-  # release.
+  # can't compile a gem for macOS on another system, or check an app that it
+  # built for another, so each platform builds its app, on a runner of its
+  # processor.
+  # packaging/mise.toml pins the Fledge that builds the app, and mise.toml the
+  # Ruby that runs build.rb, and the Rust that compiles the ferro gems from
+  # source on every platform, which mise installs here. Cutter publishes each
+  # platform's gem in a release.
   #
   # A compiled file needs the glibc it was compiled against or a newer one,
-  # and Fledge compiles the app's gems where it builds the app, so the two
-  # glibc Linux platforms run the job in PyPA's manylinux_2_28 image for their
-  # processor, AlmaLinux 8 with glibc 2.28, the oldest glibc that Fledge
-  # v0.19.0's runtime runs on. Each digest is the one that Fledge v0.19.0's
-  # runtime/sources.yml pins for the image it builds that Linux runtime in.
-  # GitHub runs every step of the job in the container, so check.rb runs the
-  # x86_64 gem on glibc 2.28 too, and build.rb refuses an app that needs a
-  # newer glibc. On every other platform the expression gives an empty image,
-  # which GitHub reads as no container.
+  # and Fledge compiles the app's gems where it builds the app, so each Linux
+  # platform builds on the oldest glibc that its gem runs on. x86_64 runs the
+  # job in PyPA's manylinux_2_28 image, AlmaLinux 8 with glibc 2.28, at the
+  # digest that Fledge v0.36.0's runtime/sources.yml pins. GitHub runs every
+  # step of the job in the container, so check.rb runs the gem on glibc 2.28
+  # too. ARM64 runs on Ubuntu 24.04, whose glibc is 2.39. build.rb refuses an
+  # app that needs a newer glibc. On every other platform the expression gives
+  # an empty image, which GitHub reads as no container.
   app:
     name: The app, ${{ matrix.platform }}
     needs: [prepare, gate, windows-tests, prism-floor]
@@ -158,10 +158,8 @@ jobs:
           - platform: x86_64-linux
             os: ubuntu-latest
             check: true
-            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.08-1@sha256:7b5703aadd717d6713068e4b088f2112377b303ca887904d560361a1d1e753ad
-          - platform: aarch64-linux
-            os: ubuntu-24.04-arm
-            container: quay.io/pypa/manylinux_2_28_aarch64:2026.12.08-1@sha256:ad6bdfde3385d3777b359fa9a6e54a952336271dd0a96f428b62e09c9aaf853b
+            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.26-1@sha256:277f0f39fe27975b3e40beaab66f459089f574bd0429b84baa319052a9fada8a
+          - { platform: aarch64-linux, os: ubuntu-24.04-arm }
           - { platform: arm64-darwin, os: macos-latest }
           - { platform: x64-mingw-ucrt, os: windows-latest }
           - { platform: aarch64-mingw-ucrt, os: windows-11-arm }
@@ -179,7 +177,7 @@ jobs:
       - name: Build the app
         timeout-minutes: 10
         working-directory: packaging
-        run: mise x -- bundle install && mise x -- bundle exec ruby build.rb
+        run: mise x -- ruby build.rb
 
       - name: Pack the gem
         timeout-minutes: 2

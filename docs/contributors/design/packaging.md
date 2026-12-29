@@ -6,12 +6,18 @@ The scripts in `packaging/` turn the orchestrator into the platform gems that a 
 
 Four parts work in this order, on a computer of each platform:
 
-1. `packaging/build.rb` builds the app. It runs on the Ruby that runs Fledge ([Three Rubies](#three-rubies)), from the bundle of `packaging/Gemfile`, which holds Fledge and nothing that the app needs.
+1. `packaging/build.rb` builds the app with the `fledge` command, which mise installs from Fledge's release, at the version in `packaging/mise.toml`. That Fledge is itself an app, with its Ruby and gems inside, so it needs no bundle here.
 2. `packaging/app/` holds what the app adds to the gem's files: its program, `main.rb`, and a `Gemfile`, lockfile, and cached gems apart from the repository's. The orchestrator loads the Prism, ferro-kdl, and ferro-usage_lib that the app's lockfile lists, not those of the repository's `Gemfile.lock`.
 3. `packaging/gem.rb` packs the app into the `pym` gem for the app's platform. The gem's executable, `exe/pym`, runs the launcher (`PokaYokeMutation::Launcher`), which starts the app with the path and version of the Ruby that runs the launcher.
 4. `packaging/check.rb` installs that gem and runs it as a user's shell would.
 
-The `app` job of `.github/workflows/ci.yml` runs on a runner of each platform that Fledge builds for, and its `gems` job gathers the five gems for the release. It runs the first three parts for every platform and the check only for `x86_64-linux`, so no job installs or runs the gem of another platform. It starts once every test job of the run has passed.
+The `app` job of `.github/workflows/ci.yml` builds the app and packs the gem on a runner of each platform that `pym` has a gem for, and the `gems` job gathers the five gems for the release. The `app` job runs the check only for `x86_64-linux`, so no job installs or runs the gem of another platform. It starts once every test job of the run has passed.
+
+## The oldest Linux
+
+Each Linux gem runs on the oldest glibc that Fledge's default runtime runs on: 2.28 on x86_64, and 2.39 on ARM64. Fledge's opt-in runtime runs on glibc 2.28 on ARM64 too, but it contains code under the LGPL, and `pym` doesn't opt in to that license.
+
+A gem's compiled file can need a newer glibc than the runtime does, and Fledge then only warns. So CI builds each app on a Linux with the gem's oldest glibc, and `build.rb` refuses an app that needs a newer one.
 
 ## The man page and the completion scripts
 
@@ -20,12 +26,11 @@ The `app` job of `.github/workflows/ci.yml` runs on a runner of each platform th
 - **The scripts are shims.** A script that `usage generate completion` writes holds the whole spec and calls `usage complete-word` on each Tab, so a completion needs the `usage` command on the user's `PATH`. `pym` has no command that prints its spec or installs a script, because that would be a change to the command line, which the maintainer decides.
 - **RubyGems doesn't install a man page or a completion script.** The files stay in the gem's folder, and [the install guide](../../how-to/install-pym.md#install-the-man-page-and-the-shell-completions) tells the user how to find and install them.
 
-## Three Rubies
+## Two Rubies
 
-Whoever changes these files works with three Rubies at once, and a mistake about which one runs where fails only on a computer where two of them differ:
+Whoever changes these files works with two Rubies at once, and a mistake about which one runs where fails only on a computer where the two differ:
 
-- **The Ruby that runs Fledge,** which `packaging/mise.toml` pins, and on Windows `mise.toml`, from Fledge's runtime itself. Fledge needs Ruby 4.1. `mise.toml` installs that runtime on every platform for the repository's tests, but in `packaging/` the Ruby of `packaging/mise.toml` comes first on the `PATH` on Linux and macOS (checked on macOS with `mise exec -- which -a ruby`).
-- **The app's Ruby,** which Fledge takes from the runtime that it downloads, whatever Ruby runs Fledge. The orchestrator and its parse workers run on it.
+- **The app's Ruby,** which Fledge takes from the runtime of its release, whatever Ruby runs `build.rb`. The orchestrator and its parse workers run on it.
 - **The project's Ruby,** which runs the launcher, and whose path and version the launcher passes to the app in `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION`, with the `PATH` that the launcher started with in `PYM_PROJECT_SEARCH_PATH`. Every project process runs on it, so that the project's poka-yokes load the gems that the project installed for it ([The project's Ruby](loading-and-isolation.md#the-projects-ruby), [The project's `PATH`](loading-and-isolation.md#the-projects-path)).
 
 ## The check

@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** on ARM64 Linux, `pym` needs glibc 2.39 or later, which Debian 13, Ubuntu 24.04, and AlmaLinux 10 have. Before, it ran on glibc 2.28 or later, as it still does on x86_64 Linux. On an older ARM64 Linux, stay on version 0.2.8.
+
 ## [0.2.8] - 2026-12-22
 
 ### Changed

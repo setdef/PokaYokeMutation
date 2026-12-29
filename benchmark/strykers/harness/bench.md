@@ -18,7 +18,7 @@ A run's time depends mostly on the project's tests, so different projects in eac
   | Stryker.NET | 5.2.0 | xUnit 2.9.3 | .NET SDK 10.0.400, C# 14 |
   | Stryker4s | 1.1.2 | ScalaTest 3.2.20 | Temurin 25.0.5.1, sbt 1.13.2, Scala 3.9.0 |
 
-  Each port's `mise.toml` pins its runtime. `pym` runs from the source in this repository, on the Ruby that `packaging/mise.toml` installs for its Fledge app, and starts the Ruby of `bench-rb` for the tests.
+  Each port's `mise.toml` pins its runtime. `pym` runs from the source in this repository, on the Ruby that `mise.toml` installs for its tests, and starts the Ruby of `bench-rb` for the tests.
 
 ## Settings
 

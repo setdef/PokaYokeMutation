@@ -19,9 +19,9 @@ require "rbconfig"
 # release changes what it does.
 module FrozenBundles
   # The Gemfiles that CI installs with the lockfile beside them, from the
-  # repository's root: the gate's, the tests on Prism 1.7.0, the one that
-  # builds the app, and the app's.
-  GEMFILES = %w[Gemfile gemfiles/prism_1_7.gemfile packaging/Gemfile packaging/app/Gemfile].freeze
+  # repository's root: the gate's, the tests on Prism 1.7.0, and the app's, which
+  # Fledge installs from.
+  GEMFILES = %w[Gemfile gemfiles/prism_1_7.gemfile packaging/app/Gemfile].freeze
 
   # Runs inside the Ruby that checks one bundle.
   SCRIPT = 'require "bundler"; Bundler.definition.ensure_equivalent_gemfile_and_lockfile'
