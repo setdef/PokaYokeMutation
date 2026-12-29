@@ -87,27 +87,37 @@ class PrivateConstantDocs
 
   INTERNAL: String
 
-  type entry = [String, String, Integer, bool]
+  class Entry < Data
+    attr_reader path: String
+
+    attr_reader name: String
+
+    attr_reader line: Integer
+
+    attr_reader holder: bool
+
+    def self.new: (path: String, name: String, line: Integer, holder: bool) -> instance
+  end
 
   def self.in_sources: (Array[[String, String]] lib, Array[[String, String]] sig) -> Array[String]
 
-  def self.misfiled: (Array[Names] found, Array[entry] declared) -> Array[String]
+  def self.misfiled: (Array[Names] found, Array[Entry] declared) -> Array[String]
 
   def self.repeated: (Hash[String, Names] found) -> Array[String]
 
   def self.hidden: (Array[Names] found, Array[String] defined) -> Array[String]
 
-  def self.declared_in: (String path, String source) -> Array[entry]
+  def self.declared_in: (String path, String source) -> Array[Entry]
 
-  def self.misplaced: (entry entry, Array[String] private_names, Array[String] defined) -> String?
+  def self.misplaced: (Entry entry, Array[String] private_names, Array[String] defined) -> String?
 
-  def self.undeclared: (Array[String] private_names, Array[entry] declared) -> Array[String]
+  def self.undeclared: (Array[String] private_names, Array[Entry] declared) -> Array[String]
 
   def self.private?: (String name, Array[String] private_names) -> bool
 
   type declared = RBS::AST::Declarations::Class | RBS::AST::Declarations::Module | RBS::AST::Declarations::Constant
 
-  def self.declarations: (Array[RBS::AST::Declarations::t | RBS::AST::Members::t] members, Array[String] nesting) -> Array[[String, Integer, bool]]
+  def self.declarations: (String path, Array[RBS::AST::Declarations::t | RBS::AST::Members::t] members, Array[String] nesting) -> Array[Entry]
 
-  def self.entry: (declared declaration, Array[String] nesting) -> [String, Integer, bool]
+  def self.entry: (String path, declared declaration, Array[String] nesting) -> Entry
 end

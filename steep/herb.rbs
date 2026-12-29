@@ -1,4 +1,4 @@
-# Herb 0.11.3 ships signatures, but its signature of Herb.parse lacks the
+# Herb 0.12.0 ships signatures, but its signature of Herb.parse lacks the
 # timeout: and max_errors: keywords that its parse takes, and its gem doesn't
 # install on Windows. These cover the part of its API that
 # Instrumentation::HerbTags calls.

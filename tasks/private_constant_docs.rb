@@ -175,6 +175,13 @@ class PrivateConstantDocs
   INTERNAL = "sig/_internal/"
   private_constant(:INTERNAL)
 
+  # One declaration in a signature file: the file's path, the declaration's full name and line, and
+  # whether it only holds other declarations.
+  class Entry < Data.define(:path, :name, :line, :holder)
+    # @dynamic path, name, line, holder
+  end
+  private_constant(:Entry)
+
   # One line for each signature on the wrong side of sig/_internal/, for each private constant that
   # no signature there declares, and for each call of +private_constant+ on a module whose hook makes
   # its constants private already, from the sources of lib and of sig, each a pair of a path and its
@@ -218,29 +225,28 @@ class PrivateConstantDocs
   end
   private_class_method(:hidden)
 
-  # Each declaration in one signature file, as its path, full name, line, and whether it only holds
-  # other declarations.
+  # The entry of each declaration in one signature file.
   def self.declared_in(path, source)
-    declarations(RBS::Parser.parse_signature(source)[2], []).map { |name, line, holder| [path, name, line, holder] }
+    declarations(path, RBS::Parser.parse_signature(source)[2], [])
   end
   private_class_method(:declared_in)
 
   # The line for a declaration on the wrong side, or nil.
   def self.misplaced(entry, private_names, defined)
-    path, name, line, holder = entry
+    name = entry.name
     hidden = private?(name, private_names)
-    internal = path.start_with?(INTERNAL)
+    internal = entry.path.start_with?(INTERNAL)
     if hidden && !internal
-      "#{path}:#{line}: #{name} is private, so its signature belongs under #{INTERNAL}"
-    elsif internal && !hidden && !holder && defined.include?(name)
-      "#{path}:#{line}: #{name} is public, so its signature belongs outside #{INTERNAL}"
+      "#{entry.path}:#{entry.line}: #{name} is private, so its signature belongs under #{INTERNAL}"
+    elsif internal && !hidden && !entry.holder && defined.include?(name)
+      "#{entry.path}:#{entry.line}: #{name} is public, so its signature belongs outside #{INTERNAL}"
     end
   end
   private_class_method(:misplaced)
 
   # The lines for the private constants that no signature under sig/_internal/ declares.
   def self.undeclared(private_names, declared)
-    inside = declared.filter_map { |path, name| name if path.start_with?(INTERNAL) }
+    inside = declared.filter_map { |entry| entry.name if entry.path.start_with?(INTERNAL) }
     (private_names.uniq - inside).map { |name| "#{name} is private, and no signature under #{INTERNAL} declares it" }
   end
   private_class_method(:undeclared)
@@ -252,15 +258,14 @@ class PrivateConstantDocs
   end
   private_class_method(:private?)
 
-  # The full name, the line, and whether it only holds other declarations, of each constant, class,
-  # and module in +members+.
-  def self.declarations(members, nesting)
+  # The entry of each constant, class, and module in +members+, of the file at +path+.
+  def self.declarations(path, members, nesting)
     members.flat_map do |member|
       case member
       when RBS::AST::Declarations::Class, RBS::AST::Declarations::Module
-        [entry(member, nesting), *declarations(member.members, [*nesting, member.name.to_s])]
+        [entry(path, member, nesting), *declarations(path, member.members, [*nesting, member.name.to_s])]
       when RBS::AST::Declarations::Constant
-        [entry(member, nesting)]
+        [entry(path, member, nesting)]
       else
         []
       end
@@ -268,13 +273,13 @@ class PrivateConstantDocs
   end
   private_class_method(:declarations)
 
-  # The full name, the line, and whether it only holds other declarations, of one declaration.
-  def self.entry(declaration, nesting)
+  # The entry of one declaration of the file at +path+.
+  def self.entry(path, declaration, nesting)
     # @type var location: untyped
     location = declaration.location
     members = declaration.is_a?(RBS::AST::Declarations::Constant) ? [nil] : declaration.members
-    holder = members.all?(RBS::AST::Declarations::Base)
-    [[*nesting, declaration.name.to_s].join("::").delete_prefix("::"), location.start_line, holder]
+    name = [*nesting, declaration.name.to_s].join("::").delete_prefix("::")
+    Entry.new(path:, name:, line: location.start_line, holder: members.all?(RBS::AST::Declarations::Base))
   end
   private_class_method(:entry)
 end

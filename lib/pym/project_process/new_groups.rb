@@ -37,7 +37,8 @@ module PokaYokeMutation
 
       def opened(call, io)
         # IO.popen("-") gives the child nil.
-        started(call, io.pid) if io
+        pid = io&.pid
+        started(call, pid) if pid
         io
       end
 

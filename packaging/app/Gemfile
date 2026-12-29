@@ -9,14 +9,14 @@ source "https://rubygems.org"
 
 # Parses the project's files. The version that the repository's Gemfile.lock
 # locks, which the gate tests the orchestrator on.
-gem "prism", "2.1.0"
+gem "prism", "2.3.0"
 # Writes a red rabbit that spans several lines on one line, and loads its
 # files with zeitwerk.
 gem "refract", "2.0.0"
 # Reads the regular expressions that pym simulates errors in.
-gem "regexp_parser", "2.13.4"
+gem "regexp_parser", "2.14.0"
 # Makes the job object that ends a run's processes on Windows.
-gem "fiddle", "1.1.8", platforms: :windows
+gem "fiddle", "1.1.9", platforms: :windows
 # Reads the configuration file. Fledge takes the source gem from vendor/cache,
 # as setdef/Ferro's release ferro-kdl/v0.4.0 serves it, and compiles it for the
 # app's Ruby: Bundler can't install the one version that RubyGems.org has, as
@@ -32,4 +32,6 @@ gem "rb_sys", "~> 0.9.129"
 # source gem doesn't install there (setdef/PokaYokeMutation#165), so the
 # `ruby` platform, which Fledge reads as every platform but Windows, keeps it
 # out of the Windows apps, where pym can't load it and refuses templates.
-gem "herb", "0.11.3", platforms: :ruby
+# Fledge compiles its source, because the precompiled gem for x86_64 Linux needs
+# glibc 2.33, and pym's runs on 2.28.
+gem "herb", "0.12.0", platforms: :ruby, force_ruby_platform: true

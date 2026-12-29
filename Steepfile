@@ -2,7 +2,8 @@
 
 # Steep loads the signatures of both targets into each, so each target needs
 # the libraries that every signature names. With fewer, Steep finds no type
-# error in the target's files and says nothing of it.
+# error in the target's files and says nothing of it. The signatures of rbs
+# name tsort's types, and its manifest doesn't list tsort.
 libraries = %w[
   json
   etc
@@ -29,6 +30,7 @@ libraries = %w[
   ipaddr
   ripper
   rbs
+  tsort
   delegate
   ferro-kdl
   ferro-usage_lib

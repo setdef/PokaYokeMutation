@@ -4,7 +4,7 @@ require_relative("../test_helper")
 
 module PokaYokeMutation
   # Stands in for Herb, with Herb's answers to each template of the tag
-  # parser contract written by hand, as Herb 0.11.3 gave them with the
+  # parser contract written by hand, as Herb 0.12.0 gave them with the
   # options that `Instrumentation::HerbTags` passes, and records the options
   # of each parse.
   class ::HerbStandIn

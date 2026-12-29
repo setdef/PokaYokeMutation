@@ -10,17 +10,17 @@ GEM
     ferro-usage_lib (0.13.0-arm64-darwin)
     ferro-usage_lib (0.13.0-x64-mingw-ucrt)
     ferro-usage_lib (0.13.0-x86_64-linux-gnu)
-    fiddle (1.1.8)
-    herb (0.11.3)
-    prism (2.1.0)
+    fiddle (1.1.9)
+    herb (0.12.0)
+    prism (2.3.0)
     rake-compiler-dock (1.12.0)
     rb_sys (0.9.130)
       rake-compiler-dock (= 1.12.0)
     refract (2.0.0)
       prism (>= 1.0)
       zeitwerk
-    regexp_parser (2.13.4)
-    zeitwerk (2.8.3)
+    regexp_parser (2.14.0)
+    zeitwerk (2.8.4)
 
 PLATFORMS
   aarch64-linux
@@ -33,12 +33,12 @@ PLATFORMS
 DEPENDENCIES
   ferro-kdl (= 0.4.0)
   ferro-usage_lib (= 0.13.0)
-  fiddle (= 1.1.8)
-  herb (= 0.11.3)
-  prism (= 2.1.0)
+  fiddle (= 1.1.9)
+  herb (= 0.12.0)
+  prism (= 2.3.0)
   rb_sys (~> 0.9.129)
   refract (= 2.0.0)
-  regexp_parser (= 2.13.4)
+  regexp_parser (= 2.14.0)
 
 CHECKSUMS
   ferro-kdl (0.4.0) sha256=212a70bcfa249dcc2aa93c4dec5536b1c7c14944c7ee539b9b9d2f97871671b8
@@ -48,14 +48,14 @@ CHECKSUMS
   ferro-usage_lib (0.13.0-arm64-darwin) sha256=38afe8ef9f6907ebe09ea11dcfe11a6e0e1a69fa5a3b36dabe513f37abe1ec1a
   ferro-usage_lib (0.13.0-x64-mingw-ucrt) sha256=0816fe774327b793b8da8273a43faf3c9209b5bdcd1db947ca8fd3b63b408345
   ferro-usage_lib (0.13.0-x86_64-linux-gnu) sha256=903736dd3569c40d350933f6a5f9e0f7586a05902264cbb72f157eac209e4f06
-  fiddle (1.1.8) sha256=7fa8ee3627271497f3add5503acdbc3f40b32f610fc1cf49634f083ef3f32eee
-  herb (0.11.3) sha256=9a7e18732354a44fb40e009522243fb24b882346f184c9df411a56cc44e91cd1
-  prism (2.1.0) sha256=1c0a7c6dea0e93183390fb123f007564dbe663198e2f86ad87204151147601f3
+  fiddle (1.1.9) sha256=1caf25cf1d98005b30de44dc6a5f9db7b3bc599e880a30596b9ecdc1376904e2
+  herb (0.12.0) sha256=d342f7c26d4cb09c1a498236f44b480de7549e0b33820a66ce9095360c821bc6
+  prism (2.3.0) sha256=1a12f07cfc8627ae13036759d3b02347752badaadd596a2e98b88d12f38d3ad3
   rake-compiler-dock (1.12.0) sha256=f13205c2738f3d2053afcd03491a9e4541b22a59a0bfc53fc8bc883bd8188023
   rb_sys (0.9.130) sha256=7d486d99c1da02635515deaf9860fc5aea90bb4ab2589b2deec7fdc7d3548615
   refract (2.0.0) sha256=8832f6ba234a77f5a4bbd3777aa99803897a9d8712595f82b0c18db2494d8c3f
-  regexp_parser (2.13.4) sha256=1d0547814f57e6f00946957bd0ca201bc42f42cfb08eee89df60998aedcd8a3b
-  zeitwerk (2.8.3) sha256=2c85125a8467ce069e20123d1e709a08955c9d29c118c25b46b7b7fafdbb92e5
+  regexp_parser (2.14.0) sha256=60e5a6d8b164c8d679f4526682ebcba51d6c8e2cd0f372d2999885d46704c476
+  zeitwerk (2.8.4) sha256=f400b6ff8361e23f594b17853d8a122a18a48666c8e7f68213db426b3b2681d2
 
 BUNDLED WITH
   4.1.4

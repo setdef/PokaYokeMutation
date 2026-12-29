@@ -48,7 +48,7 @@ module PokaYokeMutation
       # HerbStandIn gives the answers of this release, so the contract holds
       # the stand-in to the Herb that the app locks.
       def test_the_herb_that_the_stand_in_mirrors_is_the_one_the_bundle_holds
-        assert_equal("0.11.3", ::Herb::VERSION)
+        assert_equal("0.12.0", ::Herb::VERSION)
       end
     end
   end

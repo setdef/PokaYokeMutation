@@ -12,7 +12,7 @@ module PokaYokeMutation
           end
 
           interface _Limits
-            def limit_flags=: (Integer flags) -> Integer
+            def limit_flags=: (Integer flags) -> void
 
             def to_ptr: () -> Fiddle::Pointer
           end

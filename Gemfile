@@ -48,7 +48,7 @@ gem "zeitwerk", "~> 2.8", require: false
 gem "refract", "2.0.0", require: false
 # Reads the regular expressions that pym simulates errors in, in the
 # orchestrator, as refract above.
-gem "regexp_parser", "2.13.4", require: false
+gem "regexp_parser", "2.14.0", require: false
 # Runs the Rails app that the Minitest adapter's tests write, in processes of
 # their own, to check a test that forks as Rails' isolated tests do. The
 # runtime never loads it.
@@ -99,7 +99,7 @@ gem "rb_sys", "~> 0.9.129", platforms: tests_ruby, require: false
 # Herb has no gem for Windows, and its source gem doesn't install there
 # (setdef/PokaYokeMutation#165), so only the tests' Ruby on Linux and macOS
 # installs it, and the tests that need it run where it loads.
-gem "herb", "0.11.3", platforms: "mri_41", require: false
+gem "herb", "0.12.0", platforms: "mri_41", require: false
 
 # Lints the code and the Ruby in Markdown, with the plugins below.
 gem "rubocop", "~> 1.21"
@@ -124,7 +124,7 @@ gem "rubocop-thread_safety", "~> 0.8"
 # Suggests where documentation is missing or weak.
 gem "inch", "~> 0.4"
 # Scores each file's complexity, in RubyCritic.
-gem "flog", "4.8.0"
+gem "flog", "~> 4.8"
 # Pinned as in ruby_quality's Gemfile template.
 gem "ostruct", "~> 0.6.3"
 # Generates the RDoc documentation and checks its coverage.
