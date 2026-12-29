@@ -1,12 +1,12 @@
 # The public surface
 
-Code outside the gem can reach three of its Ruby names, and every other name stays out of its reach in every process that `pym` starts. The doc comments in `sig/pym.rbs` and `sig/pym/` say what each public name does, and the comment in `lib/pym/namespace.rb` says how the hook works.
+Code outside `pym` can reach three of its Ruby names, and every other name stays out of its reach in every process that `pym` starts. The doc comments in `sig/pym.rbs` and `sig/pym/` say what each public name does, and the comment in `lib/pym/namespace.rb` says how the hook works.
 
 ## What is public
 
-What users rely on is the `pym` command, its configuration, and its logs. Of the gem's Ruby, code outside the gem can reach three names:
+What users rely on is the `pym` command, its configuration, and its logs. The gem that people install holds the app and no library, so nobody can `require` `pym`'s Ruby, and it meets other code only in a project process, which loads its runtime beside the project's code. There, and in the app, code outside `pym` can reach three names:
 
-- **`PokaYokeMutation::VERSION`,** which a program that loads the gem reads as it reads any gem's version.
+- **`PokaYokeMutation::VERSION`,** which the project's code can read to learn which `pym` runs it.
 - **`PokaYokeMutation::Active`,** the holder of the active red rabbit, which every switch calls as `::PokaYokeMutation::Active`. A switch runs inside the project's classes, whose lexical scope never holds the gem's module, so a qualified name from the root is its one way in, and Ruby refuses a qualified name of a private constant.
 - **`PokaYokeMutation.main`,** which the app's program calls.
 
@@ -20,7 +20,7 @@ Every file in `lib` is written in nested form, so its references resolve by bare
 
 ## Every process loads the hook first
 
-The `const_added` hook in `namespace.rb` makes each constant private as `PokaYokeMutation` gets it, but Ruby runs a hook only for constants defined after the hook exists. So each program's entry file requires `namespace.rb` before any other file of the gem: `exe/pym`, `lib/pym.rb`, which the app's program requires, the project process's `project_process.rb`, the parse worker's `parse_worker.rb`, the live HTML log's `live_log_server.rb`, and the sweep of a process group. `PublicNamesTest` starts each of these and checks that only the public names are reachable, so a new kind of process needs a test there, and a new public name needs its symbol in the hook, in that test, and a signature outside `sig/_internal/`.
+The `const_added` hook in `namespace.rb` makes each constant private as `PokaYokeMutation` gets it, but Ruby runs a hook only for constants defined after the hook exists. So each program's entry file requires `namespace.rb` before any other file of the gem: `lib/pym.rb`, which the app's program requires, the project process's `project_process.rb`, the parse worker's `parse_worker.rb`, the live HTML log's `live_log_server.rb`, and the sweep of a process group. `PublicNamesTest` starts each of these and checks that only the public names are reachable, so a new kind of process needs a test there, and a new public name needs its symbol in the hook, in that test, and a signature outside `sig/_internal/`.
 
 These lost:
 
@@ -34,7 +34,7 @@ Ruby compiles a `-e` program, or a string given to `RubyVM::InstructionSequence.
 
 ## Signatures and documentation
 
-RBS has no visibility for a class, a module, or a constant, but RBS leaves out a gem's signature files under any folder whose name starts with `_` when it loads them for a user. So the private signatures live in `sig/_internal/`, at the paths they would have under `sig/`, and a user's environment holds the public surface alone. Steep reads all of `sig`, so it checks the gem's code against every signature.
+RBS has no visibility for a class, a module, or a constant. So the private signatures live in `sig/_internal/`, at the paths they would have under `sig/`, and what is left in `sig/` is the public surface. Steep reads all of `sig`, so it checks the gem's code against every signature.
 
 The public signatures have to validate alone. `Active`'s type is the interface `_Active`, with only what a switch calls, because the runtime's type for the holder is private, and an interface doesn't define a Ruby constant. The loader's hook calls more on the holder than `_Active` declares, and reads it as the private `Runtime::_Holder`.
 

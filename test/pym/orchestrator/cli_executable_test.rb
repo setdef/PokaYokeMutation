@@ -42,12 +42,6 @@ class CLIExecutableTest < Minitest::Test
     assert_equal([0, ""], [status.exitstatus, out])
   end
 
-  def test_the_gemspec_ships_the_executable
-    spec = Gem::Specification.load(File.expand_path("../../../pym.gemspec", __dir__))
-
-    assert_equal([["pym"], true], [spec.executables, spec.files.include?("exe/pym")])
-  end
-
   def test_a_closed_standard_output_ends_the_command_quietly_as_sigpipe_ends_a_program
     assert_equal([141, ""], closed("--version", stream: :out))
   end

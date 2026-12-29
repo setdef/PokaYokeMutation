@@ -4,8 +4,16 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Added
+
+- Each release has a gem with no platform in its name, `pym-VERSION.gem`, for computers that `pym` doesn't have a gem for. It doesn't have `pym` in it: installing it stops, and says how to list the platforms that `pym` has a gem for. With it, a project whose `Gemfile` lists `pym` can lock such a platform.
+
 ### Changed
 
+- **Breaking:** the gems for Linux end in `-gnu`: `pym-VERSION-x86_64-linux-gnu.gem` and `pym-VERSION-aarch64-linux-gnu.gem`. Before, they ended in `x86_64-linux.gem` and `aarch64-linux.gem`. Change the name wherever you download one, such as in a CI workflow or in the `asset_pattern` of a `mise.toml`. On Linux, a project whose `Gemfile` lists `pym` needs RubyGems 3.3.21 or later.
+- **Breaking:** the gem holds the `pym` command and no library, so Ruby code can't `require "pym"`.
+- The man page and the shell completions are in the `libexec/app` folder of the gem's folder. `gem contents pym` lists their paths. If your shell loads a completion script from the gem's folder, change its path.
+- On Windows, when the Ruby that runs the `pym` command is killed, as with Task Manager, the verification goes on to its end. Before, it ended too. To end it, end `Pym.exe` instead.
 - **Breaking:** `pym` runs your poka-yokes on the `ruby` that your `PATH` finds in your project's folder, as your shell does, so one installed `pym` serves projects on different Rubies. Before, it ran them on the Ruby that had installed `pym`. If that was another one, put your project's Ruby first on your `PATH`, or set `PYM_PROJECT_RUBY` to its path and `PYM_PROJECT_RUBY_VERSION` to its version. When your `PATH` doesn't find a `ruby`, or that `ruby` fails, `pym verify` and `pym serve` stop with exit status 2 and say what to do.
 
 ## [0.3.0] - 2026-12-29

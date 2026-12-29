@@ -10,8 +10,7 @@
 
 | Program | Where it runs | What it loads |
 | - | - | - |
-| The launcher | The project's Ruby, from the gem's `exe/pym` | What starts the app, and Fiddle on Windows |
-| The orchestrator | The Fledge app's Ruby | Prism, refract, regexp_parser, ferro-kdl, ferro-usage_lib, and, outside Windows, Herb |
+| The orchestrator | The Fledge app's Ruby | Prism, refract, regexp_parser, ferro-kdl, ferro-usage_lib, Fiddle on Windows, and Herb elsewhere |
 | The project process | The project's Ruby, inside the project's bundle | The standard library alone |
 | The parse worker | The app's Ruby | Prism |
 | The live HTML log's server | The app's Ruby | `socket` and `ipaddr` |

@@ -27,11 +27,9 @@ SimpleCov.start do
   command_name("Unit Tests")
 end
 
-# On Windows the gem's launcher calls Windows through the Fiddle that Ruby
-# installs with itself, as a bundled gem from Ruby 4.0, which it loads from
-# where Ruby installed it, and the orchestrator through the Fiddle of pym's
-# Fledge app. The suite's bundle holds no Fiddle, so that no install builds
-# one, and a Fiddle that Bundler built into a BUNDLE_PATH on Windows failed to
+# On Windows the orchestrator calls Windows through the Fiddle of pym's Fledge
+# app. The suite's bundle holds no Fiddle, so that no install builds one, and a
+# Fiddle that Bundler built into a BUNDLE_PATH on Windows failed to
 # load ("126: The specified module could not be found"), so the suite loads
 # Ruby's own copy from where Ruby installed it, on every system, for the
 # tests of the calls. Ruby warns once when a bundle loads a bundled gem that
@@ -41,14 +39,10 @@ $LOAD_PATH.unshift(File.expand_path("../lib", __dir__))
 # the gem's constants are private in the suite's process too.
 require "pym/namespace"
 
-require "pym/launcher/ruby_fiddle"
 require "pym/shared_kernel/generic/project_paths/listed_folder"
+require_relative("support/ruby_fiddle")
 
-# Loads the Fiddle from inside the namespace, whose constants the gem keeps
-# private.
-module PokaYokeMutation
-  Launcher::RubyFiddle.load
-end
+RubyFiddle.load
 
 require "English"
 require "concurrent/scheduled_task"

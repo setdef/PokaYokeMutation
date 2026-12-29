@@ -21,7 +21,7 @@ rule "The shared kernel's generic code requires only its own files and namespace
     .should.depend_on_files.in_path(%r{\Apym/(?:shared_kernel/generic/.+|namespace\.rb)\z})
 end
 
-programs = %w[launcher live_log_server parse_worker project_process].to_h do |program|
+programs = %w[live_log_server parse_worker project_process].to_h do |program|
   [program, %r{\Apym/#{program}(?:\.rb|/.+)\z}]
 end
 programs["orchestrator"] = %r{\Apym(?:\.rb|/orchestrator/.+)\z}

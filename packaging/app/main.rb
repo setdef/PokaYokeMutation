@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# The app's program. The gem's exe/pym is the launcher that starts the app.
+# The app's program, which the command of the gem that Fledge writes starts.
 $LOAD_PATH.unshift(File.join(__dir__, "lib"))
 require "pym"
 

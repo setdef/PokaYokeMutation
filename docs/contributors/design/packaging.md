@@ -1,17 +1,20 @@
 # Packaging
 
-The scripts in `packaging/` turn the orchestrator into the platform gems that a release of **Poka-Yoke Mutation** publishes. [ADR 0014](../decisions/0014-the-orchestrator-ships-as-a-fledge-app-inside-platform-gems.md) records why the orchestrator ships as a [Fledge](https://github.com/setdef/Fledge) app inside platform gems. Each script's header comment says what it does and how to run it.
+The scripts in `packaging/` turn the orchestrator into a [Fledge](https://github.com/setdef/Fledge) app, and have Fledge write the gems that a release of **Poka-Yoke Mutation** publishes. [ADR 0014](../decisions/0014-the-orchestrator-ships-as-a-fledge-app-inside-platform-gems.md) records why the orchestrator ships as a Fledge app inside platform gems. Each script's header comment says what it does and how to run it.
 
 ## The pieces
 
-Four parts work in this order, on a computer of each platform:
+Three parts work in this order, on a computer of each platform:
 
-1. `packaging/build.rb` builds the app with the `fledge` command, which mise installs from Fledge's release, at the version in `packaging/mise.toml`. That Fledge is itself an app, with its Ruby and gems inside, so it needs no bundle here.
-2. `packaging/app/` holds what the app adds to the gem's files: its program, `main.rb`, and a `Gemfile`, lockfile, and cached gems apart from the repository's. The orchestrator loads the Prism, ferro-kdl, and ferro-usage_lib that the app's lockfile lists, not those of the repository's `Gemfile.lock`.
-3. `packaging/gem.rb` packs the app into the `pym` gem for the app's platform. The gem's executable, `exe/pym`, runs the launcher (`PokaYokeMutation::Launcher`), which starts the app with the user's words.
-4. `packaging/check.rb` installs that gem and runs it as a user's shell would.
+1. `packaging/app/` holds what the app adds to the files that `pym.gemspec` lists: its program, `main.rb`, its `fledge.kdl`, and a `Gemfile`, lockfile, and cached gems apart from the repository's. The orchestrator loads the Prism, ferro-kdl, and ferro-usage_lib that the app's lockfile lists, not those of the repository's `Gemfile.lock`.
+2. `packaging/build.rb` builds the app with the `fledge` command, which mise installs from Fledge's release, at the version in `packaging/mise.toml`. That Fledge is itself an app, with its Ruby and gems inside, so it needs no bundle here. Because `fledge.kdl` asks for a gem with `packages`, Fledge writes the `pym` gem for the app's platform, whose command starts the app. It takes the gem's version, summary, author, licenses, and links from `pym.gemspec`, which describes `pym` here and is never built into a gem.
+3. `packaging/check.rb` installs that gem and runs it as a user's shell would.
 
-The `app` job of `.github/workflows/ci.yml` builds the app, packs the gem, and checks it on a runner of each platform that `pym` has a gem for, and the `gems` job gathers the five gems for the release. The `app` job starts once every test job of the run has passed.
+Each build also writes `pym-VERSION.gem`, for the computers that `pym` doesn't have a gem for. RubyGems and Bundler take it there, and its installation stops and says why. With it, a project's lockfile can list a platform that `pym` doesn't have a gem for. It is the same file from every platform's build, so one job alone gives it to the release.
+
+The gem holds no library: its `lib` folder has only a file that says so. `pym` runs from the app's folder, `libexec`, so the project's code can't `require "pym"`, and Bundler adds nothing of `pym`'s to the project's load path.
+
+The `app` job of `.github/workflows/ci.yml` builds the app and its gem, and checks the gem, on a runner of each platform that `pym` has a gem for, and the `gems` job gathers the gems for the release. The `app` job starts once every test job of the run has passed.
 
 ## The oldest Linux
 
@@ -21,10 +24,10 @@ A gem's compiled file can need a newer glibc than the runtime does, and Fledge t
 
 ## The man page and the completion scripts
 
-`packaging/gem.rb` copies every file that `pym.gemspec` lists into each platform gem, and the list holds `man/pym.1` and the scripts in `completions/`, which `rake docs:usage_files` writes from `pym.usage.kdl`. Two facts shape what the gem offers:
+`packaging/build.rb` copies every file that `pym.gemspec` lists into the app's project, and the list holds `man/pym.1` and the scripts in `completions/`, which `rake docs:usage_files` writes from `pym.usage.kdl`. Two facts shape what the gem offers:
 
 - **The scripts are shims.** A script that `usage generate completion` writes holds the whole spec and calls `usage complete-word` on each Tab, so a completion needs the `usage` command on the user's `PATH`. `pym` has no command that prints its spec or installs a script, because that would be a change to the command line, which the maintainer decides.
-- **RubyGems doesn't install a man page or a completion script.** The files stay in the gem's folder, and [the install guide](../../how-to/install-pym.md#install-the-man-page-and-the-shell-completions) tells the user how to find and install them.
+- **RubyGems doesn't install a man page or a completion script.** The files stay in the gem's folder, under `libexec/app`, and [the install guide](../../how-to/install-pym.md#install-the-man-page-and-the-shell-completions) tells the user how to find and install them.
 
 ## Two Rubies
 
@@ -33,7 +36,7 @@ Whoever changes these files works with two Rubies at once, and a mistake about w
 - **The app's Ruby,** which Fledge takes from the runtime of its release, whatever Ruby runs `build.rb`. The orchestrator and its parse workers run on it.
 - **The project's Ruby,** which the orchestrator finds on the `PATH` that the user started `pym` with. Every project process runs on it, so that the project's poka-yokes load the gems that the project installed for it ([The project's Ruby](loading-and-isolation.md#the-projects-ruby), [The project's `PATH`](loading-and-isolation.md#the-projects-path)).
 
-The launcher runs on a third, the Ruby that installed the gem, which is the project's or another.
+The gem's command runs on a third, the Ruby that installed the gem, which is the project's or another. On Linux and macOS the app replaces that Ruby's process. Windows can't replace a process, so there the command waits for the app.
 
 ## The check
 

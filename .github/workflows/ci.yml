@@ -118,16 +118,16 @@ jobs:
         run: mise x -- bundle exec rake test:ruby
 
   # The orchestrator built into a Fledge app for each platform, as
-  # packaging/build.rb builds it, packed into the platform gem by
-  # packaging/gem.rb, and checked by packaging/check.rb, which installs the gem
-  # with Ruby 4.0 and runs it in projects on Ruby 4.0 and on the tests' Ruby. The
-  # job starts once every test job of the run has passed. Fledge can't compile a gem
+  # packaging/build.rb builds it, with the app's gems, which Fledge writes. The
+  # job checks its platform's gem with packaging/check.rb, which installs it with
+  # Ruby 4.0 and runs it in projects on Ruby 4.0 and on the tests' Ruby. The job
+  # starts once every test job of the run has passed. Fledge can't compile a gem
   # for macOS on another system, or check an app that it built for another, so
   # each platform builds its app, on a runner of its processor.
   # packaging/mise.toml pins the Fledge that builds the app, and mise.toml the
-  # Ruby that runs build.rb, and the Rust that compiles ferro-kdl from
-  # source on every platform, which mise installs here. Cutter publishes each
-  # platform's gem in a release.
+  # Ruby that runs build.rb, and the Rust that compiles ferro-kdl from source on
+  # every platform, which mise installs here. Cutter publishes the gems in a
+  # release.
   #
   # A compiled file needs the glibc it was compiled against or a newer one,
   # and Fledge compiles the app's gems where it builds the app, so each Linux
@@ -143,12 +143,11 @@ jobs:
     needs: [prepare, gate, windows-tests, prism-floor]
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || '' }}
-    # 16 minutes for the setup, the build, and the packing: 1.5 times the
-    # longest of them among the latest 20 completed runs of CI on trunk on
-    # 2026-12-10, on x64 Windows, is 14 minutes (537 seconds, in CI run
-    # 48522245315), and an earlier run, 48494243442, took 626 seconds. And 8
-    # for the check, which no run on these runners but x86_64 Linux's has timed
-    # yet, so the limit is to become 1.5 times the longest successful run, as
+    # 16 minutes for the setup and the build: 1.5 times the longest of them
+    # among the latest 20 completed runs of CI on trunk on 2026-12-10, on x64
+    # Windows, is 14 minutes (537 seconds, in CI run 48522245315), and an earlier
+    # run, 48494243442, took 626 seconds. And 8 for the check, which no run on
+    # these runners but x86_64 Linux's has timed yet, so the limit is to become 1.5 times the longest successful run, as
     # the other jobs' limits are.
     timeout-minutes: 24
     strategy:
@@ -173,14 +172,10 @@ jobs:
           version: 2026.11.10
           working_directory: packaging
 
-      - name: Build the app
-        timeout-minutes: 10
+      - name: Build the app and its gem
+        timeout-minutes: 12
         working-directory: packaging
         run: mise x -- ruby build.rb
-
-      - name: Pack the gem
-        timeout-minutes: 2
-        run: mise x ruby@4.0 -- ruby packaging/gem.rb
 
       # The check runs on a Ruby of the gem's platform, as a user's would.
       - name: Check the gem
@@ -188,11 +183,16 @@ jobs:
         run: mise x ruby@4.0 -- ruby packaging/check.rb "$(mise where http:outfit-ruby)/bin"
 
       # The gems job gathers each platform's gem into the artifact that Cutter
-      # publishes, so this one is kept only for that.
+      # publishes, so this one is kept only for that. Each build writes the gem
+      # for every other platform too, whose name ends in the version, and which
+      # is the same file from each, so one job alone uploads it: the merge would
+      # overwrite one with another.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gem-${{ matrix.platform }}
-          path: tmp/app/gem/*.gem
+          path: |
+            tmp/app/dist/pym-*-${{ matrix.platform }}*.gem
+            ${{ matrix.platform == 'x86_64-linux' && 'tmp/app/dist/pym-*[0-9].gem' || '' }}
           if-no-files-found: error
           retention-days: 1
 
@@ -204,7 +204,7 @@ jobs:
     name: The gems for a release
     needs: [app]
     runs-on: ubuntu-latest
-    # The merge copies the five gems between GitHub's artifact storage and
+    # The merge copies the six gems between GitHub's artifact storage and
     # the runner. 1.5 times the longest successful run of this job among the
     # latest 20 completed runs of CI on trunk on 2026-12-10: 41 seconds, in CI
     # run 48510526858, which merged seven gems, rounded up to a whole minute.

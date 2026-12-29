@@ -20,7 +20,10 @@ class PokaYokeMutationTest < Minitest::Test
   def test_the_description_says_more_than_the_summary
     gemspec = Gem::Specification.load(File.expand_path("../pym.gemspec", __dir__))
 
-    assert_operator(gemspec.description.length, :>, gemspec.summary.length)
+    # The gem that Fledge writes takes its description from the app's fledge.kdl.
+    app = File.read(File.expand_path("../packaging/app/fledge.kdl", __dir__), encoding: Encoding::UTF_8)
+
+    assert_operator(app[/^long-description """\n(.+?)\n *"""/m, 1].length, :>, gemspec.summary.length)
   end
 
   def test_the_gem_links_its_repository_and_the_forum

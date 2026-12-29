@@ -1,15 +1,17 @@
 # frozen_string_literal: true
 
 # Builds the orchestrator into a Fledge app for the platform of the computer
-# it runs on, in tmp/app/dist. Run it in this folder, with the tools that
+# it runs on, and has Fledge write the app's gems, in tmp/app/dist: pym's gem
+# for that platform, and the gem for every platform that pym doesn't have a gem
+# for, whose installation stops and says so. Run it in this folder, with the tools that
 # mise.toml pins here and in the repository's folder, as
 # `mise x -- ruby build.rb`.
 #
 # Fledge puts the whole of a project's folder in the app, and the
 # repository's folder holds the tests, the tools' bundle, and the docs, so
-# the build copies the files that the gem holds into a folder of its own,
-# with the files in app/ beside them: the program, and the Gemfile, the
-# lockfile, and the cached gems of the app's bundle.
+# the build copies the files that pym.gemspec lists into a folder of its own,
+# with pym.gemspec and the files in app/ beside them: the program, fledge.kdl,
+# and the Gemfile, the lockfile, and the cached gems of the app's bundle.
 #
 # That folder is outside the repository, because Fledge asks Git what a
 # folder in a repository ignores, and Git refuses to answer in a container
@@ -29,14 +31,12 @@ work = File.join(root, "tmp", "app")
 FileUtils.rm_rf(work)
 FileUtils.mkdir_p(work)
 Dir.mktmpdir("pym-app") do |folder|
-  # Fledge names the app after the project's folder.
   project = File.join(folder, "pym")
-  spec.files.each do |file|
+  [*spec.files, "pym.gemspec"].each do |file|
     FileUtils.mkdir_p(File.dirname(File.join(project, file)))
     FileUtils.cp(File.join(root, file), File.join(project, file))
   end
   FileUtils.cp_r(File.join(__dir__, "app", "."), project)
-  File.write(File.join(project, "fledge.kdl"), "version \"#{spec.version}\"\n")
   system("fledge", "build", project, "--out", File.join(work, "dist"), exception: true)
 end
 

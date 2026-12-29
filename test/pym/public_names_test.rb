@@ -6,8 +6,8 @@ require_relative("../test_helper")
 require_relative("../fixtures/pym_paths")
 require_relative("../support/isolation_stand_ins")
 require_relative("../support/process_files")
+require_relative("../support/ruby_fiddle")
 require_relative("../support/runtime_process")
-require "pym/launcher/ruby_fiddle"
 require "pym/orchestrator/isolation/command"
 require "pym/orchestrator/language_constructs/instrumenter/parsing/worker_command"
 require "pym/orchestrator/reporters/live_log/recipe"
@@ -57,7 +57,7 @@ module PokaYokeMutation
         { first:, later: }.each { |name, paths| File.write(File.join(root, name.to_s), paths.join("\n")) }
         # The orchestrator's code on Windows loads the Fiddle that Ruby
         # installed, which the suite's bundle doesn't hold.
-        fiddle = { RUBYLIB: Launcher::RubyFiddle.require_paths.join(File::PATH_SEPARATOR) }
+        fiddle = { RUBYLIB: RubyFiddle.require_paths.join(File::PATH_SEPARATOR) }
         run_program(PROGRAM, fiddle, gems: %w[prism], folder: root)
       end
     end
@@ -66,10 +66,6 @@ module PokaYokeMutation
     def required(command)
       path = command[command.index("-r") + 1]
       path.end_with?(".rb") ? path : "#{path}.rb"
-    end
-
-    def test_the_executable_leaves_only_the_public_names_reachable
-      assert_equal(["[[], []]\n", []], stray_names(FILES.named_by(PymPaths::EXE)))
     end
 
     def test_the_packaged_app_leaves_only_the_public_names_reachable

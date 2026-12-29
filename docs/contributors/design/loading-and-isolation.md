@@ -13,7 +13,7 @@ Instrumented code reaches a project process through a hook on Ruby's loader, and
 
 ## Two kinds of process
 
-The orchestrator never loads the project's code, and a project process never instruments, plans, or reports. `lib/` holds one folder for each program, the launcher, the orchestrator, the project process, the parse worker, and the live HTML log's server, and a shared kernel that more than one of them loads, and `rake architecture` fails a `require_relative` that crosses those lines ([Architecture](architecture.md#the-programs)). A project process loads only the runtime, the test runner adapters, and the code of its mode, all of which use nothing outside the standard library, so the project's bundle resolves nothing for `pym`.
+The orchestrator never loads the project's code, and a project process never instruments, plans, or reports. `lib/` holds one folder for each program, the orchestrator, the project process, the parse worker, and the live HTML log's server, and a shared kernel that more than one of them loads, and `rake architecture` fails a `require_relative` that crosses those lines ([Architecture](architecture.md#the-programs)). A project process loads only the runtime, the test runner adapters, and the code of its mode, all of which use nothing outside the standard library, so the project's bundle resolves nothing for `pym`.
 
 ### The project's Ruby
 
@@ -248,7 +248,7 @@ In a probe on macOS with Rails 8.1.4.1, selenium-webdriver 4.55.0, ChromeDriver 
 
 ### What a verification left on Windows
 
-Windows has no process groups to kill. There the orchestrator joins a job object before it starts any process, with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. Windows puts every process that a process in the job starts in the same job, and closes the orchestrator's handle as it ends, however it ends, and then ends every process in the job, never by a process ID. The handle stays open for as long as the orchestrator lives, because closing it would end the orchestrator too. The launcher joins a separate job as well, so that a `KILL` of the launcher ends the app's verification ([ADR 0014](../decisions/0014-the-orchestrator-ships-as-a-fledge-app-inside-platform-gems.md)).
+Windows has no process groups to kill. There the orchestrator joins a job object before it starts any process, with `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`. Windows puts every process that a process in the job starts in the same job, and closes the orchestrator's handle as it ends, however it ends, and then ends every process in the job, never by a process ID. The handle stays open for as long as the orchestrator lives, because closing it would end the orchestrator too.
 
 The calls go through Fiddle, which loads only on Windows and never in a project process. These lost:
 
@@ -256,7 +256,9 @@ The calls go through Fiddle, which loads only on Windows and never in a project 
 - **A job that each project process makes for itself.** Its calls would load Fiddle in a project process.
 - **`taskkill /T` once the orchestrator ends.** It finds a tree by parent process IDs, which miss a process whose parent has ended and can reach one whose recorded parent's ID Windows gave out again.
 
-The launcher runs inside the project's bundle, where Bundler refuses a plain `require` of a Fiddle that the bundle doesn't lock, so `Launcher::KillsWithIt` loads the Fiddle that Ruby installed before it makes the launcher's job, and no other file that the launcher loads requires Fiddle. `Job::SYSTEM`, the orchestrator's job, is made as its file loads, so it is in `job/system.rb`, which the launcher doesn't load, and not in `job.rb`, which it does. Loading Ruby's Fiddle at the top of `launcher.rb`, ahead of `job.rb`, lost: the launcher would start only for as long as nothing it requires before that line reaches `job.rb`.
+`Job::SYSTEM`, the orchestrator's job, is made as its file loads, which loads Fiddle. So it is in `job/system.rb`, which only the orchestrator loads, and not in `job.rb`, which a project process loads too, inside the project's bundle, where Bundler refuses a `require` of a Fiddle that the bundle doesn't lock.
+
+The job starts with the orchestrator, so it doesn't reach the gem's command, a Ruby that waits for the app ([Two Rubies](packaging.md#two-rubies)). When that Ruby is killed, the app isn't, and the verification goes on to its end. Checked on Windows x64 with the gem that Fledge 0.36.0 writes: 10 seconds after a `KILL` of the command's Ruby, the app, a project process, and a process that a poka-yoke had started still ran, and the app wrote its log 63 seconds later; 2 seconds after a `KILL` of the app, all of them had ended. On Linux and macOS the app replaces the command's process, so a `KILL` of the command is one of the app.
 
 #### What a test left on Windows
 
@@ -300,6 +302,7 @@ When a signal ended the verification, `Cleanup::LeftFolders`, a reporter that th
 - It doesn't clear what a red rabbit test leaves in a worker before the worker's next red rabbit test: with `max-test-runner-reuse` above 1, the next one starts from it, as ADR 0015 accepts.
 - It doesn't start a static red rabbit's process ahead.
 - It doesn't fork on Windows.
+- On Windows, it doesn't end when the gem's command is killed.
 - It doesn't give each forked child a separate value for what the project read from `PYM_WORKER` while the fork parent loaded it.
 - It doesn't make, empty, or delete a database, a file, or a port for a slot.
 - It doesn't run on Ruby implementations other than CRuby.

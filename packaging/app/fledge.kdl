@@ -1,0 +1,14 @@
+// What Fledge needs to know of pym's app beyond pym.gemspec, which build.rb
+// puts beside this file: Fledge takes the version, the summary, the author, the
+// license, and the links from there. The gem that it writes installs the
+// command `pym`, which starts main.rb.
+long-description """
+    Poka-Yoke Mutation verifies your poka-yokes, your Minitest or RSpec tests. A \
+    red rabbit is your code with one known defect: Poka-Yoke Mutation makes red \
+    rabbits, runs each one through your poka-yokes, and reports each one that \
+    your poka-yokes missed. It writes its log in the JSON schema that Stryker \
+    Mutator's tools share.
+    """
+packages {
+    rubygems "pym"
+}

@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-# A file apart from job.rb, because making a KillOnClose loads Fiddle, and the launcher loads
-# job.rb inside the project's bundle, where Bundler refuses a plain require of a Fiddle that the
-# bundle doesn't lock. The launcher loads the Fiddle that Ruby installed before it makes its job.
+# A file apart from job.rb, because making a KillOnClose loads Fiddle, and a project process loads
+# job.rb inside the project's bundle, where Bundler refuses a require of a Fiddle that the bundle
+# doesn't lock.
 require_relative("../job")
 
 module PokaYokeMutation

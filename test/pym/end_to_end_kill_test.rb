@@ -17,8 +17,7 @@ require_relative("../test_helper")
 # as the process ends, so the test sees which of them still run, whoever
 # started them. Where the system has fork, Ruby is made to answer as it does
 # on Windows, so each system runs the runtime red rabbits' tests in processes
-# started ahead. That a KILL of the gem's launcher ends the app is
-# LauncherTest's.
+# started ahead.
 class EndToEndKillTest < Minitest::Test
   include ChildProcesses
   include WholeRuns

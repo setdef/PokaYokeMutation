@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../test_helper")
+require_relative("ruby_fiddle")
 require "bundler"
 require "concurrent/delay"
 require "json"
@@ -29,14 +30,14 @@ module PokaYokeMutation
       require "bundler/setup"
       require "json"
       require "pym/namespace"
-      require "pym/launcher/ruby_fiddle"
+      require "./test/support/ruby_fiddle"
       module PokaYokeMutation
         print(JSON.generate(
           ruby: RbConfig.ruby,
           version: RUBY_VERSION,
           revision: RUBY_REVISION,
           folders: Gem.loaded_specs.transform_values(&:full_require_paths),
-          fiddle: Gem.win_platform? ? Launcher::RubyFiddle.require_paths : [],
+          fiddle: Gem.win_platform? ? RubyFiddle.require_paths : [],
           gem_home: Gem.dir,
           gem_path: [Gem.default_dir, *Gem.path].uniq,
           bundle: Gem.bin_path("bundler", "bundle"),
@@ -77,7 +78,7 @@ module PokaYokeMutation
       version: RUBY_VERSION,
       revision: RUBY_REVISION,
       folders: Gem.loaded_specs.transform_values(&:full_require_paths),
-      fiddle: Gem.win_platform? ? Launcher::RubyFiddle.require_paths : [],
+      fiddle: Gem.win_platform? ? RubyFiddle.require_paths : [],
       gem_home: Gem.dir,
       gem_path: [Gem.default_dir, *Gem.path].uniq,
       bundle: Gem.bin_path("bundler", "bundle"),

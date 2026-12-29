@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-# Checks the platform gem that gem.rb packed, installed with the Ruby that runs
+# Checks the platform gem that build.rb built, installed with the Ruby that runs
 # this script, as a user's shell runs it. Its executable prints the version, and
 # verifies the poka-yokes of three copies of the sample project: one with no
 # Gemfile, one whose Gemfile lists pym, with `bundle exec`, and one whose Ruby is
@@ -21,8 +21,10 @@ folder = ARGV.first || abort("usage: ruby packaging/check.rb FOLDER")
 other = IO.popen([File.join(folder, "ruby"), "-e", "print(RbConfig.ruby)"], &:read)
 abort("#{folder} has the Ruby that runs the check") if other == RbConfig.ruby
 root = File.expand_path("..", __dir__)
-packed = Dir[File.join(root, "tmp", "app", "gem", "pym-*.gem")].first || abort("gem.rb has packed no gem")
 version = File.read(File.join(root, "lib", "pym", "version.rb"))[/VERSION = "(.+)"/, 1]
+built = File.join(root, "tmp", "app", "dist", "pym-#{Gem::Version.new(version)}")
+packed = Dir["#{built}-*.gem"].first || abort("build.rb has built no gem for this platform")
+abort("build.rb has built no gem for the other platforms") unless File.file?("#{built}.gem")
 home = Dir.mktmpdir("pym-gem-home")
 at_exit { FileUtils.remove_entry(home, true) }
 installed = InstalledGem.new(home, version)
