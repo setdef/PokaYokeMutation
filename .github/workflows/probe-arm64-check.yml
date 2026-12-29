@@ -5,6 +5,10 @@ on:
   push:
     branches: ["probe/**"]
 
+defaults:
+  run:
+    shell: bash
+
 permissions:
   contents: read
 
