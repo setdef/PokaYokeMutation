@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../test_helper")
+require_relative("locked_gems")
 require "open3"
 require "rbconfig"
 
@@ -24,7 +25,11 @@ module SettingsRoot
   # The root that the settings of a command take in a process that starts in
   # +folder+.
   def self.from(folder)
-    out, err, status = Open3.capture3(RbConfig.ruby, *PROGRAM, chdir: folder)
+    # Under the bundle's setup, the -r options load the newest version of a gem
+    # that Ruby has installed, and the setup, which runs after them, raises
+    # when the bundle locks an older one (see LockedGems).
+    command = LockedGems.unbundled([RbConfig.ruby, *PROGRAM])
+    out, err, status = Open3.capture3(*command, chdir: folder)
     raise(err) unless status.success?
 
     out.chomp
