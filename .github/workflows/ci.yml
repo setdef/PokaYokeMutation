@@ -4,15 +4,16 @@
 # supports, the tests on Windows, the tests on the oldest Prism the
 # orchestrator parses with, the orchestrator's build into an app and a
 # platform gem for each platform, once those have passed, and the artifact
-# that gathers those gems for a release. Apart from GitHub, these jobs reach
-# the network only to install pinned tools and gems.
+# that gathers those gems for a release. Apart from GitHub, and RubyGems.org
+# after a release, these jobs reach the network only to install pinned tools and
+# gems.
 #
 # Cutter releases what CHANGELOG.md lists under Unreleased: its prepare job
 # commits the next version number and the dated heading to the branch, the
 # jobs between prepare and release test and build that commit, and its release
-# job tags it. A run that releases then publishes the documentation site. The
-# tests with the projects on Ruby 4.1 are not part of it:
-# projects-on-tests-ruby.yml runs them once a day.
+# job tags it. A run that releases then pushes the gems to RubyGems.org, and
+# publishes the documentation site. The tests with the projects on Ruby 4.1 are
+# not part of it: projects-on-tests-ruby.yml runs them once a day.
 #
 # The build cop (build-cop.yml) finds a job that failed by its name, so a job
 # keeps its name. Each step that runs the project's code has a time limit
@@ -281,6 +282,22 @@ jobs:
       app-environment: ${{ (github.ref == 'refs/heads/trunk' || startsWith(github.ref, 'refs/heads/release/') || startsWith(github.ref, 'refs/tags/v')) && 'release' || '' }}
     secrets:
       app-private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+
+  # Pushes the release's gems to RubyGems.org, which trusts Cutter's workflow in
+  # the environment rubygems, so the repository doesn't hold a key. When it
+  # can't, Cutter files an issue and the job stays green.
+  rubygems:
+    needs: release
+    if: needs.release.outputs.published == 'true'
+    uses: setdef/Cutter/.github/workflows/rubygems.yml@v3.2.0
+    permissions:
+      contents: read
+      id-token: write
+      issues: write
+    with:
+      releases: ${{ needs.release.outputs.releases }}
+      artifact: release
+      environment: rubygems
 
   # A job of this run, because GitHub starts no workflow for a release that a
   # run publishes with its own token.

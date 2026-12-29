@@ -14,7 +14,7 @@ Each build also writes `pym-VERSION.gem`, for the computers that `pym` doesn't h
 
 The gem holds no library: its `lib` folder has only a file that says so. `pym` runs from the app's folder, `libexec`, so the project's code can't `require "pym"`, and Bundler adds nothing of `pym`'s to the project's load path.
 
-The `app` job of `.github/workflows/ci.yml` builds the app and its gem, and checks the gem, on a runner of each platform that `pym` has a gem for, and the `gems` job gathers the gems for the release. The `app` job starts once every test job of the run has passed.
+The `app` job of `.github/workflows/ci.yml` builds the app and its gem, and checks the gem, on a runner of each platform that `pym` has a gem for, and the `gems` job gathers the gems for the release. After a release, the `rubygems` job pushes them to RubyGems.org with [Cutter](https://github.com/setdef/Cutter/blob/v3.2.0/docs/reference/rubygems.md). The `app` job starts once every test job of the run has passed.
 
 ## The oldest Linux
 
