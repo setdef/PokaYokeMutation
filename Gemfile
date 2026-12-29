@@ -98,7 +98,7 @@ gem "rb_sys", "~> 0.9.129", platforms: tests_ruby, require: false
 # pym's Fledge app at the version that the app locks, as refract above.
 # Herb has no gem for Windows, and its source gem doesn't install there
 # (setdef/PokaYokeMutation#165), so only the tests' Ruby on Linux and macOS
-# installs it, and the tests that need it run where it loads.
+# installs it, and the tests that need it run everywhere but Windows.
 gem "herb", "0.12.0", platforms: "mri_41", require: false
 
 # Lints the code and the Ruby in Markdown, with the plugins below.

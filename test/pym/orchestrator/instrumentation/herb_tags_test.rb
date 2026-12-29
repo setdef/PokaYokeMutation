@@ -27,14 +27,11 @@ module PokaYokeMutation
     end
   end
 
-  begin
+  # Herb doesn't install on Windows, and the contract runs on its stand-in
+  # there.
+  unless Gem.win_platform?
     require("herb")
-  rescue LoadError
-    # Herb doesn't install on Windows, and the contract runs on its stand-in
-    # there.
-  end
 
-  if defined?(::Herb)
     # The Herb adapter, against the Herb that the bundle holds.
     class HerbTagsWithHerbTest < Minitest::Test
       include Testing::TagParserContract

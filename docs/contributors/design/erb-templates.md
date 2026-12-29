@@ -41,7 +41,7 @@ These lost:
 - **`Herb.lex` for the ranges, beside `Herb.parse` for the errors.** It reads the same tags twice; #165 records that the ERB tags of `Herb.parse`'s tree matched `Herb.lex`'s tokens in 53 templates.
 - **`Herb.lex` alone.** It doesn't report errors, so an unclosed tag passes without a word.
 
-`HerbTags` takes the `Herb` module as an argument. `Testing::TagParserContract` holds it to the same tags with a stand-in that gives Herb's answers, which runs on every system, and with the real Herb wherever Herb loads, so every system reaches every line of the adapter without an exclusion from coverage. Tests of the real Herb alone lost, because the adapter's lines would go uncovered on Windows, where Herb doesn't install.
+`HerbTags` takes the `Herb` module as an argument. `Testing::TagParserContract` holds it to the same tags with a stand-in that gives Herb's answers, which runs on every system, and with the real Herb on every system but Windows, so every system reaches every line of the adapter without an exclusion from coverage. Tests of the real Herb alone lost, because the adapter's lines would go uncovered on Windows, where Herb doesn't install.
 
 ## The template's Ruby
 

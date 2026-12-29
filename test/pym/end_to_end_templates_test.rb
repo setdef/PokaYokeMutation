@@ -38,13 +38,24 @@ module TemplateProjectFiles
   public_constant(:FILES, :TEMPLATE)
 end
 
-begin
-  require("herb")
-rescue LoadError
-  # Herb doesn't install on Windows.
-end
+if Gem.win_platform?
+  # Runs `pym verify` as a user runs it on TemplateProjectFiles on Windows,
+  # where Herb doesn't install: the verification stops before any red rabbit
+  # runs, and says why.
+  class EndToEndTemplatesRefusedTest < Minitest::Test
+    include WholeRuns
 
-if defined?(Herb)
+    parallelize_me!
+
+    def test_a_template_in_the_default_scope_stops_the_verification_and_says_why
+      outcome = run_in_copy(TemplateProjectFiles::FILES)
+
+      assert_equal(2, outcome.status, outcome.err)
+      refute_bug_report(outcome.err)
+      assert_includes(outcome.err, "pym can't make red rabbits from ERB templates on Windows")
+    end
+  end
+else
   # Runs `pym verify` as a user runs it on TemplateProjectFiles: the
   # template's red rabbits run through the poka-yokes like a Ruby file's, in
   # a forked child and in a fresh process alike.
@@ -70,23 +81,6 @@ if defined?(Herb)
       expected = { "total - tax": "Killed", "total >= 100": "Survived" }
 
       assert_equal(expected, statuses.slice(*expected.keys))
-    end
-  end
-else
-  # Runs `pym verify` as a user runs it on TemplateProjectFiles where Herb
-  # doesn't load, as on Windows: the verification stops before any red
-  # rabbit runs, and says why.
-  class EndToEndTemplatesRefusedTest < Minitest::Test
-    include WholeRuns
-
-    parallelize_me!
-
-    def test_a_template_in_the_default_scope_stops_the_verification_and_says_why
-      outcome = run_in_copy(TemplateProjectFiles::FILES)
-
-      assert_equal(2, outcome.status, outcome.err)
-      refute_bug_report(outcome.err)
-      assert_includes(outcome.err, "pym can't make red rabbits from ERB templates on Windows")
     end
   end
 end

@@ -44,12 +44,12 @@ module PokaYokeMutation
       assert_same(error, assert_raises(LoadError) { templates.file(@root, "app/total.html.erb") })
     end
 
-    # The bundle holds Herb where Herb installs, which isn't Windows.
-    def test_the_default_herb_is_the_module_that_its_gem_defines_where_the_bundle_holds_it
-      if Gem.loaded_specs.key?("herb")
-        assert_equal("Herb", Orchestrator::Instrumentation::HerbTemplates::HERB.call.name)
-      else
+    # The bundle holds Herb everywhere but Windows, where Herb doesn't install.
+    def test_the_default_herb_is_the_module_that_its_gem_defines_except_on_windows
+      if Gem.win_platform?
         assert_raises(LoadError) { Orchestrator::Instrumentation::HerbTemplates::HERB.call }
+      else
+        assert_equal("Herb", Orchestrator::Instrumentation::HerbTemplates::HERB.call.name)
       end
     end
   end

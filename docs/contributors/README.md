@@ -12,6 +12,8 @@ These pages are for the people and agents who change **Poka-Yoke Mutation**. The
 
 Install [mise](https://mise.jdx.dev), and run `mise x -- bash bin/setup` in the repository's folder, on Linux, macOS, or Windows, where Git for Windows provides `bash`. Run every other command of the repository as `mise x -- <command>` too, so that it uses the tools that `mise.toml` pins; the comments in `mise.toml` and `bin/setup` say what each installs and why. Run `bin/setup` in the clone itself, never in a Git worktree, because it installs a pre-commit hook that every worktree of the clone shares.
 
+On Linux, the tests need glibc 2.34 or newer on x86_64, for the precompiled sqlite3 and nokogiri gems that the bundle installs, and glibc 2.38 or newer on ARM64, for the Ruby that the tests run on.
+
 ## Before a push
 
 `bundle exec rake` runs every check of the gate. `bundle exec rake -T gate` describes `gate:impact`, which runs only the checks that a change can reach from a commit whose tree passed the gate, and refuses, with `narrow`, a change that needs the whole gate. `bundle exec rake docs:links` checks the relative links in Markdown, and `bundle exec rake` runs it.

@@ -4,13 +4,24 @@ require_relative("../support/rails_project")
 require_relative("../support/rails_view_files")
 require_relative("../test_helper")
 
-begin
-  require("herb")
-rescue LoadError
-  # Herb doesn't install on Windows.
-end
+if Gem.win_platform?
+  # Runs `pym verify` as a user runs it on a Rails app with a view on Windows,
+  # where Herb doesn't install: the verification stops before any red rabbit
+  # runs.
+  class EndToEndRailsTemplatesRefusedTest < Minitest::Test
+    include RailsProject
 
-if defined?(Herb)
+    parallelize_me!
+
+    def test_a_view_in_the_scope_stops_the_verification_and_says_why
+      outcome = rails_run(app: rails_app.merge(RailsViewFiles::FILES))
+
+      assert_equal(2, outcome.status, outcome.err)
+      refute_bug_report(outcome.err)
+      assert_includes(outcome.err, "pym can't make red rabbits from ERB templates on Windows")
+    end
+  end
+else
   # Runs `pym verify` as a user runs it on a Rails app whose poka-yoke renders
   # a view through ActionView: the view's red rabbits get their controls and
   # judgments only if ActionView compiles the instrumented template.
@@ -86,22 +97,6 @@ if defined?(Herb)
       application = application.sub("config.eager_load = false", "config.eager_load = false#{added}")
       files = RailsViewFiles.files(test:)
       app.merge(files, "config/application.rb": application, **changes)
-    end
-  end
-else
-  # Runs `pym verify` as a user runs it on the same app where Herb doesn't
-  # load, as on Windows: the verification stops before any red rabbit runs.
-  class EndToEndRailsTemplatesRefusedTest < Minitest::Test
-    include RailsProject
-
-    parallelize_me!
-
-    def test_a_view_in_the_scope_stops_the_verification_and_says_why
-      outcome = rails_run(app: rails_app.merge(RailsViewFiles::FILES))
-
-      assert_equal(2, outcome.status, outcome.err)
-      refute_bug_report(outcome.err)
-      assert_includes(outcome.err, "pym can't make red rabbits from ERB templates on Windows")
     end
   end
 end
