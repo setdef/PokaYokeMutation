@@ -76,20 +76,20 @@ gem "tilt", "~> 2.10", require: false
 # app of the tests needs there. A new Rails app's Gemfile lists it for Windows.
 gem "tzinfo-data", "~> 1.2", require: false
 
-# The gems of setdef/Ferro that the orchestrator will read KDL and its command
-# line with, inside pym's Fledge app (docs/contributors/decisions/0011), so
-# the gem doesn't depend on them. RubyGems.org doesn't have them: Bundler
-# installs them from vendor/cache, which holds the gems of Ferro's releases
-# for the `ruby` platform, whose Rust extension Bundler compiles with the
-# Rust that mise.toml pins, on every system: Ferro's precompiled gems hold
-# extensions for other snapshots of Ruby's master than the tests' Ruby. The
-# projects that the tests verify run on Ruby 4.0, which installs neither.
+# The gems of setdef/Ferro that the orchestrator reads KDL and its command line
+# with, inside pym's Fledge app (docs/contributors/decisions/0014), so the gem
+# doesn't depend on them. Only the tests' Ruby needs them, and not the Ruby 4.0
+# that the projects that the tests verify run on.
 tests_ruby = %w[mri_41 windows_41]
-# Reads KDL 2.
+# Reads KDL 2. Bundler installs it from vendor/cache, which holds the gem of
+# Ferro's release for the `ruby` platform, and compiles its Rust extension with
+# the Rust that mise.toml pins: Bundler can't install the one version that
+# RubyGems.org has, 0.7.0, because RubyGems.org's index lacks three of its
+# dependencies (setdef/PokaYokeMutation#161).
 gem "ferro-kdl", "0.3.0", platforms: tests_ruby, require: false, force_ruby_platform: true
-# Reads a command line from a Usage spec.
-gem "ferro-usage_lib", "0.10.3", platforms: tests_ruby, require: false, force_ruby_platform: true
-# Compiles the Rust extension of each gem above for the `ruby` platform.
+# Reads a command line from a Usage spec, at the version that the app locks.
+gem "ferro-usage_lib", "0.13.0", platforms: tests_ruby, require: false
+# Compiles the Rust extension of ferro-kdl.
 # Bundler doesn't fetch the metadata of a dependency of a gem that only
 # vendor/cache holds, so without this line `bundle lock --update` can't find
 # rb_sys.

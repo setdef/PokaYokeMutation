@@ -3,8 +3,13 @@ GEM
   specs:
     ferro-kdl (0.4.0)
       rb_sys (~> 0.9.129)
-    ferro-usage_lib (0.10.4)
+    ferro-usage_lib (0.13.0)
       rb_sys (~> 0.9.129)
+    ferro-usage_lib (0.13.0-aarch64-linux-gnu)
+    ferro-usage_lib (0.13.0-aarch64-mingw-ucrt)
+    ferro-usage_lib (0.13.0-arm64-darwin)
+    ferro-usage_lib (0.13.0-x64-mingw-ucrt)
+    ferro-usage_lib (0.13.0-x86_64-linux-gnu)
     fiddle (1.1.8)
     herb (0.11.3)
     prism (2.1.0)
@@ -27,7 +32,7 @@ PLATFORMS
 
 DEPENDENCIES
   ferro-kdl (= 0.4.0)
-  ferro-usage_lib (= 0.10.4)
+  ferro-usage_lib (= 0.13.0)
   fiddle (= 1.1.8)
   herb (= 0.11.3)
   prism (= 2.1.0)
@@ -37,7 +42,12 @@ DEPENDENCIES
 
 CHECKSUMS
   ferro-kdl (0.4.0) sha256=212a70bcfa249dcc2aa93c4dec5536b1c7c14944c7ee539b9b9d2f97871671b8
-  ferro-usage_lib (0.10.4) sha256=6a4d4b7348483f80c13e7c91b0458e9423ff8bfb7810ef02f591db99e58d17f9
+  ferro-usage_lib (0.13.0) sha256=6f69eac06a7672959e7e12b2e5d3b051f58e8d9cadc6ff2ed1476bef2a421bdf
+  ferro-usage_lib (0.13.0-aarch64-linux-gnu) sha256=36333fd1c11233ab256fd803fa4d5acebc47b83b61abbf2b084cb70fb734a2db
+  ferro-usage_lib (0.13.0-aarch64-mingw-ucrt) sha256=a7fc6cc269d3959a87a73360f68fdfed504c7ae00bb4868f00525d92ecbb612a
+  ferro-usage_lib (0.13.0-arm64-darwin) sha256=38afe8ef9f6907ebe09ea11dcfe11a6e0e1a69fa5a3b36dabe513f37abe1ec1a
+  ferro-usage_lib (0.13.0-x64-mingw-ucrt) sha256=0816fe774327b793b8da8273a43faf3c9209b5bdcd1db947ca8fd3b63b408345
+  ferro-usage_lib (0.13.0-x86_64-linux-gnu) sha256=903736dd3569c40d350933f6a5f9e0f7586a05902264cbb72f157eac209e4f06
   fiddle (1.1.8) sha256=7fa8ee3627271497f3add5503acdbc3f40b32f610fc1cf49634f083ef3f32eee
   herb (0.11.3) sha256=9a7e18732354a44fb40e009522243fb24b882346f184c9df411a56cc44e91cd1
   prism (2.1.0) sha256=1c0a7c6dea0e93183390fb123f007564dbe663198e2f86ad87204151147601f3

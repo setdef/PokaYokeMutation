@@ -127,7 +127,7 @@ jobs:
   # built for another, so each platform builds its app, on a runner of its
   # processor.
   # packaging/mise.toml pins the Fledge that builds the app, and mise.toml the
-  # Ruby that runs build.rb, and the Rust that compiles the ferro gems from
+  # Ruby that runs build.rb, and the Rust that compiles ferro-kdl from
   # source on every platform, which mise installs here. Cutter publishes each
   # platform's gem in a release.
   #

@@ -32,17 +32,15 @@ uv = "0.13.10"
 # Python, detects file encodings without libmagic, which python-magic needs.
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
 # usage reads the command-line spec, pym.usage.kdl, for the test that holds it
-# to the flags that pym takes (test/pym/orchestrator/cli/usage/flags_spec_test.rb). 7.5.0 is the
-# usage-lib that ferro-usage_lib 0.10.3 binds, so both read the spec alike.
-usage = "7.5.0"
+# to the flags that pym takes (test/pym/orchestrator/cli/usage/flags_spec_test.rb). 7.6.0 is the
+# usage-lib that ferro-usage_lib 0.13.0 binds, so both read the spec alike.
+usage = "7.6.0"
 # Rust compiles the extension of a gem built from source as Bundler installs
-# it, as the gems of ferro-kdl and ferro-usage_lib for the `ruby` platform
-# are, on every system. Their precompiled gems carry extensions for other
-# snapshots of Ruby's master, which the Ruby above refuses to load. mise
-# installs Rust with rustup, which checks each part it downloads against the
-# SHA-256 that the release's manifest lists. On Windows the toolchain's name
-# carries Rust's GNU target for the processor, the one rb_sys compiles for
-# the Ruby above, a MinGW build: rustup would otherwise install MSVC's.
+# it, as ferro-kdl is on every system (the Gemfile says why). mise installs
+# Rust with rustup, which checks each part it downloads against the SHA-256
+# that the release's manifest lists. On Windows the toolchain's name carries
+# Rust's GNU target for the processor, the one rb_sys compiles for the Ruby
+# above, a MinGW build: rustup would otherwise install MSVC's.
 rust = [
   { version = "1.100.1", profile = "minimal", os = ["linux", "macos"] },
   { version = "1.100.1-x86_64-pc-windows-gnu", profile = "minimal", os = ["windows/x64"] },
@@ -57,7 +55,7 @@ rust = [
 # it. Fledge and RubyInstaller find it
 # through MSYS2_PATH and RI_DEVKIT, below. The build of the same day for
 # Windows on ARM64, with its CLANGARM64 compiler, is there for the app's
-# build on that platform, which compiles the fiddle and ferro gems.
+# build on that platform, which compiles the fiddle, ferro-kdl, and Prism gems.
 [tools."http:msys2"]
 version = "20261112.002116"
 os = ["windows"]
