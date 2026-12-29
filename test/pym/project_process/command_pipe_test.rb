@@ -22,8 +22,7 @@ module PokaYokeMutation
 
     def test_a_start_that_raises_closes_both_ends
       ends = []
-      original = IO.method(:pipe)
-      raised = IO.stub(:pipe, -> { original.call.tap { |made| ends.concat(made) } }) do
+      raised = IO.stub(:pipe, recording(ends)) do
         ProjectProcess::CommandPipe.opened { raise(ArgumentError, "no worker") }
       rescue ArgumentError => e
         e
@@ -32,6 +31,17 @@ module PokaYokeMutation
       assert_kind_of(ArgumentError, raised)
 
       assert_equal([true, true], ends.map(&:closed?))
+    end
+
+    # An IO.pipe that adds the ends of each pipe that this thread opens to
+    # +ends+. The stub answers every thread, and the tests of other classes open
+    # pipes at the same time.
+    def recording(ends)
+      original = IO.method(:pipe)
+      thread = Thread.current
+      lambda do |*words, **options|
+        original.call(*words, **options).tap { |made| ends.concat(made) if Thread.current.equal?(thread) }
+      end
     end
   end
 end
