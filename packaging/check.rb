@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 # Checks the platform gem that build.rb built, installed with the Ruby that runs
-# this script, as a user's shell runs it. Its executable prints the version, and
+# this script, which has to be of the gem's platform, as a user's shell runs it. Its executable prints the version, and
 # verifies the poka-yokes of three copies of the sample project: one with no
 # Gemfile, one whose Gemfile lists pym, with `bundle exec`, and one whose Ruby is
 # another than the one that installed the gem. The processes of each project have
@@ -13,6 +13,7 @@
 # the repository's folder, outside any bundle, with the folder of another Ruby's
 # programs, as `ruby packaging/check.rb FOLDER`.
 require "fileutils"
+require "rubygems/package"
 require "tmpdir"
 require_relative "check/installed_gem"
 require_relative "check/sample_copy"
@@ -25,6 +26,15 @@ version = File.read(File.join(root, "lib", "pym", "version.rb"))[/VERSION = "(.+
 built = File.join(root, "tmp", "app", "dist", "pym-#{Gem::Version.new(version)}")
 packed = Dir["#{built}-*.gem"].first || abort("build.rb has built no gem for this platform")
 abort("build.rb has built no gem for the other platforms") unless File.file?("#{built}.gem")
+# gem install puts a gem for another platform in place too, and its command then
+# can't find it, so the check names the cause before it installs.
+spec = Gem::Package.new(packed).spec
+unless Gem::Platform.match_spec?(spec)
+  abort(
+    "The Ruby that runs the check is for #{Gem::Platform.local}, and the gem is for #{spec.platform}, " \
+      "whose command that Ruby can't run. Run the check with a Ruby for #{spec.platform}."
+  )
+end
 home = Dir.mktmpdir("pym-gem-home")
 at_exit { FileUtils.remove_entry(home, true) }
 installed = InstalledGem.new(home, version)

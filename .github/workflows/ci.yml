@@ -178,10 +178,20 @@ jobs:
         working-directory: packaging
         run: mise x -- ruby build.rb
 
-      # The check runs on a Ruby of the gem's platform, as a user's would.
+      # The check runs on a Ruby of the gem's platform, as a user's would, with
+      # the folder of another Ruby's programs.
       - name: Check the gem
+        if: matrix.platform != 'aarch64-mingw-ucrt'
         timeout-minutes: 8
         run: mise x ruby@4.0 -- ruby packaging/check.rb "$(mise where http:outfit-ruby)/bin"
+
+      # mise's ruby@4.0 on an ARM64 Windows runner is for x64, so there the
+      # tests' Ruby, which comes first on the PATH, runs the check, and Ruby 4.0
+      # is the other one.
+      - name: Check the gem on ARM64 Windows
+        if: matrix.platform == 'aarch64-mingw-ucrt'
+        timeout-minutes: 8
+        run: mise x -- ruby packaging/check.rb "$(mise where ruby@4.0)/bin"
 
       # The gems job gathers each platform's gem into the artifact that Cutter
       # publishes, so this one is kept only for that. Each build writes the gem
