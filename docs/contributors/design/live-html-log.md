@@ -16,7 +16,7 @@ The server runs in a separate Ruby process, with neither RubyGems nor `RUBYOPT`,
 - **The reporter, between events.** A reporter runs only when an event comes, so a browser that connects while one red rabbit test takes a minute would wait that minute for the page.
 - **The wait of the isolation adapters.** The adapters would have to know a reporter.
 
-Ruby's standard library has no HTTP server, and the orchestrator's dependencies live in the Fledge app ([ADR 0014](../decisions/0014-the-orchestrator-ships-as-a-fledge-app-inside-platform-gems.md)), so a server gem would be one more gem to build into every platform's app, for a server that answers two paths for one browser. The server reads only the head of each request, and doesn't keep a connection alive for a second request.
+Ruby's standard library has no HTTP server, and the orchestrator's dependencies live in the Fledge app ([ADR 0016](../decisions/0016-the-orchestrator-ships-as-a-fledge-app-in-gems-that-fledge-writes.md)), so a server gem would be one more gem to build into every platform's app, for a server that answers two paths for one browser. The server reads only the head of each request, and doesn't keep a connection alive for a second request.
 
 ## Its life
 

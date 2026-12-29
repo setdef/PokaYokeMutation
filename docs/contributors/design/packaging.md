@@ -1,6 +1,6 @@
 # Packaging
 
-The scripts in `packaging/` turn the orchestrator into a [Fledge](https://github.com/setdef/Fledge) app, and have Fledge write the gems that a release of **Poka-Yoke Mutation** publishes. [ADR 0014](../decisions/0014-the-orchestrator-ships-as-a-fledge-app-inside-platform-gems.md) records why the orchestrator ships as a Fledge app inside platform gems. Each script's header comment says what it does and how to run it.
+The scripts in `packaging/` turn the orchestrator into a [Fledge](https://github.com/setdef/Fledge) app, and have Fledge write the gems that a release of **Poka-Yoke Mutation** publishes. [ADR 0016](../decisions/0016-the-orchestrator-ships-as-a-fledge-app-in-gems-that-fledge-writes.md) records why the orchestrator ships as a Fledge app inside platform gems. Each script's header comment says what it does and how to run it.
 
 ## The pieces
 

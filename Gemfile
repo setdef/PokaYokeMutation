@@ -77,7 +77,7 @@ gem "tilt", "~> 2.10", require: false
 gem "tzinfo-data", "~> 1.2", require: false
 
 # The gems of setdef/Ferro that the orchestrator reads KDL and its command line
-# with, inside pym's Fledge app (docs/contributors/decisions/0014), so the gem
+# with, inside pym's Fledge app (docs/contributors/decisions/0016), so the gem
 # doesn't depend on them. Only the tests' Ruby needs them, and not the Ruby 4.0
 # that the projects that the tests verify run on.
 tests_ruby = %w[mri_41 windows_41]
