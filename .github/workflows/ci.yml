@@ -119,13 +119,11 @@ jobs:
 
   # The orchestrator built into a Fledge app for each platform, as
   # packaging/build.rb builds it, packed into the platform gem by
-  # packaging/gem.rb, and, for x86_64 Linux, checked by packaging/check.rb,
-  # which installs the gem with Ruby 4.0 and runs it, with that Ruby as the
-  # project's Ruby. Every other platform only builds the app and packs the
-  # gem. The job starts once every test job of the run has passed. Fledge
-  # can't compile a gem for macOS on another system, or check an app that it
-  # built for another, so each platform builds its app, on a runner of its
-  # processor.
+  # packaging/gem.rb, and checked by packaging/check.rb, which installs the gem
+  # with Ruby 4.0 and runs it, with that Ruby as the project's Ruby. The job
+  # starts once every test job of the run has passed. Fledge can't compile a gem
+  # for macOS on another system, or check an app that it built for another, so
+  # each platform builds its app, on a runner of its processor.
   # packaging/mise.toml pins the Fledge that builds the app, and mise.toml the
   # Ruby that runs build.rb, and the Rust that compiles ferro-kdl from
   # source on every platform, which mise installs here. Cutter publishes each
@@ -145,19 +143,20 @@ jobs:
     needs: [prepare, gate, windows-tests, prism-floor]
     runs-on: ${{ matrix.os }}
     container: ${{ matrix.container || '' }}
-    # At least 1.5 times the longest successful run of this job, on x64
-    # Windows, among the latest 20 completed runs of CI on trunk on
-    # 2026-12-10: 537 seconds, in CI run 48522245315, so 14 minutes rounded
-    # up. The limit is 16 because an earlier run, 48494243442, took 626
-    # seconds.
-    timeout-minutes: 16
+    # 16 minutes for the setup, the build, and the packing: 1.5 times the
+    # longest of them among the latest 20 completed runs of CI on trunk on
+    # 2026-12-10, on x64 Windows, is 14 minutes (537 seconds, in CI run
+    # 48522245315), and an earlier run, 48494243442, took 626 seconds. And 8
+    # for the check, which no run on these runners but x86_64 Linux's has timed
+    # yet, so the limit is to become 1.5 times the longest successful run, as
+    # the other jobs' limits are.
+    timeout-minutes: 24
     strategy:
       fail-fast: false
       matrix:
         include:
           - platform: x86_64-linux
             os: ubuntu-latest
-            check: true
             container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.26-1@sha256:277f0f39fe27975b3e40beaab66f459089f574bd0429b84baa319052a9fada8a
           - { platform: aarch64-linux, os: ubuntu-24.04-arm }
           - { platform: arm64-darwin, os: macos-latest }
@@ -185,8 +184,7 @@ jobs:
 
       # The check runs on a Ruby of the gem's platform, as a user's would.
       - name: Check the gem
-        if: ${{ matrix.check }}
-        timeout-minutes: 3
+        timeout-minutes: 8
         run: mise x ruby@4.0 -- ruby packaging/check.rb
 
       # The gems job gathers each platform's gem into the artifact that Cutter

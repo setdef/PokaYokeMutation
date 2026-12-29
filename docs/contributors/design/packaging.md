@@ -11,7 +11,7 @@ Four parts work in this order, on a computer of each platform:
 3. `packaging/gem.rb` packs the app into the `pym` gem for the app's platform. The gem's executable, `exe/pym`, runs the launcher (`PokaYokeMutation::Launcher`), which starts the app with the path and version of the Ruby that runs the launcher.
 4. `packaging/check.rb` installs that gem and runs it as a user's shell would.
 
-The `app` job of `.github/workflows/ci.yml` builds the app and packs the gem on a runner of each platform that `pym` has a gem for, and the `gems` job gathers the five gems for the release. The `app` job runs the check only for `x86_64-linux`, so no job installs or runs the gem of another platform. It starts once every test job of the run has passed.
+The `app` job of `.github/workflows/ci.yml` builds the app, packs the gem, and checks it on a runner of each platform that `pym` has a gem for, and the `gems` job gathers the five gems for the release. The `app` job starts once every test job of the run has passed.
 
 ## The oldest Linux
 
@@ -35,11 +35,11 @@ Whoever changes these files works with two Rubies at once, and a mistake about w
 
 ## The check
 
-`packaging/check.rb` is the one place that runs the gem that a release publishes. It runs on Ruby 4.0, outside any bundle, and shapes its copy of the sample project against two traps:
+`packaging/check.rb` is the one place that runs the gem that a release publishes. It runs on Ruby 4.0, outside any bundle, and verifies two copies of the sample project: one with no Gemfile, and one whose Gemfile lists `pym`, with `bundle exec`, because Bundler sets that up in the command's process before `pym` starts. It shapes each copy against two traps:
 
-- **A verification whose project processes start on the app's Ruby passes** for a project that has no Gemfile, with the app's gems in place of the project's. So the copy gets a poka-yoke that passes only on the Ruby that runs the check.
-- **A project with few red rabbits never starts a parse worker,** which runs on the app's Ruby too. So the copy gets a file large enough that the instrumenter parses its plain red rabbits in a pool of workers.
+- **A verification whose project processes start on the app's Ruby passes** for a project that has no Gemfile, with the app's gems in place of the project's. So each copy gets a poka-yoke that passes only on the project's Ruby.
+- **A project with few red rabbits never starts a parse worker,** which runs on the app's Ruby too. So each copy gets a file large enough that the instrumenter parses its plain red rabbits in a pool of workers.
 
-The copy's scope includes an ERB template, so the run loads Herb, which the app has on every platform but Windows. On Windows the check runs `pym` on the copy twice: once to check that `pym` refuses the template with status 2, and once with the template out of scope.
+Each copy's scope includes an ERB template, so the verification loads Herb, which the app has on every platform but Windows. On Windows the check runs `pym` on each copy twice: once to check that `pym` refuses the template with status 2, and once with the template out of scope.
 
 A change that adds a gem to the app, or a process that runs on the app's Ruby, needs a step in the check that would fail without it.
