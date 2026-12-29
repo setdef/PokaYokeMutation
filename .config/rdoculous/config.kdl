@@ -6,8 +6,12 @@ theme "folio"
 // A reader should arrive at the README, not at a list of versions.
 root "latest"
 
-// Nobody who uses pym calls its Ruby.
-exclude "AGENTS.md" "CLAUDE.md" "lib" "sig"
+// RDoculous gives a page to every text file that isn't here. Nobody who uses
+// pym calls its Ruby or reads the files that build and test it.
+exclude "AGENTS.md" "CLAUDE.md" "lib" "sig" "bin" "exe" "steep" "tasks" "test" "vendor"
+exclude "completions" "man" "gemfiles" "packaging" "LICENSES" "*.toml"
+exclude "Gemfile*" "Rakefile" "Steepfile" "pym.gemspec" "pym.usage.kdl"
+exclude "benchmark/strykers/harness/bench-*" "benchmark/strykers/harness/scripts"
 
 // Hidden, not excluded, because the README links to them and a link to an
 // excluded page fails the build.
@@ -20,6 +24,6 @@ section "Tutorials" path="docs/tutorials/**"
 section "How-to guides" path="docs/how-to/**"
 section "Reference" path="docs/reference/**"
 section "Explanation" path="docs/explanation/**"
-section "Example shop" path="docs/examples/shop/**" mode="files" with-files="rb,erb,kdl,yml"
+section "Example shop" path="docs/examples/shop/**" mode="files" with-files="rb,erb,kdl,yml" reference=#false
 section "Benchmark" path="benchmark/strykers/harness/*.md"
 section "The project"

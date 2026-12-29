@@ -290,7 +290,7 @@ jobs:
     name: Docs site
     needs: [release]
     if: ${{ needs.release.outputs.published == 'true' }}
-    uses: setdef/RDoculous/.github/workflows/github-pages.yml@6e5379ce1aa746f2440cf4e4413534594ec8a43a # v0.9.0
+    uses: setdef/RDoculous/.github/workflows/github-pages.yml@a7d0a6b73fa636cf6f4ce82bea4bcea6ac4edba6 # v0.14.1
     permissions:
       contents: read
       pages: write
