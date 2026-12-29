@@ -55,7 +55,7 @@ jobs:
       - name: Install pym
         working-directory: ${{ runner.temp }}
         env:
-          PYM_VERSION: "0.3.0"
+          PYM_VERSION: "0.4.0"
         run: |
           release="https://github.com/setdef/PokaYokeMutation/releases/download/v$PYM_VERSION"
           curl -fsSL -O "$release/pym-$PYM_VERSION-x86_64-linux.gem" -O "$release/SHA256SUMS"
