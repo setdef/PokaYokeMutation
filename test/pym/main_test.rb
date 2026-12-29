@@ -22,6 +22,15 @@ module PokaYokeMutation
       assert_includes(err, "pym can't read a value joined to -c, as in -c4.")
     end
 
+    # A refusal that only a variable of the given environment makes.
+    def test_reads_the_variables_of_the_environment_it_is_given
+      env = { PYM_PROJECT_RUBY: "/nowhere/ruby" }.transform_keys(&:to_s)
+
+      _, err = capture_io { assert_equal(2, PokaYokeMutation.main(["verify"], env:)) }
+
+      assert_includes(err, "PYM_PROJECT_RUBY is set, but PYM_PROJECT_RUBY_VERSION is unset")
+    end
+
     def test_the_version_goes_to_standard_output
       out, = capture_io { assert_equal(0, PokaYokeMutation.main(["--version"])) }
 

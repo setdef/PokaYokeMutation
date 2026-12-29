@@ -15,5 +15,9 @@ module PokaYokeMutation
   # runs it, reading the words as `pym.usage.kdl` gives them, with this
   # process's handlers for the signals that stop a verification in place
   # while it runs, and returns its exit status.
-  def self.main: (Array[String] argv) -> Integer
+  #
+  # - `env`: the variables that `pym` reads, the `PATH` of the project's
+  #   processes among them. A process that `pym` starts inherits this process's
+  #   variables.
+  def self.main: (Array[String] argv, ?env: RBS::Unnamed::ENVClass | Hash[String, String] env) -> Integer
 end
