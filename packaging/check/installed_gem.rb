@@ -28,35 +28,39 @@ class InstalledGem
     [RbConfig.ruby, File.join(@home, "bin", "pym")]
   end
 
-  # The project's Ruby goes in a variable of the check's, because pym unsets the
-  # variables that name it in every process that it starts.
-  def environment
-    { GEM_HOME: @home, CHECKED_RUBY: RbConfig.ruby }.transform_keys(&:to_s).merge(UNSET.to_h { |name| [name, nil] })
+  # A shell that finds +ruby+, the project's Ruby, first on its PATH.
+  def environment(ruby)
+    path = [File.dirname(ruby), ENV.fetch("PATH")].join(File::PATH_SEPARATOR)
+    given = { GEM_HOME: @home, CHECKED_RUBY: ruby, PATH: path }
+    given.transform_keys(&:to_s).merge(UNSET.to_h { |name| [name, nil] })
   end
 
   # Checks that the command prints the gem's version.
   def print_version
-    printed = IO.popen(environment, [*program, "--version"], &:read)
+    printed = IO.popen(environment(RbConfig.ruby), [*program, "--version"], &:read)
     return if $CHILD_STATUS.success? && printed.chomp == @version
 
     abort("pym --version printed #{printed.inspect}, not #{@version}")
   end
 
-  # Verifies +project+ with the installed command.
-  def verify(project)
+  # Verifies +project+, whose Ruby is +ruby+, with the installed command, which
+  # runs on the Ruby that installed the gem.
+  def verify(project, ruby)
+    environment = environment(ruby)
     flags = SampleCopy.flags_after_refusal(environment, program, project)
     system(environment, *program, "verify", *flags, chdir: project, exception: true)
   end
 
-  # Verifies +project+ as a project whose Gemfile lists pym, with the gems that
-  # this Ruby and the check's install have, and without the network.
-  def verify_in_bundle(project)
+  # Verifies +project+ as a project whose Gemfile lists pym, whose
+  # Ruby is +ruby+, without the network.
+  def verify_in_bundle(project, ruby)
+    environment = environment(ruby)
     File.write(File.join(project, "Gemfile"), <<~GEMFILE)
       source "https://rubygems.org"
       gem "minitest"
       gem "pym", "#{@version}"
     GEMFILE
-    bundle = [RbConfig.ruby, "-S", "bundle"]
+    bundle = [ruby, "-S", "bundle"]
     system(environment, *bundle, "install", "--local", chdir: project, exception: true)
     flags = SampleCopy.flags_after_refusal(environment, [*bundle, "exec", "pym"], project)
     system(environment, *bundle, "exec", "pym", "verify", *flags, chdir: project, exception: true)

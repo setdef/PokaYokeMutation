@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../../support/cli_project")
+require_relative("../../support/suites_ruby")
 
 module PokaYokeMutation
   # Checks what `pym verify` hands the pipeline, and the exit status it gives
@@ -26,7 +27,8 @@ module PokaYokeMutation
       err = StringIO.new
       Dir.mktmpdir do |root|
         FileUtils.mkdir_p(File.join(root, "test"))
-        status = Orchestrator::CLI.call(%w[verify --reporters dots], stdout: StringIO.new, stderr: err, env: {}, root:)
+        settings = { stdout: StringIO.new, stderr: err, env: SuitesRuby::ENVIRONMENT, root: }
+        status = Orchestrator::CLI.call(%w[verify --reporters dots], **settings)
       end
 
       assert_equal([2, true], [status, err.string.include?('has no reporter named "dots"')])

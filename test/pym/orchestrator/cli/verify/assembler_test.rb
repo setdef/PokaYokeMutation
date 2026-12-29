@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../../../../support/shipped_pipeline")
+require_relative("../../../../support/suites_ruby")
 require "minitest/mock"
 require "pym/orchestrator/cli/terminal/color"
 require "pym/orchestrator/cli/terminal/streams"
@@ -27,7 +28,7 @@ module PokaYokeMutation
       Dir.mktmpdir do |root|
         File.write(File.join(root, "a.erb"), "")
         streams = streams_of(StringIO.new, stderr = StringIO.new)
-        assembler = assembler_in(root)
+        assembler = assembler_in(root, env: SuitesRuby::ENVIRONMENT)
         assembler.call(config(scope: %w[*.erb], reporters: []), streams, Orchestrator::CLI::Terminal::Color.new(false))
 
         assert_equal([%w[*.erb], ""], [ShippedPipeline::Verification.config.scope, stderr.string])

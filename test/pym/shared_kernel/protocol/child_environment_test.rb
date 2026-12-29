@@ -31,12 +31,11 @@ module PokaYokeMutation
     RUBY
     private_constant(:KEY, :PARENT)
 
-    def test_names_the_key_the_worker_and_the_launchers_ruby_and_path_with_no_value_beside_what_it_is_given
+    def test_names_the_key_the_worker_and_the_projects_ruby_with_no_value_beside_what_it_is_given
       given = { A: "1", B: nil }.transform_keys(&:to_s)
       ruby = SharedKernel::Verification::Project::Ruby
       names = [KEY, SharedKernel::Protocol::WorkerVariable::NAME]
-      search_path = SharedKernel::Verification::Project::SearchPath
-      unset = [*names, ruby::PATH_VARIABLE, ruby::VERSION_VARIABLE, search_path::VARIABLE].to_h { |name| [name, nil] }
+      unset = [*names, ruby::PATH_VARIABLE, ruby::VERSION_VARIABLE].to_h { |name| [name, nil] }
 
       assert_equal(unset.merge(given), SharedKernel::Protocol::ChildEnvironment.with(given))
     end

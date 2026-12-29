@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative("../../support/suites_ruby")
 require_relative("../../test_helper")
 require "minitest/mock"
 require "pym/orchestrator/configure/config"
@@ -22,7 +23,7 @@ module PokaYokeMutation
     def instrumented(root, paths)
       config = Orchestrator::Configure::Config.new(scope: ["lib/**/*.rb"], test_runner: "minitest", concurrency: 1)
       simulated_errors = [Orchestrator::LanguageConstructs::ErrorSimulator::Constructs::BooleanLiteral]
-      project = SharedKernel::Verification::Project.new(root:, ruby: SharedKernel::Verification::Project::Ruby.running)
+      project = SharedKernel::Verification::Project.new(root:, ruby: SuitesRuby::RUBY)
       instrumentation = Orchestrator::Instrumentation.new(project, config, simulated_errors, log: Orchestrator::Log.new(StringIO.new))
       File.stub(:binread, SOURCE) { instrumentation.call(paths) }
     end

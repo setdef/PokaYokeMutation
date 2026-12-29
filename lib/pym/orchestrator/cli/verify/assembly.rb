@@ -34,9 +34,6 @@ module PokaYokeMutation
             # Prism and refract cost most of the command's start-up, and only a verification uses
             # them, so `pym --version` and `pym help` don't load them.
             require_relative("stages")
-            # Joined before the verification starts any process, so that every process is in the
-            # job.
-            SharedKernel::Generic::Processes::Job::SYSTEM.join
             Choices::TEST_RUNNERS.check([config.test_runner])
           end
 

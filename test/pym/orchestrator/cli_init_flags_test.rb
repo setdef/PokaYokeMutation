@@ -2,6 +2,7 @@
 
 require_relative("../../support/cli_project")
 require_relative("../../support/kdl_files")
+require_relative("../../support/suites_ruby")
 
 module PokaYokeMutation
   # Checks the flags of `pym init`: that each takes the values that the
@@ -123,7 +124,8 @@ module PokaYokeMutation
       err = StringIO.new
       status = Dir.mktmpdir do |root|
         FileUtils.mkdir_p(File.join(root, "test"))
-        Orchestrator::CLI.call(["verify", *flags], stdout: StringIO.new, stderr: err, env: {}, root:)
+        settings = { stdout: StringIO.new, stderr: err, env: SuitesRuby::ENVIRONMENT, root: }
+        Orchestrator::CLI.call(["verify", *flags], **settings)
       end
       [status, err.string]
     end

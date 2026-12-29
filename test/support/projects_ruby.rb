@@ -13,8 +13,9 @@ module PokaYokeMutation
   # Ruby that the tests start installed it. The suite and the `pym` that it
   # starts run on the Ruby of pym's Fledge app. `pym` starts a project's
   # processes on the Ruby that PYM_PROJECT_RUBY and PYM_PROJECT_RUBY_VERSION
-  # name, as the app's launcher will hand them over (see SharedKernel::Verification::Project::Ruby), and on
-  # its own Ruby when neither is set. What a user runs in a project, such as
+  # name (see SharedKernel::Verification::Project::Ruby). mise.toml sets them,
+  # and the suite refuses to run without them, because `pym` would then find a
+  # Ruby that the suite doesn't know. What a user runs in a project, such as
   # `bundle exec pym` or `gem install`, runs on the projects' Ruby too.
   #
   # A gem with a compiled extension loads only into the Ruby that compiled
@@ -84,12 +85,18 @@ module PokaYokeMutation
         .map { |name| File.join(RbConfig::CONFIG["bindir"], name) }
         .find { |path| File.file?(path) }
     )
-    PROGRAM = SharedKernel::Verification::Project::Ruby.of(ENV).path
     public_constant(:SUITE)
 
     # The projects' Ruby can't set up the suite's bundle.
     class Uninstalled < StandardError
     end
+
+    # The variables don't name the projects' Ruby.
+    class Unnamed < StandardError
+    end
+
+    PROGRAM = SharedKernel::Verification::Project::Ruby.of(ENV)&.path ||
+      raise(Unnamed, "Run the tests with `mise x --`, which sets PYM_PROJECT_RUBY and PYM_PROJECT_RUBY_VERSION.")
 
     # Asked once for the whole suite, outside the suite's bundle, whose
     # variables would load the suite's Ruby's Bundler and gems.
@@ -105,7 +112,7 @@ module PokaYokeMutation
       # The keys of +folders+ are gems' names, which stay strings.
       Installation.new(**JSON.parse(out).transform_keys(&:to_sym))
     end
-    private_constant(:ASKED, :PROGRAM, :Installation, :Uninstalled)
+    private_constant(:ASKED, :PROGRAM, :Installation, :Uninstalled, :Unnamed)
 
     # The variables of a process of the projects' Ruby that sets up the suite's
     # Gemfile, which `rake bundle:projects` installed for that Ruby,

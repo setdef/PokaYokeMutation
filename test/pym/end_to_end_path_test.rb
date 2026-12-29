@@ -3,14 +3,13 @@
 require_relative("../support/whole_runs")
 require_relative("../test_helper")
 require "pym/shared_kernel/verification/project/ruby"
-require "pym/shared_kernel/verification/project/search_path"
 require "rbconfig"
 
 # Runs `pym verify` as the app runs it under Fledge's launcher, which puts the
 # app's Ruby first on the PATH: the command's PATH starts with the folder of
-# the Ruby that runs `pym`, and the launcher's variable holds the PATH that the
-# person started with, which starts with the folder of the project's Ruby. A
-# poka-yoke of the project fails in every process that runs it, the green
+# the Ruby that runs `pym`, and goes on with the PATH that the person started
+# with, which starts with the folder of the project's Ruby. No variable names
+# that Ruby, so `pym` finds it on the PATH. A poka-yoke of the project fails in every process that runs it, the green
 # rabbit test's included, unless the process has that PATH and finds the
 # project's Ruby when it starts `ruby` by name, on the path that forks, where
 # the system has fork, and on the path with no fork.
@@ -28,13 +27,14 @@ class EndToEndPathTest < Minitest::Test
   end
 
   def app_launched_with
-    [File.dirname(RbConfig.ruby), ENV.fetch("PATH")].join(File::PATH_SEPARATOR)
+    [RbConfig::CONFIG["bindir"], started_with].join(File::PATH_SEPARATOR)
   end
 
   def verified(requires: [])
     env = {
       PATH: app_launched_with,
-      PYM_PROJECT_SEARCH_PATH: started_with,
+      PYM_PROJECT_RUBY: nil,
+      PYM_PROJECT_RUBY_VERSION: nil,
       EXPECTED_PATH: started_with,
       EXPECTED_RUBY: Project::Ruby.of(ENV).path,
     }

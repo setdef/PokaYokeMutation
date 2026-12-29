@@ -20,7 +20,8 @@ module SampleCopy
       end
     end
   RUBY
-  # A poka-yoke that passes only on the project's Ruby.
+  # Poka-yokes that pass only on the project's Ruby, and only when a process
+  # that they start by name is of that Ruby too.
   RUBY_TEST = <<~RUBY
     require "rbconfig"
     require "test_helper"
@@ -28,6 +29,10 @@ module SampleCopy
     class RubyTest < Minitest::Test
       def test_runs_on_the_projects_ruby
         assert_equal(ENV.fetch("CHECKED_RUBY"), RbConfig.ruby)
+      end
+
+      def test_finds_the_projects_ruby_by_name
+        assert_equal(ENV.fetch("CHECKED_RUBY"), IO.popen(["ruby", "-e", "print(RbConfig.ruby)"], &:read))
       end
     end
   RUBY

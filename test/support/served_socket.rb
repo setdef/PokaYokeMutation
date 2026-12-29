@@ -2,6 +2,7 @@
 
 require_relative("cli_project")
 require_relative("socket_client")
+require_relative("suites_ruby")
 require "json"
 require "pym/orchestrator/cli"
 
@@ -55,7 +56,7 @@ module PokaYokeMutation
         client = nil
         stderr = Announcing.new(proc { |port| yield(client = SocketClient.connect(port)) })
         stdout = StringIO.new
-        settings = { stdin: StringIO.new, stdout:, stderr:, env: {}, root:, pipeline: }
+        settings = { stdin: StringIO.new, stdout:, stderr:, env: SuitesRuby::ENVIRONMENT, root:, pipeline: }
         settings[:signals] = signals.call(stderr) if signals
         status = Orchestrator::CLI.call(words, **settings)
         Served.new(status, stdout.string, stderr.string, client)

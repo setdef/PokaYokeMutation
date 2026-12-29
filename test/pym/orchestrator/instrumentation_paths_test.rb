@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require_relative("../../support/suites_ruby")
 require_relative("../../test_helper")
 require "fileutils"
 require "pym/orchestrator/configure/config"
@@ -41,7 +42,7 @@ module PokaYokeMutation
 
     def instrumented(paths = %w[lib/cart.rb lib/flag.rb])
       config = Orchestrator::Configure::Config.new(scope: ["lib/**/*.rb"], test_runner: "minitest", concurrency: 1)
-      project = SharedKernel::Verification::Project.new(root: @root, ruby: SharedKernel::Verification::Project::Ruby.running)
+      project = SharedKernel::Verification::Project.new(root: @root, ruby: SuitesRuby::RUBY)
       Orchestrator::Instrumentation.new(project, config, OPERATORS, log: Orchestrator::Log.new(StringIO.new)).call(paths)
     end
 

@@ -20,6 +20,8 @@ module PokaYokeMutation
     include ProgramFiles
 
     PATH = { ProjectRuby::PATH_VARIABLE => RbConfig.ruby }.freeze
+    # The PATH of the command, whose first folder is that of its Ruby.
+    SEARCH_PATH = { PATH: ([RbConfig::CONFIG["bindir"]] * 2).join(File::PATH_SEPARATOR) }.transform_keys(&:to_s).freeze
     VERSION = { ProjectRuby::VERSION_VARIABLE => "4.0.2" }.freeze
     ONE_OF_THE_TWO = [
       PATH,
@@ -37,7 +39,8 @@ module PokaYokeMutation
     NOT_A_PROGRAM = "PYM_PROJECT_RUBY holds \"%<path>s\", but no executable file is at that path. " \
       "Set it to the path of the Ruby program that runs your project's poka-yokes, " \
       "not a command to look up on the PATH, or unset it and PYM_PROJECT_RUBY_VERSION.\n"
-    private_constant(:PATH, :VERSION, :ONE_OF_THE_TWO, :MESSAGE, :PATH_ALONE, :VERSION_ALONE, :NOT_A_PROGRAM)
+    private_constant(:PATH, :SEARCH_PATH, :VERSION, :ONE_OF_THE_TWO)
+    private_constant(:MESSAGE, :PATH_ALONE, :VERSION_ALONE, :NOT_A_PROGRAM)
 
     def test_the_version_is_written_when_only_one_variable_has_a_value
       assert_equal([[0, ""]] * 6, ending_of(%w[--version]))
@@ -76,19 +79,28 @@ module PokaYokeMutation
     end
 
     def test_serve_runs_when_neither_variable_has_a_value
-      assert_equal(0, pym("serve", "stdio", pipeline: nil).status)
+      assert_equal(0, pym("serve", "stdio", env: SEARCH_PATH, pipeline: nil).status)
     end
 
     def test_serve_runs_when_both_variables_have_only_whitespace
-      env = { ProjectRuby::PATH_VARIABLE => " ", ProjectRuby::VERSION_VARIABLE => "\t" }
+      env = { ProjectRuby::PATH_VARIABLE => " ", ProjectRuby::VERSION_VARIABLE => "\t", **SEARCH_PATH }
 
       assert_equal(0, pym("serve", "stdio", env:, pipeline: nil).status)
     end
 
     def test_serve_runs_when_both_variables_are_empty
-      env = { ProjectRuby::PATH_VARIABLE => "", ProjectRuby::VERSION_VARIABLE => "" }
+      env = { ProjectRuby::PATH_VARIABLE => "", ProjectRuby::VERSION_VARIABLE => "", **SEARCH_PATH }
 
       assert_equal(0, pym("serve", "stdio", env:, pipeline: nil).status)
+    end
+
+    def test_run_and_serve_stop_with_status_2_when_neither_variable_has_a_value_and_the_path_finds_no_ruby
+      endings = [%w[verify], %w[serve stdio]].map do |words|
+        outcome = pym(*words, pipeline: nil)
+        [outcome.status, outcome.out, outcome.err]
+      end
+
+      assert_equal([[2, "", "#{SharedKernel::Verification::Project::RubyError.not_found.message}\n"]] * 2, endings)
     end
 
     # What the command says for each path where no executable file is.

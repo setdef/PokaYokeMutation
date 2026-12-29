@@ -51,7 +51,7 @@ module PokaYokeMutation
         env: {},
         forks: true,
         pipeline: ShippedPipeline::Verification,
-        find_ruby: -> { RUBY }
+        find_ruby: -> (_search_path) { RUBY }
       )
     end
   end

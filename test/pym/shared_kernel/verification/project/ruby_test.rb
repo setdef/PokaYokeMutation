@@ -3,11 +3,10 @@
 require_relative("../../../../support/program_files")
 require "pym/shared_kernel/verification/project/ruby"
 require "pym/shared_kernel/verification/project/ruby_error"
-require "rbconfig"
 
 module PokaYokeMutation
-  # Which Ruby runs the project's code: the one that runs the pym command,
-  # or the one that a launcher names in the command's environment.
+  # Which Ruby runs the project's code when the command's environment names
+  # one.
   class RubyTest < Minitest::Test
     ProjectRuby = SharedKernel::Verification::Project::Ruby
     private_constant(:ProjectRuby)
@@ -22,19 +21,7 @@ module PokaYokeMutation
       "The two hold the path and the version of the Ruby that runs your project's poka-yokes. Set both, or neither."
     private_constant(:VERSION, :BLANKS, :ONE_OF_THE_TWO)
 
-    def test_the_projects_ruby_is_the_ruby_that_runs_the_command
-      assert_equal(ProjectRuby.new(path: RbConfig.ruby, version: RUBY_VERSION), ProjectRuby.running)
-    end
-
-    def test_names_itself_in_the_variables_that_it_is_read_from
-      with_paths do |paths|
-        ruby = ProjectRuby.new(path: paths.executable, version: "4.0.2")
-
-        assert_equal(ruby, ProjectRuby.of(ruby.environment))
-      end
-    end
-
-    def test_the_projects_ruby_is_the_one_that_the_launcher_names
+    def test_the_projects_ruby_is_the_one_that_the_environment_names
       with_paths do |paths|
         expected = ProjectRuby.new(path: paths.executable, version: "4.0.2")
 
@@ -50,16 +37,16 @@ module PokaYokeMutation
       end
     end
 
-    def test_an_environment_that_names_no_ruby_gives_the_ruby_that_runs_the_command
-      assert_equal(ProjectRuby.running, ProjectRuby.of({ PATH: "/usr/bin" }.transform_keys(&:to_s)))
+    def test_an_environment_that_names_no_ruby_gives_none
+      assert_nil(ProjectRuby.of({ PATH: "/usr/bin" }.transform_keys(&:to_s)))
     end
 
     def test_an_environment_with_empty_values_names_no_ruby
-      assert_equal(ProjectRuby.running, ProjectRuby.of(named("").merge(ProjectRuby::VERSION_VARIABLE => "")))
+      assert_nil(ProjectRuby.of(named("").merge(ProjectRuby::VERSION_VARIABLE => "")))
     end
 
     def test_an_environment_with_values_of_only_whitespace_names_no_ruby
-      assert_equal(ProjectRuby.running, ProjectRuby.of(named(" \t").merge(ProjectRuby::VERSION_VARIABLE => " ")))
+      assert_nil(ProjectRuby.of(named(" \t").merge(ProjectRuby::VERSION_VARIABLE => " ")))
     end
 
     def test_a_path_without_a_version_raises_an_error_that_says_which_is_set_and_which_is_not

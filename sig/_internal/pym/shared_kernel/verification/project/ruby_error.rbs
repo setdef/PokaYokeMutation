@@ -2,13 +2,20 @@ module PokaYokeMutation
   module SharedKernel
     module Verification
       class Project
-        # Raised when the environment variables that hold the project's Ruby's
-        # path and version have values that `Ruby.of` can't use. The message says what is wrong
-        # and what to do.
+        # Raised when `pym` can't learn which Ruby is the project's: the
+        # environment variables that hold its path and version have values that
+        # `Ruby.of` can't use, or the `ruby` on the `PATH` doesn't answer. The
+        # message says what is wrong and what to do.
         class RubyError < Generic::PlainFailure
           ONE_OF_THE_TWO: String
 
           NOT_A_PROGRAM: String
+
+          BY_HAND: String
+
+          NOT_FOUND: String
+
+          NO_ANSWER: String
 
           # For a variable with a value whose partner has none.
           #
@@ -22,6 +29,15 @@ module PokaYokeMutation
           # - `path`: its value.
           # - `other`: the name of its partner.
           def self.not_a_program: (variable: String, path: String, other: String) -> RubyError
+
+          # For a `PATH` that doesn't find a `ruby`.
+          def self.not_found: () -> RubyError
+
+          # For a `ruby` that the `PATH` finds and that doesn't answer.
+          #
+          # - `said`: what it, or the system, wrote about it, which goes at the
+          #   end of the message.
+          def self.no_answer: (String said) -> RubyError
         end
       end
     end

@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../test_helper")
+require_relative("suites_ruby")
 require "fileutils"
 require "pym/orchestrator/cli/verify/preparing"
 require "pym/orchestrator/configure/config"
@@ -43,7 +44,7 @@ module PokaYokeMutation
 
     # The project in the root, run with the Ruby that runs the suite.
     def project
-      SharedKernel::Verification::Project.new(root: @root, ruby: SharedKernel::Verification::Project::Ruby.running)
+      SharedKernel::Verification::Project.new(root: @root, ruby: SuitesRuby::RUBY)
     end
 
     def teardown

@@ -62,7 +62,8 @@ module PokaYokeMutation
         frame(index + 1, name, params)
       end
       input = frames.join
-      outcome = pym("serve", "stdio", files: FILES, pipeline: nil, stdin: StringIO.new(input.b))
+      given = { files: FILES, env: SuitesRuby::ENVIRONMENT, pipeline: nil }
+      outcome = pym("serve", "stdio", **given, stdin: StringIO.new(input.b))
       texts = outcome.out.split(/Content-Length: \d+\r\n\r\n/)
       texts.shift
       texts.map { |text| JSON.parse(text, symbolize_names: true) }

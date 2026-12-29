@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../../support/cli_project")
+require_relative("../../support/suites_ruby")
 require "json"
 
 # Checks the words that `pym serve` takes, and that it answers on
@@ -129,7 +130,7 @@ class CLIServeTest < Minitest::Test
   def test_discover_gives_the_red_rabbits_of_the_files_in_scope_and_writes_nothing_else_to_standard_output
     files = { "lib/cart.rb": "def total(a, b) = a + b\n", "lib/tax.rb": "RATE = 2 * 3\n" }
     input = frame(1, "configure") + frame(2, "discover", files: [{ path: "lib/cart.rb" }])
-    outcome = pym("serve", "stdio", files:, pipeline: nil, stdin: StringIO.new(input.b))
+    outcome = pym("serve", "stdio", files:, env: SuitesRuby::ENVIRONMENT, pipeline: nil, stdin: StringIO.new(input.b))
     discovered = replies(outcome).last.dig(:result, :files)
 
     assert_equal([0, [:"lib/cart.rb"], true], [outcome.status, discovered.keys, discovered.values.first[:mutants].any?])

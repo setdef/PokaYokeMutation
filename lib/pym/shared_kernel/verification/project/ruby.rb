@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "rbconfig"
 require_relative("../project")
 require_relative("ruby_error")
 
@@ -22,23 +21,12 @@ module PokaYokeMutation
           }.freeze
           private_constant(:VARIABLES, :STARTABLE)
 
-          def self.running
-            # The orchestrator runs on the Ruby that the `pym` command started
-            # with, which RubyGems' launcher or bundle exec chose, so the project's
-            # bundle is installed for it.
-            new(path: RbConfig.ruby, version: RUBY_VERSION)
-          end
-
           def self.of(env, windows: Gem.win_platform?)
             unset, set = VARIABLES.partition { |name| blank?(env[name]) }
-            return running if set.empty?
+            return if set.empty?
             raise(RubyError.one_of_the_two(set: set.first, unset: unset.first)) unless unset.empty?
 
             new(path: program(env[PATH_VARIABLE].to_s, windows:), version: env[VERSION_VARIABLE].to_s)
-          end
-
-          def environment
-            { PATH_VARIABLE => path, VERSION_VARIABLE => version }
           end
 
           def self.program(path, windows:)

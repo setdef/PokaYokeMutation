@@ -1,0 +1,41 @@
+module PokaYokeMutation
+  module Orchestrator
+    class CLI
+      module Verify
+        # Finds the project's Ruby as the shell of the person who started `pym`
+        # does: it starts the `ruby` that the `PATH` finds, in the project's root, so
+        # that a version manager's program chooses the Ruby that it chooses for the
+        # project, and asks that Ruby for its path and version.
+        class RubyLookup
+          QUESTION: Array[String]
+
+          VERSION: Regexp
+
+          @root: String
+
+          @search_path: String
+
+          @capture: _Capture
+
+          # Starts a program and waits for it, as `Open3.capture3` does.
+          interface _Capture
+            def call: (Hash[String, String?] environment, *String words, chdir: String) -> [String, String, Process::Status]
+          end
+
+          # - `root`: the project's root.
+          # - `search_path`: the `PATH`, without the app's folder.
+          # - `capture`: for tests.
+          def initialize: (String root, String search_path, ?capture: _Capture) -> void
+
+          # Raises SharedKernel::Verification::Project::RubyError when the `PATH`
+          # doesn't find a `ruby`, and when the one it finds doesn't answer.
+          def call: () -> SharedKernel::Verification::Project::Ruby
+
+          private def ask: () -> [String, String, Process::Status]
+
+          private def environment: () -> Hash[String, String?]
+        end
+      end
+    end
+  end
+end

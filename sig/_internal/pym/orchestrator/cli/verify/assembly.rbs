@@ -29,7 +29,7 @@ module PokaYokeMutation
           def call: (Configure::Config config, Terminal::Streams streams, Terminal::Color color) -> _MissRate?
 
           # Loads the verification's stages, which `pym --version` and `pym help`
-          # never load, and joins PokaYokeMutation::SharedKernel::Generic::Processes::Job::SYSTEM.
+          # never load.
           # Raises PokaYokeMutation::Orchestrator::Configure::Error for a `testRunner` that
           # no test runner has. Call it before `pipeline`.
           def prepare: (Configure::Config config) -> void

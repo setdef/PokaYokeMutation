@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `pym` runs your poka-yokes on the `ruby` that your `PATH` finds in your project's folder, as your shell does, so one installed `pym` serves projects on different Rubies. Before, it ran them on the Ruby that had installed `pym`. If that was another one, put your project's Ruby first on your `PATH`, or set `PYM_PROJECT_RUBY` to its path and `PYM_PROJECT_RUBY_VERSION` to its version. When your `PATH` doesn't find a `ruby`, or that `ruby` fails, `pym verify` and `pym serve` stop with exit status 2 and say what to do.
+
 ## [0.3.0] - 2026-12-29
 
 ### Changed

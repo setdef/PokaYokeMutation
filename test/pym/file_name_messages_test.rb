@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require_relative("../support/cli_project")
+require_relative("../support/suites_ruby")
 require_relative("../test_helper")
 require "minitest/mock"
 require "prism"
@@ -70,7 +71,7 @@ module PokaYokeMutation
     def test_the_error_for_a_template_gives_the_file_as_shown
       config = Configure::Config.new(scope: ["lib/**/*"], test_runner: "minitest", reporters: %w[clear-text])
       template = "#{BROKEN.delete_suffix('.rb')}.erb".b
-      project = SharedKernel::Verification::Project.new(root: "/app", ruby: SharedKernel::Verification::Project::Ruby.running)
+      project = SharedKernel::Verification::Project.new(root: "/app", ruby: SuitesRuby::RUBY)
       templates = Instrumentation::TemplateRefusal.new
       instrumentation = Instrumentation.new(project, config, log: Log.new(StringIO.new), templates:)
       error = assert_raises(SharedKernel::Generic::UnsupportedError) { instrumentation.call([template]) }

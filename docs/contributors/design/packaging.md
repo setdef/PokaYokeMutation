@@ -8,7 +8,7 @@ Four parts work in this order, on a computer of each platform:
 
 1. `packaging/build.rb` builds the app with the `fledge` command, which mise installs from Fledge's release, at the version in `packaging/mise.toml`. That Fledge is itself an app, with its Ruby and gems inside, so it needs no bundle here.
 2. `packaging/app/` holds what the app adds to the gem's files: its program, `main.rb`, and a `Gemfile`, lockfile, and cached gems apart from the repository's. The orchestrator loads the Prism, ferro-kdl, and ferro-usage_lib that the app's lockfile lists, not those of the repository's `Gemfile.lock`.
-3. `packaging/gem.rb` packs the app into the `pym` gem for the app's platform. The gem's executable, `exe/pym`, runs the launcher (`PokaYokeMutation::Launcher`), which starts the app with the path and version of the Ruby that runs the launcher.
+3. `packaging/gem.rb` packs the app into the `pym` gem for the app's platform. The gem's executable, `exe/pym`, runs the launcher (`PokaYokeMutation::Launcher`), which starts the app with the user's words.
 4. `packaging/check.rb` installs that gem and runs it as a user's shell would.
 
 The `app` job of `.github/workflows/ci.yml` builds the app, packs the gem, and checks it on a runner of each platform that `pym` has a gem for, and the `gems` job gathers the five gems for the release. The `app` job starts once every test job of the run has passed.
@@ -31,13 +31,15 @@ A gem's compiled file can need a newer glibc than the runtime does, and Fledge t
 Whoever changes these files works with two Rubies at once, and a mistake about which one runs where fails only on a computer where the two differ:
 
 - **The app's Ruby,** which Fledge takes from the runtime of its release, whatever Ruby runs `build.rb`. The orchestrator and its parse workers run on it.
-- **The project's Ruby,** which runs the launcher, and whose path and version the launcher passes to the app in `PYM_PROJECT_RUBY` and `PYM_PROJECT_RUBY_VERSION`, with the `PATH` that the launcher started with in `PYM_PROJECT_SEARCH_PATH`. Every project process runs on it, so that the project's poka-yokes load the gems that the project installed for it ([The project's Ruby](loading-and-isolation.md#the-projects-ruby), [The project's `PATH`](loading-and-isolation.md#the-projects-path)).
+- **The project's Ruby,** which the orchestrator finds on the `PATH` that the user started `pym` with. Every project process runs on it, so that the project's poka-yokes load the gems that the project installed for it ([The project's Ruby](loading-and-isolation.md#the-projects-ruby), [The project's `PATH`](loading-and-isolation.md#the-projects-path)).
+
+The launcher runs on a third, the Ruby that installed the gem, which is the project's or another.
 
 ## The check
 
-`packaging/check.rb` is the one place that runs the gem that a release publishes. It runs on Ruby 4.0, outside any bundle, and verifies two copies of the sample project: one with no Gemfile, and one whose Gemfile lists `pym`, with `bundle exec`, because Bundler sets that up in the command's process before `pym` starts. It shapes each copy against two traps:
+`packaging/check.rb` is the one place that runs the gem that a release publishes. It runs on Ruby 4.0, outside any bundle, and verifies three copies of the sample project: one with no Gemfile; one whose Gemfile lists `pym`, with `bundle exec`, because Bundler sets that up in the command's process before `pym` starts; and one whose Ruby isn't the one that installed the gem. It shapes each copy against two traps:
 
-- **A verification whose project processes start on the app's Ruby passes** for a project that has no Gemfile, with the app's gems in place of the project's. So each copy gets a poka-yoke that passes only on the project's Ruby.
+- **A verification whose project processes start on the app's Ruby passes** for a project that has no Gemfile, with the app's gems in place of the project's. So each copy gets a poka-yoke that passes only on the project's Ruby, and one that passes only when it finds that Ruby by name.
 - **A project with few red rabbits never starts a parse worker,** which runs on the app's Ruby too. So each copy gets a file large enough that the instrumenter parses its plain red rabbits in a pool of workers.
 
 Each copy's scope includes an ERB template, so the verification loads Herb, which the app has on every platform but Windows. On Windows the check runs `pym` on each copy twice: once to check that `pym` refuses the template with status 2, and once with the template out of scope.

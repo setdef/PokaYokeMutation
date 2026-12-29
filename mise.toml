@@ -90,8 +90,7 @@ platforms.windows-x64 = { url = "https://github.com/llvm/llvm-project/releases/d
 [env]
 # The Ruby on which pym starts the processes of the projects that the tests
 # verify: Ruby 4.0, the one Ruby that the `ruby` tool installs. Project::Ruby
-# reads the two variables, as it will read those that the launcher of pym's
-# Fledge app passes. Where mise installs no Ruby, as with
+# reads the two variables. Where mise installs no Ruby, as with
 # MISE_DISABLE_TOOLS=ruby, both are empty, which Project::Ruby reads as unset.
 PYM_PROJECT_RUBY = { value = '{% if tools.ruby is defined %}{{ tools.ruby.path }}/bin/ruby{% if os() == "windows" %}.exe{% endif %}{% endif %}', tools = true }
 PYM_PROJECT_RUBY_VERSION = { value = '{% if tools.ruby is defined %}{{ tools.ruby.version }}{% endif %}', tools = true }

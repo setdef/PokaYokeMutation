@@ -120,8 +120,8 @@ jobs:
   # The orchestrator built into a Fledge app for each platform, as
   # packaging/build.rb builds it, packed into the platform gem by
   # packaging/gem.rb, and checked by packaging/check.rb, which installs the gem
-  # with Ruby 4.0 and runs it, with that Ruby as the project's Ruby. The job
-  # starts once every test job of the run has passed. Fledge can't compile a gem
+  # with Ruby 4.0 and runs it in projects on Ruby 4.0 and on the tests' Ruby. The
+  # job starts once every test job of the run has passed. Fledge can't compile a gem
   # for macOS on another system, or check an app that it built for another, so
   # each platform builds its app, on a runner of its processor.
   # packaging/mise.toml pins the Fledge that builds the app, and mise.toml the
@@ -185,7 +185,7 @@ jobs:
       # The check runs on a Ruby of the gem's platform, as a user's would.
       - name: Check the gem
         timeout-minutes: 8
-        run: mise x ruby@4.0 -- ruby packaging/check.rb
+        run: mise x ruby@4.0 -- ruby packaging/check.rb "$(mise where http:outfit-ruby)/bin"
 
       # The gems job gathers each platform's gem into the artifact that Cutter
       # publishes, so this one is kept only for that.

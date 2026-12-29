@@ -75,7 +75,7 @@ module PokaYokeMutation
     end
 
     def run_with(forks: true, stdout: StringIO.new, stderr: StringIO.new, color: CLI::Terminal::Color.new(false), **)
-      find_ruby = -> { RUBY }
+      find_ruby = -> (_search_path) { RUBY }
       assembler = CLI::Verify::Assembler.new("/project", env: environment, forks:, pipeline: Verification, find_ruby:)
       assembler.call(config(**), streams_of(stdout, stderr), color)
     end
