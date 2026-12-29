@@ -14,7 +14,7 @@ module PokaYokeMutation
           end
 
           def to_s
-            # usage-lib 7.5.0 prints neither a command's env nodes nor its exit
+            # usage-lib 7.6.0 prints neither a command's env nodes nor its exit
             # codes on its help page. It wraps the text that follows the page's
             # examples, with a hanging indent for each line that starts with "- ".
             page = command.dup

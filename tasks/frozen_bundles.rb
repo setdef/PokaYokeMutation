@@ -13,8 +13,8 @@ require "rbconfig"
 # names, or lists one it doesn't. It reads the two files and nothing else, so
 # it runs in a fraction of a second on a computer that holds none of the
 # bundle's gems and has no network, where an install of these bundles would
-# download and compile gems, ferro-kdl and ferro-usage_lib among them. The
-# method isn't a promise, so a test (test/tasks/frozen_bundles_test.rb) runs it
+# download gems and compile some, ferro-kdl among them. The method isn't a
+# promise, so a test (test/tasks/frozen_bundles_test.rb) runs it
 # against a Gemfile and a lockfile that disagree, and fails if a Bundler
 # release changes what it does.
 module FrozenBundles

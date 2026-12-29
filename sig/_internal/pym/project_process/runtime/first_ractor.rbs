@@ -4,8 +4,8 @@ module PokaYokeMutation
       # Prepended to `Ractor`'s singleton class in a process that records hits,
       # so the process's collector starts its Ractor at the project's first
       # `Ractor.new`, and the runtime starts a Ractor only in a project that
-      # makes one. Ruby's warning that Ractors are experimental still shows the
-      # project's line.
+      # makes one. Ruby 4.0's warning that Ractors are experimental still shows
+      # the project's line.
       module FirstRactor
         # Installs this module on `ractor_class`, and returns a new collector
         # without a Ractor.

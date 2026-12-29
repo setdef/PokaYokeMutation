@@ -22,13 +22,13 @@ module PokaYokeMutation
           PROCESS_COLLECTOR.unstarted if ractor.equal?(Ractor.main)
         end
 
-        # Ractor.new warns that Ractors are experimental with
+        # On Ruby 4.0, Ractor.new warns that Ractors are experimental with
         # Kernel#warn(uplevel: 0), which skips frames whose path starts with
         # "<internal:". Compiled under such a path, this new leaves the warning
         # on the project's own line, as Ruby prints it without the runtime. It
         # starts the collector with a direct call to super, so no frame of the
-        # runtime's comes between the two. A Ractor.new without a block raises
-        # before Ruby warns, so it starts no collector either.
+        # runtime's comes between the two. A Ractor.new without a block raises,
+        # so it starts no collector either.
         RubyVM::InstructionSequence.compile(<<~RUBY, "<internal:pym/project_process/runtime/first_ractor>").eval
           module PokaYokeMutation
             module ProjectProcess

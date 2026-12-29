@@ -52,11 +52,13 @@ module PokaYokeMutation
             path,
             SharedKernel::Protocol::Cache::PathKey.real(SharedKernel::Protocol::Cache::PathKey.located(path))
           )
-          # A Ractor other than the main one can't reach SERVED. Its load
-          # adds nothing to $LOADED_FEATURES, which is all the loading check
-          # reads, and a require there runs in the main Ractor. What it records
-          # is the path as Ruby gave it, because Ruby records a loaded file in
-          # $LOADED_FEATURES under that path, and one file can come under two.
+          # Ruby 4.0 runs a load in another Ractor, and this hook with it, in
+          # that Ractor, which can't reach SERVED. Nothing is lost, because a
+          # load adds nothing to $LOADED_FEATURES, which is all the loading
+          # check reads. A require there runs in the main Ractor, and so does a
+          # load on Ruby 4.1. What SERVED records is the path as Ruby gave it,
+          # because Ruby records a loaded file in $LOADED_FEATURES under that
+          # path, and one file can come under two.
           SERVED.add(CACHE.key(path)) if ractor.equal?(Ractor.main)
           iseq
         end

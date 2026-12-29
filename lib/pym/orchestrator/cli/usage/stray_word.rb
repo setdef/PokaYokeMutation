@@ -12,7 +12,7 @@ module PokaYokeMutation
           private_constant(:TEXT, :KDL)
 
           def self.of(message, line, file_flag)
-            # usage-lib 7.5.0 gives this refusal as text alone, with no error that
+            # usage-lib 7.6.0 gives this refusal as text alone, with no error that
             # holds its parts.
             parts = TEXT.match(message) or return
 
