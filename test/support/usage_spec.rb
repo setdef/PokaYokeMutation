@@ -8,8 +8,8 @@ require "pym/orchestrator/configure/config"
 require "pym/orchestrator/configure/origin"
 
 # pym.usage.kdl, the Usage spec of the command line, as the usage command that
-# mise.toml pins reads it: its usage-lib is the one that ferro-usage_lib binds,
-# so both read the spec alike.
+# mise.toml pins reads it. Its usage-lib can be newer than the one that
+# ferro-usage_lib binds, which reads the spec for pym.
 class UsageSpec
   PATH = File.expand_path("../../pym.usage.kdl", __dir__)
   public_constant(:PATH)

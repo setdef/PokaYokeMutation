@@ -23,18 +23,18 @@ min_version = "2026.11.10"
 # project supports, which comes after the tests' Ruby on the PATH (see
 # PYM_PROJECT_RUBY, below).
 ruby = "4.0"
-python = "3.14"
+python = "3.15"
 pre-commit = "4.7.0"
 # mise installs the REUSE tool below with uv, so a computer without pipx can
 # install it.
-uv = "0.13.10"
+uv = "0.14.0"
 # reuse lint checks licensing (rake reuse:lint). charset-normalizer, pure
 # Python, detects file encodings without libmagic, which python-magic needs.
 "pipx:reuse" = { version = "6.3.0", extras = "charset-normalizer" }
 # usage reads the command-line spec, pym.usage.kdl, for the test that holds it
-# to the flags that pym takes (test/pym/orchestrator/cli/usage/flags_spec_test.rb). 7.6.0 is the
-# usage-lib that ferro-usage_lib 0.13.0 binds, so both read the spec alike.
-usage = "7.6.0"
+# to the flags that pym takes (test/pym/orchestrator/cli/usage/flags_spec_test.rb), and
+# writes the man page and the completion scripts (rake docs:usage_files).
+usage = "7.8.0"
 # Rust compiles the extension of a gem built from source as Bundler installs
 # it, as ferro-kdl is on every system (the Gemfile says why). mise installs
 # Rust with rustup, which checks each part it downloads against the SHA-256
@@ -42,25 +42,25 @@ usage = "7.6.0"
 # Rust's GNU target for the processor, the one rb_sys compiles for the Ruby
 # above, a MinGW build: rustup would otherwise install MSVC's.
 rust = [
-  { version = "1.100.1", profile = "minimal", os = ["linux", "macos"] },
-  { version = "1.100.1-x86_64-pc-windows-gnu", profile = "minimal", os = ["windows/x64"] },
-  { version = "1.100.1-aarch64-pc-windows-gnullvm", profile = "minimal", os = ["windows/arm64"] },
+  { version = "1.101.0", profile = "minimal", os = ["linux", "macos"] },
+  { version = "1.101.0-x86_64-pc-windows-gnu", profile = "minimal", os = ["windows/x64"] },
+  { version = "1.101.0-aarch64-pc-windows-gnullvm", profile = "minimal", os = ["windows/arm64"] },
 ]
 
 # Some gems of the bundle, such as Prism, have a C extension and no
 # precompiled build for Ruby 4.1, so `bundle install` compiles them, which on
 # Windows takes MSYS2's UCRT64 compiler: the build that
-# ruby/setup-msys2-gcc made on 2026-11-12, which ruby/setup-ruby installs for
+# ruby/setup-msys2-gcc made on 2026-12-29, which ruby/setup-ruby installs for
 # RubyInstaller's head builds, pinned by the SHA-256 that GitHub records for
 # it. Fledge and RubyInstaller find it
 # through MSYS2_PATH and RI_DEVKIT, below. The build of the same day for
 # Windows on ARM64, with its CLANGARM64 compiler, is there for the app's
-# build on that platform, which compiles the fiddle, ferro-kdl, and Prism gems.
+# build on that platform, which compiles ferro-kdl.
 [tools."http:msys2"]
-version = "20261112.002116"
+version = "20261229.001826"
 os = ["windows"]
-platforms.windows-x64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-ucrt64.7z", checksum = "sha256:2b1b2508f754bfed6e343b7a1f8211646c8df3bb7fb9cb5a42592929f11f1499", bin_path = "ucrt64/bin" }
-platforms.windows-arm64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-clangarm64.7z", checksum = "sha256:8c95e197ce13c53c48a0a3b13c0e73bdd7e7989579e2231b400dd19b559d74e7", bin_path = "clangarm64/bin" }
+platforms.windows-x64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261229.001826/msys2-ucrt64.7z", checksum = "sha256:3916e457ddc08eb786295ee67a9efc4f615cf185c7bf131df045ab2acd7a8b8d", bin_path = "ucrt64/bin" }
+platforms.windows-arm64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261229.001826/msys2-clangarm64.7z", checksum = "sha256:9e8e772be388917ab50da39787b7b334caa66afa24996bf92cb99de663cabf59", bin_path = "clangarm64/bin" }
 
 # On Linux, libclang, which bindgen loads to read Ruby's headers when rb-sys
 # compiles a gem's Rust. Xcode's command line tools have one on macOS, and a
@@ -81,10 +81,11 @@ platforms.linux-arm64 = { url = "https://files.pythonhosted.org/packages/3c/3d/f
 # Linux, begins its stddef.h with an #include_next that clang can't follow.
 # The MSYS2 above has no libclang on x64. On ARM64 its CLANGARM64 environment
 # has libclang and clang's headers, so ARM64 Windows downloads no LLVM.
+# 23.1.7 is the newest release that has this archive: 23.1.8 lacks it.
 [tools."http:llvm"]
-version = "23.1.6"
+version = "23.1.7"
 os = ["windows/x64"]
-platforms.windows-x64 = { url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.6/clang%2Bllvm-23.1.6-x86_64-pc-windows-msvc.tar.zst", checksum = "sha256:7623f582089983c1cb51030cf1996514b19464e5669099571b399e8543770155", strip_components = 1 }
+platforms.windows-x64 = { url = "https://github.com/llvm/llvm-project/releases/download/llvmorg-23.1.7/clang%2Bllvm-23.1.7-x86_64-pc-windows-msvc.tar.zst", checksum = "sha256:525654af41500b4ead89a02f1657d23fc1351ffb3950a936155fd19bf77c5322", strip_components = 1 }
 
 [env]
 # The Ruby on which pym starts the processes of the projects that the tests
