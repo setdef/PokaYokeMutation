@@ -3,12 +3,14 @@
 require_relative("../../../test_helper")
 
 # SimpleCov starts in test_helper, so it must load before the code it measures.
+require_relative("../../../support/projects_ruby")
 require_relative("../../../support/runtime_process")
 
 # Checks, in processes of their own, that the runtime starts its collector at
 # the project's first Ractor.new and leaves the project's output as it is
-# without the runtime: Ruby's warning that Ractors are experimental, on the
-# project's own line, and no extra Ractor in a project that makes none.
+# without the runtime: Ruby 4.0's warning that Ractors are experimental, on
+# the project's own line, and no extra Ractor in a project that makes none.
+# Ruby 4.1 doesn't warn, so the programs run on the projects' Ruby.
 class FirstRactorProcessTest < Minitest::Test
   include RuntimeProcess
 
@@ -37,6 +39,10 @@ class FirstRactorProcessTest < Minitest::Test
   RUBY
   private_constant(:FIRST, :FORKED)
 
+  def programs_ruby
+    ProjectsRuby.gems.ruby
+  end
+
   def with_and_without(program, *with, run: :run_program)
     [with, with.map { "nil" }].map { |lines| __send__(run, format(program, *lines), {}, all: true) }
   end
@@ -49,8 +55,9 @@ class FirstRactorProcessTest < Minitest::Test
 
   def test_the_projects_first_ractor_prints_ruby_s_warning_on_its_own_line
     _, errors = run_program(format(FIRST, "require 'pym/project_process/runtime'"), {}, all: true)
+    warnings = (Gem::Version.new(ProjectsRuby.gems.version) < Gem::Version.new("4.1")) ? 1 : 0
 
-    assert_equal([true], errors.map { |line| line.start_with?("-e:2: warning: Ractor API is experimental") })
+    assert_equal([true] * warnings, errors.map { |line| line.start_with?("-e:2: warning: Ractor API is experimental") })
   end
 
   def test_a_forked_childs_first_ractor_prints_what_it_prints_without_the_runtime

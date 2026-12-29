@@ -6,24 +6,19 @@ min_version = "2026.11.10"
 
 [tools]
 # The tests and the pym they start run on the Ruby that pym's Fledge app
-# carries, from Fledge 0.19.0: Ruby's master at fa7fcd4952. mise installs it
-# from Fledge's runtime for the computer's platform, which holds that Ruby as
-# Fledge builds it, by the SHA-256 that the release's SHA256SUMS lists. Fledge
-# publishes no runtime for Intel Macs, and pym has no gem for them either. The
-# archives hold the runtime's folders at the top, which strip_components
-# removes, and on Windows Ruby is in ruby/. This Ruby comes ahead of the
-# `ruby` tool, so that it comes first on the PATH. Nothing else provides it:
-# mise's ruby installs RubyInstaller's builds on Windows, which builds no Ruby
-# 4.1 that stays downloadable, and builds no snapshot of Ruby's master on
-# Linux or macOS. The ruby-build definition that compiled it from the source
-# snapshot that Fledge built its runtimes from stopped working when Fledge
-# deleted that snapshot (issue 160).
-"http:fledge-ruby".version = "0.19.0"
-"http:fledge-ruby".platforms.macos-arm64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-arm64-darwin.tar.gz", checksum = "sha256:b3c8301be2a65fc60203497d627f19f94e49aa68784c685e5d7aec51bfc052ff", strip_components = 1, bin_path = "bin" }
-"http:fledge-ruby".platforms.linux-x64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-x86_64-linux.tar.gz", checksum = "sha256:7cc39c3a7a12433cae47f085bc471478b73d1df4db72af21c841f8d7006dda81", strip_components = 1, bin_path = "bin" }
-"http:fledge-ruby".platforms.linux-arm64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-aarch64-linux.tar.gz", checksum = "sha256:7c3820058bd25e6604e0f8c6d30733096c79fac5334eb35d54bf3b919d0d1187", strip_components = 1, bin_path = "bin" }
-"http:fledge-ruby".platforms.windows-x64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-x64-mingw-ucrt.tar.gz", checksum = "sha256:6305fc45aaba4a67c37ff0207f0216c3d77754186967e58198b15bcc6a2080b5", strip_components = 1, bin_path = "ruby/bin" }
-"http:fledge-ruby".platforms.windows-arm64 = { url = "https://github.com/setdef/Fledge/releases/download/v0.19.0/fledge-runtime-0.19.0-aarch64-mingw-ucrt.tar.gz", checksum = "sha256:170b27618a0072d6febd86da1a3c3f61c93eb4f65b6f7b86a8f2322d2b4eab76", strip_components = 1, bin_path = "ruby/bin" }
+# carries: Outfit's default build of Ruby 4.1.0, from the release of
+# outfit-rb/builds that the runtimes of the Fledge in packaging/mise.toml are
+# built from (Fledge's runtime/sources.yml), which isn't always the newest, so
+# move the two together. mise checks each archive against the SHA-256 that the
+# release's SHA256SUMS lists. Outfit has no build for Intel Macs, and pym has
+# no gem for them either. This Ruby comes ahead of the `ruby` tool, so that it
+# comes first on the PATH.
+"http:outfit-ruby".version = "1.1.0"
+"http:outfit-ruby".platforms.linux-x64 = { url = "https://github.com/outfit-rb/builds/releases/download/v1.1.0/ruby-4.1.0.x86_64_linux.tar.gz", checksum = "sha256:ec4e82abd81f6c62d3bbbfb6dc1308a7cc233b163b6a6f0aea7ed47f4ba2352d", strip_components = 1, bin_path = "bin" }
+"http:outfit-ruby".platforms.linux-arm64 = { url = "https://github.com/outfit-rb/builds/releases/download/v1.1.0/ruby-4.1.0.arm64_linux.tar.gz", checksum = "sha256:35bda3f75083a5e970b054902f569b06dbcfd6979e850b3dcdbf8df33d348704", strip_components = 1, bin_path = "bin" }
+"http:outfit-ruby".platforms.macos-arm64 = { url = "https://github.com/outfit-rb/builds/releases/download/v1.1.0/ruby-4.1.0.macos.tar.gz", checksum = "sha256:c8001df4157af45b84954428d533d5b378e356d44abf433c3c42d6aa925c6412", strip_components = 1, bin_path = "bin" }
+"http:outfit-ruby".platforms.windows-x64 = { url = "https://github.com/outfit-rb/builds/releases/download/v1.1.0/ruby-4.1.0.x86_64_windows.tar.gz", checksum = "sha256:cee1fcbfbd11ac63774e150b8d47f8bfd7287e13e6d337a95fc7f578095fa400", strip_components = 1, bin_path = "bin" }
+"http:outfit-ruby".platforms.windows-arm64 = { url = "https://github.com/outfit-rb/builds/releases/download/v1.1.0/ruby-4.1.0.arm64_windows.tar.gz", checksum = "sha256:a110a2645727f6cd8791d1ac5199155fdfa583a59bf409ef15f09248e71599b5", strip_components = 1, bin_path = "bin" }
 # The projects that the tests verify run on Ruby 4.0, the oldest Ruby the
 # project supports, which comes after the tests' Ruby on the PATH (see
 # PYM_PROJECT_RUBY, below).
@@ -54,42 +49,12 @@ rust = [
   { version = "1.100.1-aarch64-pc-windows-gnullvm", profile = "minimal", os = ["windows/arm64"] },
 ]
 
-# The Nokogiri that Gemfile.lock locks has no precompiled gem for Ruby 4.1, so
-# `bundle install` builds it on Linux and macOS, and the build unpacks libxml2
-# and libxslt with `xzcat`. Linux has xz already and macOS has none, so mise
-# installs it on macOS only. The builds are pkgx's of the xz 5.8.4 source, each
-# pinned by the SHA-256 that dist.pkgx.dev publishes beside the archive;
-# tukaani.org, where xz comes from, publishes no macOS build. The Nokogiri
-# build also needs a C compiler, which Xcode's command line tools have.
-[tools."http:xz"]
-version = "5.8.4"
-os = ["macos"]
-platforms.macos-arm64 = { url = "https://dist.pkgx.dev/tukaani.org/xz/darwin/aarch64/v5.8.4.tar.xz", checksum = "sha256:45bac764305accc818c9cea5340361a120464a715d8022bd6293ef44f5d71120", bin_path = "tukaani.org/xz/v5.8.4/bin" }
-platforms.macos-x64 = { url = "https://dist.pkgx.dev/tukaani.org/xz/darwin/x86-64/v5.8.4.tar.xz", checksum = "sha256:d93afe9dbb1b19e4e60c336d6f0893e90be3815c025d482a42e6bdd72bb4b63f", bin_path = "tukaani.org/xz/v5.8.4/bin" }
-
-# The sqlite3 gem has no precompiled gem for Ruby 4.1 either, so `bundle install`
-# builds its packaged SQLite and then runs `pkg-config` on the library it
-# built, and macOS has no `pkg-config`. mise installs it on macOS only. The
-# builds are pkgx's of the pkg-config 0.29.2 source, each pinned by the
-# SHA-256 that dist.pkgx.dev publishes beside the archive.
-[tools."http:pkg-config"]
-version = "0.29.2"
-os = ["macos"]
-platforms.macos-arm64 = { url = "https://dist.pkgx.dev/freedesktop.org/pkg-config/darwin/aarch64/v0.29.2.tar.xz", checksum = "sha256:2ec52034d74b76858cfe803fc52e9342e9eeb487214e6d4815eee880316c6e8a", bin_path = "freedesktop.org/pkg-config/v0.29.2/bin" }
-platforms.macos-x64 = { url = "https://dist.pkgx.dev/freedesktop.org/pkg-config/darwin/x86-64/v0.29.2.tar.xz", checksum = "sha256:0b4b12b81ba3202d63c0436ac89e19b8d22edfd9be1ee6e917ef355ec51f2d7c", bin_path = "freedesktop.org/pkg-config/v0.29.2/bin" }
-
-# MSYS2's zlib, by the URL and SHA-256 that Fledge pins, which Nokogiri
-# builds against on x64 Windows (below).
-[tools."http:msys2-zlib"]
-version = "1.4-2"
-os = ["windows/x64"]
-platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-zlib-1.4-2-any.pkg.tar.zst", checksum = "sha256:172541cf5e2391a402f092104988699b0163129d22be1d6b4b201bfb84af6fcf", bin_path = "ucrt64/bin" }
-
-# The gems of the bundle with a C extension have no precompiled build for
-# Ruby 4.1 on Windows, so `bundle install` compiles them there, with MSYS2's
-# UCRT64 compiler: the build that ruby/setup-msys2-gcc made on 2026-11-12,
-# which ruby/setup-ruby installs for RubyInstaller's head builds, pinned by
-# the SHA-256 that GitHub records for it. Fledge and RubyInstaller find it
+# Some gems of the bundle, such as Prism, have a C extension and no
+# precompiled build for Ruby 4.1, so `bundle install` compiles them, which on
+# Windows takes MSYS2's UCRT64 compiler: the build that
+# ruby/setup-msys2-gcc made on 2026-11-12, which ruby/setup-ruby installs for
+# RubyInstaller's head builds, pinned by the SHA-256 that GitHub records for
+# it. Fledge and RubyInstaller find it
 # through MSYS2_PATH and RI_DEVKIT, below. The build of the same day for
 # Windows on ARM64, with its CLANGARM64 compiler, is there for the app's
 # build on that platform, which compiles the fiddle and ferro gems.
@@ -98,66 +63,6 @@ version = "20261112.002116"
 os = ["windows"]
 platforms.windows-x64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-ucrt64.7z", checksum = "sha256:2b1b2508f754bfed6e343b7a1f8211646c8df3bb7fb9cb5a42592929f11f1499", bin_path = "ucrt64/bin" }
 platforms.windows-arm64 = { url = "https://github.com/ruby/setup-msys2-gcc/releases/download/v20261112.002116/msys2-clangarm64.7z", checksum = "sha256:8c95e197ce13c53c48a0a3b13c0e73bdd7e7989579e2231b400dd19b559d74e7", bin_path = "clangarm64/bin" }
-
-# The Nokogiri that Gemfile.lock locks has no precompiled gem for Ruby 4.1, so
-# `bundle install` builds it on Windows too. Its own build downloads libiconv
-# from ftpmirror.gnu.org, which sends each computer to a mirror near it, and
-# some mirrors send their certificate without the intermediate certificate
-# that signed it, which no certificate store can verify. A computer that
-# reaches one can't install the bundle. So on x64 Windows Nokogiri builds against
-# MSYS2's packages of libxml2, libxslt, and xz, which are pinned below by the
-# URLs and SHA-256s of repo.msys2.org, by the options that
-# .config/mise/windows-x64-system-libraries.env gives it. The libxml2 package
-# imports zlib1.dll, which the zlib package above has, and its DLL is the one
-# that the libxslt package imports, so the three load together. Fledge's Ruby
-# loads their DLLs from its own folder, where mise copies them once it has
-# installed the packages, and RubyInstaller's from RUBY_DLL_PATH, below.
-[tools."http:msys2-libxml2"]
-version = "2.15.4-3"
-os = ["windows/x64"]
-platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libxml2-2.15.4-3-any.pkg.tar.zst", checksum = "sha256:e774c85139c004ce9b4085474d6b3450526c718d2e8c555a87e47adc11f376b1", bin_path = "ucrt64/bin" }
-
-[tools."http:msys2-libxslt"]
-version = "1.1.45-1"
-os = ["windows/x64"]
-platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-libxslt-1.1.45-1-any.pkg.tar.zst", checksum = "sha256:20fae8833681bf783b13df4db3bb3811cc0dc69311a8e5e10c26ba150a47826e", bin_path = "ucrt64/bin" }
-
-# The sqlite3 gem has no precompiled gem for Ruby 4.1 either (its precompiled
-# gems require a Ruby before 4.1), so `bundle install` would compile the
-# SQLite that the gem packs. That build runs SQLite's autosetup `configure`,
-# which compiles jimsh0.exe and runs it on a file by a relative path, in a
-# build folder 80 characters below the gem's. Measured on x64 Windows with
-# Ruby 4.1.0dev, Bundler 4.0.22, mini_portile2 2.8.9, and sqlite3 2.10.2
-# (https://github.com/setdef/PokaYokeMutation/issues/67): in copies of the
-# two files in folders of exact lengths, jimsh0.exe read the file from a
-# working folder whose path had 100 to 226 characters, and couldn't from
-# one of 227 to 250. So the install fails when the gem's folder has more
-# than 146 characters, which a long HOME or a long BUNDLE_PATH gives the
-# gem's folder. So on x64 Windows sqlite3 builds against MSYS2's package of
-# SQLite, pinned below by the URL and SHA-256 of repo.msys2.org, with the
-# options in .config/mise/windows-x64-system-libraries.env: the gem compiles
-# only its C files, by short relative paths, and builds no SQLite. The
-# package imports zlib1.dll, which the zlib package above has. Fledge's Ruby
-# loads its DLL from its folder, where mise copies it as it does the DLLs
-# above, and RubyInstaller's from RUBY_DLL_PATH, below.
-[tools."http:msys2-sqlite3"]
-version = "3.54.1-1"
-os = ["windows/x64"]
-platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-sqlite3-3.54.1-1-any.pkg.tar.zst", checksum = "sha256:78dd93bdcc858b051ccd695395284c4a3f4147d54b1d67f54bc85696f45a90c2", bin_path = "ucrt64/bin" }
-# Once mise has installed every package of this kind, with Fledge's Ruby, it
-# copies the DLLs that the extensions of Nokogiri and sqlite3 import where
-# that Ruby looks for them (.config/mise/windows-dlls.rb). This package is
-# the last to install, so a computer that installed the others before this
-# one was pinned runs the copy too. A package added later takes over the
-# postinstall and the depends below.
-depends = ["http:fledge-ruby", "http:msys2", "http:msys2-zlib", "http:msys2-libxml2", "http:msys2-libxslt", "http:msys2-xz"]
-postinstall = 'ruby "{{ config_root }}/.config/mise/windows-dlls.rb"'
-
-# MSYS2's xz, whose liblzma-5.dll .config/mise/windows-dlls.rb copies.
-[tools."http:msys2-xz"]
-version = "5.8.4-1"
-os = ["windows/x64"]
-platforms.windows-x64 = { url = "https://repo.msys2.org/mingw/ucrt64/mingw-w64-ucrt-x86_64-xz-5.8.4-1-any.pkg.tar.zst", checksum = "sha256:a9d771f816d8c0c5bde152ffb27a687ede91079b8e77e5b8297efa3b5a835934", bin_path = "ucrt64/bin" }
 
 # On Linux, libclang, which bindgen loads to read Ruby's headers when rb-sys
 # compiles a gem's Rust. Xcode's command line tools have one on macOS, and a
@@ -197,24 +102,11 @@ PYM_PROJECT_RUBY_VERSION = { value = '{% if tools.ruby is defined %}{{ tools.rub
 # LIBCLANG_PATH would hide, so LIBCLANG_PATH is set only through the file
 # below, which mise reads after this variable.
 PYM_LIBCLANG = { value = '{% if tools["http:libclang"] is defined %}{{ tools["http:libclang"].path }}/libclang-18.1.1.data/platlib/clang/native{% elif tools["http:llvm"] is defined %}{{ tools["http:llvm"].path | replace(from="\\", to="/") }}/bin{% elif os() == "windows" %}{{ tools["http:msys2"].path | replace(from="\\", to="/") }}/clangarm64/bin{% endif %}', tools = true }
-# The options with which Bundler builds sqlite3 on x64 Windows, which
-# .config/mise/windows-x64-system-libraries.env gives it: the system library
-# is the package above, by the folder of its headers and library. As with
-# Nokogiri below, they are an option, not pkg-config's search path.
-PYM_WINDOWS_SQLITE3_BUILD_ARGS = { value = '''{% if os() == "windows" and arch() == "x64" %}{% set sqlite3 = tools["http:msys2-sqlite3"].path | replace(from="\\", to="/") %}--enable-system-libraries '--with-opt-dir={{ sqlite3 }}/ucrt64'{% endif %}''', tools = true }
-# The options with which Bundler builds Nokogiri on Windows, which
-# .config/mise/windows-x64-system-libraries.env gives it: the system libraries
-# are the packages above, by the folders of their headers and libraries. They
-# are options, not pkg-config's search path, because RubyInstaller sets
-# PKG_CONFIG_PATH itself when Bundler builds a gem, to folders that come first
-# and may hold other libxml2 versions. mise reads that file after this
-# variable.
-PYM_WINDOWS_NOKOGIRI_BUILD_ARGS = { value = '''{% if os() == "windows" and arch() == "x64" %}{% set zlib = tools["http:msys2-zlib"].path | replace(from="\\", to="/") %}{% set xml2 = tools["http:msys2-libxml2"].path | replace(from="\\", to="/") %}{% set xslt = tools["http:msys2-libxslt"].path | replace(from="\\", to="/") %}--use-system-libraries '--with-zlib-dir={{ zlib }}/ucrt64' '--with-xml2-include={{ xml2 }}/ucrt64/include/libxml2' '--with-xml2-lib={{ xml2 }}/ucrt64/lib' '--with-xslt-include={{ xslt }}/ucrt64/include' '--with-xslt-lib={{ xslt }}/ucrt64/lib' '--with-exslt-include={{ xslt }}/ucrt64/include' '--with-exslt-lib={{ xslt }}/ucrt64/lib'{% endif %}''', tools = true }
 # On Windows, what `ridk enable` sets for that MSYS2, so that Bundler compiles
 # a gem as it does for a user of RubyInstaller: RI_DEVKIT and MSYS2_PATH here,
 # the variables of MSYS2's UCRT64 environment in .config/mise/windows-x64.env,
 # or of its CLANGARM64 environment in .config/mise/windows-arm64.env, and
-# MSYS2's usr/bin on the PATH, below. Fledge's Ruby has none of
+# MSYS2's usr/bin on the PATH, below. Outfit's Ruby has none of
 # RubyInstaller's start-up, which adds that folder while Bundler compiles, so
 # the PATH has it throughout, for the make and sh that compile a gem. mise
 # reads no such file on another system, where these variables are empty, and
@@ -224,14 +116,13 @@ PYM_WINDOWS_NOKOGIRI_BUILD_ARGS = { value = '''{% if os() == "windows" and arch(
 _.file = [
   { path = ".config/mise/{{ os() }}-{{ arch() }}.env", tools = true },
   { path = '.config/mise/{% if tools["http:libclang"] is defined or os() == "windows" %}libclang{% else %}none{% endif %}.env', tools = true, expand = true },
-  { path = ".config/mise/{{ os() }}-{{ arch() }}-system-libraries.env", tools = true, expand = true },
 ]
 MSYS2_PATH = { value = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}{% endif %}', tools = true }
 RI_DEVKIT = { value = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}{% endif %}', tools = true }
-# The folders where RubyInstaller's Ruby 4.0, which runs the projects, looks
+# The folder where RubyInstaller's Ruby 4.0, which runs the projects, looks
 # for the DLLs that gems compiled against MSYS2 import: it doesn't look on
 # the PATH.
-RUBY_DLL_PATH = { value = '{% if os() == "windows" and arch() == "x64" %}{{ tools["http:msys2-zlib"].path }}/ucrt64/bin;{{ tools["http:msys2-libxml2"].path }}/ucrt64/bin;{{ tools["http:msys2-libxslt"].path }}/ucrt64/bin;{{ tools["http:msys2-sqlite3"].path }}/ucrt64/bin;{{ tools["http:msys2-xz"].path }}/ucrt64/bin;{{ tools["http:msys2"].path }}/ucrt64/bin{% elif os() == "windows" %}{{ tools["http:msys2"].path }}/clangarm64/bin{% endif %}', tools = true }
+RUBY_DLL_PATH = { value = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}/{% if arch() == "x64" %}ucrt64{% else %}clangarm64{% endif %}/bin{% endif %}', tools = true }
 # The wheel carries libclang without clang's headers (stddef.h, stdbool.h),
 # which bindgen's parse of Ruby's headers needs, so where it is installed,
 # clang searches the C compiler's folder of those headers after every other.
@@ -246,11 +137,11 @@ BINDGEN_EXTRA_CLANG_ARGS = { value = '{% if tools["http:libclang"] is defined %}
 # doesn't exist, as the files above name none.env.
 _.path = { path = '{% if os() == "windows" %}{{ tools["http:msys2"].path }}/usr/bin{% else %}.config/mise/none{% endif %}', tools = true }
 
-# The tests with the projects that they verify on Ruby's master, the Ruby
-# that the tests run on, where the gate runs those projects on Ruby 4.0:
-# `mise run test:projects-on-master`. mise installs the tools above first,
+# The tests with the projects that they verify on Ruby 4.1, the Ruby that the
+# tests run on, where the gate runs those projects on Ruby 4.0:
+# `mise run test:projects-on-tests-ruby`. mise installs the tools above first,
 # and the task installs the bundle, so the command needs nothing else of the
-# computer that runs it. projects-on-master.yml runs the same command.
-[tasks."test:projects-on-master"]
-description = "Run the tests with the projects on Ruby's master, where the gate runs them on Ruby 4.0"
-run = ["bundle install", "bundle exec rake test:projects_on_master"]
+# computer that runs it. projects-on-tests-ruby.yml runs the same command.
+[tasks."test:projects-on-tests-ruby"]
+description = "Run the tests with the projects on Ruby 4.1, where the gate runs them on Ruby 4.0"
+run = ["bundle install", "bundle exec rake test:projects_on_tests_ruby"]

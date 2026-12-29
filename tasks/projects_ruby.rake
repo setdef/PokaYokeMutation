@@ -3,9 +3,9 @@
 require "rbconfig"
 
 namespace :test do
-  desc "Run the tests with the projects on the Ruby that the tests run on, Ruby's master, in place of the Ruby " \
-    "that PYM_PROJECT_RUBY names"
-  task :projects_on_master do
+  desc "Run the tests with the projects on the Ruby that the tests run on, in place of the Ruby that " \
+    "PYM_PROJECT_RUBY names"
+  task :projects_on_tests_ruby do
     # Rake again, in a process of its own, with neither variable set, so that
     # pym starts the projects' processes on its own Ruby (see SharedKernel::Verification::Project::Ruby),
     # and bundle:projects installs nothing. An environment hash with string

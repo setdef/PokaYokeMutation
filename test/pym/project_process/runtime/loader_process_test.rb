@@ -59,11 +59,10 @@ class LoaderProcessTest < Minitest::Test
     load($LOAD_PATH.first + "/line.rb", wrap)
     p [Thread.current[:tally], wrap::LINE, defined?(::LINE)]
   RUBY
-  # Loads a file in a Ractor other than the main one. On Ruby 4.1, a file
-  # that sets a constant can't load there, with or without the loader.
-  TALLY = <<~RUBY
-    path = $LOAD_PATH.first + "/tally.rb"
-    p Ractor.new(path) { |tally| load(tally) && Thread.current[:tally] }.value
+  # Loads a file in a Ractor other than the main one. Ruby 4.0 runs the file
+  # there, and Ruby 4.1 in the main Ractor, so the file prints what it holds.
+  NOTE = <<~RUBY
+    Ractor.new($LOAD_PATH.first + "/note.rb") { |note| load(note) }.join
   RUBY
   # Evaluates the text of an instrumented file, as a host evaluates a
   # plugin's file, and prints the file's base name and where the check says
@@ -80,7 +79,7 @@ class LoaderProcessTest < Minitest::Test
       p({ "line.rb" => "-e:\#{evaluating}" })
     end
   RUBY
-  private_constant(:AHEAD, :EVALUATED, :LOADS, :RIVAL, :TALLY, :WRAPPED)
+  private_constant(:AHEAD, :EVALUATED, :LOADS, :NOTE, :RIVAL, :WRAPPED)
 
   def run_installed(program)
     lib, cache = project(FILES, INSTRUMENTED)
@@ -133,7 +132,7 @@ class LoaderProcessTest < Minitest::Test
   end
 
   def test_a_file_loaded_in_another_ractor_runs_its_instrumented_source
-    assert_equal(":instrumented\n", run_installed(TALLY))
+    assert_equal("instrumented\n", run_installed(NOTE))
   end
 
   def test_a_file_required_in_another_ractor_runs_its_instrumented_source

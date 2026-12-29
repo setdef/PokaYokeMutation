@@ -10,13 +10,18 @@ require "rbconfig"
 # what it does to the environment, to PokaYokeMutation::Active, and with Ractors leaves
 # the test process as it was.
 module RuntimeProcess
-  # Ruby warns when a program starts its first Ractor.
+  # Ruby 4.0 warns when a program starts its first Ractor.
   EXPERIMENTAL = /warning: Ractor( API)? is experimental/
   private_constant(:EXPERIMENTAL)
 
   # The program that gives a program a fork where the system has none.
   REPLAY_FORK = File.read(File.expand_path("../fixtures/replay_fork/replay_fork.rb", __dir__))
   private_constant(:REPLAY_FORK)
+
+  # The Ruby that runs the programs, which a test class can override.
+  def programs_ruby
+    RbConfig.ruby
+  end
 
   def run_forking_program(program, environment = {}, **)
     return run_program(program, environment, **) if Process.respond_to?(:fork)
@@ -30,7 +35,7 @@ module RuntimeProcess
     # runtime needs.
     variables = { RUBYLIB: nil, PYM_ACTIVE_RED_RABBIT: nil, **environment }.transform_keys(&:to_s)
     includes = [PymPaths::LIB, *LockedGems.paths(gems)].flat_map { |path| ["-I", path] }
-    command = [variables, RbConfig.ruby, *includes, "-e", program]
+    command = [variables, programs_ruby, *includes, "-e", program]
     ChildRun.popen3(*command, chdir: folder) do |input, output, errors, waiter|
       input.close
       program_output(output, errors, waiter, all)

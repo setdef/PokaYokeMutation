@@ -11,8 +11,8 @@
 # commits the next version number and the dated heading to the branch, the
 # jobs between prepare and release test and build that commit, and its release
 # job tags it. A run that releases then publishes the documentation site. The
-# tests with the projects on Ruby's master are not part of it:
-# projects-on-master.yml runs them once a day.
+# tests with the projects on Ruby 4.1 are not part of it:
+# projects-on-tests-ruby.yml runs them once a day.
 #
 # The build cop (build-cop.yml) finds a job that failed by its name, so a job
 # keeps its name. Each step that runs the project's code has a time limit

@@ -32,6 +32,7 @@ module PokaYokeMutation
       module PokaYokeMutation
         print(JSON.generate(
           ruby: RbConfig.ruby,
+          version: RUBY_VERSION,
           revision: RUBY_REVISION,
           folders: Gem.loaded_specs.transform_values(&:full_require_paths),
           fiddle: Gem.win_platform? ? Launcher::RubyFiddle.require_paths : [],
@@ -49,9 +50,9 @@ module PokaYokeMutation
     # The bundle as one Ruby installed it: the folders that each gem loads its
     # files from, Fiddle's on Windows, where RubyGems looks for gems, and the
     # programs of Bundler and RubyGems. A Ruby built from Ruby's source on
-    # Windows, as Fledge's is, installs RubyGems' program only as gem.cmd,
+    # Windows, as Outfit's is, installs RubyGems' program only as gem.cmd,
     # which Ruby runs as a Ruby file too, and RubyInstaller's as gem.
-    Installation = Data.define(:ruby, :revision, :folders, :fiddle, :gem_home, :gem_path, :bundle, :gem) do
+    Installation = Data.define(:ruby, :version, :revision, :folders, :fiddle, :gem_home, :gem_path, :bundle, :gem) do
       # The folders of the gems in +names+, in order.
       def require_paths(names)
         [*names.flat_map { |name| folders.fetch(name, []) }, *fiddle]
@@ -72,6 +73,7 @@ module PokaYokeMutation
 
     SUITE = Installation.new(
       ruby: RbConfig.ruby,
+      version: RUBY_VERSION,
       revision: RUBY_REVISION,
       folders: Gem.loaded_specs.transform_values(&:full_require_paths),
       fiddle: Gem.win_platform? ? Launcher::RubyFiddle.require_paths : [],

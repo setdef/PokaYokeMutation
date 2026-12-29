@@ -35,11 +35,13 @@ module PokaYokeMutation
       "line.rb": "LINE = :original\n",
       "receipt.rb": "RECEIPT = :original\n",
       "tally.rb": "Thread.current[:tally] = :original\n",
+      "note.rb": "puts(:original)\n",
     }.freeze
     INSTRUMENTED = {
       "invoice.rb": "TOTAL = :instrumented\nFILE = __FILE__\nrequire_relative \"line\"\n",
       "line.rb": "LINE = :instrumented\n",
       "tally.rb": "Thread.current[:tally] = :instrumented\n",
+      "note.rb": "puts(:instrumented)\n",
     }.freeze
     public_constant(:FILES, :INSTRUMENTED)
 
