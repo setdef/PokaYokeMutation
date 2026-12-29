@@ -1,0 +1,45 @@
+# Temporary: checks the app's gem on ARM64 Windows alone. It is never on trunk.
+name: Probe the ARM64 Windows check
+
+on:
+  push:
+    branches: ["probe/**"]
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: windows-11-arm
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: jdx/mise-action@52c224d3fd1306f28093070a2459b5ad26d3fcf7 # v5.8.0
+        with:
+          version: 2026.11.10
+          working_directory: packaging
+
+      - name: The platform of each Ruby
+        run: |
+          mise x ruby@4.0 -- ruby -e 'puts "ruby@4.0: #{RUBY_VERSION} #{RUBY_PLATFORM}, gems for #{Gem::Platform.local}"'
+          mise x -- ruby -e 'puts "mise x: #{RUBY_VERSION} #{RUBY_PLATFORM}, gems for #{Gem::Platform.local}"'
+
+      - name: Build the app and its gem
+        timeout-minutes: 12
+        working-directory: packaging
+        run: mise x -- ruby build.rb
+
+      - name: The check stops on a Ruby of another platform
+        timeout-minutes: 4
+        run: |
+          status=0
+          mise x ruby@4.0 -- ruby packaging/check.rb "$(mise where http:outfit-ruby)/bin" || status=$?
+          echo "exit status $status"
+          test "$status" -ne 0
+
+      - name: Check the gem on ARM64 Windows
+        timeout-minutes: 8
+        run: mise x -- ruby packaging/check.rb "$(mise where ruby@4.0)/bin"
