@@ -1,104 +1,282 @@
-# The gates (see gates.yml) for every push to trunk and every pushed tag: the
-# gate on Linux, the tests on Windows, the tests on the oldest Prism the
-# orchestrator parses with, and the platform gem's build for each platform.
-# Every gate waits for Cutter's version job. Cutter's release job (see its
-# comment below) comes after the gates. The tests with the projects on Ruby's
-# master are not part of it: projects-on-master.yml runs them once a day. A
-# run ends when the last job of it does. In every run, the platform gems'
-# build waits for the other gates, and the release job for all of them. Cutter
-# releases in the run of a push to trunk, when the commit's changelog lists
-# something new, and in the run that a pushed tag `vX.Y.Z` starts. A run
-# that releases then publishes the documentation site.
+# Tests, builds, and releases Poka-Yoke Mutation with Cutter. For every push
+# to trunk, the jobs are the gate (`bundle exec rake`) on Linux, with the
+# projects that the tests verify on Ruby 4.0, the oldest Ruby the project
+# supports, the tests on Windows, the tests on the oldest Prism the
+# orchestrator parses with, the orchestrator's build into an app and a
+# platform gem for each platform, once those have passed, and the artifact
+# that gathers those gems for a release. The jobs reach the network only to
+# install pinned tools and gems.
 #
-# The build cop (build-cop.yml) starts it on a branch bisect/SHA to try one
-# commit, with workflow_dispatch. It doesn't run on a push to such a branch,
-# which the cop may make with the release App's token, so a trial is one run.
-# The gates upload only gems that built and passed their check, which no job
-# on a branch publishes.
+# Cutter releases what CHANGELOG.md lists under Unreleased: its prepare job
+# commits the next version number and the dated heading to the branch, every
+# job after it tests and builds that commit, and its release job tags it. A
+# run that releases then publishes the documentation site. The tests with the
+# projects on Ruby's master are not part of it: projects-on-master.yml runs
+# them once a day.
+#
+# The build cop (build-cop.yml) finds a job that failed by its name, so a job
+# keeps its name. Each step that runs the project's code has a time limit
+# below its job's, so that a step that hangs fails, and the build cop can act
+# on it.
 name: CI
 
 on:
   push:
-    branches: [trunk]
-    tags: ["v*"]
-  # Cutter starts this workflow on trunk by hand after it records a release
-  # there, and after the build cop reverts a commit, since a push made with
-  # the run's token starts none, and on a bisect branch for each trial.
+    branches: [trunk, "release/**"]
+    tags: [v1.0.0]
+  # Cutter starts this workflow itself after a push of its own, since a push
+  # made with the run's token starts none, and on a bisect branch for each of
+  # the build cop's trials.
   workflow_dispatch:
 
 permissions:
   contents: read
 
-# A push never cancels a run in progress. GitHub keeps one run going and one
-# waiting in the group, and a newer push replaces only the waiting one, so
-# every run that starts finishes, and it covers every commit pushed since the
-# run before it started. A red run blames that whole batch.
-#
-# A rerun and a run started by hand are the exception: on trunk each gets a
-# group named for its commit. Both join a group anew, and in the shared group
-# the next push replaced them while they waited. Agents push all day, so a red
-# run could never be put right. A group named for the commit keeps a push's
-# waiting run and these runs from replacing each other.
+# A push waits for the run before it, and one run tests all that came
+# meanwhile.
 concurrency:
-  group: >-
-    ${{ github.workflow }}-${{ github.ref }}${{
-    (github.ref == 'refs/heads/trunk'
-    && (github.event_name == 'workflow_dispatch' || github.run_attempt != '1'))
-    && format('-{0}', github.sha) || '' }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ (github.event_name != 'push' || github.run_attempt != '1') && format('-{0}-{1}', github.run_id, github.run_attempt) || '' }}
   cancel-in-progress: false
 
+defaults:
+  run:
+    shell: bash
+
+env:
+  # Install exactly what Gemfile.lock locks, or fail.
+  BUNDLE_FROZEN: "true"
+
 jobs:
-  # Cutter's version workflow names the version the run would release as,
-  # which the gates build the gems with. Cutter's release job releases a
-  # commit with no tag pushed only when this job, at the same commit of
-  # Cutter, named that version.
-  version:
-    uses: setdef/Cutter/.github/workflows/version.yml@d18468e4de9540fa0c3c67c99206486e75879760 # v0.10.4
+  prepare:
+    uses: setdef/Cutter/.github/workflows/prepare.yml@v3.2.0
     permissions:
-      contents: read
+      contents: write
+      actions: read
+      issues: write
 
-  gates:
-    needs: [version]
-    uses: ./.github/workflows/gates.yml
-    with:
-      version: ${{ needs.version.outputs.version }}
+  # The gate (`bundle exec rake`) on Linux, on the Rubies that mise.toml
+  # pins, as a contributor runs it: the tests, and the pym they start, on the
+  # Ruby of pym's Fledge app, and the projects that the tests verify on Ruby
+  # 4.0, the oldest Ruby the project supports, which mise.toml names in
+  # PYM_PROJECT_RUBY.
+  gate:
+    name: Gate, ubuntu-latest
+    needs: [prepare]
+    runs-on: ubuntu-latest
+    # 1.5 times the longest successful run of this job among the latest 20
+    # completed runs of CI on trunk on 2026-12-10: 1221 seconds, in CI run
+    # 48522245315, rounded up to a whole minute. GitHub counts the limit from
+    # when a runner starts the job.
+    timeout-minutes: 31
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
 
-  # Cutter's release workflow, pinned to the commit of its v0.10.4 tag. The
-  # version and gates jobs are every job that runs before it, which Cutter
-  # requires in needs, and the gems it releases are the platform gems that the
-  # gates built, one for each platform, with the version job's version, in
-  # the artifact that the gates' gems job gathers them into.
-  # A passing run on trunk whose CHANGELOG.md lists something new releases its
-  # commit: Cutter tags it, publishes the artifact, and records the release on
-  # trunk with a commit that dates CHANGELOG.md, after which Cutter starts this
-  # workflow on trunk by hand. A run for a tag that someone pushed releases
-  # that tag the same way. Before Cutter releases a version that the version
-  # files in .config/cutter.yml don't state, it writes the version into them
-  # in a commit of its own on trunk, whose run releases it. The release's
-  # other settings are in that file too.
+      # mise.toml pins the Rubies and the tools contributors use, and mise
+      # caches what it installs, keyed by mise.toml.
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+
+      - name: Install the bundle
+        run: mise x -- bundle install
+
+      - name: Run the gate
+        timeout-minutes: 27
+        run: mise x -- bundle exec rake
+
+  # The tests (`bundle exec rake test:ruby`) on Windows, on the Rubies that
+  # mise.toml pins, as the gate runs them on Linux, with the same coverage
+  # check: 100% of the lines and branches of each file, which CONTRIBUTING
+  # requires on every system that CI tests. The rest of the gate runs on
+  # Linux alone.
+  windows-tests:
+    name: Tests, windows-latest
+    needs: [prepare]
+    runs-on: windows-latest
+    # The gate job's limit. No run of this job has been timed yet, so the limit
+    # is to become 1.5 times the longest successful run among the latest 20
+    # completed runs of CI on trunk, as the other jobs' limits are.
+    timeout-minutes: 31
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+
+      - name: Install the bundle
+        run: mise x -- bundle install
+
+      - name: Run the tests
+        timeout-minutes: 23
+        run: mise x -- bundle exec rake test:ruby
+
+  # The orchestrator built into a Fledge app for each platform, as
+  # packaging/build.rb builds it, packed into the platform gem by
+  # packaging/gem.rb, and, for x86_64 Linux, checked by packaging/check.rb,
+  # which installs the gem with Ruby 4.0 and runs it, with that Ruby as the
+  # project's Ruby. Every other platform only builds the app and packs the
+  # gem. The job starts once every test job of the run has passed. Fledge
+  # builds an app only for the platform it runs on, so each platform builds its
+  # app, on a runner of its processor.
+  # packaging/mise.toml and mise.toml pin the Ruby 4.1 that Fledge runs on,
+  # and the Rust that compiles the ferro gems from source on every platform,
+  # which mise installs here. Cutter publishes each platform's gem in a
+  # release.
   #
-  # The job starts when a gate failed, so that Cutter's check of the run's
-  # jobs stops the release, and for a tag files an issue that says so, where a
-  # skipped job would leave the tag unreleased with nobody told. Its if: skips
-  # it on the build cop's bisect branches, where Cutter publishes nothing:
-  # the job names the environment release, which holds the release App's key,
-  # and whose branch rule refuses those branches.
+  # A compiled file needs the glibc it was compiled against or a newer one,
+  # and Fledge compiles the app's gems where it builds the app, so the two
+  # glibc Linux platforms run the job in PyPA's manylinux_2_28 image for their
+  # processor, AlmaLinux 8 with glibc 2.28, the oldest glibc that Fledge
+  # v0.19.0's runtime runs on. Each digest is the one that Fledge v0.19.0's
+  # runtime/sources.yml pins for the image it builds that Linux runtime in.
+  # GitHub runs every step of the job in the container, so check.rb runs the
+  # x86_64 gem on glibc 2.28 too, and build.rb refuses an app that needs a
+  # newer glibc. On every other platform the expression gives an empty image,
+  # which GitHub reads as no container.
+  app:
+    name: The app, ${{ matrix.platform }}
+    needs: [prepare, gate, windows-tests, prism-floor]
+    runs-on: ${{ matrix.os }}
+    container: ${{ matrix.container || '' }}
+    # At least 1.5 times the longest successful run of this job, on x64
+    # Windows, among the latest 20 completed runs of CI on trunk on
+    # 2026-12-10: 537 seconds, in CI run 48522245315, so 14 minutes rounded
+    # up. The limit is 16 because an earlier run, 48494243442, took 626
+    # seconds.
+    timeout-minutes: 16
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: x86_64-linux
+            os: ubuntu-latest
+            check: true
+            container: quay.io/pypa/manylinux_2_28_x86_64:2026.12.08-1@sha256:7b5703aadd717d6713068e4b088f2112377b303ca887904d560361a1d1e753ad
+          - platform: aarch64-linux
+            os: ubuntu-24.04-arm
+            container: quay.io/pypa/manylinux_2_28_aarch64:2026.12.08-1@sha256:ad6bdfde3385d3777b359fa9a6e54a952336271dd0a96f428b62e09c9aaf853b
+          - { platform: arm64-darwin, os: macos-latest }
+          - { platform: x64-mingw-ucrt, os: windows-latest }
+          - { platform: aarch64-mingw-ucrt, os: windows-11-arm }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+          working_directory: packaging
+
+      - name: Build the app
+        timeout-minutes: 12
+        working-directory: packaging
+        run: mise x -- bundle install && mise x -- bundle exec ruby build.rb
+
+      - name: Pack the gem
+        run: mise x ruby@4.0 -- ruby packaging/gem.rb
+
+      # The check runs on a Ruby of the gem's platform, as a user's would.
+      - name: Check the gem
+        if: ${{ matrix.check }}
+        timeout-minutes: 3
+        run: mise x ruby@4.0 -- ruby packaging/check.rb
+
+      # The gems job gathers each platform's gem into the artifact that Cutter
+      # publishes, so this one is kept only for that.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: gem-${{ matrix.platform }}
+          path: tmp/app/gem/*.gem
+          if-no-files-found: error
+          retention-days: 1
+
+  # The platform gems for a release, gathered into the one artifact that
+  # Cutter's release job takes, since upload-artifact can't add several jobs'
+  # files to one artifact. On any other run it shows that every platform's gem
+  # is there.
+  gems:
+    name: The gems for a release
+    needs: [app]
+    runs-on: ubuntu-latest
+    # The merge copies the five gems between GitHub's artifact storage and
+    # the runner. 1.5 times the longest successful run of this job among the
+    # latest 20 completed runs of CI on trunk on 2026-12-10: 41 seconds, in CI
+    # run 48510526858, which merged seven gems, rounded up to a whole minute.
+    timeout-minutes: 2
+    steps:
+      - uses: actions/upload-artifact/merge@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: release
+          pattern: gem-*
+          retention-days: 14
+
+  # The orchestrator parses with Prism 1.7 or later, and the gate runs on the
+  # Prism that Gemfile.lock locks. This job runs the tests on Prism 1.7.0, which
+  # gemfiles/prism_1_7.gemfile pins with a lockfile of its own, on the Rubies
+  # that mise.toml pins, as the gate runs them: the bundle holds ferro-kdl and
+  # ferro-usage_lib, which install only on the tests' Ruby. Ruby 4.0, which
+  # the projects run on, is the oldest supported Ruby, and its syntax needs
+  # Prism 1.7. The job checks Prism's version, which is the same on every
+  # system, so one system is enough.
+  prism-floor:
+    name: Tests on Prism 1.7.0
+    needs: [prepare]
+    runs-on: ubuntu-latest
+    # 1.5 times the longest successful run of this job among the latest 20
+    # completed runs of CI on trunk on 2026-12-10: 738 seconds, in CI run
+    # 48506197004, rounded up to a whole minute.
+    timeout-minutes: 19
+    env:
+      BUNDLE_GEMFILE: gemfiles/prism_1_7.gemfile
+      # Bundler looks for the gems that RubyGems.org lacks in vendor/cache
+      # beside the Gemfile, and they are in the repository's, one folder up.
+      BUNDLE_CACHE_PATH: ../vendor/cache
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.prepare.outputs.commit }}
+          persist-credentials: false
+
+      - uses: jdx/mise-action@82a612c5ab8bcda7cc5db6b7e81a8e7584c3dc6e # v5.2.3
+        with:
+          version: 2026.11.10
+
+      - name: Install the bundle
+        run: mise x -- bundle install
+
+      # Prism is required inside the script: Ruby loads a library named with
+      # -r before Bundler's setup, which bundle exec passes in RUBYOPT, so
+      # -rprism activates the newest Prism installed for that Ruby, and Bundler
+      # then refuses the 1.7.0 that this Gemfile locks.
+      - name: Check the Prism version
+        run: |
+          mise x -- bundle exec ruby -e 'require "prism"; abort("Prism #{Prism::VERSION}, not 1.7.0") unless Prism::VERSION == "1.7.0"'
+
+      - name: Run the tests
+        timeout-minutes: 15
+        run: mise x -- bundle exec rake test:ruby
+
   release:
-    needs: [version, gates]
-    if: ${{ !cancelled() && !startsWith(github.ref, 'refs/heads/bisect/') }}
-    uses: setdef/Cutter/.github/workflows/release.yml@d18468e4de9540fa0c3c67c99206486e75879760 # v0.10.4
+    needs: [prepare, gate, windows-tests, prism-floor, app, gems]
+    if: ${{ !cancelled() }}
+    uses: setdef/Cutter/.github/workflows/release.yml@v3.2.0
     permissions:
       contents: write
       actions: write
-      # Cutter files an issue for a release that stopped and left work for a
-      # person, and the job that calls it can't start without this.
       issues: write
     with:
       artifact: release
-      # Where a commit's workflow files differ from the default branch's,
-      # GitHub refuses the run's token, and Cutter pushes with the App's: the
-      # tag of a commit it releases, a version commit, and from pym's 1.0.0
-      # on, stable and the fixes it carries onto release branches.
+      # Where GitHub refuses the run's token a push because of a workflow file,
+      # Cutter pushes with the release App's.
       app-id: ${{ vars.RELEASE_APP_ID }}
       app-environment: release
     secrets:

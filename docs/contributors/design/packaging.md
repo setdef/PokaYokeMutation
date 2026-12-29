@@ -11,7 +11,7 @@ Four parts work in this order, on a computer of each platform:
 3. `packaging/gem.rb` packs the app into the `pym` gem for the app's platform. The gem's executable, `exe/pym`, runs the launcher (`PokaYokeMutation::Launcher`), which starts the app with the path and version of the Ruby that runs the launcher.
 4. `packaging/check.rb` installs that gem and runs it as a user's shell would.
 
-The `app` job of `.github/workflows/gates.yml` runs on a runner of each platform that Fledge builds for, and its `gems` job gathers the five gems for the release. It runs the first three parts for every platform and the check only for `x86_64-linux`, so no job installs or runs the gem of another platform. It starts once every other job of the run has passed.
+The `app` job of `.github/workflows/ci.yml` runs on a runner of each platform that Fledge builds for, and its `gems` job gathers the five gems for the release. It runs the first three parts for every platform and the check only for `x86_64-linux`, so no job installs or runs the gem of another platform. It starts once every test job of the run has passed.
 
 ## The man page and the completion scripts
 

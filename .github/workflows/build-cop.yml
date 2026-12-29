@@ -1,28 +1,12 @@
-# The build cop: Cutter's, which runs the failed jobs of a red run on trunk
-# again, bisects the batch of commits a red run of ci.yml covers, and reverts
-# the commit that broke trunk. It judges the runs of ci.yml alone.
-#
-# Reverting is off until the repository variable BUILD_COP_REVERT is true.
-# Cutter has one switch, its revert input, for every step that acts on
-# GitHub, so while it is off each run only says in its summary what it would
-# do: it runs no job again, pushes no bisect branch, and reverts nothing.
-#
-# The job names the environment release, whose key of the release App lets
-# the cop revert a commit that changes a workflow file and bisect a batch
-# that holds one, which GitHub refuses the run's token. GitHub runs this
-# workflow from trunk for workflow_run and schedule, and the watch starts it
-# on trunk, so the environment's branch rule lets every run in.
-#
-# A CI run that the cop starts with workflow_dispatch, as on a bisect branch,
-# sends no workflow_run when it ends. The watch, with reverting on, starts
-# this workflow again then, and the schedule covers what the watch misses.
+# The build cop: Cutter's, which runs the failed jobs of a red run of ci.yml
+# again, bisects the batch of commits that the run covers, and reverts the
+# commit that broke trunk or a release branch.
 name: Build cop
 
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
-    branches: [trunk]
   schedule:
     - cron: "11,41 * * * *"
   workflow_dispatch:
@@ -31,17 +15,15 @@ permissions: {}
 
 jobs:
   build-cop:
-    uses: setdef/Cutter/.github/workflows/build-cop.yml@d18468e4de9540fa0c3c67c99206486e75879760 # v0.10.4
-    # Write for when reverting is on. While it is off, Cutter writes nothing
-    # with them.
+    uses: setdef/Cutter/.github/workflows/build-cop.yml@v3.2.0
     permissions:
       contents: write
       actions: write
       issues: write
     with:
-      revert: ${{ vars.BUILD_COP_REVERT == 'true' }}
-      watch: true
-      branches: trunk
+      workflow: ci.yml
+      # The release App's key lets the cop push where GitHub refuses the run's
+      # token because of a workflow file.
       app-id: ${{ vars.RELEASE_APP_ID }}
       app-environment: release
     secrets:

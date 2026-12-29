@@ -42,7 +42,7 @@ if floor
   if Gem::Version.new(needed) > Gem::Version.new(floor)
     abort(<<~MESSAGE.tr("\n", " ").strip)
       The app needs glibc #{needed}, and pym's Linux gem has to run on glibc #{floor}, the oldest that Fledge's
-      runtime runs on. Build it on a Linux with glibc #{floor}, as the app job of .github/workflows/gates.yml
+      runtime runs on. Build it on a Linux with glibc #{floor}, as the app job of .github/workflows/ci.yml
       builds it in manylinux_2_28. Fledge's warnings above name each compiled file that needs a newer one.
     MESSAGE
   end
