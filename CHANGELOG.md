@@ -4,6 +4,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-29
+
 ### Fixed
 
 - Inside another bundle, as under `bundle exec` with a `Gemfile` that lists `pym`, `pym` uses the `PATH` that you started it with, so your poka-yokes run on the `ruby` that this `PATH` finds. Before, it used the `PATH` from before that bundle, so a change that you had made to the `PATH` inside it didn't count, and your poka-yokes could run on another Ruby with no message.
@@ -173,7 +175,8 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 - `pym` writes in color at a terminal, and without color when you give `--no-color`, when `NO_COLOR` has a value, or when `TERM` is `dumb`. With `log-level`, you set the lowest level of the lines that it writes to standard error.
 - When `pym` stops because of a bug in it, it prints a bug report, with what to include when you post it on the forum.
 
-[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.4.0...HEAD
+[Unreleased]: https://github.com/setdef/PokaYokeMutation/compare/v0.4.1...HEAD
+[0.4.1]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.4.1
 [0.4.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.4.0
 [0.3.0]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.3.0
 [0.2.8]: https://github.com/setdef/PokaYokeMutation/releases/tag/v0.2.8
