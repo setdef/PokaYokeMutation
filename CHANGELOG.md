@@ -4,6 +4,10 @@ Each release of **Poka-Yoke Mutation** has a section in this file, which lists w
 
 ## [Unreleased]
 
+### Fixed
+
+- Inside another bundle, as under `bundle exec` with a `Gemfile` that lists `pym`, `pym` uses the `PATH` that you started it with, so your poka-yokes run on the `ruby` that this `PATH` finds. Before, it used the `PATH` from before that bundle, so a change that you had made to the `PATH` inside it didn't count, and your poka-yokes could run on another Ruby with no message.
+
 ## [0.4.0] - 2026-12-29
 
 ### Added

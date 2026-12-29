@@ -2,9 +2,10 @@
 
 # Checks the platform gem that build.rb built, installed with the Ruby that runs
 # this script, which has to be of the gem's platform, as a user's shell runs it. Its executable prints the version, and
-# verifies the poka-yokes of three copies of the sample project: one with no
-# Gemfile, one whose Gemfile lists pym, with `bundle exec`, and one whose Ruby is
-# another than the one that installed the gem. The processes of each project have
+# verifies the poka-yokes of four copies of the sample project: one with no
+# Gemfile, one whose Gemfile lists pym, with `bundle exec`, one whose Ruby is
+# another than the one that installed the gem, and one of that other Ruby inside
+# `bundle exec` in another folder, with the PATH changed there. The processes of each project have
 # to run on the Ruby that comes first on the PATH, and not on the app's. The
 # sample project's configuration is a KDL file, so each verification loads
 # ferro-kdl, and the command line loads ferro-usage_lib. Its scope includes an
@@ -40,7 +41,13 @@ at_exit { FileUtils.remove_entry(home, true) }
 installed = InstalledGem.new(home, version)
 installed.install(packed)
 installed.print_version
-[[:verify, RbConfig.ruby], [:verify_in_bundle, RbConfig.ruby], [:verify, other]].each do |way, ruby|
+ways = [
+  [:verify, RbConfig.ruby],
+  [:verify_in_bundle, RbConfig.ruby],
+  [:verify, other],
+  [:verify_inside_another_bundle, other],
+]
+ways.each do |way, ruby|
   Dir.mktmpdir("pym-app") do |project|
     SampleCopy.lay_down(root, project)
     installed.public_send(way, project, ruby)
