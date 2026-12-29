@@ -1,0 +1,6 @@
+---
+# The reference page of pym's configuration file links to its KDL Schema for
+# download. RDoculous serves a linked file itself only when the file has no
+# page of its own.
+exclude:
+- "[.]kdl-schema[.]kdl$"
